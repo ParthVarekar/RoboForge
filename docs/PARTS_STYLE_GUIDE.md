@@ -50,7 +50,7 @@ Seen in it:
   underside too if anything is mounted there). Use the manufacturer's site first, then distributor pages (Mouser,
   DigiKey, LCSC), then reputable hobby suppliers (Adafruit, SparkFun, Pololu). Never copy, trace or download a
   manufacturer's CAD file or images into the repo; read numbers from them and model the part yourself.
-- **S2.** Write a **reference row** for the part in `docs/06_COMPONENT_REFERENCES.md` *before* modelling. It needs:
+- **S2.** Write a **reference row** for the part in `docs/05_COMPONENT_REFERENCE.md` *before* modelling. It needs:
   - the real size in mm
   - the pin list in physical order
   - pitch and row spacing
@@ -215,7 +215,7 @@ rule below.
    Add the meshes to `group` in the part frame.
 5. `src/viewport/parts/index.ts`: add it to `PART_BUILDERS`.
 6. `src/catalog/partThumbnails.ts`: an SVG fallback silhouette (the parts list normally shows a render of the 3D model).
-7. `docs/06_COMPONENT_REFERENCES.md`: the reference row (section 2), including what is simplified.
+7. `docs/05_COMPONENT_REFERENCE.md`: the reference row (section 2), including what is simplified.
 8. If it carries electrical behaviour (power, GPIO, I2C, sensors), extend `src/engine/circuit.ts` and add a test.
 
 ---
@@ -324,4 +324,4 @@ official Arduino Uno Rev3 documentation and photos (S1-S3) before modelling, and
 - **Keep moving parts in their own group.** A servo horn is a group that pivots on the shaft (`servoHorn`); the scene turns
   that group, not the body.
 - **Do not mark a part simulated** until the runtime and the circuit both drive it (section "Simulated actuators" in
-  `docs/07`, and HANDOFF 11.11 for the four that are).
+  `docs/PARTS_LIBRARY.md`, and HANDOFF 11.11 for the four that are).

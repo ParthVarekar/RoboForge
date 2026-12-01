@@ -1,7 +1,6 @@
-# 04 — Customizable 3D Arena & Multi-Environment Builder
+# 07 · The arena and the vehicles
 
-> Status 2026-12-01: no arena code has changed since 2026-11-24 (the arena drives the bench build; HANDOFF 13). This file
-> was not re-checked line by line.
+> Status 2026-12-01. The arena, its environments and builder tools (text from 2026-11-24; the arena code has not changed since), the bench build copied into the arena, the reality-gap knobs and the arena physics. Section numbers inside this file are the handover's own numbers (HANDOFF.md, section 18 has the map), so the cross-references in the other files still work.
 
 ## 1. Overview
 
@@ -9,7 +8,7 @@ In **Arena Mode**, `studio_trial/` provides a full **3D Environment & Obstacle B
 
 | Pine Forest — 3D Drone Space (`18 × 18 m`) | Custom Sandbox Builder (`14 × 12 m`) |
 | :---: | :---: |
-| ![Pine Forest Drone Space](assets/04_drone_forest_arena.webp) | ![Custom Arena Builder](assets/05_custom_arena_builder.webp) |
+| ![Pine Forest Drone Space](screenshots/2026-11-24/arena_forest_orbit.webp) | ![Custom Arena Builder](assets/05_custom_arena_builder.webp) |
 
 ---
 
@@ -91,3 +90,73 @@ The `VEHICLE` toggle in the `Twin` panel (which auto-selects **`5" Drone`** when
    - 6-DOF hover and flight dynamics (`ArenaPhysicsEngine.stepDrone`) with automatic hover lift when brushless ESC motors spin or manual flight keys are pressed.
    - **Flight Controls:** `W`/`S` pitch forward/back, `A`/`D` yaw left/right, **`Q`/`E`** (or on-screen **`Climb (Q)`** / **`Descend (E)`** buttons) to control altitude from `0.08 m` up to `6.5 m`.
    - Visual attitude banking (smooth pitch and roll tilt proportional to velocity), 4 counter-rotating 3-blade propellers, live **`ALT`** readout in the top-right Arena HUD, and bottom-left **`FPV CAMERA LIVE · 5.8GHz SIM`** feed.
+
+## The arena in the handover (section 3.3)
+
+### 3.3 The arena (3D physics)
+- **Arena** toolbar button switches the viewport to the physics arena (`ArenaScene.ts`, `arenaPhysics.ts`).
+- **Environment** (Arena Environment Preset select): `indoor_lab` (the default config is 4.0 × 6.4 m with 0.24 m walls),
+  `forest_park` (a pine forest, 18 × 18 m, the drone space), `warehouse_maze`, `drone_course` (FPV gates),
+  `sandbox_open`. Templates: `ARENA_TEMPLATES` in `catalog/arenaPresets.ts`.
+- **Obstacles** (`ARENA_ELEMENT_PALETTE`): Wall, Tree, Drone Gate, Crate / Box, Cylinder, Boulder (sphere), Pillar, Cone,
+  Demo Bag, Ramp. Tools: Select, Draw Wall (2 clicks), place, move, rotate (+15°), copy, delete. Width, length and wall
+  height sliders (`ArenaConfig`).
+- **Vehicles:** a **2WD Rover** or **5" Drone** toggle. The vehicle on screen is **the bench build copied in** (section 9.5).
+- **Cameras:** Chase (the default), Orbit, Top, and **ESP32-CAM** / FPV picture-in-picture at the bottom left.
+- **Run** starts the sketch; **Stop** and **E-STOP** stop it; **Reset Rover**, **Reset 2 Bags**, **Clear**.
+- **Real Rover Profile (15% Weak R)** and **Ideal Sim** set the reality-gap faults (section 12).
+- HUD (top right): world size, yaw, distance to the nearest obstacle, speed, bags passed and hits, path length, map %.
+
+## The bench build in the arena (section 9.5)
+
+### 9.5 The bench build copied into the arena
+`WorkbenchScene.snapshotModel()` deselects the wire (so the copy has no selection highlight), tags the wheels
+(`arenaRole` `wheelL` or `wheelR`, from `comp.side`), the props (`prop`) and the status LEDs (each LED material is cloned and
+tagged `led`), removes the pin targets and fault rings, deep-clones `componentRoot` and `wireRoot`, and returns
+`{ group, vehicle }`. `vehicle` is `'drone'` if the bench has a quad frame, `'rover'` if it has a chassis or a DC motor, and
+`null` otherwise. `Viewport3D` stores the result in `vehicleSnapshotRef` when the bench closes, and gives it to the arena
+when the arena opens (`arena.setVehicleModel(...)`).
+
+`arenaVehicle.ts`: `buildArenaVehicle(mode, snapshot)` uses the snapshot when its `vehicle` matches the mode. Otherwise it uses
+`presetModel(mode)`: the bench preset `roboforge_rover` or `quad_5in`, built with the same part builders. It scales by
+`CM = 0.01` (bench centimetres to arena metres), centres the box over its footprint, puts the bottom at `−GROUND_BELOW_ORIGIN[mode]`
+(rover 0.036 m, drone −0.006 m), and collects the wheels, props and LEDs for animation.
+
+## 12. The reality-gap model and the Twin tab
+
+`TwinFaultConfig` (section 6) is edited in the Twin tab, and by the arena's Real Rover Profile and Ideal Sim buttons.
+- **Real Rover Profile (15% Weak R):** `leftMotorScale` 1.0, `rightMotorScale` 0.85, `minStartPwm` 150, `gyroDriftDegPerSec` 0.4.
+- **Ideal Sim:** scales 1.0 and 1.0, `minStartPwm` 0, `gyroDriftDegPerSec` 0, `floorFriction` 0.8, `usNoiseCm` 0.
+- **Defaults** (`DEFAULT_FAULTS`): 1.0, 0.94, 145, 0.15, 0.65, 0.4.
+
+How each knob acts in `arenaPhysics.ts`:
+- `applyMotorImperfections(rawCmd, gainScale)`: a command below `minStartPwm` does nothing (the deadband). The rest is scaled
+  to 0..1 over the range up to 255, then multiplied by the side's scale. Test: nothing moves below `minStartPwm`.
+- `vTarget = (effLeft + effRight) / 2 × MAX_WHEEL_SPEED_MPS` (0.55 m/s); `omegaTarget = (effRight − effLeft) × 0.55 / TRACK_WIDTH_M`
+  (0.14 m). A weaker right motor pulls the rover to the right (test: "reproduces right-pull drift").
+- `traction = clamp(floorFriction / 0.65, 0.15, 1.2)` scales how fast the body follows its target.
+- `accumulatedDriftDeg += gyroDriftDegPerSec × dt`; the reported yaw rate is the body's rate plus the drift.
+- `usNoiseCm`: the ultrasonic reading gets an error of `sin(simTime × 29.3) × usNoiseCm × 0.5` cm.
+- `ROVER_HALF_EXTENTS` = (0.085, 0.035, 0.105) m, the rigid body. `MAX_ULTRASONIC_M` = 4.0 m, the sonar raycast range.
+
+Drone: `stepDrone(dt, DroneFlightInput)` takes `forward`, `strafe`, `climb`, `yaw` and `throttle`, and moves a flight model.
+`ArenaTelemetry.propThrottle` drives the prop spin and the LED brightness in `ArenaScene.render`.
+
+## 13. The arena in depth
+
+- `ArenaPhysicsEngine` (`arenaPhysics.ts`, 788 lines, cannon-es 0.20): `setVehicleMode`, `setArenaConfig`, `setFaults`,
+  `setObstacles`, `clearMap`, `resetRover`, `zeroGyro`, `step(dt, leftCmd, rightCmd)` (the rover), `stepDrone`, `getTelemetry`,
+  `getOccupancyGrid`, `getRoverPose`, `getRawYawDeg`. Private: `computeStartZ`, `updateGridDimensions`, `clampWithinArenaBounds`,
+  `updatePathAndBags` (the path length and the bag count), `markGridCell(wx, wz, 1 | 2)` (1 = free, 2 = wall or bag),
+  `castUltrasonic(updateMap)` (the 3D raycast from the sonar, nearest hit within `MAX_ULTRASONIC_M`), `computeTelemetry`,
+  `rebuildPerimeterWalls`.
+- The occupancy grid is the SLAM map that `MapPanel` shows (Free, Wall / Bag, Trail, Rover). "Room mapped" is the share of the
+  room's cells that have been seen.
+- `ArenaScene.ts` (797 lines): `setCameraMode` (orbit, chase, top), `setVehicleMode`, `setArenaConfig`, `setEditTool`,
+  `syncObstacles`, `render(dt, pose, telemetry, ledPwm, mappedPoints)` (sets the vehicle pose, spins the wheels and props, lights
+  the LEDs, draws the ultrasonic beam, the trail and the SLAM points, updates the camera, renders the scene, and the FPV PiP).
+  `updateCamera`: the chase camera sits 0.55 m behind (rover) or 0.8 m behind (drone), and 0.32 m (rover) or 0.45 m (drone) up. It
+  lerps at 0.09 and looks at a point 0.35 m ahead along the heading.
+- Obstacles: `arenaMeshes.ts` `buildArenaObstacleGroup` makes each kind. The collider is built from the same size in `arenaPhysics.ts`.
+- Environments: `ARENA_TEMPLATES` in `catalog/arenaPresets.ts`, each with its obstacles and wall settings.
+

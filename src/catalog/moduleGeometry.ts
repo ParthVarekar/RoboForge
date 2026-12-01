@@ -5,7 +5,7 @@ import { HEADER_PITCH_MM, HEADER_TIP_ABOVE_BOARD_MM, MM, PCB_T_MM, modulePinTip,
  * by the catalog (pin positions the wiring and the circuit check use) and the 3D builders, so a wire always lands on
  * the drawn pin. Same conventions as boardGeometry.ts: millimetres here, centimetres in the exported pin tips; board
  * x from the left edge, y from the north edge; the part origin at the board centre on the bench.
- * Sources and what is approximate: docs/06_COMPONENT_REFERENCES.md ("Extended library").
+ * Sources and what is approximate: docs/05_COMPONENT_REFERENCE.md ("Extended library").
  */
 
 export interface HeaderRow {

@@ -25,14 +25,14 @@ Click a part, or pick it in the **Browser** list: it glows teal and pulses, so y
 ### Parts modelled from datasheets
 
 The parts library has 61 kinds: 27 are simulated, 30 are wiring only (their pins and voltage ratings are checked, and
-nothing runs them yet) and 4 are CAD shapes. Sizes and sources: `docs/06_COMPONENT_REFERENCES.md`.
+nothing runs them yet) and 4 are CAD shapes. Sizes and sources: `docs/05_COMPONENT_REFERENCE.md`.
 
 Every part is built at its real size from datasheet drawings and photos: the 30-pin ESP32 DevKit V1 with its
 ESP-WROOM-32, CP2102 and AMS1117; the red HW-627 DRV8833; the GY-521, HC-SR04, SSD1306 OLED, 16x2 and 20x4
 character LCDs with the PCF8574 I2C backpack, and the AI-Thinker ESP32-CAM; a TT gearmotor on a 65 mm wheel; a 2207 motor with a lofted 5" tri-blade; an FPV stack, an LM2596
 buck, LiPo and Li-ion packs, and the passives. Headers sit at 2.54 mm and a wire's DuPont socket lands on the pin
 that is drawn; leads and pads get soldered joints. Dimensions, pin orders and sources are listed in
-[docs/06_COMPONENT_REFERENCES.md](docs/06_COMPONENT_REFERENCES.md), including what is simplified.
+[docs/05_COMPONENT_REFERENCE.md](docs/05_COMPONENT_REFERENCE.md), including what is simplified.
 
 The library also has 35 more parts: SG90 and MG996R servos, a 28BYJ-48
 stepper on its ULN2003 board, an N20 gearmotor, L298N, TB6612FNG and A4988 drivers, Arduino Nano and Raspberry Pi
@@ -43,7 +43,7 @@ real voltage ratings (for example 5 V on the BME280 or the nRF24L01+ is flagged)
 and the DHT22 also run in the simulator: sketches use the real `ESP32Servo` and `DHT` libraries and `tone()`, the horn
 turns, the buzzer sounds, the relay switches an LED, and you set the air the DHT22 measures on the bench (see the
 Actuator Lab preset). The others are wiring only for now. The full equipment list with what is in, what was added
-and what is planned is [docs/07_PARTS_LIBRARY.md](docs/07_PARTS_LIBRARY.md).
+and what is planned is [docs/PARTS_LIBRARY.md](docs/PARTS_LIBRARY.md).
 
 ### Sketch editor
 
@@ -121,25 +121,27 @@ files (they are drawn with the built-in font scaled to about their size), and ch
 
 ---
 
-## Documentation Index (`docs/`)
+## Documentation
 
-All documentation is in [`docs/`](docs/). [docs/README.md](docs/README.md) gives the reading order and the status of each
-file; the list below is in the same order:
+Start with [docs/README.md](docs/README.md): the reading order and the status of each file. The handover for the next
+session is [HANDOFF.md](HANDOFF.md).
 
-1. **[01 — Competitive Research & Gap Analysis](docs/01_RESEARCH_AND_GAP_ANALYSIS.md)**
-   - Deep-dive breakdown of **Constructa (AtumX)** and **BenchTwin**, feature comparison matrix against RoboForge, what we adopted, and what RoboForge uniquely brings (Reality-Gap motor/gyro/friction physics, SLAM mapping, and hardware bridge export).
-2. **[02 — System Architecture & Implementation Guide](docs/02_ARCHITECTURE_AND_IMPLEMENTATION.md)**
-   - File-by-file codebase map (94 TypeScript/React modules and 12 Vitest suites on 2026-12-01), Zod project schema, Union-Find electrical circuit solver, C++-to-JS sketch transpiler & 60 Hz virtual ESP32 runtime, `cannon-es` physics engine, 2D occupancy SLAM grid, autonomous 360° room mapper algorithm, and the `roboforge-studio-bridge/v1` exporter.
-3. **[03 — Visual Fidelity, 3D Component Catalog & CAD Wiring System](docs/03_VISUAL_FIDELITY_COMPONENTS_AND_WIRING.md)**
-   - How the first **23 procedural 3D components** are built from scratch (FR-4 PCB silkscreens, ENIG gold pads, gull-wing IC leads, 12-pole wound copper brushless stators, lathe-turned hourglass resistors, internal LED reflector anvils, Y-scored electrolytic caps), `RoomEnvironment` PBR lighting, and the **dressed wiring**: natural wires are laid flat on the deck in 2.54 mm lanes with square corners and side-by-side bundles, lifting over the wires they cross so no two pass through each other; tight and arched jumpers hang with gravity and a bend limit; with DuPont sockets, solder joints, twisted ESC looms and `"Route by hand"` cable clips.
-4. **[04 — Customizable 3D Arena & Multi-Environment Builder](docs/04_CUSTOMIZABLE_ARENA_AND_ENVIRONMENTS.md)**
-   - Complete guide to the 5 one-click environment worlds (`Indoor Lab`, `Pine Forest — Drone Space`, `Warehouse Maze`, `FPV Drone Race Airfield`, `Blank Custom Sandbox`), live width/length/wall-height resizing, 2-click `Draw Wall` tool, click-to-place 3D obstacles/trees/fly-through gates/boulders, and dual 2WD Rover + 6-DOF 5" Quadcopter Drone flight physics.
-5. **[05 — Development Progress, Verification Matrix & Integration Roadmap](docs/05_PROGRESS_VERIFICATION_AND_ROADMAP.md)**
-   - Phase-by-phase build log, bugs caught and resolved during testing, exact unit test and headless Chrome WebGL Playwright E2E verification results, simulation honesty notes, and the step-by-step plan for strapping RoboForge's AI planner and hardware WebSocket console onto the studio.
-6. **[06 — Component References](docs/06_COMPONENT_REFERENCES.md)**
-   - Real dimensions, pin orders and sources for every part, how boards, headers and packages are built, and what differs from the real parts.
-7. **[07 — Parts Library](docs/07_PARTS_LIBRARY.md)**
-   - The equipment small robot builds use, grouped by job, with what is simulated, what is wiring only and what is planned.
+| File | What it covers |
+| --- | --- |
+| [01 Overview](docs/01_OVERVIEW.md) | what the studio is, what it does, how far it is checked, the terms |
+| [02 Bench and parts](docs/02_BENCH_AND_PARTS.md) | using the bench, the inspector, presets, the Design tab, the selection glow |
+| [03 Wiring](docs/03_WIRING.md) | Natural, Tight and Arched wires, hand clips, pin capacity |
+| [04 Components](docs/04_COMPONENTS.md) | the 61 part kinds, how they are modelled, lighting and materials |
+| [05 Component reference](docs/05_COMPONENT_REFERENCE.md) | dimensions, pins and sources |
+| [Parts library](docs/PARTS_LIBRARY.md) | the equipment list: simulated, wiring only, planned |
+| [Parts style guide](docs/PARTS_STYLE_GUIDE.md) | the rules for building a new part |
+| [06 Sketch editor](docs/06_SKETCH_EDITOR.md) | the C++ subset, the virtual ESP32 and its API, displays, actuators |
+| [07 Arena and vehicles](docs/07_ARENA_AND_VEHICLES.md) | environments, the bench build in the arena, the physics |
+| [08 The real rover](docs/08_THE_REAL_ROVER.md) | the hardware, the firmware, what is measured, the risks |
+| [09 Architecture](docs/09_ARCHITECTURE.md) | the module map, the data model, the wire algorithms, the circuit check |
+| [10 Testing](docs/10_TESTING.md) | how to run the checks, the tests and the browser checks |
+| [11 Status and roadmap](docs/11_STATUS_AND_ROADMAP.md) | known issues, development history, honesty, roadmap |
+| [12 Research](docs/12_RESEARCH_AND_COMPARISON.md) | the 2026-11-23 comparison with BenchTwin and Constructa (history) |
 
 ---
 

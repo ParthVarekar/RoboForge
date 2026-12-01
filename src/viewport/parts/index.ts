@@ -19,7 +19,7 @@ export type { PartBuildContext, PartBuildResult, PartBuilder } from './types';
 
 /**
  * One builder per catalog part, each modelled from datasheet dimensions and reference photos
- * (sources in docs/06_COMPONENT_REFERENCES.md).
+ * (sources in docs/05_COMPONENT_REFERENCE.md).
  */
 export const PART_BUILDERS: Record<ComponentKind, PartBuilder> = {
   esp32_devkit: buildEsp32Devkit,

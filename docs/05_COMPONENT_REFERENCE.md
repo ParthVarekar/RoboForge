@@ -1,4 +1,6 @@
-# 06 · Component references
+# 05 · Component reference
+
+> Status 2026-12-01: the first 23 parts are from 2026-11-24; the extended library is from 2026-11-27 and was not re-checked against sources. Section numbers are the handover's own numbers (HANDOFF.md, section 18 has the map).
 
 What each 3D part is modelled on, the real numbers used, and what is simplified. Dimensions and pin positions live in
 one place, `src/catalog/boardGeometry.ts`, which both the parts catalog (pin positions used by wiring and the circuit
@@ -54,7 +56,7 @@ Units: millimetres here (datasheet units); the scene uses centimetres. "Source" 
 ## Extended library (added 2026-11-27)
 
 35 parts in `src/catalog/partsCatalogExtra.ts`, their sizes and pin positions in `src/catalog/moduleGeometry.ts`, the
-3D builders in `src/viewport/parts/*Extra*.ts`. All are **wiring only** (see [07_PARTS_LIBRARY.md](07_PARTS_LIBRARY.md)).
+3D builders in `src/viewport/parts/*Extra*.ts`. All are **wiring only** (see [PARTS_LIBRARY.md](PARTS_LIBRARY.md)).
 **None of these numbers was re-checked against a datasheet drawing or a photo in this round**: they come from general
 knowledge of the common module layouts and datasheet package sizes. Clone boards vary by a millimetre or two.
 

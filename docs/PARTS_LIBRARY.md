@@ -1,8 +1,8 @@
-# 07 · Parts library: what small robot builds use, and what RoboForge has
+# Parts library: what small robot builds use, and what RoboForge has
 
 A list of the equipment that hobby robot and electronics projects of this kind usually use, grouped by job, with its
 state in the RoboForge parts library. Dimensions, pin orders and what is simplified are in
-[06_COMPONENT_REFERENCES.md](06_COMPONENT_REFERENCES.md); how parts must be built is in
+[05_COMPONENT_REFERENCE.md](05_COMPONENT_REFERENCE.md); how parts must be built is in
 [PARTS_STYLE_GUIDE.md](PARTS_STYLE_GUIDE.md).
 
 **States**

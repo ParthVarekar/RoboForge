@@ -1,4 +1,6 @@
-# 01 — Competitive Research & Gap Analysis
+# 12 · Competitive research and comparison (2026-11-23)
+
+> History. Written 2026-11-23 as the comparison with BenchTwin and Constructa, kept as it was written. Some rows describe the studio as it was then (for example "23 multi-part 3D models"); the current state is in HANDOFF.md.
 
 ## 1. Executive Summary & Isolation Strategy
 
@@ -63,7 +65,7 @@ While Constructa and BenchTwin excel at visual 3D electronics assembly and brows
 ## 4. Key Research Takeaways Implemented in `studio_trial/`
 
 1. **Zero-Spaghetti Wiring Is Essential for 3D Electronics Readability:**
-   - Early 3D wiring prototypes that use unconstrained `CatmullRomCurve3` splines bow outward like loose hair and slice across ICs. Replacing spline interpolation with **straight line segments joined by tight quadratic corner fillets (`buildFilletedCurvePath`)**, stratified power/signal heights, obstacle-aware perimeter channels, and parallel ribbon offsets makes complex 30-wire boards (like the full RoboForge 2WD Rover) look like an engineered wiring harness. (Since replaced: natural wires are now laid flat in deck lanes and checked so no two touch; see doc 03, section 4.)
+   - Early 3D wiring prototypes that use unconstrained `CatmullRomCurve3` splines bow outward like loose hair and slice across ICs. Replacing spline interpolation with **straight line segments joined by tight quadratic corner fillets (`buildFilletedCurvePath`)**, stratified power/signal heights, obstacle-aware perimeter channels, and parallel ribbon offsets makes complex 30-wire boards (like the full RoboForge 2WD Rover) look like an engineered wiring harness. (Since replaced: natural wires are now laid flat in deck lanes and checked so no two touch; see docs/03_WIRING.md, section 4.)
 2. **Circuit Rules Must Mirror Real ESP32 Failure Modes:**
    - Generic simulators let users wire any pin to anything. Our circuit engine (`src/engine/circuit.ts`) specifically checks ESP32 hardware traps: wiring motor PWM or `HC-SR04 TRIG` to input-only `GPIO34–39`, pulling boot-strapping pins (`GPIO0/2/12/15`), wiring `5 V ECHO` straight into a `3.3 V` ESP32 pin without a `10k/10k` divider, omitting the `1000 uF` bulk capacitor on `DRV8833 VM`, or creating a direct `BAT+ -> GND` short.
 3. **The 3D Arena Must Be User-Sculptable Across Domains:**

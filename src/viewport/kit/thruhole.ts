@@ -8,7 +8,7 @@ import { MM } from './pcb';
 /**
  * Through-hole packages, connectors and modules' big parts at their datasheet sizes, in the style of packages.ts:
  * `at` is the point on the board top under the part's centre (cm), `rot` turns it about the vertical axis, and the
- * numbers below are millimetres. Sources are listed in docs/06_COMPONENT_REFERENCES.md.
+ * numbers below are millimetres. Sources are listed in docs/05_COMPONENT_REFERENCE.md.
  */
 
 /* ------------------------------------------------------------------ DIP */

@@ -4,7 +4,7 @@
  *
  * Units: millimetres in the constants (as in datasheets), centimetres in the exported helpers (scene units).
  * Board frame: x across the board (left to right), y along it from the north edge, the part origin at the board
- * centre on the bench. Sources are listed in docs/06_COMPONENT_REFERENCES.md.
+ * centre on the bench. Sources are listed in docs/05_COMPONENT_REFERENCE.md.
  */
 
 export const MM = 0.1;

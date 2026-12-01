@@ -56,7 +56,7 @@ import type { PartCategory, PartSpec, PinRole, PinSpec } from './partsCatalog';
  * The extended parts library: modules, controllers, actuators and passives used in small robot builds. Most are
  * "wiring only": the circuit check powers and checks them (voltage ratings, shared ground, I2C, one jumper per pin)
  * but the simulator does not run their behaviour yet. Dimensions and sources: moduleGeometry.ts and
- * docs/06_COMPONENT_REFERENCES.md.
+ * docs/05_COMPONENT_REFERENCE.md.
  */
 
 export type ExtraKind =

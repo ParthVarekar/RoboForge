@@ -1,4 +1,51 @@
-# 05 — Development Progress, Verification Matrix & Integration Roadmap
+# 11 · Status, known issues and roadmap
+
+> Status 2026-12-01. What is known to be missing or wrong, the development history, the issues caught, the honesty notes and the roadmap. The next steps and the owner's rules are in HANDOFF.md (sections 19 and 2). Section numbers inside this file are the handover's own numbers (HANDOFF.md, section 18 has the map), so the cross-references in the other files still work.
+
+## 17. Known issues, gaps and honest limits
+
+### 17.1 README and docs (status 2026-12-01)
+- Fixed on 2026-12-01: the README test count (117), the module and suite counts, the parts counts, the port note (8070 for
+  the private copy), the F8 and Esc claims (removed), and the arena images (now the 2026-11-24 screenshots in
+  `docs/screenshots/2026-11-24/`, which show the bench-built vehicles).
+- `docs/02_BENCH_AND_PARTS.md` (file map) and `docs/03_WIRING.md` (the first 23 components) were updated in place; `docs/05_COMPONENT_REFERENCE.md` has a 2026-12-01 section;
+  `docs/05_COMPONENT_REFERENCE.md` and `docs/PARTS_LIBRARY.md` cover the extended library; `docs/README.md` is the index.
+- Still old: `docs/01_OVERVIEW.md` (the 2026-11-23 research; kept as history), the older images in `docs/assets/` (only the README
+  no longer links the old arena and editor images), and the development-history wording in `docs/04_COMPONENTS.md`, which was checked
+  on 2026-12-01 only for the arena files (no arena code changed since 2026-11-24).
+
+### 17.2 Studio behaviour
+- **The Real Rover Profile** is a simulation, not a measurement. Its numbers follow the handoff's measured notes, but they are
+  not a model of the real rover.
+- **Wire clutter.** The shared 3.3 V and GND runs from the buck to every board make the deck busy. The wires are clean (no
+  touching) but not minimal.
+- **Fallback stacking.** When no lane is free, a wire may lie over a bundle (`stacked` > 0). Check the count after large
+  preset edits (it was not checked on the presets this session).
+- **Two wires can still touch** in a mixed-style build: the 0.3 mm pair on the rover (section 15). Find the cause; the last
+  check handles the normal case.
+- **Quad battery lead.** Earlier, a lead from the 6S pack rose to the top of the frame and dropped in a long arc. The rope
+  settle and tether changes came after that, and the quad was checked for overlaps, not for shape. Look at it again.
+- **Drag cost.** A drag uses one routing attempt and 60 rope steps. Check it does not stutter on a slow machine.
+- **Build size.** `bun run build` warns that chunks are over 500 kB (three.js and Monaco). Known; consider code splitting.
+- **Scope and Twin.** They have had no screenshots or checks in this round.
+- **Build it for real** is in the toolbar; its behaviour was not checked.
+- **The parts** are procedural models built from datasheet dimensions, not manufacturer CAD. Small hidden details are
+  simplified (see `docs/05_COMPONENT_REFERENCE.md`).
+- **The sketch runtime** is a C++ subset translated to JavaScript, not a compiler. Unsupported C++ is reported, not run.
+- **Servos, buzzer, relay and DHT22** are simulated in their basic behaviour only (11.11): no servo load, stall or jitter;
+  the relay drives only an LED on its contact; the DHT22 has no lag; the buzzer does not play the real module's sound.
+- **Analog inputs are not simulated.** The joystick (VRx, VRy), the 10 k pot, LDR, soil, gas and sound sensors are
+  wiring only, and `analogRead` is listed in `HAL_UNAVAILABLE`.
+- **30 parts are wiring only**: their pins and voltage rules are checked, but nothing runs them (the list is in
+  `docs/PARTS_LIBRARY.md`). This includes the L298N, TB6612FNG, A4988, DS3231, nRF24L01+ and HC-05.
+- **The extended parts were sized from general knowledge**, not checked against datasheets or photos (`docs/05_COMPONENT_REFERENCE.md`).
+- **The sound was never heard in a check** (Web Audio cannot be checked in the headless browser). The selection glow was
+  looked at on four parts only and has no numeric test.
+
+### 17.3 Hardware (summary; details in section 8)
+- Nothing wireless has run on the real rover. G-W1 to G-W5 are the owner's.
+- Open: the ECHO divider; the pin-map conflict; no capacitors; brownouts; the destroyed driver; the camera buffer; no encoders
+  (distance is time-based).
 
 ## 1. Chronological Development & Polish Progression
 
@@ -20,10 +67,8 @@ The `studio_trial/` application was built and refined across four structured eng
 
 ### Phase 4 — Ultra-Detailed 3D Components, Filleted Harness Wiring & Customizable Multi-World Arena
 - Rebuilt all 23 component 3D meshes (`partDetailBuilders.ts`, `materials.ts`; since replaced by the datasheet-based builders in `src/viewport/parts/`, see doc 06) with procedural `512 × 512` FR-4 PCB silkscreens, ENIG gold pads, gull-wing IC leads, 12-pole wound copper brushless stators, lathe-turned hourglass resistors, internal LED reflector anvils, Y-scored electrolytic caps, deep charcoal 2×2 twill carbon weave, and Three.js `RoomEnvironment` PMREM metallic reflections.
-- Replaced spline wires with **`buildFilletedCurvePath`** (`LineCurve3` + `QuadraticBezierCurve3` tight corner fillets) in `wireGeometry.ts`, adding obstacle-avoiding harness lanes, parallel ribbon offsets, cable-tie collars, square 2.54 mm DuPont female housings with crimp windows, 3-conductor parallel ESC motor looms with zip-ties, and interactive **`Route by hand`** bench tie-point placement. (Since replaced by wiring dressed in deck lanes; see doc 03, section 4.)
+- Replaced spline wires with **`buildFilletedCurvePath`** (`LineCurve3` + `QuadraticBezierCurve3` tight corner fillets) in `wireGeometry.ts`, adding obstacle-avoiding harness lanes, parallel ribbon offsets, cable-tie collars, square 2.54 mm DuPont female housings with crimp windows, 3-conductor parallel ESC motor looms with zip-ties, and interactive **`Route by hand`** bench tie-point placement. (Since replaced by wiring dressed in deck lanes; see docs/03_WIRING.md, section 4.)
 - Added the **Customizable 3D Arena & Multi-Environment Builder** (`arenaPresets.ts`, `ArenaBuilderStrip.tsx`, `arenaMeshes.ts`, `ArenaControlsPanel.tsx`) with 5 worlds (`Indoor Lab`, `Pine Forest — Drone Space`, `Warehouse Maze`, `FPV Drone Race Airfield`, `Blank Custom Sandbox`), live width/length/wall-height sliders, 2-click `Draw Wall`, 10 click-to-place obstacle/nature primitives (including 3-tier pine trees and open-center fly-through FPV gates), and 6-DOF 5" Quadcopter flight physics.
-
----
 
 ## 2. Issues Caught & Resolved During Verification
 
@@ -37,63 +82,11 @@ The `studio_trial/` application was built and refined across four structured eng
 | **Browser `/favicon.ico` 404 Console Error** | `index.html` lacked a `<link rel="icon">`, causing Chromium to log a 404 for `/favicon.ico`. | Embedded an inline SVG circuit-bot favicon in `studio_trial/index.html`. |
 | **Left-Drag Camera Rotation During `Draw Wall`** | Clicking floor corners in `Draw Wall` mode could rotate `OrbitControls`. | Disabled `orbit.enableRotate` in `ArenaScene.setEditTool` whenever `editTool !== 'select'`. |
 
----
-
-## 3. Verification Matrix (All Run on Final Code)
-
-Every check below was executed in `studio_trial/` and passed with exit code `0`:
-
-### 3.1 Static Analysis & Production Build
-- **TypeScript (`bun run typecheck`):** `tsc --noEmit` — **0 errors** (exit `0`).
-- **ESLint (`bun run lint`):** `eslint src` — **0 errors, 0 warnings** (strict TypeScript rules, zero `any`, exit `0`).
-- **Production Bundle (`bun run build`):** `vite build` — **2,671 modules transformed cleanly** into `studio_trial/dist/` (exit `0`).
-
-### 3.2 Vitest Unit & Simulation Test Suites (`bun run test` — 21/21 Passed)
-1. **`src/engine/__tests__/circuit.test.ts` (8 passed):**
-   - Default RoboForge 2WD Rover preset resolves 0 diagnostics (`All clear`), powers ESP32/DRV8833/MPU6050/HC-SR04/OLED/CAM, and maps left (`25/26`) & right (`27/14`) motor channels.
-   - Detects direct `BAT+ -> GND` short circuit as `critical`.
-   - Detects `7.4 V` 2S battery wired directly to `ESP32 VIN` (`5.8 V` max) as `critical` overvoltage.
-   - Warns when `HC-SR04 5V ECHO` is wired straight to `GPIO35` without the `10k/10k` voltage divider.
-   - Flags `error` when a motor driver input is wired to input-only `GPIO35`.
-   - Warns when `5mm LED` lacks a series current-limiting resistor.
-   - Resolves forward/reverse H-bridge PWM and reverses polarity when motor leads are swapped.
-   - Validates 5-Inch Freestyle Quadcopter preset (`6S LiPo -> F7 FC/ESC -> 4x 2207 motors + 5V BEC -> VTX`) with 0 issues.
-2. **`src/engine/__tests__/runtime.test.ts` (5 passed):**
-   - Transpiles C++ sketches and drives GPIO PWM outputs (`analogWrite`) over virtual time.
-   - Rejects invalid C++ syntax with compiler error diagnostics.
-   - Reads live `ultrasonicReadCm(13, 35)` and `imu.readYawDeg()` inside user `loop()`.
-   - Updates 3D `oled.println()` display lines and records 25 Hz 4-channel oscilloscope waveforms.
-   - Responds to 3D `tactile_button` press state via `digitalRead(pin)`.
-3. **`src/engine/__tests__/arenaPhysics.test.ts` (5 passed):**
-   - Detects the first demo bag (`~126.5 cm`) with the 3-ray 3D `HC-SR04` raycast from the start pose.
-   - Respects motor start PWM deadband (`minStartPwm: 150`).
-   - Reproduces right-pull yaw drift when `rightMotorScale = 0.80 < leftMotorScale = 1.0`.
-   - Supports dynamic custom arena resizing (`12 × 10 m`), custom wall placement, and rescaled occupancy grid bounds.
-   - Flies the 5" Quadcopter Drone in the `18 × 18 m` Pine Forest arena, climbing to hover altitude and flying cleanly through the open center of `Forest Gate 1` with `0` collisions.
-4. **`src/engine/__tests__/roomMapper.test.ts` (3 passed):**
-   - **Default 2-Bag Arena (28 s simulated):** `ROOM_MAPPING_SKETCH` maps `>= 65%` of the room (`> 2.5 m` path) with **`0` collisions**.
-   - **Crowded 4-Obstacle Arena (28 s simulated):** Navigates bags, crate, and cone, mapping `>= 60%` of the room with **`0` collisions**.
-   - **Faulty Rover Profile (60 s simulated, `rightMotorScale: 0.85`, `minStartPwm: 150`, `gyroDriftDegPerSec: 0.4`):** Explores `>= 90%` of the room (`> 4.0 m` path) with **`0` collisions**.
-
-### 3.3 Full Browser E2E Suite (Playwright + Headless Google Chrome WebGL)
-Executed across all 7 stages with **`console_errors: []`**, **`page_errors: []`**, and **`bad_responses: []`** (exit `0`):
-- **Stage 1:** Workbench WebGL render, zoom close-up inspection, and camera preset bar (`Iso`, `Top`, `Front`, `Right`, `Fit`, `Mat`).
-- **Stage 2:** Left Dock search (`OLED`), all 8 category filters (`Controllers` through `All 19`), `Simulated only` filter, add/delete component, `Shapes` tab, and `Tasks` tab (`8 / 8 DONE`).
-- **Stage 3:** `Undo`/`Redo`, CAD tool strip (`Box`, `Cylinder`, `Standoff`, `CF Plate`, `Measure` 3D point-to-point readout, `Wire`, `Move`, `Lift`, `Turn`, `CoM`, `Select`, `+15°`, `Copy`, `Delete`), `Browser` tree selection, Component Inspector rename & mm coordinates, Wire Inspector (`Direct Taut`, `Arched Jumper`, `Tidy Route`, **`Route by hand`** placing 2 tie points on the bench -> `2 tie pts`, `Clear route`, `Lay out again`), `HC-SR04` target slider, and `AxisGizmo`.
-- **Stage 4:** Dark/Light theme toggle, `fault_lab` diagnostics, `quad_5in` workbench motor/propeller spin test, switching `quad_5in` to Arena mode (`18×18 m` Pine Forest), climbing with `Climb (Q)` and flying toward the FPV gates.
-- **Stage 5:** `ArenaBuilderStrip` world switching (`Maze` `7×9 m`, `Blank` `10×10 m`), 2-click **`Draw Wall`** on the 3D floor creating `Custom Wall 1`, click-to-place `Tree`, `Gate`, and `Boulder`, editing obstacle label/rotation/duplication, and resizing the Arena via sliders to `14×12 m`.
-- **Stage 6:** `Build it for real` modal (`View RoboForge Bridge JSON →`, `Copy JSON`), JSON `Import`, verifying `Guard: ON` blocks a critical `BAT+ -> GND` short (`Blocked by Circuit Check`) while `Guard: OFF` allows execution, Monaco code editing + `Verify` (`OK`) + `Run` (`EDITOR_VERIFIED_OK` in Serial) + `Scope` (`SAMPLING 25 Hz`).
-- **Stage 7:** Live 3D Arena execution of `Load & Run Room Mapper` confirming `0 hits` (`0` collisions), live 3D orange scan point cloud, and synchronized 2D occupancy map canvas.
-
----
-
 ## 4. Honesty & What Was Not Checked
 
 - **Simulation / Emulator Only:** All circuit, firmware, rover driving, 360° room mapping, and quadcopter flight results reported in these documents were tested in the browser simulator (`Three.js` + `cannon-es` + `VirtualEsp32Runtime`), Vitest, and headless Google Chrome (`SwiftShader` WebGL) — **not** on physical ESP32 rover or drone hardware.
 - **3D Pin-to-Pin Pointer Snapping:** While wire routing styles, manual bench tie-point clicks (`Route by hand`), wire deletion/undo, and short-circuit diagnostics were tested in Playwright, clicking tiny individual 3D pin header tips via projected screen coordinates to start/finish a new wire was not scripted in Playwright.
 - **Desktop Hardware GPU Window:** Automated browser checks ran in headless Chrome with SwiftShader WebGL rather than an interactive desktop GPU window.
-
----
 
 ## 5. Integration Roadmap (Connecting `studio_trial/` to Primary RoboForge)
 
@@ -128,3 +121,4 @@ Not checked:
 - The 2026-11-24 browser checks on the presets and the wire overlap (`wire_overlap.cjs`, `presets.cjs`, `editor.cjs`,
   `arena.cjs`). They were not re-run after this work.
 - The physical rover. Nothing here changed the hardware status (HANDOFF section 8).
+

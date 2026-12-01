@@ -1,32 +1,38 @@
 # Studio documentation (index)
 
-This folder holds the studio's documentation. The handover for the next session is `../HANDOFF.md`; read its
-"Start here" block first. The project overview is `../README.md`.
+This folder holds the studio's documentation. The handover for the next session is `../HANDOFF.md`: read its "Start here"
+block first. The project front page is `../README.md`.
 
 ## Reading order and status
 
 | # | File | What it is | Status (2026-12-01) |
 |---|---|---|---|
-| — | `../README.md` | the front page: what the studio does, quick start, the docs index | current |
-| — | `../HANDOFF.md` | the handover: state, owner's rules, every module, every decision, open work | current |
-| 07 | `07_PARTS_LIBRARY.md` | the equipment list: simulated, wiring only, planned | current |
+| 01 | `01_OVERVIEW.md` | what the studio is, what it does, how far it is checked, the terms | current |
+| 02 | `02_BENCH_AND_PARTS.md` | using the bench: parts, tools, inspector, presets, the Design tab, the glow | current (the bench text is from 2026-11-24, plus the additions) |
+| 03 | `03_WIRING.md` | the wires: Natural, Tight, Arched, hand clips, pin capacity | from 2026-11-24, tested |
+| 04 | `04_COMPONENTS.md` | the 61 kinds, how they are modelled, the look | current list; the first 23 models are from 2026-11-24 |
+| 05 | `05_COMPONENT_REFERENCE.md` | dimensions, pins and sources | current for the first 23; the extended library is marked "not re-checked" |
+| — | `PARTS_LIBRARY.md` | the equipment list: simulated, wiring only, planned | current |
 | — | `PARTS_STYLE_GUIDE.md` | the rules for building any new part; read it before a new part | current |
-| 06 | `06_COMPONENT_REFERENCES.md` | dimensions, pins and sources for every part | current for the first 23 parts (2026-11-24); the extended library is marked "not re-checked against sources" |
-| 02 | `02_ARCHITECTURE_AND_IMPLEMENTATION.md` | the source map and the data flow | partly current: the file map is from 2026-12-01; sections 2 to 5 are from 2026-11-24 |
-| 03 | `03_VISUAL_FIDELITY_COMPONENTS_AND_WIRING.md` | how the first 23 parts and the deck wiring are built and look | partly current: the parts section covers the first 23 kinds; the wiring section is from 2026-11-24 |
-| 04 | `04_CUSTOMIZABLE_ARENA_AND_ENVIRONMENTS.md` | the arena, its environments and the builder | from 2026-11-24; the arena code has not changed since |
-| 05 | `05_PROGRESS_VERIFICATION_AND_ROADMAP.md` | the progress log and the verification record, by date | history, with a 2026-12-01 section at the end |
-| 01 | `01_RESEARCH_AND_GAP_ANALYSIS.md` | the competitor research (BenchTwin, Constructa) | history (2026-11-23) |
+| 06 | `06_SKETCH_EDITOR.md` | the editor, the C++ subset, the virtual ESP32 and its API, displays, actuators | current |
+| 07 | `07_ARENA_AND_VEHICLES.md` | the arena, the bench build in the arena, the reality gap, the physics | the arena code has not changed since 2026-11-24 |
+| 08 | `08_THE_REAL_ROVER.md` | the hardware, the firmware, what is measured, the risks | current; the rover has never run the wireless firmware |
+| 09 | `09_ARCHITECTURE.md` | the module map, the data model, the wire algorithms, the circuit check | current map; sections 2 and 3 from 2026-11-24 |
+| 10 | `10_TESTING.md` | how to run the checks, the tests, the browser checks | current, with the 2026-11-23 matrix kept as history |
+| 11 | `11_STATUS_AND_ROADMAP.md` | known issues, development history, honesty, roadmap | current |
+| 12 | `12_RESEARCH_AND_COMPARISON.md` | the 2026-11-23 comparison with BenchTwin and Constructa | history |
 
 ## Status legend
 
-- **current**: checked against the code on the date shown in the file.
-- **partly current**: some sections are checked and dated; the rest says when it was written.
+- **current**: checked against the code on the date of the restructure (2026-12-01).
+- **from <date>**: written on that date and not re-checked since; the text says what was checked.
 - **history**: a dated record, kept as it was written.
 
 ## Rules for these docs
 
-- Every claim must match the code. When the two disagree, fix the doc in the same change.
+- Every claim must match the code. When the two disagree, fix the file that owns the fact in the same change.
 - Plain words. No "safe", "guaranteed" or "proven". Say what was not checked.
 - Numbers (tests, parts, sizes) come from the code or from a test run, and carry a date.
-- Screenshots live in `screenshots/<date>/` (WebP, 1200 px wide). The README uses the 2026-11-24 set.
+- Section numbers inside each file are the handover's own numbers; HANDOFF section 18 has the map.
+- Screenshots live in `screenshots/<date>/` (WebP, 1200 px wide). The README and file 01 use the 2026-11-24 set.
+- `assets/` holds the older images. Only the ones still linked are used; the rest are kept but unlinked.
