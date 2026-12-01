@@ -1,5 +1,8 @@
 # 04 — Customizable 3D Arena & Multi-Environment Builder
 
+> Status 2026-12-01: no arena code has changed since 2026-11-24 (the arena drives the bench build; HANDOFF 13). This file
+> was not re-checked line by line.
+
 ## 1. Overview
 
 In **Arena Mode**, `studio_trial/` provides a full **3D Environment & Obstacle Builder** (`ArenaBuilderStrip.tsx`, `ArenaControlsPanel.tsx`, `ArenaScene.ts`, `arenaMeshes.ts`, and `arenaPhysics.ts`). Users can switch between 5 pre-built worlds, reshape the arena's width, length, and wall height on the fly, draw custom walls point-to-point on the floor, drop in trees, FPV drone gates, boulders, crates, and geometric shapes, and test either a **2WD Ground Rover** or a **6-DOF 5-Inch Quadcopter Drone**.

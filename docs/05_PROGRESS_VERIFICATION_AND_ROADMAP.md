@@ -105,3 +105,26 @@ When ready to strap RoboForge's primary backend features onto `studio_trial/`:
    - Stream live UDP/HTTP telemetry from the physical rover (`yaw`, `ultrasonic_cm`, `pwm_l`, `pwm_r`) into `ArenaScene` and `MapPanel` so the 3D Arena acts as a real-time digital twin during hardware runs.
 3. **MuJoCo & Webots Co-Simulation Export:**
    - Convert `StudioProject` components, masses, 3D Center-of-Mass, and custom Arena obstacles/walls into MuJoCo MJCF / Webots `.wbt` worlds for heavy contact-physics validation.
+
+## 6. 2026-11-25 to 2026-12-01
+
+What changed after the log above. Details: `../HANDOFF.md`, sections 11.6b to 11.12.
+
+| Date | Change | Checked how |
+|---|---|---|
+| 2026-11-25 | Parts style guide and a per-part capture script; drag from the parts list onto the bench | `scripts/checks/part_shots.cjs`; `docs/PARTS_STYLE_GUIDE.md` |
+| 2026-11-27 | Design tab: an AI plans a build (through the dev server, with a key); without a key an offline planner does; the assembler builds it on the bench | `design.test.ts` (15); `design_flow.cjs` in Chrome; real AI runs seen (HANDOFF 11.9) |
+| 2026-11-27 | Landing page and router; the studio at `/#app`; the two generated images labelled as illustrations | checked in the browser |
+| 2026-11-27 | Extended library: 35 parts, wiring only (pins, roles and voltage ratings in the circuit check); one jumper per pin still enforced | `partsLibrary.test.ts` (5); `part_sheet.cjs` contact sheets; wiring checked in the app |
+| 2026-11-28 | Servos, buzzer, relay and DHT22 simulated; the Actuator Lab preset and sketch | `actuators.test.ts` (10); `actuator_lab.cjs` (horn angle, Serial output, LED brightness) |
+| 2026-11-28 | A breathing glow on the selected part | `selection_glow.cjs` (screenshots looked at by eye) |
+
+Verification on 2026-12-01: `npx vitest run` passed 117 tests in 12 files; `bun run typecheck`, `bun run lint` and
+`bun run build` passed.
+
+Not checked:
+- The sound of the buzzer and the relay click (Web Audio cannot be heard in a check).
+- The sizes of the extended parts against datasheets or photos.
+- The 2026-11-24 browser checks on the presets and the wire overlap (`wire_overlap.cjs`, `presets.cjs`, `editor.cjs`,
+  `arena.cjs`). They were not re-run after this work.
+- The physical rover. Nothing here changed the hardware status (HANDOFF section 8).

@@ -18,10 +18,12 @@ studio_trial/
     ├── schema/
     │   └── projectSchema.ts             # Zod schemas for projects, parts, wires, waypoints, arena
     ├── catalog/
-    │   ├── partsCatalog.ts              # 23 parts (19 electronic/mechanical + 4 CAD shapes) & pin specs
+    │   ├── partsCatalog.ts              # the 61 kinds (27 simulated, 30 wiring only, 4 CAD shapes) & pin specs
+    │   ├── partsCatalogExtra.ts          # the 35 extended kinds (modules, drivers, controllers, passives)
+    │   ├── moduleGeometry.ts            # sizes and pin tips of the extended library, shared by catalog and builders
     │   ├── boardGeometry.ts             # Real module dimensions & pin positions shared by catalog and 3D models
     │   ├── partThumbnails.ts            # 2D SVG icons: placeholder/fallback while 3D thumbnails render
-    │   ├── presets.ts                   # 5 starter presets + 5 Arduino/ESP32 C++ sketch templates
+    │   ├── presets.ts                   # 7 starter presets + 9 Arduino/ESP32 C++ sketch templates
     │   └── arenaPresets.ts              # 5 customizable Arena worlds & 10 obstacle/nature element specs
     ├── engine/
     │   ├── circuit.ts                   # Union-Find netlist solver, electrical rules, BOM/CoM/cut-list
@@ -30,16 +32,26 @@ studio_trial/
     │   ├── runtime.ts                   # 60 Hz virtual ESP32 HAL runtime, OLED & 25 Hz scope sampler
     │   ├── arenaPhysics.ts              # cannon-es 3D rover & drone flight physics + 2D occupancy SLAM
     │   ├── roboforgeExport.ts           # Exporter for roboforge-studio-bridge/v1 JSON
+    │   ├── actuatorLibs.ts              # the Servo, DHT, tone and noTone classes a sketch uses
+    │   ├── actuators.ts                 # servo, buzzer and relay state for the bench, from wiring and sketch
+    │   ├── pinCapacity.ts               # one jumper per header pin; soldered points take several wires
+    │   ├── design/                      # the Design tab: plan contract, offline planner, assembler, starter sketch, AI turn
+    │   ├── displays/                    # the OLED and LCD models, Adafruit_GFX-style drawing, the libraries a sketch sees
     │   └── __tests__/                   # Vitest unit & deterministic simulation test suites
     │       ├── circuit.test.ts          # 8 electrical netlist, divider, short, and motor polarity tests
     │       ├── runtime.test.ts          # 5 transpiler, GPIO PWM, ultrasonic, OLED, and button tests
     │       ├── sketchTranspiler.test.ts # 23 line mapping, compile/runtime error, watchdog & C++ behaviour tests
     │       ├── arenaPhysics.test.ts     # 5 raycast, deadband, motor pull, custom wall & drone gate tests
-    │       └── roomMapper.test.ts       # 3 full 28s–60s autonomous zero-collision room mapping tests
+    │       ├── roomMapper.test.ts       # 3 full 28s–60s autonomous zero-collision room mapping tests
+    │       ├── displays.test.ts         # 17 OLED, LCD, Wire and I2C tests
+    │       ├── design.test.ts           # 15 Design tab planner tests
+    │       ├── pinCapacity.test.ts      # 5 one-jumper-per-pin tests
+    │       ├── partsLibrary.test.ts     # 5 extended library tests (catalog, pins, ratings, run time)
+    │       └── actuators.test.ts        # 10 servo, buzzer, relay and DHT22 tests
     ├── viewport/
     │   ├── materials.ts                 # Cached procedural textures (PCB silkscreens, carbon, grass, bark)
     │   ├── kit/                         # Shared parts kit: PBR materials, board artwork, PCBs, headers, packages, leads
-    │   ├── parts/                       # One builder per part, grouped: controllers, modules, discretes, power, frames
+    │   ├── parts/                       # One builder per part: controllers, modules, discretes, power, frames, displays, and the *Extra files and moduleKit for the extended library
     │   ├── partPreview.ts               # Offscreen renders of the 3D models for the parts list thumbnails
     │   ├── componentMeshes.ts           # Builds a part via parts/, adds pin pick targets, contact shadow, fault ring
     │   ├── wireDeckRouter.ts            # Lays natural wires in deck lanes: runs, socket drops, bridges, last overlap check
@@ -49,7 +61,10 @@ studio_trial/
     │   ├── WorkbenchScene.ts            # Three.js 3D CAD Workbench (PMREM, gizmos, tape measure, tie points)
     │   ├── arenaMeshes.ts               # Three.js 3D Arena obstacles (trees, gates, walls)
     │   ├── arenaVehicle.ts              # The arena's rover/quad: the bench build itself (parts + wires), at real size
-    │   └── ArenaScene.ts                # Three.js 3D Physics Arena + interactive wall/element placement
+    │   ├── ArenaScene.ts                # Three.js 3D Physics Arena + interactive wall/element placement
+    │   ├── actuatorSound.ts             # the buzzer tone and relay clicks (Web Audio)
+    │   ├── selectionGlow.ts             # the breathing glow on the selected part
+    │   └── displayPainter.ts            # paints the OLED and LCD screens from what the sketch drives
     └── components/
         ├── Toolbar.tsx                  # Top studio header (Undo/Redo, Presets, Bench/Arena, Run/Stop, Guard)
         ├── PartsPanel.tsx               # Left dock (Parts catalog, CAD Shapes, live Bringup Tasks)

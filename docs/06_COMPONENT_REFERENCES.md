@@ -7,6 +7,10 @@ check) and the 3D builders (`src/viewport/parts/*.ts`) read, so a wire always la
 Units: millimetres here (datasheet units); the scene uses centimetres. "Source" says where a number came from.
 "Not checked against a photo" marks values taken from a datasheet or footprint without a photo comparison.
 
+> Status 2026-12-01: the "Extended library" table below covers the 35 parts added on 2026-11-27. Their sizes come from
+> general knowledge and were not checked against datasheets or photos. Four of them are simulated (the SG90 and MG996R
+> servos, the buzzer, the relay and the DHT22; HANDOFF 11.11); the rest are wiring only. The CAD shapes are mechanical.
+
 ## How parts are built
 
 - **Boards**: 1.6 mm FR-4 with rounded corners and drilled holes; the tan glass-epoxy shows on the cut edges. The top

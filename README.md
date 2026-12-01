@@ -2,9 +2,11 @@
 
 **RoboForge Studio** is a browser-based 3D bench for small robots and drones: real-size electronics parts you wire
 pin to pin, an electrical rule and fault checker, an Arduino/ESP32 C++ editor that runs your sketch on a virtual
-ESP32 (60 Hz HAL), a 4-channel scope, a 2D occupancy mapper, and a 3D physics arena (`cannon-es` + `Three.js`).
+ESP32 (60 Hz HAL), a 4-channel scope, a 2D occupancy mapper, a Design tab that plans a build with AI and assembles it on
+the bench, and a 3D physics arena (`cannon-es` + `Three.js`).
 
-Everything runs locally in the browser; nothing needs a server or an account.
+Everything runs locally in the browser; nothing needs an account. The optional AI for the Design tab runs through
+the dev server with a key you provide; without a key, an offline planner answers.
 
 ---
 
@@ -12,13 +14,18 @@ Everything runs locally in the browser; nothing needs a server or an account.
 
 | 3D Electronics Workbench (2WD Rover) | Close-Up: real headers, modules and dressed wiring |
 | :---: | :---: |
-| ![2WD Rover Workbench](docs/assets/01_rover_detailed_light.webp) | ![Close-Up Wiring & PCBs](docs/assets/01b_rover_closeup_wiring.webp) |
+| ![2WD Rover Workbench](docs/assets/01_rover_detailed_light.webp) | ![Close-Up Wiring & PCBs](docs/screenshots/2026-11-24/bench_rover_close.webp) |
 
 | 5" Freestyle Quadcopter Workbench | Pine Forest 3D Drone Space & FPV Camera |
 | :---: | :---: |
-| ![5-Inch Quadcopter](docs/assets/02_quad_light_bench.webp) | ![Pine Forest Drone Flight](docs/assets/04_drone_forest_arena.webp) |
+| ![5-Inch Quadcopter](docs/assets/02_quad_light_bench.webp) | ![Pine Forest Drone Flight](docs/screenshots/2026-11-24/arena_forest_orbit.webp) |
+
+Click a part, or pick it in the **Browser** list: it glows teal and pulses, so you can see which one is selected.
 
 ### Parts modelled from datasheets
+
+The parts library has 61 kinds: 27 are simulated, 30 are wiring only (their pins and voltage ratings are checked, and
+nothing runs them yet) and 4 are CAD shapes. Sizes and sources: `docs/06_COMPONENT_REFERENCES.md`.
 
 Every part is built at its real size from datasheet drawings and photos: the 30-pin ESP32 DevKit V1 with its
 ESP-WROOM-32, CP2102 and AMS1117; the red HW-627 DRV8833; the GY-521, HC-SR04, SSD1306 OLED, 16x2 and 20x4
@@ -40,7 +47,7 @@ and what is planned is [docs/07_PARTS_LIBRARY.md](docs/07_PARTS_LIBRARY.md).
 
 ### Sketch editor
 
-<img src="docs/assets/06_sketch_editor.webp" alt="Sketch editor showing a runtime fault on line 4" width="300" align="right" />
+<img src="docs/screenshots/2026-11-24/editor_problem.webp" alt="Sketch editor with a deliberate error flagged on line 129" width="300" align="right" />
 
 - **Checks as you type**: missing `;`, undeclared names (with "did you mean"), unsupported C++ and calls the
   simulator does not model are underlined on the exact line and listed under Problems (click to jump).
@@ -57,8 +64,10 @@ and what is planned is [docs/07_PARTS_LIBRARY.md](docs/07_PARTS_LIBRARY.md).
 | --- | --- |
 | Ctrl+S | Verify the sketch and save |
 | Ctrl+Enter | Run on the virtual ESP32 |
-| Esc (in the editor) | Stop the sketch |
-| F8 / Shift+F8 | Next / previous problem |
+| Stop, E-STOP (buttons) | Stop the sketch |
+| Esc | Cancels a viewport tool or closes a dialog (it does not stop the sketch) |
+| Space (arena) | Stops the arena drive |
+| Ctrl+Z / Ctrl+Y | Undo and redo (outside the editor) |
 
 <br clear="right" />
 
@@ -95,22 +104,34 @@ uploaded unchanged:
 Not modelled: U8g2 and other display libraries, SPI displays, the parallel `LiquidCrystal` wiring, custom GFX font
 files (they are drawn with the built-in font scaled to about their size), and changing the modules' address jumpers.
 
+### Servos, buzzer, relay and DHT22 you program
+
+- **Servos** (SG90, MG996R): `#include <ESP32Servo.h>`, then `Servo s; s.attach(18); s.write(90);`. The horn turns at the
+  datasheet speed and stays where it is when the pulses stop.
+- **Buzzer** and **relay**: `digitalWrite(pin, HIGH)`, or `tone(pin, 2000)` for the buzzer. The buzzer rings and sounds;
+  the relay lights an LED wired through its NO contact.
+- **DHT22**: `#include <DHT.h>`, `DHT dht(4, DHT22);`. Set the air it measures with the **DHT22 AIR** sliders on the bench;
+  reads give NaN when the sensor is not wired.
+- Try the **Actuator Lab** preset. Not modelled: servo load, a relay on a motor, the sensor's lag. The joystick and the
+  pot (analog inputs) are not simulated yet.
+
 | Interactive 3D Custom Arena Builder | Autonomous 360° Zero-Collision Room Mapper |
 | :---: | :---: |
-| ![Custom Arena Builder](docs/assets/05_custom_arena_builder.webp) | ![Autonomous Room Mapper & 2D SLAM](docs/assets/03_room_mapper_live_arena.webp) |
+| ![Custom Arena Builder](docs/assets/05_custom_arena_builder.webp) | ![Autonomous Room Mapper & 2D SLAM](docs/screenshots/2026-11-24/room_mapper_arena_map.webp) |
 
 ---
 
 ## Documentation Index (`docs/`)
 
-All documentation is organized in order inside [`docs/`](docs/):
+All documentation is in [`docs/`](docs/). [docs/README.md](docs/README.md) gives the reading order and the status of each
+file; the list below is in the same order:
 
 1. **[01 — Competitive Research & Gap Analysis](docs/01_RESEARCH_AND_GAP_ANALYSIS.md)**
    - Deep-dive breakdown of **Constructa (AtumX)** and **BenchTwin**, feature comparison matrix against RoboForge, what we adopted, and what RoboForge uniquely brings (Reality-Gap motor/gyro/friction physics, SLAM mapping, and hardware bridge export).
 2. **[02 — System Architecture & Implementation Guide](docs/02_ARCHITECTURE_AND_IMPLEMENTATION.md)**
-   - File-by-file codebase map (`31` TypeScript/React modules + `4` Vitest test suites), Zod project schema, Union-Find electrical circuit solver, C++-to-JS sketch transpiler & 60 Hz virtual ESP32 runtime, `cannon-es` physics engine, 2D occupancy SLAM grid, autonomous 360° room mapper algorithm, and the `roboforge-studio-bridge/v1` exporter.
+   - File-by-file codebase map (94 TypeScript/React modules and 12 Vitest suites on 2026-12-01), Zod project schema, Union-Find electrical circuit solver, C++-to-JS sketch transpiler & 60 Hz virtual ESP32 runtime, `cannon-es` physics engine, 2D occupancy SLAM grid, autonomous 360° room mapper algorithm, and the `roboforge-studio-bridge/v1` exporter.
 3. **[03 — Visual Fidelity, 3D Component Catalog & CAD Wiring System](docs/03_VISUAL_FIDELITY_COMPONENTS_AND_WIRING.md)**
-   - How all **23 procedural 3D components** are built from scratch (FR-4 PCB silkscreens, ENIG gold pads, gull-wing IC leads, 12-pole wound copper brushless stators, lathe-turned hourglass resistors, internal LED reflector anvils, Y-scored electrolytic caps), `RoomEnvironment` PBR lighting, and the **dressed wiring**: natural wires are laid flat on the deck in 2.54 mm lanes with square corners and side-by-side bundles, lifting over the wires they cross so no two pass through each other; tight and arched jumpers hang with gravity and a bend limit; with DuPont sockets, solder joints, twisted ESC looms and `"Route by hand"` cable clips.
+   - How the first **23 procedural 3D components** are built from scratch (FR-4 PCB silkscreens, ENIG gold pads, gull-wing IC leads, 12-pole wound copper brushless stators, lathe-turned hourglass resistors, internal LED reflector anvils, Y-scored electrolytic caps), `RoomEnvironment` PBR lighting, and the **dressed wiring**: natural wires are laid flat on the deck in 2.54 mm lanes with square corners and side-by-side bundles, lifting over the wires they cross so no two pass through each other; tight and arched jumpers hang with gravity and a bend limit; with DuPont sockets, solder joints, twisted ESC looms and `"Route by hand"` cable clips.
 4. **[04 — Customizable 3D Arena & Multi-Environment Builder](docs/04_CUSTOMIZABLE_ARENA_AND_ENVIRONMENTS.md)**
    - Complete guide to the 5 one-click environment worlds (`Indoor Lab`, `Pine Forest — Drone Space`, `Warehouse Maze`, `FPV Drone Race Airfield`, `Blank Custom Sandbox`), live width/length/wall-height resizing, 2-click `Draw Wall` tool, click-to-place 3D obstacles/trees/fly-through gates/boulders, and dual 2WD Rover + 6-DOF 5" Quadcopter Drone flight physics.
 5. **[05 — Development Progress, Verification Matrix & Integration Roadmap](docs/05_PROGRESS_VERIFICATION_AND_ROADMAP.md)**
@@ -126,6 +147,9 @@ All documentation is organized in order inside [`docs/`](docs/):
 
 Install once with `bun install`, then (all from the repository root, using **Bun**):
 
+The `dev` script uses port 8060. On a machine where that port is taken, or for a private copy, run
+`npx vite --port 8070 --host 127.0.0.1` instead (the checks in this project use 8070).
+
 ```powershell
 # 1. Start the local dev server on http://127.0.0.1:8060/
 bun run dev
@@ -136,7 +160,7 @@ bun run typecheck
 # 3. ESLint check (strict TypeScript rules, zero `any`)
 bun run lint
 
-# 4. Run all 44 Vitest tests (circuit, physics/SLAM, runtime, sketch translation and editor checks)
+# 4. Run all 117 Vitest tests in 12 files (circuit, physics/SLAM, runtime, sketch translation, displays, parts library, actuators, the Design tab)
 bun run test
 
 # 5. Build the production bundle into dist/
@@ -151,10 +175,10 @@ bun run build
 flowchart TD
   subgraph UI["React 18 + Precision Light/Dark CAD Studio UI"]
     TB["Toolbar (Presets, Bench/Arena, Run/Stop/E-STOP, Guard, Import/Export)"]
-    LP["Left Dock: Parts Catalog (19) · CAD Shapes (4) · Bringup Tasks"]
+    LP["Left Dock: Parts Catalog (61 kinds) · CAD Shapes (4) · Bringup Tasks"]
     CS["Center Ribbon: CadToolStrip (Bench) / ArenaBuilderStrip (Arena)"]
     VP["Viewport3D: WorkbenchScene (Three.js) & ArenaScene (Three.js)"]
-    RP["Right Dock: Inspect · Code (Monaco) · Serial · Scope (25Hz) · Map (SLAM) · Twin"]
+    RP["Right Dock: Inspect · Design · Code (Monaco) · Serial · Scope · Map (SLAM) · Twin"]
   end
 
   subgraph Engine["Deterministic Simulation & Analysis Engines"]

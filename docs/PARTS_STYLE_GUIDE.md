@@ -223,7 +223,9 @@ rule below.
 ## 6. Verification (a part is not done until all pass)
 
 - **V1.** `bun run typecheck`, `bun run lint` and `npx vitest run` all pass.
-- **V2.** Run `node scripts/checks/part_shots.cjs <kind> part_shots/<kind>` with the dev server on port 8070. It writes:
+- **V2.** Run `node scripts/checks/part_shots.cjs <kind> part_shots/<kind>` with the dev server on port 8070. For many
+  parts at once, `node scripts/checks/part_sheet.cjs <kind> [kind ...]` writes Iso, Top and close shots into
+  `part_shots/sheet/`. For one part with the full set of views, `part_shots.cjs` writes:
   - Iso, Top, Front, Right and a close-up, in the light and dark themes;
   - a low side view;
   - the console result, which must say **console: clean**.
@@ -304,3 +306,22 @@ official Arduino Uno Rev3 documentation and photos (S1-S3) before modelling, and
 > bench part. Start with section 2 (sourcing) and show me the reference row before writing the builder. When done,
 > run the checks in section 6, show me the `part_shots.cjs` images, and paste the section 9 checklist with each line
 > ticked or explained.
+
+## Added 2026-12-01 (lessons from the extended library)
+
+- **Get every size from the geometry module, never from the builder.** Extended parts take their board size and pin tips
+  from `catalog/moduleGeometry.ts`; the builder and the catalog both read it, so a wire always lands on the drawn pin.
+- **Build on `moduleBoard` for any module board** (`viewport/parts/moduleKit.ts`): it draws the PCB, the header rings,
+  the silkscreen labels, the pads and the upright headers on the catalog tips. Add the module's own parts with `at`.
+- **Use `viewport/kit/thruhole.ts` for through-hole packages** (DIP, TO-92, TO-220, screw terminals, JST XH, relay, buzzer,
+  trimmers). `viewport/parts/shapes.ts` has `box`, `cyl`, `extrudeMm`, `sideLabel` and `topLabel` for anything else.
+- **Check every label against its body.** A label placed a little inside a body is hidden: the TO-92 face label was
+  inside its body until the extended-library review caught it. Look at each part in the contact sheet from the front and the top.
+- **Check the pin side after a rotation.** A package placed with `rot` turns about its own centre, so its pins move too.
+  The L298N screw terminals and heatsink were moved after the first contact sheet.
+- **Light only what is lit.** An LED or a screen glows through an emissive material that the scene sets each frame (the
+  relay status LED is `statusLed`); a fixed glow on a part that is off reads as a fault.
+- **Keep moving parts in their own group.** A servo horn is a group that pivots on the shaft (`servoHorn`); the scene turns
+  that group, not the body.
+- **Do not mark a part simulated** until the runtime and the circuit both drive it (section "Simulated actuators" in
+  `docs/07`, and HANDOFF 11.11 for the four that are).

@@ -25,9 +25,13 @@ Every texture is generated procedurally in-memory at startup (100% offline, zero
 
 ---
 
-## 3. Complete Catalog of All 23 Ultra-Detailed 3D Components
+## 3. Catalog of the First 23 Ultra-Detailed 3D Components
 
-All 23 components are defined in `src/catalog/partsCatalog.ts` (real dimensions in `src/catalog/boardGeometry.ts`) and built by `src/viewport/parts/*.ts` on the shared kit in `src/viewport/kit/`, then assembled in `src/viewport/componentMeshes.ts`. Current dimensions and sources are in [06 — Component References](06_COMPONENT_REFERENCES.md); the per-part notes below describe the earlier models:
+> Status 2026-12-01: this section covers the first 23 kinds. The library has 61 kinds now: `wire_splice` and the two
+> character LCDs (HANDOFF 11.6 and 11.7), and 35 extended kinds (`docs/06` and `docs/07`). The servos, buzzer, relay and
+> DHT22 are simulated (HANDOFF 11.11); the rest of the extended kinds are wiring only.
+
+The first 23 components are defined in `src/catalog/partsCatalog.ts` (real dimensions in `src/catalog/boardGeometry.ts`) and built by `src/viewport/parts/*.ts` on the shared kit in `src/viewport/kit/`, then assembled in `src/viewport/componentMeshes.ts`. Current dimensions and sources are in [06 — Component References](06_COMPONENT_REFERENCES.md); the per-part notes below describe the earlier models:
 
 ### 3.1 Controllers & Drivers
 | Kind | Part Name | Size (cm) | Mass | Price | 3D Architectural & Electronic Details |

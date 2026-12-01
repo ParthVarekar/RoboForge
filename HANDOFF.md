@@ -1,13 +1,49 @@
 # HANDOFF: RoboForge Studio (the 3D bench, editor and arena)
 
-Written 2026-11-24 for the next coding agent (Antigravity) and for the owner, Parth Varekar. This file is the single
+Written 2026-11-24 and last updated 2026-12-01 for the next coding agent (Antigravity) and for the owner, Parth Varekar. This file is the single
 source of truth for this project: what exists, how it is built, where every piece lives, what the physical rover is
-like, what was verified and how, what is open, and what to do next. Read sections 0 to 3 first, then the section for
+like, what was verified and how, what is open, and what to do next. Read the Start here block, then sections 0 to 3, then the section for
 whatever you touch. If anything here disagrees with the code, the code wins: fix this file in the same change.
 
 Plain-words rule that runs through everything: **the wireless rover has never run on the real hardware.** Say
 "tested in the simulator" or "verified on hardware for these tests", never "works", "safe", "guaranteed" or "proven".
 The app text and the docs must not contain those words.
+
+---
+
+## Start here (state on 2026-12-01)
+
+**Where things stand**
+- Code: `main` on GitHub at `29d4c98` (the newest code commit). The working copy in `studio_trial` and the clone were
+  identical on 2026-12-01; this docs update is committed after `29d4c98`. Checked on 2026-12-01: `npx vitest run`
+  (117 tests in 12 files), `bun run typecheck`, `bun run lint` and `bun run build` all pass.
+- The parts library has **61 kinds**: 27 simulated, 30 wiring only (pins and voltage rules, no behaviour) and 4 CAD
+  shapes. Sections 9.1 and 11.10, and `docs/07_PARTS_LIBRARY.md`, say which is which.
+- Added since 2026-11-24: the Design tab (AI plans a build, the assembler builds it; 11.9), the 35-part extended library
+  (11.10), servos, buzzer, relay and DHT22 simulated with the Actuator Lab preset (11.11), and the breathing selection
+  glow (11.12).
+
+**To resume (in Antigravity or anywhere)**
+1. Read section 2 (the owner's rules) before changing anything. Two are easy to break: no AI co-author line in commits,
+   and never print or commit a key or a Wi-Fi password.
+2. `cd studio_trial` and run `bun install` once (`node_modules` is not in git).
+3. Start the dev server on port 8070: `npx vite --port 8070 --host 127.0.0.1`. Ports 8000, 8001 and 8060 belong to other
+   things on this machine; do not use them.
+4. Check the baseline: `bun run typecheck`, `bun run lint`, `npx vitest run`, `bun run build`. All should pass before you
+   change anything.
+5. Open `http://127.0.0.1:8070/#app` (the landing page is `/`). To load a preset in a script, write the session to
+   localStorage on `/` first, then open `/#app` (section 21).
+6. Make the change in `studio_trial`, check it in the browser (section 4 lists the checks), then sync the clone with the
+   recipe in 2.6 and commit with the owner's name only.
+7. Pick the next task from section 19, and read the section for each file you touch before editing it.
+
+**Known gaps to keep in mind**
+- The real rover has never run the wireless firmware. Section 8.6 lists what the owner must answer first (the ECHO
+  divider and the pin map).
+- The 35 extended parts were sized from general knowledge, not checked against datasheets or photos (`docs/06`).
+- Only the parts in 11.11 have behaviour in the simulator. Analog inputs (joystick, pot) are not simulated.
+- The Design tab does not place the extended parts yet.
+- The 12-file docs restructure in section 18 is not done; the docs were updated in place.
 
 ---
 
@@ -21,13 +57,14 @@ The app text and the docs must not contain those words.
    wireless rover firmware, 1027 Python tests). Do not mix the two up.
 3. The studio working copy is `C:\Users\Parth\Desktop\phaltan4_similator\studio_trial\`. **It is not a git repo**; it has
    `node_modules` and `dist`. The git clone is `C:\Users\Parth\Desktop\phaltan4_similator\roboforge-target\`, origin
-   `https://github.com/ParthVarekar/RoboForge.git`, branch `main`, HEAD **`f82a8ce`** (pushed).
+   `https://github.com/ParthVarekar/RoboForge.git`, branch `main`, HEAD **`29d4c98`** on 2026-12-01 (pushed; the docs update comes after it).
 4. The studio is what is on GitHub: the repo root is the studio (README, docs, src, package.json).
 5. Units: **bench = centimetres** (`MM = 0.1` cm), **arena = metres** (physics and meshes), **north is −Z**,
    **PWM = 0..255**, GPIO numbers are ESP32 GPIO numbers.
-6. Tests: **65 Vitest tests in 7 files, all passing** on 2026-11-24 (section 14). Type check and lint pass. The
-   production build passed on 2026-11-24 before the last DEV-only hook; run it again.
-7. Browser checks (section 15): on the latest code, **zero touching wires** on the rover, quad, room mapper and fault lab
+6. Tests: **117 Vitest tests in 12 files, all passing** on 2026-12-01 (section 14). Type check, lint and the
+   production build pass on 2026-12-01.
+7. Browser checks (section 15): on 2026-11-24, **zero touching wires** on the rover, quad, room mapper and fault lab (not re-run since the parts and
+   actuator work)
    presets. A mixed-style check (tight, arched and one hand clip on the rover) still had **one pair touching by 0.3 mm**.
 8. The **physical rover** is an ESP32 DevKit with a DRV8833 driver, two TT gearmotors, an MPU6050 gyro, an HC-SR04
    sonar, an ESP32-CAM (GC2145) and a 2S Li-ion pack through an LM2596 buck. Its wireless firmware is written and
@@ -46,7 +83,7 @@ The app text and the docs must not contain those words.
 |---|---|---|
 | Studio working copy (edit here) | `C:\Users\Parth\Desktop\phaltan4_similator\studio_trial\` | no git; `node_modules/` and `dist/` present |
 | Git clone (push from here) | `C:\Users\Parth\Desktop\phaltan4_similator\roboforge-target\` | `.git` present; origin GitHub; branch `main` |
-| Sync working copy into the clone | section 2.6 (a `tar` pipe) | excludes `node_modules`, `dist`, `.vite` |
+| Sync working copy into the clone | section 2.6 (a `tar` pipe) | excludes `node_modules`, `dist`, `.vite`, `recordings`, `part_shots` (not in git) |
 | Dev server (our private copy) | `http://127.0.0.1:8070/` | port 8070 is ours; 8060 belongs to someone else on this machine |
 | Python RoboForge (other project) | `C:\Users\Parth\Desktop\phaltan4_similator\` (`sewerbot/`, `simlab/`, `firmware/`, `docs/`) | its handoff: `docs\handoff\HANDOFF.md` |
 | Clone of the Python project | `hack-odyssey-target/` (origin `college-hack24-nov26/hack-odyssey`) | pushes for that project only |
@@ -56,6 +93,17 @@ Git history of the studio (clone, newest first):
 
 | Commit | Date | Subject |
 |---|---|---|
+| `29d4c98` | 2026-11-28 | Bench: a breathing glow on the selected part |
+| `eee8e86` | 2026-11-28 | Simulate the servos, buzzer, relay and DHT22 |
+| `28aa035` | 2026-11-27 | Parts library: 35 more parts, built to the parts style guide |
+| `2e82bfa` | 2026-11-27 | Landing: label the two generated images as illustrations, WebP instead of JPG |
+| `d6979a9` | 2026-11-27 | Landing page and router; the studio moves to `/#app` |
+| `25e0257` | 2026-11-27 | Design tab: AI plans a build, the assembler builds it on the bench |
+| `629cf70` | 2026-11-25 | Parts style guide and per-part capture script |
+| `a48e1e4` | 2026-11-25 | Drag parts from the list onto the bench |
+| `12df24a` | 2026-11-24 | One jumper per header pin; solder splices for shared nets |
+| `2b8a369` | 2026-11-24 | Video-to-OLED converter and the docs screenshots |
+| `e605091` | 2026-11-24 | Displays you program like the real ones: SSD1306 OLED and 16x2 / 20x4 I2C LCDs |
 | `f82a8ce` | 2026-11-24 | Arena drives the bench build itself: real parts and wires instead of box models |
 | `d8df637` | 2026-11-23 | Docs images as WebP (4.2 MB of PNG down to 0.4 MB) |
 | `3cc6784` | 2026-11-23 | Dress the wiring flat on the deck in tidy lanes, with no wires touching |
@@ -64,8 +112,7 @@ Git history of the studio (clone, newest first):
 | `10668cd` | 2026-11-22 | RoboForge Studio: real-size parts and a dependable sketch editor |
 | `ed40c09` | 2026-11-22 | Initial commit |
 
-Not yet committed (working copy only, section 16): `HANDOFF.md`, `scripts/checks/`, `docs/screenshots/2026-11-24/`,
-and the DEV-only wire hook in `src/viewport/WorkbenchScene.ts`.
+Nothing in the studio code is uncommitted: the working copy and the clone matched on 2026-12-01 (section 16).
 
 ---
 
@@ -90,7 +137,7 @@ data, sending messages, force-pushing, or pushing (unless the owner has asked fo
 2.6 **Sync and push recipe (studio).** Replace `<owner-email>` with the address from the Python project's `AGENTS.md`:
 ```powershell
 cd C:\Users\Parth\Desktop\phaltan4_similator\studio_trial
-tar --exclude=./node_modules --exclude=./dist --exclude=./.vite -cf - . | (cd ../roboforge-target && tar -xf -)
+tar --exclude=./node_modules --exclude=./dist --exclude=./.vite --exclude=./recordings --exclude=./part_shots -cf - . | (cd ../roboforge-target && tar -xf -)
 cd ..\roboforge-target
 git status --short
 git add -A
@@ -98,7 +145,8 @@ git -c user.name="ParthVarekar" -c user.email="<owner-email>" commit -m "Short, 
 git push origin main
 ```
 The sync copies but does not delete: a file removed in the working copy must also be removed in the clone (use
-`git rm`; the old PNGs were removed that way).
+`git rm`; the old PNGs were removed that way). `recordings/` (local video and sketch exports) and `part_shots/`
+(review screenshots) stay out of git.
 
 2.7 **Honesty in app text and docs:** never write "safe", "guaranteed" or "proven". Every result must say what was not
 checked. Plain words, short summaries.
@@ -110,8 +158,9 @@ checked. Plain words, short summaries.
 ## 3. What the studio does (product)
 
 ### 3.1 The bench (3D electronics workbench)
-- Place real-size parts from the **Parts** dock (19 parts) or **Shapes** (4 CAD primitives). A search box and category
-  chips (All, Controllers, Drivers, Sensors, Actuators, Power, Passives, Drone / Frame).
+- Place real-size parts from the **Parts** dock (61 kinds, in the categories Controllers, Drivers, Sensors, Displays, Input, Communication,
+  Actuators, Power, Passives and Drone / Frame; 27 are simulated, the rest are wiring only, section 11.10) or **Shapes**
+  (4 CAD primitives). Drag a card onto the bench or click it. A search box and category chips.
 - Tools in the ribbon (`CadToolStrip.tsx`): Box, Cylinder, Standoff, CF Plate (add shapes); **Select**, **Wire**,
   **Move**, **Lift**, **Turn** (15° steps), **Copy**, **Delete**, **Measure** (3D tape measure), **CoM** (centre-of-mass
   marker). Snap is in mm (`snapMm`, the footer shows "Snap 1").
@@ -124,7 +173,11 @@ checked. Plain words, short summaries.
   critical fault exists (`startSketch` in `App.tsx`).
 - **Presets** (Starter Preset select): `roboforge_rover` (the default, "RoboForge 2WD Rover (Wired)"), `room_mapper`
   ("Autonomous 360° Room Mapper"), `quad_5in` ("5-Inch Freestyle Quadcopter"), `fault_lab` ("Circuit Fault Diagnostics
-  Lab", with deliberate faults), `blank_bench`. Loading a preset over a modified build asks first (`ConfirmDialog`).
+  Lab", with deliberate faults), `display_lab` ("Display Lab: OLED + 16x2 LCD"), `actuator_lab` ("Actuator Lab: servo, buzzer,
+  relay, DHT22"), `blank_bench`. Loading a preset over a modified build asks first (`ConfirmDialog`).
+- **Selection and bench cards:** the selected part glows teal and pulses (section 11.12) and has a ring under it. When
+  the parts are on the bench, a card shows an **HC-SR04 TARGET** slider (distance), a **DHT22 AIR** pair of sliders
+  (temperature and humidity) and a **Sound on / off** button (buzzer tone and relay clicks).
 - **Camera:** Iso, Top, Front, Right, Fit, Mat (the studio mat on or off), zoom in and out; mouse orbit and wheel zoom.
 - **Theme:** light and dark (the toolbar's moon button). The bench, the editor and the arena follow it.
 - **Export:** Import and Export (`ExportModal.tsx`). The RoboForge bridge spec comes from `buildRoboForgeBridgeSpec`
@@ -138,9 +191,12 @@ checked. Plain words, short summaries.
 - **Problems:** red squiggles on the exact line and column, a count in the status bar, and a list that jumps to the line.
 - **Runtime errors** point at the sketch line. A loop that runs 8 seconds without `delay()` is stopped with a message.
 - **Right-dock tabs:** Serial (the serial monitor), Scope (the 4-channel logic scope; the README says 25 Hz, not checked
-  here), Map (the 2D occupancy SLAM map), Twin (reality-gap sliders, section 12).
-- **Keyboard:** Ctrl+S (verify and save, `App.tsx` line 352), Ctrl+Enter (run, line 358), Ctrl+Z / Ctrl+Y (undo and redo
-  outside the editor). **The README's "F8 / Shift+F8" and "Esc stops the sketch" are not in the code** (section 17).
+  here), Map (the 2D occupancy SLAM map), Twin (reality-gap sliders, section 12; its tab id in the code is `arena`). Inspect, Design (section 11.9) and Code are
+  tabs too.
+- **Keyboard:** Ctrl+S (verify and save), Ctrl+Enter (run), Ctrl+Z / Ctrl+Y (undo and redo outside the editor), Delete or
+  Backspace (remove the selected part or wire), Space (stops an arena drive), Esc (cancels a viewport tool or closes a
+  dialog). **F8 / Shift+F8 are not in the code, and Esc does not stop the sketch** (the old README said so; fixed on
+  2026-12-01).
 
 ### 3.3 The arena (3D physics)
 - **Arena** toolbar button switches the viewport to the physics arena (`ArenaScene.ts`, `arenaPhysics.ts`).
@@ -166,7 +222,7 @@ bun install                              # once (node_modules is already present
 npx vite --port 8070 --host 127.0.0.1    # our private copy: the one all the checks use
 bun run typecheck                        # tsc --noEmit
 bun run lint                             # eslint src (strict, no any)
-npx vitest run                           # 65 tests
+npx vitest run                           # 117 tests in 12 files
 bun run build                            # tsc + vite build; prints a chunk-size warning (known, section 17)
 ```
 
@@ -176,6 +232,11 @@ The `dev` script in `package.json` hard-codes port 8060, and `vite.config.ts` al
 **Browser checks** (`scripts/checks/`, see section 15): they need Chrome and a running dev server on 8070. They use
 Playwright from the global npm folder (`%APPDATA%\npm\node_modules\@playwright\mcp\node_modules\playwright`) and Chrome at
 `C:\Program Files\Google\Chrome\Application\chrome.exe`. `wire_overlap.cjs` accepts `CHROME_PATH` to override Chrome.
+
+**Checks added on 2026-11-27 and 2026-11-28:** `scripts/checks/part_sheet.cjs <kind ...>` (Iso, Top and close shots of
+several parts, into `part_shots/sheet/`), `scripts/checks/actuator_lab.cjs` (runs the Actuator Lab, moves the DHT22
+sliders and reads Serial), `scripts/checks/selection_glow.cjs` (selection glow shots). The 2026-11-24 checks
+(`wire_overlap.cjs`, `presets.cjs`, `editor.cjs`, `arena.cjs`) were not re-run after the parts work.
 
 **Debug hook (DEV builds only, `import.meta.env.DEV`):** `window.__roboforgeWires` holds the finished wire paths
 (`{ id, radius, from, to, points }[]`), set at the end of `WorkbenchScene.rebuildWires`. A production build does not expose it.
@@ -211,8 +272,11 @@ again with the `npx vite` line above (or the preview named `studio`, if the prev
 
 Per-frame loop (`Viewport3D.tsx`, around lines 320 to 370). The viewport calls `onSyncLiveFrame`, which is
 `App.handleSyncLiveFrame`: `rt.recordSignalSample()`, `livePinPwmRef = rt.getPinPwmMap()`, and
-`liveMotorsRef = resolveMotorDrives(analysisRef.current, pwmMap)`. Then:
-- bench: `benchSceneRef.updateLiveState(livePinPwmRef, liveMotorsRef)` (wheel and prop spin, LED glow, OLED), then `render(dt)`;
+`liveMotorsRef = resolveMotorDrives(analysisRef.current, pwmMap)`, `liveActuatorsRef = resolveActuators(sensors, pwmMap,
+rt.getServoPulses(), rt.getActiveTones())` (servos, buzzers and relays, section 11.11), and the buzzer sound through
+`ActuatorSound.update`. Then:
+- bench: `benchSceneRef.updateLiveState(livePinPwmRef, liveMotorsRef, liveActuatorsRef)` (wheel and prop spin, LED glow,
+  OLED, servo horns, buzzer rings, relay LEDs), then `render(dt)` (which also runs the selection glow, section 11.12);
 - arena: physics `step(dt, left, right)` for the rover or `stepDrone(dt, input)` for the quad, then `getRoverPose()`, then
   `arenaSceneRef.render(dt, pose, telemetry, ledPwm, mappedPoints)`.
 
@@ -231,7 +295,7 @@ circuitProtection: boolean }`.
 
 | Type | Fields | Enums and limits |
 |---|---|---|
-| `ComponentInstance` | `id`, `kind`, `label`, `position: [x,y,z]` (cm), `rotationY` (rad), `side?`, `color?`, `sizeOverride?` | `kind` is one of the 23 `ComponentKind`s (section 9.1); `side`: left, right, center |
+| `ComponentInstance` | `id`, `kind`, `label`, `position: [x,y,z]` (cm), `rotationY` (rad), `side?`, `color?`, `sizeOverride?` | `kind` is one of the 61 `ComponentKind`s (sections 9.1 and 11.10); `side`: left, right, center |
 | `WirePinRef` | `componentId`, `pinId` | pin ids as in `partsCatalog.ts` (e.g. `GPIO25`, `VIN`, `BAT_POS`) |
 | `WireConnection` | `id`, `from`, `to`, `color`, `style?`, `clearanceCm?`, `waypoints?: Vec3[]` | `style`: `routed` (Natural), `direct` (Tight), `arched`; `clearanceCm` 0.1 to 6, default 0.45 |
 | `ArenaObstacle` | `id`, `kind`, `label`, `position`, `size`, `color`, `rotationY?` | kinds: bag, box, cone, ramp, wall, tree, gate, pillar, sphere, cylinder |
@@ -245,7 +309,9 @@ Wire colours are strings (for example `#ef4444` for power and `#1e293b` for grou
 
 ## 7. Module map (every source file, what it exports, what it is for)
 
-Line counts from the working copy on 2026-11-24. About 20,300 lines in 55 non-test modules, plus 7 test files.
+The line counts in the tables below are from 2026-11-24 and are out of date for files changed since (App.tsx,
+WorkbenchScene.ts, circuit.ts and runtime.ts have grown). On 2026-12-01 the source had 94 non-test modules (about
+30,200 lines) and 12 test files. Section 7.6 lists the files added since 2026-11-24.
 
 ### 7.1 App shell and UI (`src/`, `src/components/`)
 | File (lines) | Exports | Purpose |
@@ -274,12 +340,12 @@ Line counts from the working copy on 2026-11-24. About 20,300 lines in 55 non-te
 | `partsCatalog.ts` (635) | `PinRole`, `PinSpec`, `PartCategory`, `PartSpec`, `PARTS_CATALOG`, `PART_CATEGORIES`, `getPartSpec`, `getPinSpec` | every part: name, category, `sizeCm`, pins (id, role, position, `contact?: 'header' \| 'lead'`, and `dir?: Vec3`, the direction the wire leaves), and a simulated flag. The one source of pin ids |
 | `boardGeometry.ts` (281) | `MM`, `HEADER_PITCH_MM` (2.54), `HEADER_TIP_ABOVE_BOARD_MM` (8.5), `PCB_T_MM` (1.6), `ESP32_DEVKIT`, `DRV8833_HW627`, `GY521`, `OLED_096`, `ESP32_CAM`, `HCSR04`, `TT_MOTOR`, `LM2596_MODULE`, `FC_STACK`, `CHASSIS_2WD`, and the pin-tip functions (`esp32PinTip`, `drv8833PinTip`, `gy521PinTip`, `hcsr04PinTip`, `lm2596PadTip`, `fcStackPad`, `ttTerminalTip`, `esp32CamPinTip`, `oledPinTip`, `modulePinTip`) | the real board dimensions (mm) and where each pin tip is; shared by the builders and the catalog |
 | `displaySketches.ts` | `DISPLAY_LAB_SKETCH`, `OLED_DASHBOARD_SKETCH`, `I2C_SCANNER_SKETCH` | the display examples (real Adafruit_SSD1306 / LiquidCrystal_I2C / Wire code) |
-| `presets.ts` (697) | `SketchTemplate`, `BAG_PASS_SKETCH`, `QUAD_SPIN_TEST_SKETCH`, `CALIBRATION_SWEEP_SKETCH`, `TELEMETRY_SERIAL_SKETCH`, `ROOM_MAPPING_SKETCH`, `SKETCH_TEMPLATES`, `DEFAULT_ARENA_OBSTACLES`, `DEFAULT_FAULTS`, `PresetEntry`, `STUDIO_PRESETS`, `createPresetProject(presetId)` | the six bench presets (`display_lab` added) and the eight example sketches |
+| `presets.ts` (697) | `SketchTemplate`, `BAG_PASS_SKETCH`, `QUAD_SPIN_TEST_SKETCH`, `CALIBRATION_SWEEP_SKETCH`, `TELEMETRY_SERIAL_SKETCH`, `ROOM_MAPPING_SKETCH`, `SKETCH_TEMPLATES`, `DEFAULT_ARENA_OBSTACLES`, `DEFAULT_FAULTS`, `PresetEntry`, `STUDIO_PRESETS`, `createPresetProject(presetId)` | the seven bench presets (`display_lab` and `actuator_lab` added) and the nine example sketches (`actuator_lab` added) |
 | `arenaPresets.ts` (295) | `ArenaTemplate`, `ArenaElementPaletteItem`, `ARENA_ELEMENT_PALETTE`, `getArenaElementSpec`, `createArenaObstacle`, `ARENA_TEMPLATES`, `getArenaTemplate(env)` | the arena environments and the obstacle palette (default size and colour per kind) |
 | `partThumbnails.ts` (162) | `getPartThumbnailSvg(kind)` | SVG fallback thumbnails |
 
 Sketch template ids in `SKETCH_TEMPLATES` (used by the Load example sketch select): `bag_pass`, `room_mapper`,
-`quad_spin`, `gap_sweep`, `serial_cmd`, `oled_dashboard`, `display_lab`, `i2c_scanner`.
+`quad_spin`, `gap_sweep`, `serial_cmd`, `oled_dashboard`, `display_lab`, `i2c_scanner`, `actuator_lab`.
 
 ### 7.3 Circuit, sketch and simulation engine (`src/engine/`)
 | File (lines) | Exports | Purpose |
@@ -287,7 +353,7 @@ Sketch template ids in `SKETCH_TEMPLATES` (used by the Load example sketch selec
 | `circuit.ts` (819) | `DiagnosticSeverity`, `CircuitDiagnostic`, `NetInfo`, `PowerBudget`, `SensorWiringStatus`, `MotorChannelMapping`, `WireMetric`, `ChecklistTask`, `CircuitAnalysis`, `MotorDriveOutput`, `pinKey`, `getPinWorldPositionCm`, `computeWireMetric`, `analyzeCircuit(project)`, `resolveMotorDrives(analysis, pinPwm)` | nets (union-find over wires and the internal connections of parts), the rule checks, the motor drive model, the cut-list metric |
 | `sketchTranspiler.ts` (1119) | `SKETCH_SOURCE_URL` ('sketch.ino.js'), `SketchProblem`, `TranspileResult`, `TranspileError`, `transpileArduinoSketch(source)` | the C++ subset to JavaScript translator and its static checks (section 11) |
 | `runtime.ts` | `PinModeValue`, `SerialEntry`, `SignalSample`, `HardwareEnvironmentHooks`, `StartResult`, `VirtualEsp32Runtime` | runs the translated sketch: pins, PWM, the I2C IMU, the display libraries (hook `displays`), the `oled` shortcut, Serial, the watchdog and the error mapping (section 11.3) |
-| `halApi.ts` | `HalParam`, `HalEntry`, `HAL_API`, `HAL_CLASSES`, `HAL_NAMES`, `HAL_AWAITED`, `HAL_UNAVAILABLE`, `KNOWN_INCLUDES`, `INCLUDE_ADVICE`, `halEntry`, `halMember`, `halClass` | the one list of the virtual ESP32 API that drives completions, hover, "not declared", member checks, and what the runtime provides (section 11.4); `HAL_CLASSES` holds `Adafruit_SSD1306` and `LiquidCrystal_I2C` with their members |
+| `halApi.ts` | `HalParam`, `HalEntry`, `HAL_API`, `HAL_CLASSES`, `HAL_NAMES`, `HAL_AWAITED`, `HAL_UNAVAILABLE`, `KNOWN_INCLUDES`, `INCLUDE_ADVICE`, `halEntry`, `halMember`, `halClass` | the one list of the virtual ESP32 API that drives completions, hover, "not declared", member checks, and what the runtime provides (section 11.4); `HAL_CLASSES` holds `Adafruit_SSD1306`, `LiquidCrystal_I2C`, `Servo` and `DHT`, with their members (section 11.11) |
 | `printFormat.ts` | `formatPrintValue`, `textBytes`, `decodeSketchText`, `encodeSketchText` | Arduino `Print` formatting shared by Serial and the displays; sketch strings are bytes (section 11.6) |
 | `displays/font5x7.ts` | `gfxGlyph`, `lcdGlyphRows` | the 5x7 dot-matrix characters: Adafruit_GFX code page 437 and the HD44780 A00 ROM |
 | `displays/gfx.ts` | `MonoGfx`, `SSD1306_BLACK/WHITE/INVERSE` | Adafruit_GFX drawing on a 1-bit buffer (the library's algorithms) |
@@ -329,6 +395,28 @@ Sketch template ids in `SKETCH_TEMPLATES` (used by the Load example sketch selec
 | `materials.ts` (576) | `getCarbonTexture`, `getAcousticMeshTexture`, `PcbSilkscreenConfig`, `getPcbSilkscreenTexture`, `getGrassGroundTexture`, `getConcreteFloorTexture`, `getTreeBarkTexture`, `getArenaWallTexture`, `getCuttingMatTexture(theme)`, `makeSilkscreenPlane` | procedural textures |
 | `displayPainter.ts` | `LcdCanvasLayout`, `DisplaySurface`, `PlacedDisplaySurface`, `paintOled`, `paintLcd`, `paintDisplays` | paints each screen from its panel, only when the panel's version (or the blink / scroll step) changed |
 | `partPreview.ts` (150) | `requestPartThumbnail`, `cancelPartThumbnail` | offscreen renders of parts for the parts list |
+
+---
+
+### 7.6 Files added since 2026-11-24 (2026-11-25 to 2026-12-01)
+
+| File | Purpose | Section |
+|---|---|---|
+| `engine/actuatorLibs.ts` | the `Servo`, `DHT`, `tone` and `noTone` classes a sketch uses | 11.11 |
+| `engine/actuators.ts` | `resolveActuators`: the servo, buzzer and relay state for the bench, from the wiring and the sketch | 11.11 |
+| `engine/pinCapacity.ts` | one jumper per header pin; soldered points take several wires | 11.7 |
+| `engine/design/{plan,offline,assemble,sketch,designChat}.ts` | the Design tab: plan contract, offline planner, assembler, starter sketch, AI turn | 11.9 |
+| `server/designAi.ts` | the dev-server plugin for the Design tab's AI (the key stays on the server) | 11.9 |
+| `catalog/moduleGeometry.ts` | sizes and pin tips of the extended library | 11.10 |
+| `catalog/partsCatalogExtra.ts` | the 35 extended kinds (`EXTRA_PARTS`), merged into `PARTS_CATALOG` | 11.10 |
+| `viewport/parts/{actuators,controllers,discretes,inputs,outputs,power,sensors,sensors2}Extra.ts` | builders for the extended kinds | 11.10 |
+| `viewport/parts/moduleKit.ts`, `viewport/parts/shapes.ts` | `moduleBoard` (PCB, headers, labels) and shared shape helpers | 11.10 |
+| `viewport/kit/thruhole.ts` | through-hole packages and modules: DIP, TO-92, TO-220, screw terminal, JST XH, relay, buzzer, trimmers, WS2812B, displays | 11.10 |
+| `viewport/actuatorSound.ts` | the buzzer tone and relay clicks (Web Audio) | 11.11 |
+| `viewport/selectionGlow.ts` | the selected part's breathing glow | 11.12 |
+| `components/DesignPanel.tsx` | the Design tab: chat, blueprint, parts list, build progress | 11.9 |
+| `engine/__tests__/{partsLibrary,actuators,pinCapacity,design}.test.ts` | the new tests | 14 |
+| `scripts/checks/{part_sheet,actuator_lab,selection_glow,design_flow,project_wires}.cjs` | the browser checks | 4, 15 |
 
 ---
 
@@ -432,8 +520,13 @@ the wireless firmware (the zip's own notes say these are starting values to tune
 
 ## 9. The bench in depth
 
-### 9.1 Parts (23 kinds: 19 simulated parts and 4 CAD shapes)
-From `PARTS_CATALOG`, dumped on 2026-11-24. Pin roles: `gpio`, `gpio_input_only`, `gnd`, `power_in`, `power_out`,
+### 9.1 Parts (61 kinds: 27 simulated, 30 wiring only, 4 CAD shapes)
+On 2026-12-01 the catalog has 61 kinds and `PART_BUILDERS` has 61 builders. A kind marked `simulated: true` in the
+catalog is driven by the runtime and the circuit; the others are wiring only (pins and voltage rules, no behaviour)
+or, for the four CAD shapes, mechanical. The table below is the first 23 kinds as they were dumped on 2026-11-24. It
+does not list `wire_splice` or the two character LCDs (added 2026-11-24, sections 11.6 and 11.7), nor the 35 extended
+kinds (section 11.10, `docs/06`, `docs/07`).
+Pin roles in the 2026-11-24 dump: `gpio`, `gpio_input_only`, `gnd`, `power_in`, `power_out`,
 `passive`, `i2c_sda`, `i2c_scl`, `motor_in`, `motor_out`, `esc_phase`, `sensor_trig`, `sensor_echo`, `led_anode`,
 `led_cathode`, `cap_pos`, `cap_neg`.
 
@@ -624,6 +717,7 @@ when the arena opens (`arena.setVehicleModel(...)`).
 - `motors: MotorChannelMapping[]` (each motor's driver channel, its GPIO pins, `inPosGpio`, `driverPowered`, side and kind);
 - `wireMetrics: Map<wireId, WireMetric>` (`routedMm`, `cutMm`, clearance);
 - `checklist: ChecklistTask[]`.
+- `sensors.servos`, `buzzers`, `relays` and `dhts`, and `ledPins[].relay` for an LED switched by a relay contact (section 11.11).
 
 Tested rules (`circuit.test.ts`): the 2WD preset has zero critical, error or warning faults; GPIO PWM maps through the DRV8833
 to the motors; the fault lab's swapped right motor is caught; 7.4 V into ESP32 VIN is a critical overvoltage; a direct
@@ -642,7 +736,8 @@ wired. A brushless motor uses the PWM on its PHASE pin.
 Monaco 0.52. Lint runs `LINT_DELAY_MS = 450` ms after typing. The markers come from `transpileArduinoSketch`. Completions and
 hover come from `HAL_API`. The themes `roboforge-light` and `roboforge-dark` follow the app theme (`monaco.editor.setTheme`).
 Autosave is in `App.tsx` (section 5). "Load example sketch" lists `SKETCH_TEMPLATES`, and loading over a modified sketch asks
-first. Ctrl+S (`App.tsx`, line 352) and Ctrl+Enter (line 358) are the verify-and-save and run shortcuts.
+first. Ctrl+S and Ctrl+Enter are the verify-and-save and run shortcuts (the keydown handler in `App.tsx`, around line 391; the
+editor also handles them while it has focus).
 
 ### 11.2 The translator (`sketchTranspiler.ts`, 1119 lines)
 `transpileArduinoSketch(source)` returns a `TranspileResult` (the JavaScript body and any `SketchProblem`s), or a
@@ -683,11 +778,13 @@ to whole milliseconds), `yield()`, `millis()`, `micros()`, `ultrasonicReadCm(tri
 `pulseIn(pin, state)` (about 58 µs per cm), `constrain`, `map`, `abs`, `min`, `max`, `sq`, `sqrt`, `pow`, `sin`, `cos`, `tan`,
 `atan2`, `hypot`, `fmod`, `floor`, `ceil`, `round`, `isnan`, `random(max)` and `random(min, max)`, `randomSeed(seed)` (accepted),
 `radians`, `degrees`, `bitRead`, `bitSet`, `bitClear`, `bitWrite`, `highByte`, `lowByte`.
+`tone(pin, frequency[, duration])` and `noTone(pin)` (section 11.11).
+
 Constants: `HIGH` = 1, `LOW` = 0, `OUTPUT`, `INPUT`, `INPUT_PULLUP`, `LED_BUILTIN` = 2, `PI`, `BIN` = 2, `OCT` = 8, `DEC` = 10,
 `HEX` = 16, and the SSD1306 colours and commands (`SSD1306_WHITE`, `WHITE`, `SSD1306_SWITCHCAPVCC` and the rest).
 Objects: `Serial` (print, println, and reading back lines typed in the Serial tab), `imu` (`readYawDeg`, `readYawRate`),
 `Wire` (begin, setClock, beginTransmission, write, endTransmission) and `oled` (the shortcut: eight lines of 21
-characters on the first wired OLED). Classes (`HAL_CLASSES`): `Adafruit_SSD1306` and `LiquidCrystal_I2C` (section 11.6).
+characters on the first wired OLED). Classes (`HAL_CLASSES`): `Adafruit_SSD1306` and `LiquidCrystal_I2C` (section 11.6), `Servo` and `DHT` (section 11.11).
 
 `HAL_NAMES` drives "was not declared". `HAL_AWAITED` marks the calls that pause (delay, delayMicroseconds, yield).
 `HAL_UNAVAILABLE` lists the calls the simulator does not model, each with its reason.
@@ -698,6 +795,7 @@ characters on the first wired OLED). Classes (`HAL_CLASSES`): `Adafruit_SSD1306`
 - `CALIBRATION_SWEEP_SKETCH`: a reality-gap diagnostic sweep.
 - `TELEMETRY_SERIAL_SKETCH`: an interactive serial console and a live sensor monitor.
 - `ROOM_MAPPING_SKETCH`: an autonomous 360° room mapper (a zero-collision SLAM explorer).
+- `ACTUATOR_LAB_SKETCH`: the Actuator Lab (servo, buzzer, relay, DHT22; section 11.11).
 - `OLED_DASHBOARD_SKETCH`, `DISPLAY_LAB_SKETCH`, `I2C_SCANNER_SKETCH` (`displaySketches.ts`): section 11.6.
 
 ### 11.6 Displays (OLED and LCD), added 2026-11-24
@@ -763,7 +861,7 @@ decides *where* and *how*.
   `catalogForPrompt()`, `parsePlan()` (Zod; refuses unknown kinds, drops kinds that are not add-ons for the platform).
 - `engine/design/offline.ts`: `offlineTurn(text, plan, history)`, the keyword planner used with no key, when the AI
   fails, and in tests. It makes a plan, asks what kind of build when unclear, applies edits ("add a button", "use an
-  LCD instead", "remove the camera"), and says plainly what the library lacks (temperature, GPS, servo...).
+  LCD instead", "remove the camera"), and says plainly when a part is not one it can place (a servo or a GPS module is in the Parts list, to add by hand).
 - `engine/design/assemble.ts`: `assemble(plan)` -> `{ project, steps, bom, pins, notes, dropped }`.
   - Rover: the core in the real rover's layout (chassis, motors at x = +-8.14, ESP32, driver, 2S pack, buck, bulk
     capacitor fed through its leads).
@@ -907,7 +1005,7 @@ Drone: `stepDrone(dt, DroneFlightInput)` takes `forward`, `strafe`, `climb`, `ya
 
 ---
 
-## 14. Tests (82 Vitest tests, 8 files, all passing on 2026-11-24)
+## 14. Tests (117 Vitest tests, 12 files, all passing on 2026-12-01)
 
 | File | Tests | What it covers |
 |---|---|---|
@@ -919,6 +1017,10 @@ Drone: `stepDrone(dt, DroneFlightInput)` takes `forward`, `strafe`, `climb`, `ya
 | `engine/__tests__/roomMapper.test.ts` | 3 | the room mapper maps the 2-bag arena and a crowded one with zero collisions, and maps at least 90% in 60 s with a 15% weaker right motor and gyro drift |
 | `engine/__tests__/runtime.test.ts` | 5 | all five templates compile; setup and loop, PWM, IMU, Serial; a fault on an input-only pin; OLED and Scope; typed arrays and method calls |
 | `engine/__tests__/displays.test.ts` | 17 | GFX shapes and text, SSD1306 needs setTextColor and display(), wrong address / pins / swapped SDA-SCL hints, the oled shortcut, LCD power-up blocks, setCursor and print, custom characters, 20x4 row order, println hint, 3.3 V dimming, I2C scan, UTF-8 strings, declaration forms and errors, library members match the runtime, Display Lab wiring, LCD on 3.3 V warning |
+| `engine/__tests__/design.test.ts` | 15 | the Design tab's offline planner: no critical faults or errors, one jumper per pin, real pins only, LEDs with resistors, dividers, powered I2C devices, a sketch that compiles cleanly, parts-list counts |
+| `engine/__tests__/pinCapacity.test.ts` | 5 | one jumper per header pin and several wires on soldered points; no preset has an overloaded pin; a second jumper is refused; an overloaded pin in an imported build is an error |
+| `engine/__tests__/partsLibrary.test.ts` | 5 | every kind has a catalog entry and a builder; pin ids unique and labelled; module header pins are one-jumper pins and pads are soldered points; 5 V on a 3.3 V sensor is flagged, also through the switch, and not behind the 3.3 V regulator; the AA pack counts in the run time |
+| `engine/__tests__/actuators.test.ts` | 10 | the usual ESP32Servo, DHT and tone sketches compile with no warnings; servo, buzzer and relay pins from the wiring; servo pulses and tones in the runtime; NaN and a hint for a missing or wrong DHT; the Actuator Lab wiring; coil and servo supply warnings; an input-only signal pin is an error |
 
 Commands: `bun run typecheck`, `bun run lint`, `npx vitest run`, `bun run build`. The test count comes from Vitest's own
 report. A grep for `it(` in the source gives a larger number, because it also matches `split(` and similar.
@@ -935,33 +1037,40 @@ report. A grep for `it(` in the source gives a larger number, because it also ma
 | Editor workflow (typing, undo across example loads, theme, width, the preset-change confirm and cancel) | `editor.cjs` | 25 of 25 passed (an earlier run, before the arena change; re-run it) |
 | Arena: rover and quad, chase and orbit, environments, run | `arena.cjs`, and `docshots.cjs` | the rover chase, the quad chase and the forest orbit were captured. The rover drove about 0.9 m (path reading) in 4 s and turned, and the sonar mapped. No errors |
 | Room mapper: the arena plus the Map panel | `docshots.cjs` | a 12 s run: 62% of the room mapped, 209 points, 0 collisions |
+| Parts library: every new part alone (Iso, Top, close), light theme | `part_sheet.cjs` | 2026-11-27: all 35 reviewed in contact sheets; fixes made from them (servo horn, DHT22 grille, transistor marking, joystick pots, PIR rings); console clean |
+| Wiring of new parts in the app (servo, L298N, DHT22, AA pack) | temporary script (not kept) | 2026-11-27: wires land on the drawn pins and render; console clean |
+| Actuator Lab: run, and the DHT22 sliders drive the horn and the relay LED | `actuator_lab.cjs` | 2026-11-28: horn at 162 degrees; Serial `T=36.0 C H=75 % servo=162 relay ON`; the LED pixel moved from (133, 205, 144) with the relay off to (197, 231, 199) on; console clean. **The sound was not heard** |
+| Selection glow on four parts, light and dark themes | `selection_glow.cjs` | 2026-11-28: shows on the relay, DHT22, servo and ESP32; bright and dim points reviewed by eye; console clean. Not a numeric test |
+| Preset wire overlap, presets load, editor and arena | `wire_overlap.cjs`, `presets.cjs`, `editor.cjs`, `arena.cjs` | **Not re-run** since 2026-11-24. The parts and actuator work changed the presets, so run them before relying on the 2026-11-24 results |
 | Timing | temporary probes (not kept) | presets load in about 250 to 1000 ms; a full rover rebuild 45 to 190 ms; a selection-only rebuild 31 to 64 ms |
 
 Screenshots taken on 2026-11-24 are in `docs/screenshots/2026-11-24/` (WebP, 1200 px wide). Section 18 lists them.
 
 ---
 
-## 16. Working copy versus the clone (today)
+## 16. Working copy versus the clone (2026-12-01)
 
-Changed since `f82a8ce` (not committed): `HANDOFF.md` (new); `scripts/checks/` (new: `wire_overlap.cjs`, `presets.cjs`,
-`editor.cjs`, `arena.cjs`, `wire_close_up.cjs`, `docshots.cjs`); `docs/screenshots/2026-11-24/` (new, 18 WebP files); and
-`src/viewport/WorkbenchScene.ts` (the DEV-only `__roboforgeWires` hook, an `if (import.meta.env.DEV)` block just before the tube
-draw loop). Type check, lint and the 65 tests pass with these changes. **Push only when the owner asks, or under the standing
-"timely" rule (section 2.2) once the owner has seen these changes.**
+On 2026-12-01 the working copy in `studio_trial` and the clone `roboforge-target` had the same files (checked with `diff`;
+the clone was clean). The last code commit is `29d4c98`. This file and the docs were then updated in the working copy and
+synced with the recipe in 2.6. To check before any work: `git -C roboforge-target status --short` should be empty after
+the sync, and `npx vitest run` should report 117 tests.
+
+Local outputs that are not in git: `part_shots/` (review screenshots), `recordings/` (video and sketch exports), and
+`node_modules/` and `dist/`.
 
 ---
 
 ## 17. Known issues, gaps and honest limits
 
-### 17.1 README and docs (wrong now)
-- The README says **44 Vitest tests** (there are 65) and **31 TypeScript modules and 4 suites** (there are 55 modules and 7 suites).
-- The README says **"F8 / Shift+F8 next / previous problem"** and **"Esc (in the editor) stops the sketch"**. **Neither is in the code**:
-  there is no F8 binding in `src`, and Escape only cancels viewport tools and closes dialogs. Fix the README, or add the keys.
-- The README quickstart uses port 8060 (correct for the `dev` script). This machine's private copy uses 8070.
-- `docs/01` to `docs/06` contain development history ("Since replaced", phase logs). They are being reorganised (section 18).
-- The arena images `docs/assets/03_room_mapper_live_arena.webp` and `docs/assets/04_drone_forest_arena.webp` still show the **old
-  box vehicle models**. Replace them with `docs/screenshots/2026-11-24/room_mapper_arena_map.webp` and
-  `arena_forest_orbit.webp`, or retake them.
+### 17.1 README and docs (status 2026-12-01)
+- Fixed on 2026-12-01: the README test count (117), the module and suite counts, the parts counts, the port note (8070 for
+  the private copy), the F8 and Esc claims (removed), and the arena images (now the 2026-11-24 screenshots in
+  `docs/screenshots/2026-11-24/`, which show the bench-built vehicles).
+- `docs/02` (file map) and `docs/03` (the first 23 components) were updated in place; `docs/05` has a 2026-12-01 section;
+  `docs/06` and `docs/07` cover the extended library; `docs/README.md` is the index.
+- Still old: `docs/01` (the 2026-11-23 research; kept as history), the older images in `docs/assets/` (only the README
+  no longer links the old arena and editor images), and the development-history wording in `docs/04`, which was checked
+  on 2026-12-01 only for the arena files (no arena code changed since 2026-11-24).
 
 ### 17.2 Studio behaviour
 - **The Real Rover Profile** is a simulation, not a measurement. Its numbers follow the handoff's measured notes, but they are
@@ -981,6 +1090,15 @@ draw loop). Type check, lint and the 65 tests pass with these changes. **Push on
 - **The parts** are procedural models built from datasheet dimensions, not manufacturer CAD. Small hidden details are
   simplified (see `docs/06_COMPONENT_REFERENCES.md`).
 - **The sketch runtime** is a C++ subset translated to JavaScript, not a compiler. Unsupported C++ is reported, not run.
+- **Servos, buzzer, relay and DHT22** are simulated in their basic behaviour only (11.11): no servo load, stall or jitter;
+  the relay drives only an LED on its contact; the DHT22 has no lag; the buzzer does not play the real module's sound.
+- **Analog inputs are not simulated.** The joystick (VRx, VRy), the 10 k pot, LDR, soil, gas and sound sensors are
+  wiring only, and `analogRead` is listed in `HAL_UNAVAILABLE`.
+- **30 parts are wiring only**: their pins and voltage rules are checked, but nothing runs them (the list is in
+  `docs/07_PARTS_LIBRARY.md`). This includes the L298N, TB6612FNG, A4988, DS3231, nRF24L01+ and HC-05.
+- **The extended parts were sized from general knowledge**, not checked against datasheets or photos (`docs/06`).
+- **The sound was never heard in a check** (Web Audio cannot be checked in the headless browser). The selection glow was
+  looked at on four parts only and has no numeric test.
 
 ### 17.3 Hardware (summary; details in section 8)
 - Nothing wireless has run on the real rover. G-W1 to G-W5 are the owner's.
@@ -991,7 +1109,12 @@ draw loop). Type check, lint and the 65 tests pass with these changes. **Push on
 
 ## 18. Documentation plan and screenshot inventory
 
-### 18.1 Target structure (not started; this is the next docs task)
+### 18.1 Target structure (not started as a restructure)
+
+**Status 2026-12-01:** the docs were updated in place (README, `docs/02`, `03`, `05`, `06`, `07`, the style guide) and
+`docs/README.md` (the index and the status legend) was added. The 12-file layout below is still the plan. It moves and
+rewrites most of `docs/01` to `05`, so it is an owner decision and is not done.
+
 A reading order that is not a development log. Each doc says what is simulated, what is verified, and what is not.
 
 | # | File | Content |
@@ -1046,18 +1169,24 @@ Older images still linked in places: `docs/assets/06_sketch_editor.webp` (older 
 
 ## 19. Next steps (in order)
 
-1. **Confirm the hardware with the owner:** the ECHO divider (section 8.6.1) and the pin map on the physical rover (8.6.2).
-   Do not drive the real rover until both are answered.
-2. **Fix the README** (the numbers, the F8 and Esc claims, the port) and the arena screenshots (section 17.1).
-3. **Docs restructure** (section 18.1), with every claim checked against the code. The tables in sections 6, 7, 9.1, 11.4 and
-   14 can be generated from the code.
-4. **Commit and push** the pending changes (section 16), with the owner's author name and **no co-author line**.
-5. **Studio gaps:** Scope and Twin screenshots and checks; the mixed-style 0.3 mm pair; the quad battery-lead shape; the
-   `stacked` count on the presets; code splitting for the 500 kB warning.
-6. **The owner's hardware gates** G-W1 to G-W5 (Python project, `docs/ROBOFORGE_GUIDE.md`). Read the logs before saying
-   anything about results. Create `runs/rover/<time>/` for every real run.
-7. **Later (Python project):** missions on the real rover (`MissionRunner` over the Wi-Fi client), the Draft-versus-AI
-   wording, regenerate the judges' brief (`python -m tools.build_brief`), and the demo rehearsals (plan phase D).
+1. **Hardware gates (owner).** Confirm the ECHO divider and the pin map on the physical rover (8.6.1 and 8.6.2). Do not
+   drive the real rover until both are answered. G-W1 to G-W5 stay the owner's (Python project).
+2. **Simulate more of the wiring-only parts**, in this order, because they are the ones a robot build uses most: the
+   L298N and TB6612FNG (the same H-bridge model as the DRV8833, `engine/circuit.ts` `resolveMotors`), then the
+   joystick and the 10 k pot (this needs an analog model and `analogRead`). The rest of the list is in `docs/07`.
+3. **Design tab for the new single-pin parts.** Let the planner and the assembler place the servo, DHT22, buzzer, relay
+   and PIR, with their pins and a starter sketch (11.9). The Design tab currently says they must be added by hand.
+4. **Re-run the 2026-11-24 checks** (`wire_overlap.cjs`, `presets.cjs`, `editor.cjs`, `arena.cjs`, `docshots.cjs`) after
+   the parts work, and record the results in section 15.
+5. **Studio gaps from 17.2:** the mixed-style 0.3 mm pair on the rover; the quad battery-lead shape; the `stacked` count on
+   the presets; Scope and Twin screenshots and checks; code splitting for the 500 kB build warning.
+6. **Check the plan file before you call anything done.** `C:\Users\Parth\.claude\plans\compressed-bubbling-treasure.md`
+   (the realistic-components and code-editor plan) was written before the parts library and is not tracked in this file.
+   Several of its editor items exist (autosave, confirm before replacing, loop guards, error lines and the Problems list,
+   the status bar, the themes, autocomplete); verify each one in the code before you mark it done.
+7. **Docs.** Decide whether to do the 12-file restructure in 18.1. Keep every claim checked against the code.
+8. **Python project (separate):** missions on the real rover, the draft-versus-AI wording, the judges' brief and the demo
+   rehearsals. Its own handoff is `docs\handoff\HANDOFF.md` in the parent folder.
 
 ---
 
@@ -1076,6 +1205,12 @@ Older images still linked in places: `docs/assets/06_sketch_editor.webp` (older 
 - **Virtual ESP32 / HAL:** the simulated board and its API (`halApi.ts`). **Watchdog:** the 8 s loop guard.
 - **Reality gap:** the difference between the simulator and the real rover (motor scale, deadband, gyro drift, friction, sonar noise).
 - **Writing style for the app and docs:** plain words; no "safe", "guaranteed" or "proven"; say what was not tested.
+- **Simulated / wiring only / mechanical:** the three states of a catalog part, set by its `simulated` flag. Simulated: the
+  runtime and the circuit drive it. Wiring only: pins and voltage rules are checked, nothing runs. Mechanical: the four
+  CAD shapes, which have no pins.
+- **Twin:** the right-dock tab that edits the reality-gap faults; its id in the code is `arena`.
+- **Glow:** the teal pulse on the selected part (section 11.12). **Card:** a small float panel on the bench with a live
+  readout or a control (the HC-SR04 target, the DHT22 air, the sound switch).
 
 ---
 
@@ -1083,7 +1218,13 @@ Older images still linked in places: `docs/assets/06_sketch_editor.webp` (older 
 
 | Need | Where |
 |---|---|
-| Add a part | `catalog/partsCatalog.ts` (pins, size); `viewport/parts/*.ts` (builder); `parts/index.ts` (the map); `catalog/boardGeometry.ts` (dimensions) |
+| Add a part | `catalog/partsCatalog.ts` (pins, size); `viewport/parts/*.ts` (builder); `parts/index.ts` (the map); `catalog/boardGeometry.ts` (dimensions). For the extended library: `catalog/partsCatalogExtra.ts` and `catalog/moduleGeometry.ts` (sizes and pin tips), and `viewport/parts/*Extra.ts` |
+| Make a part simulated | its `simulated: true` (catalog); the circuit rules in `engine/circuit.ts` `resolveSensorsAndCheck`; the bench behaviour in `WorkbenchScene.ts` (`render`, `animateActuators`) and `engine/actuators.ts`; a test in `engine/__tests__/actuators.test.ts` |
+| Add a sketch library class | `engine/actuatorLibs.ts` (the factory); `engine/runtime.ts` (`createHal`, the binding); `engine/halApi.ts` (a `HAL_CLASSES` entry with its members); the members test in `engine/__tests__/displays.test.ts` |
+| Add a bench card | `components/Viewport3D.tsx` (the float-card blocks next to the HC-SR04 target card) |
+| Change the selection glow | `viewport/selectionGlow.ts` (the rim shader; the pulse in `update`) |
+| Add a preset | `catalog/presets.ts` (a `makeXxxPreset` function, an entry in `STUDIO_PRESETS`; an example sketch in `SKETCH_TEMPLATES` if it needs one) |
+| Sync to the clone | section 2.6 |
 | Add a preset | `catalog/presets.ts` (`STUDIO_PRESETS`, `createPresetProject`) |
 | Add an example sketch | `catalog/presets.ts` (`SKETCH_TEMPLATES`) |
 | Add a HAL function | `engine/halApi.ts` (`HAL_API`); then `engine/runtime.ts` (the implementation); and `sketchTranspiler.ts` if the name needs special handling |
@@ -1104,10 +1245,11 @@ Key constants, in one place:
 - Runtime: `watchdogMs` 8000, the loop sleep 16 ms, `INPUT_ONLY_PINS` 34, 35, 36, 39 (`runtime.ts`).
 - Arena physics: `ROVER_HALF_EXTENTS` (0.085, 0.035, 0.105) m, `MAX_ULTRASONIC_M` 4.0, `MAX_WHEEL_SPEED_MPS` 0.55,
   `TRACK_WIDTH_M` 0.14 (`arenaPhysics.ts`); `CM` 0.01 (`arenaVehicle.ts`).
+- Actuators: `SERVO_MIN_US` 544 and `SERVO_MAX_US` 2400 (`engine/actuatorLibs.ts`); `ACTIVE_BUZZER_HZ` 2300 (`engine/actuators.ts`); the DHT22 reads at most every 2 s (`engine/actuatorLibs.ts`); the glow pulse is `sin(3.1 t)` (`viewport/selectionGlow.ts`).
 - Editor: `LINT_DELAY_MS` 450 (`CodePanel.tsx`); the session key `roboforge.studio.session.v1` (`App.tsx`).
 - Hardware: left motor 25/26, right motor 27/14, MPU 32/33, TRIG 13, ECHO 35 (the wireless firmware); speed level 180 and a
   minimum strength of about 150 (measured, the USB build); a 2S Li-ion pack into an LM2596 at about 5.2 V.
 
 ---
 
-*End of handoff. Last updated 2026-11-24 by the studio session.*
+*End of handoff. Last updated 2026-12-01, after commit `29d4c98` (the docs update is committed after it).*
