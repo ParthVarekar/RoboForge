@@ -52,10 +52,12 @@ export interface PinSpec {
   gpioNumber?: number;
   bootStrapping?: boolean;
   /**
-   * How a wire attaches: 'header' = a 2.54 mm pin that takes a DuPont socket (default); 'lead' = soldered to a
-   * component lead, a solder tab or a pad (shown with a solder joint and heat-shrink).
+   * How a wire attaches: 'header' = a 2.54 mm pin that takes a DuPont socket (default); 'socket' = a hole in a female
+   * header (an Arduino Uno's top headers) that takes the pin of a male jumper; 'lead' = soldered to a component lead,
+   * a solder tab or a pad (shown with a solder joint and heat-shrink). The pin position of a socket is the top of the
+   * female header, over the hole.
    */
-  contact?: 'header' | 'lead';
+  contact?: 'header' | 'socket' | 'lead';
   /** Direction the pin points in the part frame (unit vector); straight up when omitted. */
   dir?: Vec3;
 }

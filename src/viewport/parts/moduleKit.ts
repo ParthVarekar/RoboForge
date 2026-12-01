@@ -1,14 +1,15 @@
 import * as THREE from 'three';
 import { moduleHeaderPins, moduleTip, type ModuleGeom } from '../../catalog/moduleGeometry';
 import type { BoardPainter } from '../kit/boardArt';
-import { addHeaderPins } from '../kit/headers';
+import { addFemaleHeaders, addHeaderPins } from '../kit/headers';
 import { PBR } from '../kit/pbr';
 import { buildPcb, MM, type PcbResult } from '../kit/pcb';
 
 /**
  * A module board from its geometry (catalog/moduleGeometry.ts): the PCB with its holes, a plated ring under every
  * header pin (square at pin 1 of each row), the pin labels in silkscreen, the solder pads, and the upright header
- * pins standing exactly on the catalog's pin tips. Builders add the module's own parts on top with `at`.
+ * pins (or female header strips, for rows marked `female`) standing exactly on the catalog's pin tips. Builders add
+ * the module's own parts on top with `at`.
  */
 export function moduleBoard(group: THREE.Group, g: ModuleGeom, opts: { draw?: (p: BoardPainter) => void; headers?: boolean; silk?: boolean; labelMm?: number } = {}): PcbResult {
   const pins = moduleHeaderPins(g);
@@ -18,6 +19,7 @@ export function moduleBoard(group: THREE.Group, g: ModuleGeom, opts: { draw?: (p
     wMm: g.wMm,
     dMm: g.dMm,
     cornerMm: g.cornerMm ?? 0.9,
+    outline: g.outline,
     mask: g.mask,
     yBottom: g.boardBottomMm * MM,
     holes: g.holes,
@@ -48,7 +50,10 @@ export function moduleBoard(group: THREE.Group, g: ModuleGeom, opts: { draw?: (p
   });
   group.add(board.mesh);
   if (opts.headers !== false && pins.length) {
-    addHeaderPins(group, { tips: pins.map((h) => moduleTip(g, h.id)), boardTop: board.top, boardBottom: board.bottom });
+    const male = pins.filter((h) => !h.row.female);
+    if (male.length) addHeaderPins(group, { tips: male.map((h) => moduleTip(g, h.id)), boardTop: board.top, boardBottom: board.bottom });
+    const strips = g.rows.filter((r) => r.female).map((r) => r.ids.map((id) => moduleTip(g, id)));
+    if (strips.length) addFemaleHeaders(group, { strips, boardTop: board.top, boardBottom: board.bottom });
   }
   return board;
 }

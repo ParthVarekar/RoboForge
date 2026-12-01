@@ -8,6 +8,7 @@ import { buildBattery2s, buildBrushless2207, buildLipo6s, buildLm2596, buildTtMo
 import { buildN20, buildServoMg996r, buildServoSg90, buildStepper28byj48 } from './actuatorsExtra';
 import { buildBuzzerActive, buildRelay1ch, buildWs2812Stick8 } from './outputsExtra';
 import { buildA4988, buildAms1117, buildBattery4aa, buildL298n, buildMt3608, buildRockerSwitch, buildTb6612, buildTp4056 } from './powerExtra';
+import { buildArduinoLeonardo, buildArduinoMega, buildArduinoUno } from './arduinoBoards';
 import { buildArduinoNano, buildDs3231, buildHc05, buildMicrosd, buildNrf24, buildRpiPico } from './controllersExtra';
 import { buildCap100nf, buildDiode1n4007, buildMosfetIrlz44n, buildNpn2n2222 } from './discretesExtra';
 import { buildJoystick, buildMax7219, buildPot10k, buildTm1637 } from './inputsExtra';
@@ -68,6 +69,9 @@ export const PART_BUILDERS: Record<ComponentKind, PartBuilder> = {
   battery_4aa: buildBattery4aa,
   rocker_switch: buildRockerSwitch,
   arduino_nano: buildArduinoNano,
+  arduino_uno: buildArduinoUno,
+  arduino_mega: buildArduinoMega,
+  arduino_leonardo: buildArduinoLeonardo,
   rpi_pico: buildRpiPico,
   hc05_bt: buildHc05,
   nrf24l01: buildNrf24,

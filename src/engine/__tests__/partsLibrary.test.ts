@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { PARTS_CATALOG } from '../../catalog/partsCatalog';
+import { PARTS_CATALOG, getPinSpec } from '../../catalog/partsCatalog';
 import { EXTRA_PARTS } from '../../catalog/partsCatalogExtra';
 import { createPresetProject } from '../../catalog/presets';
 import { ComponentKindSchema, type ComponentKind, type StudioProject } from '../../schema/projectSchema';
 import { PART_BUILDERS } from '../../viewport/parts';
 import { analyzeCircuit } from '../circuit';
-import { pinCapacity } from '../pinCapacity';
+import { pinCapacity, pinRefusal } from '../pinCapacity';
 
 type End = readonly [string, string];
 
@@ -122,5 +122,87 @@ describe('extended parts library', () => {
     expect(budget.estimatedRuntimeMin).not.toBeNull();
     // 2000 mAh at 85 % over the GPS alone (45-67 mA): roughly 25-40 hours, not cut short by the regulator's 800 mA
     expect(budget.estimatedRuntimeMin!).toBeGreaterThan(20 * 60);
+  });
+});
+
+describe('Arduino boards with female headers (Uno R3, Leonardo, Mega 2560 R3)', () => {
+  const pin = (kind: ComponentKind, id: string) => {
+    const p = getPinSpec(kind, id);
+    if (!p) throw new Error(`${kind} has no pin ${id}`);
+    return p;
+  };
+  /** Pin x in board millimetres from the west edge (the catalog stores cm from the board centre). */
+  const boardX = (kind: ComponentKind, w: number, id: string) => pin(kind, id).localPos[0] * 10 + w / 2;
+
+  it('has every header position as a socket that takes one male jumper', () => {
+    for (const [kind, count] of [['arduino_uno', 32], ['arduino_leonardo', 32], ['arduino_mega', 86]] as const) {
+      const spec = PARTS_CATALOG[kind];
+      expect(spec.pins.length, kind).toBe(count);
+      for (const p of spec.pins) {
+        expect(p.contact, `${kind}.${p.id}`).toBe('socket');
+        // the socket tops: 1.8 mm feet + 1.6 mm board + 8.5 mm female header
+        expect(p.localPos[1], `${kind}.${p.id} height`).toBeCloseTo(1.19, 4);
+        expect(pinCapacity(kind, p.id)).toBe(1);
+      }
+    }
+  });
+
+  it('puts the sockets on the shield grid, with the 160 mil step between D8 and D7', () => {
+    for (const [kind, w] of [['arduino_uno', 68.58], ['arduino_leonardo', 68.58], ['arduino_mega', 101.6]] as const) {
+      expect(boardX(kind, w, 'SCL'), kind).toBeCloseTo(18.796, 3);
+      expect(boardX(kind, w, 'D7') - boardX(kind, w, 'D8'), kind).toBeCloseTo(4.064, 3);
+      expect(boardX(kind, w, 'D0'), kind).toBeCloseTo(63.5, 3);
+      expect(boardX(kind, w, 'A0') - boardX(kind, w, 'VIN'), kind).toBeCloseTo(5.08, 3);
+      // digital headers along the north edge, power and analog along the south edge, 48.26 mm apart
+      expect((pin(kind, 'A0').localPos[2] - pin(kind, 'D0').localPos[2]) * 10, kind).toBeCloseTo(48.26, 3);
+    }
+    // the Mega's extra headers
+    expect(boardX('arduino_mega', 101.6, 'D14')).toBeCloseTo(68.58, 3);
+    expect(boardX('arduino_mega', 101.6, 'A15')).toBeCloseTo(91.44, 3);
+    expect(boardX('arduino_mega', 101.6, 'D22')).toBeCloseTo(93.98, 3);
+    expect(boardX('arduino_mega', 101.6, 'D23')).toBeCloseTo(96.52, 3);
+    expect((pin('arduino_mega', 'D53').localPos[2] - pin('arduino_mega', 'D23').localPos[2]) * 10).toBeCloseTo(15 * 2.54, 3);
+  });
+
+  it('joins the pins the board joins: SDA/SCL, the 5V sockets and IOREF', () => {
+    expect(PARTS_CATALOG.arduino_uno.internal).toContainEqual(['SDA', 'A4']);
+    expect(PARTS_CATALOG.arduino_leonardo.internal).toContainEqual(['SCL', 'D3']);
+    expect(PARTS_CATALOG.arduino_mega.internal).toContainEqual(['5V', 'IOREF', '5V_A', '5V_B']);
+  });
+
+  it('says a header socket takes one jumper pin when a second wire is refused', () => {
+    const project = bench(
+      [
+        ['uno', 'arduino_uno'],
+        ['led', 'led_5mm'],
+      ],
+      [[['uno', 'D13'], ['led', 'ANODE']]],
+    );
+    expect(pinRefusal(project, { componentId: 'uno', pinId: 'D13' })).toMatch(/header socket takes one jumper pin/);
+  });
+
+  it('accepts a 2S pack on VIN and flags it on the 5V pin', () => {
+    const onVin = bench(
+      [
+        ['bat', 'battery_2s'],
+        ['mega', 'arduino_mega'],
+      ],
+      [
+        [['bat', 'BAT_POS'], ['mega', 'VIN']],
+        [['bat', 'GND'], ['mega', 'GND']],
+      ],
+    );
+    expect(analyzeCircuit(onVin).diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
+    const on5v = bench(
+      [
+        ['bat', 'battery_2s'],
+        ['uno', 'arduino_uno'],
+      ],
+      [
+        [['bat', 'BAT_POS'], ['uno', '5V']],
+        [['bat', 'GND'], ['uno', 'GND']],
+      ],
+    );
+    expect(analyzeCircuit(on5v).diagnostics.some((d) => d.id === 'overvolt-uno-5V' && d.severity === 'critical')).toBe(true);
   });
 });

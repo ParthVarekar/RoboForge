@@ -96,6 +96,54 @@ export function addHeaderPins(group: THREE.Group, o: HeaderPinsOptions): THREE.O
   return out;
 }
 
+export interface FemaleHeaderOptions {
+  /** One entry per header strip: the socket positions in the part frame (cm), y = the strip's top face. */
+  strips: ReadonlyArray<ReadonlyArray<readonly [number, number, number]>>;
+  boardTop: number;
+  boardBottom: number;
+}
+
+let socketMouthGeo: THREE.BufferGeometry | null = null;
+let socketMouthMat: THREE.MeshStandardMaterial | null = null;
+
+/**
+ * 2.54 mm female headers (the Uno's top headers): a black PBT strip 2.5 mm wide standing from the board to the socket
+ * tops, a square mouth with its lead-in over each contact, and the tails soldered under the board. Each strip is one
+ * rounded box; the mouths and tails are instanced.
+ */
+export function addFemaleHeaders(group: THREE.Group, o: FemaleHeaderOptions): void {
+  if (!socketMouthGeo) {
+    // the funnel-shaped lead-in seen from above: a dark square, slightly proud of the strip top so it never flickers
+    socketMouthGeo = markShared(new THREE.BoxGeometry(1.1 * MM, 0.3 * MM, 1.1 * MM));
+    socketMouthMat = markShared(new THREE.MeshStandardMaterial({ color: 0x050506, roughness: 0.9, metalness: 0 }));
+  }
+  const all = o.strips.flat();
+  if (all.length === 0) return;
+  for (const strip of o.strips) {
+    if (strip.length === 0) continue;
+    const xs = strip.map((t) => t[0]);
+    const zs = strip.map((t) => t[2]);
+    const top = strip[0]![1];
+    const h = top - o.boardTop;
+    const w = Math.max(...xs) - Math.min(...xs) + SPACER_W;
+    const d = Math.max(...zs) - Math.min(...zs) + SPACER_W;
+    const body = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 2, 0.25 * MM), PBR.headerPlastic());
+    body.position.set((Math.max(...xs) + Math.min(...xs)) / 2, o.boardTop + h / 2, (Math.max(...zs) + Math.min(...zs)) / 2);
+    body.castShadow = true;
+    body.receiveShadow = true;
+    group.add(body);
+  }
+  const m = new THREE.Matrix4();
+  const mouths = new THREE.InstancedMesh(socketMouthGeo, socketMouthMat!, all.length);
+  all.forEach(([x, y, z], i) => {
+    m.makeTranslation(x, y - 0.12 * MM, z);
+    mouths.setMatrixAt(i, m);
+  });
+  group.add(mouths);
+  // the tails under the board (the contacts themselves are hidden in the strip)
+  addHeaderPins(group, { tips: all.map(([x, , z]) => [x, o.boardTop + 1.0 * MM, z] as const), boardTop: o.boardTop, boardBottom: o.boardBottom, spacer: false, finish: 'tin' });
+}
+
 /** Tip positions for a straight row of `count` pins starting at (x0, z0), stepping along x or z. */
 export function headerRow(count: number, x0: number, z0: number, axis: 'x' | 'z', tipY: number, pitch = PITCH): Array<[number, number, number]> {
   const out: Array<[number, number, number]> = [];

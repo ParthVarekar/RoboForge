@@ -5,9 +5,12 @@ import type { Vec3 } from '../schema/projectSchema';
 import { markShared } from './kit/pbr';
 import type { V3 } from './wireRope';
 
-/** How one end of a wire meets its pin: socket on a header pin, or a soldered joint on a lead/pad; `dir` is world space. */
+/**
+ * How one end of a wire meets its pin: a female DuPont on a header pin ('header'), a male DuPont pushed into a female
+ * header ('socket'), or a soldered joint on a lead/pad ('lead'); `dir` is world space.
+ */
 export interface WireEnd {
-  contact: 'header' | 'lead';
+  contact: 'header' | 'socket' | 'lead';
   dir: THREE.Vector3;
 }
 
@@ -45,7 +48,8 @@ let dupontMat: THREE.MeshStandardMaterial | null = null;
 let dupontWindowMat: THREE.MeshStandardMaterial | null = null;
 let dupontCrimpMat: THREE.MeshStandardMaterial | null = null;
 
-function addDupontHousing(group: THREE.Group, pinWorld: THREE.Vector3, dir: THREE.Vector3, wireId: string): void {
+/** Builds the shared DuPont geometry and materials once. */
+function dupontShared(): void {
   if (!dupontGeo) {
     const len = DUPONT_BELOW_TIP + DUPONT_ABOVE_TIP;
     dupontGeo = markShared(new RoundedBoxGeometry(0.25, len, 0.25, 2, 0.02));
@@ -55,13 +59,17 @@ function addDupontHousing(group: THREE.Group, pinWorld: THREE.Vector3, dir: THRE
     dupontWindowMat = markShared(new THREE.MeshStandardMaterial({ color: 0xc9ccd1, roughness: 0.3, metalness: 1 }));
     dupontCrimpMat = markShared(new THREE.MeshStandardMaterial({ color: 0xd2d5da, roughness: 0.28, metalness: 1 }));
   }
+}
+
+function addDupontHousing(group: THREE.Group, pinWorld: THREE.Vector3, dir: THREE.Vector3, wireId: string): void {
+  dupontShared();
   // built along +Y at the tip, then turned to the pin's direction
   const socket = new THREE.Group();
   socket.position.copy(pinWorld);
   socket.quaternion.setFromUnitVectors(UP, dir);
   socket.userData = { pickType: 'wire', wireId };
 
-  const housing = new THREE.Mesh(dupontGeo, dupontMat!);
+  const housing = new THREE.Mesh(dupontGeo!, dupontMat!);
   housing.position.set(0, (DUPONT_ABOVE_TIP - DUPONT_BELOW_TIP) / 2, 0);
   housing.castShadow = true;
   housing.userData = { pickType: 'wire', wireId };
@@ -78,6 +86,41 @@ function addDupontHousing(group: THREE.Group, pinWorld: THREE.Vector3, dir: THRE
 
   socket.add(housing, window, crimp);
   group.add(socket);
+}
+
+/**
+ * Male DuPont (2.54 mm) jumper end pushed into a female header, as on an Arduino Uno: the 0.64 mm pin is hidden in the
+ * socket, the black 2.5 x 2.5 mm housing stands on the header top with the crimped wire leaving its top. `tip` is the
+ * header top over the hole. The housing above the header is as tall as a female DuPont's part above a pin tip, so the
+ * wire leaves at the same height either way.
+ */
+const MALE_ABOVE_TOP = SOCKET_RISE_CM - 0.08;
+let maleGeo: THREE.BufferGeometry | null = null;
+let malePinGeo: THREE.BufferGeometry | null = null;
+
+function addDupontMale(group: THREE.Group, tip: THREE.Vector3, dir: THREE.Vector3, wireId: string): void {
+  dupontShared();
+  if (!maleGeo) {
+    maleGeo = markShared(new RoundedBoxGeometry(0.232, MALE_ABOVE_TOP, 0.232, 2, 0.03));
+    malePinGeo = markShared(new THREE.BoxGeometry(0.064, 0.06, 0.064));
+  }
+  const plug = new THREE.Group();
+  plug.position.copy(tip);
+  plug.quaternion.setFromUnitVectors(UP, dir);
+  plug.userData = { pickType: 'wire', wireId };
+  const housing = new THREE.Mesh(maleGeo, dupontMat!);
+  housing.position.y = MALE_ABOVE_TOP / 2 + 0.005;
+  housing.castShadow = true;
+  housing.userData = { pickType: 'wire', wireId };
+  // the bit of gold pin between the housing and the socket mouth
+  const pin = new THREE.Mesh(malePinGeo!, dupontWindowMat!);
+  pin.position.y = -0.025;
+  pin.userData = { pickType: 'wire', wireId };
+  const crimp = new THREE.Mesh(dupontCrimpGeo!, dupontCrimpMat!);
+  crimp.position.y = MALE_ABOVE_TOP + 0.04;
+  crimp.userData = { pickType: 'wire', wireId };
+  plug.add(housing, pin, crimp);
+  group.add(plug);
 }
 
 /**
@@ -113,14 +156,15 @@ function addSolderJoint(group: THREE.Group, tip: THREE.Vector3, dir: THREE.Vecto
   group.add(joint);
 }
 
-/** Where the insulated wire starts: the top of the DuPont socket, or the end of the heat-shrink. */
+/** Where the insulated wire starts: the top of the DuPont housing (female or male), or the end of the heat-shrink. */
 export function wireExit(tip: THREE.Vector3, end: WireEnd): THREE.Vector3 {
-  const len = end.contact === 'header' ? SOCKET_RISE_CM : 0.06 + SLEEVE_LEN;
+  const len = end.contact === 'lead' ? 0.06 + SLEEVE_LEN : SOCKET_RISE_CM;
   return tip.clone().addScaledVector(end.dir, len);
 }
 
 function addWireEnd(group: THREE.Group, tip: THREE.Vector3, end: WireEnd, wireId: string): void {
   if (end.contact === 'header') addDupontHousing(group, tip, end.dir, wireId);
+  else if (end.contact === 'socket') addDupontMale(group, tip, end.dir, wireId);
   else addSolderJoint(group, tip, end.dir, wireId);
 }
 

@@ -24,7 +24,7 @@ type Pt = readonly [number, number];
 
 /** Tips of the part's upright header pins (pins with a direction or soldered leads are drawn by the part itself). */
 function uprightTips(spec: PartSpec): Array<readonly [number, number, number]> {
-  return spec.pins.filter((p) => p.contact !== 'lead' && !p.dir).map((p) => p.localPos);
+  return spec.pins.filter((p) => (p.contact ?? 'header') === 'header' && !p.dir).map((p) => p.localPos);
 }
 
 function box(w: number, h: number, d: number, mat: THREE.Material, x: number, y: number, z: number, r = 0): THREE.Mesh {

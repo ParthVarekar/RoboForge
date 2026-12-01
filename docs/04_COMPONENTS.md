@@ -1,6 +1,6 @@
 # 04 · Components
 
-> Status 2026-12-01. Sections 1 to 3 and 9.1 are from 2026-11-24; sections 11.8 and 11.10 are from 2026-11-27 and 2026-11-28. Section numbers are the handover's own numbers (HANDOFF.md, section 18 has the map).
+> Status 2026-12-02. Sections 1 to 3 and 9.1 are from 2026-11-24; sections 11.8 and 11.10 are from 2026-11-27 and 2026-11-28, with the Arduino boards added to 11.10 on 2026-12-02. Section numbers are the handover's own numbers (HANDOFF.md, section 18 has the map).
 
 ## 1. Studio Lighting, PBR Materials & Precision Cutting Mat
 
@@ -96,11 +96,17 @@ library" table in `docs/05_COMPONENT_REFERENCE.md` (not re-checked against sourc
   Parts list to add by hand (`offline.ts` MISSING, `designChat.ts` prompt).
 - Checks: `engine/__tests__/partsLibrary.test.ts`; `scripts/checks/part_sheet.cjs <kind...>` takes Iso / Top / close
   shots of several parts into `part_shots/sheet/`.
+- **Arduino boards (2026-12-02):** the Uno R3, Leonardo and Mega 2560 R3 in `viewport/parts/arduinoBoards.ts`, on
+  `moduleBoard` with a board outline (`ModuleGeom.outline`, passed to `buildPcb`) and female header rows
+  (`HeaderRow.female`, drawn by `addFemaleHeaders`). Their pins are `contact: 'socket'`. New kit packages: `usbB` and
+  `barrelJack` in `kit/thruhole.ts`. Numbers and sources: `docs/05_COMPONENT_REFERENCE.md` ("Arduino boards").
+  `scripts/checks/jumper_every_pin.cjs <kind...>` joins every pin to a neighbour with a jumper and takes shots into
+  `part_shots/jumpers/`.
 
 ## 3. Catalog of the First 23 Ultra-Detailed 3D Components
 
-> Status 2026-12-01: this section covers the first 23 kinds. The library has 61 kinds now: `wire_splice` and the two
-> character LCDs (HANDOFF 11.6 and 11.7), and 35 extended kinds (`docs/05_COMPONENT_REFERENCE.md` and `docs/PARTS_LIBRARY.md`). The servos, buzzer, relay and
+> Status 2026-12-02: this section covers the first 23 kinds. The library has 64 kinds now: `wire_splice` and the two
+> character LCDs (HANDOFF 11.6 and 11.7), the three Arduino boards (section 11.10, 2026-12-02), and 35 extended kinds (`docs/05_COMPONENT_REFERENCE.md` and `docs/PARTS_LIBRARY.md`). The servos, buzzer, relay and
 > DHT22 are simulated (HANDOFF 11.11); the rest of the extended kinds are wiring only.
 
 The first 23 components are defined in `src/catalog/partsCatalog.ts` (real dimensions in `src/catalog/boardGeometry.ts`) and built by `src/viewport/parts/*.ts` on the shared kit in `src/viewport/kit/`, then assembled in `src/viewport/componentMeshes.ts`. Current dimensions and sources are in [06 — Component References](05_COMPONENT_REFERENCE.md); the per-part notes below describe the earlier models:

@@ -3,7 +3,11 @@ import { MM, PCB_T_MM } from './boardGeometry';
 import {
   A4988_MODULE,
   AMS1117_MODULE,
+  ARDUINO_LEONARDO,
+  ARDUINO_MEGA,
   ARDUINO_NANO,
+  ARDUINO_TEAL,
+  ARDUINO_UNO,
   BATTERY_4AA,
   BME280_MODULE,
   BUZZER_MODULE,
@@ -77,6 +81,9 @@ export type ExtraKind =
   | 'battery_4aa'
   | 'rocker_switch'
   | 'arduino_nano'
+  | 'arduino_uno'
+  | 'arduino_mega'
+  | 'arduino_leonardo'
   | 'rpi_pico'
   | 'hc05_bt'
   | 'nrf24l01'
@@ -112,7 +119,7 @@ function modulePins(g: ModuleGeom, defs: Record<string, PinDef>): PinSpec[] {
   for (const h of moduleHeaderPins(g)) {
     const d = defs[h.id];
     if (!d) throw new Error(`${g.key}: no pin definition for ${h.id}`);
-    out.push({ id: h.id, label: d.label ?? h.silk, role: d.role, localPos: moduleTip(g, h.id), nominalVoltage: d.vNom, maxVoltage: d.vMax });
+    out.push({ id: h.id, label: d.label ?? h.silk, role: d.role, localPos: moduleTip(g, h.id), ...(h.row.female ? { contact: 'socket' as const } : {}), nominalVoltage: d.vNom, maxVoltage: d.vMax });
   }
   for (const pad of g.pads ?? []) {
     const d = defs[pad.id];
@@ -123,6 +130,34 @@ function modulePins(g: ModuleGeom, defs: Record<string, PinDef>): PinSpec[] {
 }
 
 const boardSize = (g: ModuleGeom, heightCm: number): Vec3 => [g.wMm * MM, heightCm, g.dMm * MM];
+
+/** Pin roles of the boards with the Uno shield layout: 5 V I/O, power header, two or three GND sockets. */
+function arduinoPins(g: ModuleGeom, pwm: readonly string[], extra: Record<string, PinDef>): PinSpec[] {
+  const defs: Record<string, PinDef> = {};
+  for (const h of moduleHeaderPins(g)) {
+    const isPwm = pwm.includes(h.id);
+    defs[h.id] = P('passive', 5.5, /^D\d+$/.test(h.id) ? `${h.id}${isPwm ? ' (PWM)' : ''}` : h.id);
+  }
+  Object.assign(defs, {
+    NC: P('passive', 5.5, 'NC (not connected)'),
+    IOREF: P('power_out', 5.5, 'IOREF (5 V I/O level)', 5.0),
+    RESET: P('passive', 5.5, 'RESET (pull LOW to reset)'),
+    '3V3': P('power_out', 3.6, '3.3V (50 mA out)', 3.3),
+    '5V': P('power_out', 5.5, '5V', 5.0),
+    GND: { ...GND, label: 'GND' },
+    GND_2: { ...GND, label: 'GND' },
+    GND_D: { ...GND, label: 'GND' },
+    VIN: P('power_in', 20, 'VIN (7-12 V)'),
+    AREF: P('passive', 5.5, 'AREF (analog reference in)'),
+  });
+  Object.assign(defs, extra);
+  return modulePins(g, defs);
+}
+const UNO_PWM = ['D3', 'D5', 'D6', 'D9', 'D10', 'D11'];
+const LEONARDO_PWM = ['D3', 'D5', 'D6', 'D9', 'D10', 'D11', 'D13'];
+const MEGA_PWM = ['D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11', 'D12', 'D13', 'D44', 'D45', 'D46'];
+/** Board plus the USB socket and DC jack overhanging the west edge (counted on both sides so the footprint covers them). */
+const arduinoSize = (g: ModuleGeom): Vec3 => [(g.wMm + 12.6) * MM, 1.45, g.dMm * MM];
 
 interface Common {
   name: string;
@@ -685,6 +720,101 @@ export const EXTRA_PARTS: Record<ExtraKind, PartSpec> = {
       D0: P('passive', 5.5, 'RX0 / D0'),
       D1: P('passive', 5.5, 'TX1 / D1'),
     }),
+  ),
+  arduino_uno: spec(
+    'arduino_uno',
+    {
+      name: 'Arduino Uno R3 (ATmega328P)',
+      shortName: 'Arduino Uno',
+      category: 'Controllers',
+      description:
+        '5 V 16 MHz ATmega328P (DIP chip in a socket) with an ATmega16U2 for USB. Female headers: a jumper plugs in with a male pin, one per socket. Power from USB, 7-12 V on VIN or the DC jack, or 5 V on the 5V pin. SDA/SCL are the same pins as A4/A5. Wiring only: the simulator runs ESP32 sketches, not AVR code.',
+      massGrams: 25,
+      unitPriceUsd: 27.6,
+      idleCurrentMa: 45,
+      peakCurrentMa: 200,
+      sizeCm: arduinoSize(ARDUINO_UNO),
+      defaultColor: ARDUINO_TEAL,
+    },
+    arduinoPins(ARDUINO_UNO, UNO_PWM, {
+      D0: P('passive', 5.5, 'D0 / RX'),
+      D1: P('passive', 5.5, 'D1 / TX'),
+      D10: P('passive', 5.5, 'D10 (PWM) / SS'),
+      D11: P('passive', 5.5, 'D11 (PWM) / MOSI'),
+      D12: P('passive', 5.5, 'D12 / MISO'),
+      D13: P('passive', 5.5, 'D13 / SCK (LED L)'),
+      A4: P('passive', 5.5, 'A4 / SDA'),
+      A5: P('passive', 5.5, 'A5 / SCL'),
+      SDA: P('passive', 5.5, 'SDA (same pin as A4)'),
+      SCL: P('passive', 5.5, 'SCL (same pin as A5)'),
+    }),
+    [['SDA', 'A4'], ['SCL', 'A5'], ['5V', 'IOREF']],
+  ),
+  arduino_leonardo: spec(
+    'arduino_leonardo',
+    {
+      name: 'Arduino Leonardo (ATmega32U4)',
+      shortName: 'Arduino Leonardo',
+      category: 'Controllers',
+      description:
+        '5 V 16 MHz ATmega32U4 with USB built into the chip (micro-USB socket), on the Uno R3 outline and headers. SDA/SCL are the same pins as D2/D3, and Serial1 is on D0/D1. D4, D6, D8, D9, D10 and D12 also read analog (A6-A11). SPI is only on the ICSP header, which is drawn but cannot be wired yet. Wiring only: the simulator runs ESP32 sketches, not AVR code.',
+      massGrams: 20,
+      unitPriceUsd: 24.9,
+      idleCurrentMa: 35,
+      peakCurrentMa: 200,
+      sizeCm: arduinoSize(ARDUINO_LEONARDO),
+      defaultColor: ARDUINO_TEAL,
+    },
+    arduinoPins(ARDUINO_LEONARDO, LEONARDO_PWM, {
+      D0: P('passive', 5.5, 'D0 / RX (Serial1)'),
+      D1: P('passive', 5.5, 'D1 / TX (Serial1)'),
+      D2: P('passive', 5.5, 'D2 / SDA'),
+      D3: P('passive', 5.5, 'D3 (PWM) / SCL'),
+      D13: P('passive', 5.5, 'D13 (PWM, LED L)'),
+      SDA: P('passive', 5.5, 'SDA (same pin as D2)'),
+      SCL: P('passive', 5.5, 'SCL (same pin as D3)'),
+    }),
+    [['SDA', 'D2'], ['SCL', 'D3'], ['5V', 'IOREF']],
+  ),
+  arduino_mega: spec(
+    'arduino_mega',
+    {
+      name: 'Arduino Mega 2560 R3 (ATmega2560)',
+      shortName: 'Arduino Mega',
+      category: 'Controllers',
+      description:
+        '5 V 16 MHz ATmega2560: 54 digital pins (15 PWM), 16 analog inputs, four serial ports (D0/D1 and D14-D19), I2C on D20/D21, SPI on D50-D53, ATmega16U2 for USB. Female headers: a jumper plugs in with a male pin, one per socket. Power from USB, 7-12 V on VIN or the DC jack. Wiring only: the simulator runs ESP32 sketches, not AVR code.',
+      massGrams: 37,
+      unitPriceUsd: 48.4,
+      idleCurrentMa: 70,
+      peakCurrentMa: 200,
+      sizeCm: arduinoSize(ARDUINO_MEGA),
+      defaultColor: ARDUINO_TEAL,
+    },
+    arduinoPins(ARDUINO_MEGA, MEGA_PWM, {
+      D0: P('passive', 5.5, 'D0 / RX0'),
+      D1: P('passive', 5.5, 'D1 / TX0'),
+      D13: P('passive', 5.5, 'D13 (PWM, LED L)'),
+      D14: P('passive', 5.5, 'D14 / TX3'),
+      D15: P('passive', 5.5, 'D15 / RX3'),
+      D16: P('passive', 5.5, 'D16 / TX2'),
+      D17: P('passive', 5.5, 'D17 / RX2'),
+      D18: P('passive', 5.5, 'D18 / TX1'),
+      D19: P('passive', 5.5, 'D19 / RX1'),
+      D20: P('passive', 5.5, 'D20 / SDA'),
+      D21: P('passive', 5.5, 'D21 / SCL'),
+      D50: P('passive', 5.5, 'D50 / MISO'),
+      D51: P('passive', 5.5, 'D51 / MOSI'),
+      D52: P('passive', 5.5, 'D52 / SCK'),
+      D53: P('passive', 5.5, 'D53 / SS'),
+      SDA: P('passive', 5.5, 'SDA (same pin as D20)'),
+      SCL: P('passive', 5.5, 'SCL (same pin as D21)'),
+      '5V_A': P('power_out', 5.5, '5V', 5.0),
+      '5V_B': P('power_out', 5.5, '5V', 5.0),
+      GND_A: { ...GND, label: 'GND' },
+      GND_B: { ...GND, label: 'GND' },
+    }),
+    [['SDA', 'D20'], ['SCL', 'D21'], ['5V', 'IOREF', '5V_A', '5V_B']],
   ),
   rpi_pico: spec(
     'rpi_pico',

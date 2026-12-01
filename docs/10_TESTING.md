@@ -23,7 +23,9 @@ Playwright from the global npm folder (`%APPDATA%\npm\node_modules\@playwright\m
 
 **Checks added on 2026-11-27 and 2026-11-28:** `scripts/checks/part_sheet.cjs <kind ...>` (Iso, Top and close shots of
 several parts, into `part_shots/sheet/`), `scripts/checks/actuator_lab.cjs` (runs the Actuator Lab, moves the DHT22
-sliders and reads Serial), `scripts/checks/selection_glow.cjs` (selection glow shots). The 2026-11-24 checks
+sliders and reads Serial), `scripts/checks/selection_glow.cjs` (selection glow shots). Added on 2026-12-02:
+`scripts/checks/jumper_every_pin.cjs <kind ...>` (one jumper on every pin, neighbours joined in pairs; Iso, Top and two
+close-ups into `part_shots/jumpers/`; needs bun for the pin list). The 2026-11-24 checks
 (`wire_overlap.cjs`, `presets.cjs`, `editor.cjs`, `arena.cjs`) were not re-run after the parts work.
 
 **Debug hook (DEV builds only, `import.meta.env.DEV`):** `window.__roboforgeWires` holds the finished wire paths
@@ -66,6 +68,8 @@ report. A grep for `it(` in the source gives a larger number, because it also ma
 | Parts library: every new part alone (Iso, Top, close), light theme | `part_sheet.cjs` | 2026-11-27: all 35 reviewed in contact sheets; fixes made from them (servo horn, DHT22 grille, transistor marking, joystick pots, PIR rings); console clean |
 | Wiring of new parts in the app (servo, L298N, DHT22, AA pack) | temporary script (not kept) | 2026-11-27: wires land on the drawn pins and render; console clean |
 | Actuator Lab: run, and the DHT22 sliders drive the horn and the relay LED | `actuator_lab.cjs` | 2026-11-28: horn at 162 degrees; Serial `T=36.0 C H=75 % servo=162 relay ON`; the LED pixel moved from (133, 205, 144) with the relay off to (197, 231, 199) on; console clean. **The sound was not heard** |
+| Arduino Uno R3, Leonardo, Mega 2560 R3 alone (Iso, Top, close), light theme | `part_sheet.cjs` | 2026-12-02: looked at by eye against the Uno R3 and Mega layouts; mask darkened and the Mega traces redrawn from the first sheet; console clean. Not compared with photos side by side |
+| A jumper on every socket of the three Arduino boards | `jumper_every_pin.cjs` | 2026-12-02: Uno 32 sockets (16 wires), Leonardo 32 (16), Mega 86 (43); every male end sits on its socket top in the close-ups; console clean. The pairing joins 5V to GND, so the circuit check marks a short: expected |
 | Selection glow on four parts, light and dark themes | `selection_glow.cjs` | 2026-11-28: shows on the relay, DHT22, servo and ESP32; bright and dim points reviewed by eye; console clean. Not a numeric test |
 | Preset wire overlap, presets load, editor and arena | `wire_overlap.cjs`, `presets.cjs`, `editor.cjs`, `arena.cjs` | **Not re-run** since 2026-11-24. The parts and actuator work changed the presets, so run them before relying on the 2026-11-24 results |
 | Timing | temporary probes (not kept) | presets load in about 250 to 1000 ms; a full rover rebuild 45 to 190 ms; a selection-only rebuild 31 to 64 ms |

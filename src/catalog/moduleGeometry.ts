@@ -21,6 +21,8 @@ export interface HeaderRow {
   pitch?: number;
   /** Which side of the row its labels go. */
   silkSide?: 'n' | 's' | 'e' | 'w';
+  /** A female header (sockets that take a male jumper pin), as on an Arduino Uno, instead of male pins. */
+  female?: boolean;
 }
 
 /** A solder pad a wire is soldered to (contact 'lead'). */
@@ -38,6 +40,8 @@ export interface ModuleGeom extends ModuleBoard {
   rows: readonly HeaderRow[];
   pads?: readonly PadSpec[];
   holes?: ReadonlyArray<{ x: number; y: number; d: number }>;
+  /** Board outline when it is not a rectangle (board mm, x from the left edge, y from the north edge). */
+  outline?: ReadonlyArray<readonly [number, number]>;
 }
 
 const row = (ids: readonly string[], x: number, y: number, axis: 'x' | 'y', extra: Partial<HeaderRow> = {}): HeaderRow => ({ ids, x, y, axis, ...extra });
@@ -369,6 +373,98 @@ export const ARDUINO_NANO: ModuleGeom = {
     row(NANO_PINS_LEFT, 1.38, 4.7, 'y', { silk: ['D13', '3V3', 'REF', 'A0', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', '5V', 'RST', 'GND', 'VIN'], silkSide: 'e' }),
     row(NANO_PINS_RIGHT, 16.62, 4.7, 'y', { silk: ['D12', 'D11', 'D10', 'D9', 'D8', 'D7', 'D6', 'D5', 'D4', 'D3', 'D2', 'GND', 'RST', 'RX0', 'TX1'], silkSide: 'w' }),
   ],
+};
+
+/*
+ * Arduino boards with the Uno shield layout (Uno R3, Leonardo, Mega 2560 R3). Drawn with the USB and DC jack on the
+ * west edge, the digital headers along the north edge and the power and analog headers along the south edge, the way
+ * the boards are usually shown. Numbers converted from the drawings' own axes (origin at the south-west corner, y up):
+ * y here = 53.34 - y there. Sources and what is not checked: docs/05_COMPONENT_REFERENCE.md ("Arduino boards").
+ */
+const UNO_D = 53.34;
+/** Solder mask of the genuine boards, matched by eye to photos under the bench lighting. */
+export const ARDUINO_TEAL = '#005961';
+/** Female header rows on the Uno grid: the 160 mil (4.06 mm) step between D8 and D7 is real. */
+const UNO_DIGITAL_HI = ['SCL', 'SDA', 'AREF', 'GND_D', 'D13', 'D12', 'D11', 'D10', 'D9', 'D8'] as const;
+const UNO_DIGITAL_LO = ['D7', 'D6', 'D5', 'D4', 'D3', 'D2', 'D1', 'D0'] as const;
+const UNO_POWER = ['NC', 'IOREF', 'RESET', '3V3', '5V', 'GND', 'GND_2', 'VIN'] as const;
+const unoRows = (pwm: readonly string[], digitalSilk: Record<string, string>, analog: readonly string[]): HeaderRow[] => {
+  const dsilk = (id: string) => digitalSilk[id] ?? `${pwm.includes(id) ? '~' : ''}${id.replace(/^D/, '')}`;
+  return [
+    row(UNO_DIGITAL_HI, 18.796, 2.54, 'x', { female: true, silkSide: 's', silk: UNO_DIGITAL_HI.map((id) => (id === 'GND_D' ? 'GND' : dsilk(id))) }),
+    row(UNO_DIGITAL_LO, 45.72, 2.54, 'x', { female: true, silkSide: 's', silk: UNO_DIGITAL_LO.map(dsilk) }),
+    row(UNO_POWER, 27.94, 50.8, 'x', { female: true, silkSide: 'n', silk: ['', 'IOREF', 'RESET', '3.3V', '5V', 'GND', 'GND', 'VIN'] }),
+    row(analog, 50.8, 50.8, 'x', { female: true, silkSide: 'n' }),
+  ];
+};
+const SDA_SCL: Record<string, string> = { SCL: 'SCL', SDA: 'SDA', AREF: 'AREF' };
+
+/** Board outline: three R1 corners, a 1.524 mm chamfer at the north-east corner, the tab on the east end. */
+function arduinoOutline(bodyW: number): Array<[number, number]> {
+  const r = 1.0;
+  const tab = bodyW + 2.54;
+  return [
+    [r, UNO_D], [bodyW - r, UNO_D], [bodyW, UNO_D - r], [bodyW, 50.8], [tab, 48.26], [tab, 15.494], [bodyW, 12.954],
+    [bodyW, 1.524], [bodyW - 1.524, 0], [r, 0], [0, r], [0, UNO_D - r],
+  ];
+}
+const UNO_HOLES = [
+  { x: 15.24, y: 2.54, d: 3.2 },
+  { x: 13.97, y: 50.8, d: 3.2 },
+  { x: 66.04, y: 17.78, d: 3.2 },
+  { x: 66.04, y: 45.72, d: 3.2 },
+];
+/** The 2 x 3 ICSP header for the main chip (male pins, drawn only), centre in board mm. */
+export const ARDUINO_ICSP_CENTRE: readonly [number, number] = [63.63, 22.86];
+/** The 2 x 3 ICSP header for the ATmega16U2 USB chip (male pins, drawn only). */
+export const ARDUINO_16U2_ICSP_CENTRE: readonly [number, number] = [18.29, 7.11];
+
+/** Arduino Uno R3: 68.58 x 53.34 mm, ATmega328P (DIP-28 in a socket), ATmega16U2 USB, female headers on the shield grid. */
+export const ARDUINO_UNO: ModuleGeom = {
+  key: 'arduino-uno',
+  wMm: 68.58,
+  dMm: UNO_D,
+  boardBottomMm: 1.8,
+  mask: ARDUINO_TEAL,
+  rows: unoRows(['D3', 'D5', 'D6', 'D9', 'D10', 'D11'], { ...SDA_SCL, D1: 'TX 1', D0: 'RX 0' }, ['A0', 'A1', 'A2', 'A3', 'A4', 'A5']),
+  holes: UNO_HOLES,
+  outline: arduinoOutline(66.04),
+};
+
+/** Arduino Leonardo: the Uno R3 outline, holes and headers; ATmega32U4 with USB built in, micro-USB socket. */
+export const ARDUINO_LEONARDO: ModuleGeom = {
+  key: 'arduino-leonardo',
+  wMm: 68.58,
+  dMm: UNO_D,
+  boardBottomMm: 1.8,
+  mask: ARDUINO_TEAL,
+  rows: unoRows(['D3', 'D5', 'D6', 'D9', 'D10', 'D11', 'D13'], { ...SDA_SCL, D1: 'TX 1', D0: 'RX 0' }, ['A0', 'A1', 'A2', 'A3', 'A4', 'A5']),
+  holes: UNO_HOLES,
+  outline: arduinoOutline(66.04),
+};
+
+/** The Mega's 2 x 18 header at the east end: the inner column has the even pins, the outer the odd ones. */
+export const MEGA_DOUBLE_INNER = ['5V_A', ...Array.from({ length: 16 }, (_, i) => `D${22 + 2 * i}`), 'GND_A'] as const;
+export const MEGA_DOUBLE_OUTER = ['5V_B', ...Array.from({ length: 16 }, (_, i) => `D${23 + 2 * i}`), 'GND_B'] as const;
+const MEGA_COMM = ['D14', 'D15', 'D16', 'D17', 'D18', 'D19', 'D20', 'D21'] as const;
+const MEGA_PWM = ['D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11', 'D12', 'D13'];
+
+/** Arduino Mega 2560 R3: 101.6 x 53.34 mm, ATmega2560 (TQFP-100, turned 45 degrees), the Uno grid plus 16 analog and 54 digital pins. */
+export const ARDUINO_MEGA: ModuleGeom = {
+  key: 'arduino-mega',
+  wMm: 101.6,
+  dMm: UNO_D,
+  boardBottomMm: 1.8,
+  mask: ARDUINO_TEAL,
+  rows: [
+    ...unoRows(MEGA_PWM, { ...SDA_SCL, D1: 'TX0 1', D0: 'RX0 0' }, ['A0', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7']),
+    row(MEGA_COMM, 68.58, 2.54, 'x', { female: true, silkSide: 's', silk: ['TX3 14', 'RX3 15', 'TX2 16', 'RX2 17', 'TX1 18', 'RX1 19', 'SDA 20', 'SCL 21'] }),
+    row(['A8', 'A9', 'A10', 'A11', 'A12', 'A13', 'A14', 'A15'], 73.66, 50.8, 'x', { female: true, silkSide: 'n' }),
+    row(MEGA_DOUBLE_INNER, 93.98, 2.54, 'y', { female: true, silkSide: 'w', silk: MEGA_DOUBLE_INNER.map((id) => id.replace(/^D/, '').replace(/_A$/, '')) }),
+    row(MEGA_DOUBLE_OUTER, 96.52, 2.54, 'y', { female: true, silkSide: 'e', silk: MEGA_DOUBLE_OUTER.map((id) => id.replace(/^D/, '').replace(/_B$/, '')) }),
+  ],
+  holes: [...UNO_HOLES, { x: 90.17, y: 2.54, d: 3.2 }, { x: 96.52, y: 50.8, d: 3.2 }],
+  outline: arduinoOutline(99.06),
 };
 
 /** Raspberry Pi Pico: 21 x 51 mm, 2 x 20 castellated pins 17.78 mm apart, USB at the north end. */

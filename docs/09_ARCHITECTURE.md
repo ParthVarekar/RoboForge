@@ -162,12 +162,14 @@ Sketch template ids in `SKETCH_TEMPLATES` (used by the Load example sketch selec
 | `catalog/partsCatalogExtra.ts` | the 35 extended kinds (`EXTRA_PARTS`), merged into `PARTS_CATALOG` | 11.10 |
 | `viewport/parts/{actuators,controllers,discretes,inputs,outputs,power,sensors,sensors2}Extra.ts` | builders for the extended kinds | 11.10 |
 | `viewport/parts/moduleKit.ts`, `viewport/parts/shapes.ts` | `moduleBoard` (PCB, headers, labels) and shared shape helpers | 11.10 |
-| `viewport/kit/thruhole.ts` | through-hole packages and modules: DIP, TO-92, TO-220, screw terminal, JST XH, relay, buzzer, trimmers, WS2812B, displays | 11.10 |
+| `viewport/kit/thruhole.ts` | through-hole packages and modules: DIP, TO-92, TO-220, screw terminal, JST XH, relay, buzzer, trimmers, WS2812B, displays, USB-B socket, DC jack | 11.10 |
+| `viewport/parts/arduinoBoards.ts` | the Arduino Uno R3, Leonardo and Mega 2560 R3 (female headers, `contact: 'socket'`) | 05 "Arduino boards" |
+| `viewport/kit/headers.ts` | male pin headers (`addHeaderPins`) and female header strips (`addFemaleHeaders`) | 11.10 |
 | `viewport/actuatorSound.ts` | the buzzer tone and relay clicks (Web Audio) | 11.11 |
 | `viewport/selectionGlow.ts` | the selected part's breathing glow | 11.12 |
 | `components/DesignPanel.tsx` | the Design tab: chat, blueprint, parts list, build progress | 11.9 |
 | `engine/__tests__/{partsLibrary,actuators,pinCapacity,design}.test.ts` | the new tests | 14 |
-| `scripts/checks/{part_sheet,actuator_lab,selection_glow,design_flow,project_wires}.cjs` | the browser checks | 4, 15 |
+| `scripts/checks/{part_sheet,actuator_lab,selection_glow,design_flow,project_wires,jumper_every_pin}.cjs` | the browser checks (`jumper_every_pin` reads the pins with `scripts/checks/pins_of.ts`, run by bun) | 4, 15 |
 
 ## 9. The bench in depth (architecture part)
 

@@ -1,6 +1,6 @@
 # 03 · Wiring
 
-> Status 2026-12-01 (the wiring text is from 2026-11-24 and was not re-checked; the pin-capacity rules are from 2026-11-24 and tested). Section numbers inside this file are the handover's own numbers (HANDOFF.md, section 18 has the map), so the cross-references in the other files still work.
+> Status 2026-12-02 (the wiring text is from 2026-11-24 and was not re-checked; the pin-capacity rules are from 2026-11-24 and tested; the female header socket ends are from 2026-12-02 and tested). Section numbers inside this file are the handover's own numbers (HANDOFF.md, section 18 has the map), so the cross-references in the other files still work.
 
 How wires are laid, what each style does, and which pins take one jumper. The wire algorithms themselves (the deck
 router, the hanging-rope solver and the pipeline) are in 09, sections 9.3 and 9.4.
@@ -28,11 +28,15 @@ router, the hanging-rope solver and the pipeline) are in 09, sections 9.3 and 9.
 ### 4.3 DuPont sockets and solder joints
 - **DuPont female housings** on header pins: a 2.5 x 2.5 x 14 mm black sleeve over the pin with the latch window and the crimp where the wire leaves.
 - **Solder joints with heat-shrink** on component leads, solder tabs and pads, facing along the lead.
+- **Male DuPont ends** in female header sockets (`contact: 'socket'`: the Arduino Uno R3, Leonardo and Mega, added
+  2026-12-02): the black housing stands on the header top with the pin hidden in the socket. The wire leaves at the
+  same height as from a female DuPont on a pin (`wireExit` in `viewport/wireGeometry.ts`).
 
 ## 11. Wiring rules
 
 ### 11.7 One jumper per header pin, solder splices (added 2026-11-24)
-A 2.54 mm header pin takes one DuPont socket, so `engine/pinCapacity.ts` gives header pins a capacity of 1 and soldered
+A 2.54 mm header pin takes one DuPont socket (and a female header socket takes one male jumper pin), so
+`engine/pinCapacity.ts` gives header pins and sockets a capacity of 1 and soldered
 points (`contact: 'lead'`: resistor / LED / capacitor leads, buck and FC pads, motor tabs, battery leads, splices) no
 limit. The bench refuses to start or finish a wire on a full pin (`pinRefusal`, red tooltip line "Has its jumper", a
 notice saying to use a splice); `App.handleConnectPins` checks again; `analyzeCircuit` reports `pin-overloaded-*` errors

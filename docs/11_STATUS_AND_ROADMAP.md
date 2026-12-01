@@ -111,6 +111,7 @@ What changed after the log above. Details: `../HANDOFF.md`, sections 11.6b to 11
 | 2026-11-27 | Extended library: 35 parts, wiring only (pins, roles and voltage ratings in the circuit check); one jumper per pin still enforced | `partsLibrary.test.ts` (5); `part_sheet.cjs` contact sheets; wiring checked in the app |
 | 2026-11-28 | Servos, buzzer, relay and DHT22 simulated; the Actuator Lab preset and sketch | `actuators.test.ts` (10); `actuator_lab.cjs` (horn angle, Serial output, LED brightness) |
 | 2026-11-28 | A breathing glow on the selected part | `selection_glow.cjs` (screenshots looked at by eye) |
+| 2026-12-02 | Arduino Uno R3, Leonardo and Mega 2560 R3, wiring only, with female header sockets (`contact: 'socket'`, male jumper ends) | `partsLibrary.test.ts` (5 new: socket contact and height, shield grid, joined pins, refusal text, VIN and 5V ratings); `part_sheet.cjs`; `jumper_every_pin.cjs` |
 
 Verification on 2026-12-01: `npx vitest run` passed 117 tests in 12 files; `bun run typecheck`, `bun run lint` and
 `bun run build` passed.

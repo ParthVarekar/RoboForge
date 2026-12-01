@@ -1,6 +1,6 @@
 # 05 · Component reference
 
-> Status 2026-12-01: the first 23 parts are from 2026-11-24; the extended library is from 2026-11-27 and was not re-checked against sources. Section numbers are the handover's own numbers (HANDOFF.md, section 18 has the map).
+> Status 2026-12-02: the first 23 parts are from 2026-11-24; the extended library is from 2026-11-27 and was not re-checked against sources; the Arduino boards section is from 2026-12-02 and lists its sources. Section numbers are the handover's own numbers (HANDOFF.md, section 18 has the map).
 
 What each 3D part is modelled on, the real numbers used, and what is simplified. Dimensions and pin positions live in
 one place, `src/catalog/boardGeometry.ts`, which both the parts catalog (pin positions used by wiring and the circuit
@@ -98,8 +98,58 @@ knowledge of the common module layouts and datasheet package sizes. Clone boards
 | IRLZ44N | TO-220 | G, D, S feet (south), marked face south | |
 | 100 nF ceramic | 4.2 x 4.6 x 2.6 dipped | Two feet (south), 2.54 mm | |
 
+## Arduino boards (added 2026-12-02)
+
+Three boards on the Uno shield layout: Arduino Uno R3, Arduino Leonardo and Arduino Mega 2560 R3. One geometry constant
+each in `src/catalog/moduleGeometry.ts` (`ARDUINO_UNO`, `ARDUINO_LEONARDO`, `ARDUINO_MEGA`), the catalog entries in
+`src/catalog/partsCatalogExtra.ts`, the 3D builders in `src/viewport/parts/arduinoBoards.ts`. All three are **wiring
+only**: the circuit check knows their pins and ratings, but the simulator runs ESP32 sketches, not AVR code.
+
+**How they are drawn.** USB socket and DC jack on the west edge, digital headers along the north edge, power and analog
+headers along the south edge. Coordinates below are millimetres from the north-west corner, x east and y south. The
+drawings use the south-west corner with y up, so y here = 53.34 - y there.
+
+**Female headers.** Every header position is a socket (`contact: 'socket'`): the top of an 8.5 mm female header, over
+the hole. A wire ends in a male DuPont pin pushed into it, and a socket takes one jumper (`engine/pinCapacity.ts`).
+
+**Sources.**
+- Header grid (Uno and Mega): the connector tables of GreenShoeGarage/Fritzing-Parts-Modern-Arduino-Boards on GitHub,
+  read on 2026-12-01. Their UNO R4 WiFi and UNO Q parts are "measured out of the Fritzing core arduino_uno(rev3)-icsp
+  part", and their GIGA R1 part out of the core "Arduino_MEGA_2560-Rev3" part. That project says it did not open
+  Arduino's design files either.
+- Outline, holes and the positions of the reset button, LEDs, regulator, USB socket, 16U2 ICSP and the Mega's chip: the
+  Arduino Eagle files as listed on boxyourcircuit.com (Uno R3 and Mega 2560 R3 pages). The Eagle files were not opened
+  here.
+- The 160 mil (4.06 mm) step between D8 and D7: the Arduino Uno datasheet (Mouser copy) and the Fritzing tables.
+- Leonardo shares the Uno outline and holes: KapyCAD's Arduino hole table.
+- The main ICSP centre (63.63, 22.86): a third-party shield drawing (Wayne and Layne, "2505 x 1200 mil").
+
+| Board | Size (mm) | Sockets (x, y in mm) | Checked against a source | Not checked against a source |
+| --- | --- | --- | --- | --- |
+| Uno R3 | 68.58 x 53.34; the body ends at 66.04, a tab reaches 68.58 between y 5.08 and 37.85 with 45 degree corners; a 1.524 mm chamfer at the north-east corner | North: SCL, SDA, AREF, GND, D13-D8 from x 18.796; D7-D0 from 45.72 to 63.5. South: NC, IOREF, RESET, 3.3V, 5V, GND, GND, VIN from 27.94; A0-A5 from 50.8. Rows 48.26 apart (y 2.54 and 50.8) | header grid; outline; holes (3.2 mm at (15.24, 2.54), (13.97, 50.8), (66.04, 17.78), (66.04, 45.72)); USB-B centre y 15.24; reset (6.35, 3.94); L, TX, RX LEDs at x 27.94; ON LED (58.42, 16.76); regulator (7.75, 35.94); 16U2 ICSP (18.29, 7.11) | DIP-28 socket centre (48.26, 41.91) and its notch towards the ICSP; the positions of the 16U2, the 16 MHz crystal, the resonator, the LMV358, the LP2985, the capacitors and the diode; DC jack centre (5.2, 44.8); USB-B overhang 6.3 mm; the corner radii (1 mm); idle current 45 mA; the price |
+| Leonardo | as the Uno R3 | as the Uno R3 | header grid and outline (shared with the Uno R3) | every part on the board: ATmega32U4 at (46, 29), not turned; micro-USB centre y 13.97; LEDs, regulator and jack placed as on the Uno; idle current 35 mA; the price |
+| Mega 2560 R3 | 101.6 x 53.34; the body ends at 99.06, same tab | The Uno rows, then D14-D21 from x 68.58 (north), A8-A15 from 73.66 (south), and the 2 x 18 header at x 93.98 (5V, D22, D24 ... D52, GND) and 96.52 (5V, D23 ... D53, GND) from y 2.54 | header grid; outline; holes (the Uno's four plus (90.17, 2.54) and (96.52, 50.8)); ATmega2560 centre (50.83, 24.98), turned 45 degrees; reset (6.25, 4.56); ON LED (76.23, 16.5); regulator (8.66, 35.55); 16U2 ICSP | the main ICSP placed at the Uno's position; the 16U2, crystal and passive positions; the width (Fritzing's canvas is 101.68, Arduino publishes 101.52; 101.6 used); idle current 70 mA; the price |
+
+**Pins and ratings.** I/O pins are 5 V (5.5 V maximum in the circuit check). VIN is 7-12 V (20 V maximum). 3.3V is a
+50 mA output and 5V a 5 V output. The board joins some pins (`internal`):
+- SDA/SCL with A4/A5 on the Uno, D2/D3 on the Leonardo and D20/D21 on the Mega;
+- 5V with IOREF, and on the Mega with the two 5V pins of the double header.
+
+All GND sockets are one net. Pin labels give the PWM pins, the serial ports and the SPI pins.
+
+**Simplified.**
+- The ICSP headers are drawn as male pins but are not wiring points yet. The Leonardo's SPI is only on its ICSP, so it
+  cannot be wired there.
+- No logo artwork and no "ARDUINO" wordmark; plain silk text only ("UNO", "LEONARDO", "MEGA 2560", the pin labels).
+- The traces are a few representative runs, not the real routing. The underside is not drawn.
+- The socket mouths are dark squares, not open holes.
+- The male jumper housing above the header is drawn 8 mm tall (real ones are about 12-14 mm), so a wire leaves a socket
+  at the same height as it leaves a female DuPont on a pin.
+
 ## Known differences from the real parts
 
+- The Arduino Uno R3, Leonardo and Mega have female headers, as the real boards do; a wire ends in a male DuPont pin
+  pushed into the socket (`contact: 'socket'`).
 - Header pins point up on every module so DuPont sockets can be pushed on from above; real modules usually ship with
   the header pointing down. The HC-SR04 uses a straight header pointing back.
 - Parts are procedural models from datasheet numbers and photos, not manufacturer CAD files; hidden details

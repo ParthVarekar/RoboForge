@@ -11,17 +11,23 @@ The app text and the docs must not contain those words.
 
 ---
 
-## Start here (state on 2026-12-01)
+## Start here (state on 2026-12-02)
 
 **Where things stand**
-- Code: `main` on GitHub at `29d4c98` (the newest code commit). The working copy in `studio_trial` and the clone were
-  identical on 2026-12-01; this docs update is committed after `29d4c98`. Checked on 2026-12-01: `npx vitest run`
-  (117 tests in 12 files), `bun run typecheck`, `bun run lint` and `bun run build` all pass.
-- The parts library has **61 kinds**: 27 simulated, 30 wiring only (pins and voltage rules, no behaviour) and 4 CAD
+- Code: `main` on GitHub. The newest code commit is the Arduino boards commit of 2026-12-02 (after the docs commits
+  `2b1d6fc` and `ba8b162`). Checked on 2026-12-02 in the working copy: `npx vitest run` (133 tests in 12 files),
+  `bun run typecheck`, `bun run lint` and `bun run build` all pass.
+- **Not in git yet:** another session's Design-tab work in the working copy (`server/designAi.ts`,
+  `src/components/DesignPanel.tsx`, `src/engine/__tests__/design.test.ts`, and `src/engine/design/` `assemble.ts`,
+  `designChat.ts`, `offline.ts`, `plan.ts`, `sketch.ts` and the new `verify.ts`). The Arduino commit left those files
+  out on purpose, so do not run the full `tar` sync (2.6) until that work is committed or set aside: it would carry
+  them into the clone.
+- The parts library has **64 kinds**: 27 simulated, 33 wiring only (pins and voltage rules, no behaviour) and 4 CAD
   shapes. Sections 9.1 and 11.10, and `docs/PARTS_LIBRARY.md`, say which is which.
 - Added since 2026-11-24: the Design tab (AI plans a build, the assembler builds it; 11.9), the 35-part extended library
-  (11.10), servos, buzzer, relay and DHT22 simulated with the Actuator Lab preset (11.11), and the breathing selection
-  glow (11.12).
+  (11.10), servos, buzzer, relay and DHT22 simulated with the Actuator Lab preset (11.11), the breathing selection
+  glow (11.12), and the Arduino Uno R3, Leonardo and Mega 2560 R3 with female header sockets (2026-12-02,
+  `docs/05_COMPONENT_REFERENCE.md`, "Arduino boards").
 
 **To resume (in Antigravity or anywhere)**
 1. Read section 2 (the owner's rules) before changing anything. Two are easy to break: no AI co-author line in commits,
@@ -93,6 +99,7 @@ Git history of the studio (clone, newest first):
 
 | Commit | Date | Subject |
 |---|---|---|
+| (newest) | 2026-12-02 | Parts: Arduino Uno R3, Leonardo and Mega 2560 R3 with female header sockets |
 | `29d4c98` | 2026-11-28 | Bench: a breathing glow on the selected part |
 | `eee8e86` | 2026-11-28 | Simulate the servos, buzzer, relay and DHT22 |
 | `28aa035` | 2026-11-27 | Parts library: 35 more parts, built to the parts style guide |
@@ -112,7 +119,8 @@ Git history of the studio (clone, newest first):
 | `10668cd` | 2026-11-22 | RoboForge Studio: real-size parts and a dependable sketch editor |
 | `ed40c09` | 2026-11-22 | Initial commit |
 
-Nothing in the studio code is uncommitted: the working copy and the clone matched on 2026-12-01 (section 16).
+The docs commits `2b1d6fc` and `ba8b162` (2026-12-01) are not in this list. The Design-tab files listed in "Start here"
+have uncommitted changes in the working copy (section 16).
 
 ---
 
@@ -209,7 +217,13 @@ again with the `npx vite` line above (or the preview named `studio`, if the prev
 | 14 tests, 15 browser checks | `docs/10_TESTING.md` | how to run and what was checked |
 | 17 known issues | `docs/11_STATUS_AND_ROADMAP.md` | what is missing or wrong |
 
-## 16. Working copy versus the clone (2026-12-01)
+## 16. Working copy versus the clone (2026-12-01, note of 2026-12-02)
+
+**2026-12-02:** the Arduino boards were committed by copying only their files into the clone. The working copy also
+holds another session's uncommitted Design-tab changes (listed in "Start here"), so the working copy and the clone
+differ in those files until that work is committed. Check with `git -C roboforge-target status --short` and a `diff`
+of `src/engine/design/` before any full sync.
+
 
 On 2026-12-01 the working copy in `studio_trial` and the clone `roboforge-target` had the same files (checked with `diff`;
 the clone was clean). The last code commit is `29d4c98`. This file and the docs were then updated in the working copy and
@@ -287,21 +301,25 @@ Older images still linked in places: `docs/assets/06_sketch_editor.webp` (older 
 
 1. **Hardware gates (owner).** Confirm the ECHO divider and the pin map on the physical rover (`docs/08_THE_REAL_ROVER.md`, sections 8.6.1
    and 8.6.2). Do not drive the real rover until both are answered. G-W1 to G-W5 stay the owner's (Python project).
-2. **Simulate more of the wiring-only parts**, in this order, because they are the ones a robot build uses most: the
+2. **More Arduino boards, and the ICSP pins.** The Pro Mini and the Micro (male pins, like the Nano, on
+   `moduleBoard`), and the ICSP headers of the Uno, Leonardo and Mega as wiring points (MISO, SCK, MOSI, RESET, 5V, GND,
+   joined to the header pins with `internal`; the Leonardo's SPI is only there). Find the ICSP pin order on a photo or
+   the Arduino schematic first: it is not checked (`docs/05_COMPONENT_REFERENCE.md`, "Arduino boards").
+3. **Simulate more of the wiring-only parts**, in this order, because they are the ones a robot build uses most: the
    L298N and TB6612FNG (the same H-bridge model as the DRV8833, `engine/circuit.ts` `resolveMotors`), then the
    joystick and the 10 k pot (this needs an analog model and `analogRead`). The rest of the list is in `docs/PARTS_LIBRARY.md`.
-3. **Design tab for the new single-pin parts.** Let the planner and the assembler place the servo, DHT22, buzzer, relay
+4. **Design tab for the new single-pin parts.** Let the planner and the assembler place the servo, DHT22, buzzer, relay
    and PIR, with their pins and a starter sketch (`docs/02_BENCH_AND_PARTS.md`, section 11.9). The Design tab currently says they must be
    added by hand.
-4. **Re-run the 2026-11-24 checks** (`wire_overlap.cjs`, `presets.cjs`, `editor.cjs`, `arena.cjs`, `docshots.cjs`) after
+5. **Re-run the 2026-11-24 checks** (`wire_overlap.cjs`, `presets.cjs`, `editor.cjs`, `arena.cjs`, `docshots.cjs`) after
    the parts work, and record the results in `docs/10_TESTING.md`.
-5. **Studio gaps** (`docs/11_STATUS_AND_ROADMAP.md`, section 17.2): the mixed-style 0.3 mm pair on the rover; the quad battery-lead shape; the
+6. **Studio gaps** (`docs/11_STATUS_AND_ROADMAP.md`, section 17.2): the mixed-style 0.3 mm pair on the rover; the quad battery-lead shape; the
    `stacked` count on the presets; Scope and Twin screenshots and checks; code splitting for the 500 kB build warning.
-6. **Check the plan file before you call anything done.** `C:\Users\Parth\.claude\plans\compressed-bubbling-treasure.md`
+7. **Check the plan file before you call anything done.** `C:\Users\Parth\.claude\plans\compressed-bubbling-treasure.md`
    (the realistic-components and code-editor plan) was written before the parts library. Several of its editor items exist
    (autosave, confirm before replacing, loop guards, error lines and the Problems list, the status bar, the themes,
    autocomplete); verify each one in the code before you mark it done.
-7. **Python project (separate):** missions on the real rover, the draft-versus-AI wording, the judges' brief and the demo
+8. **Python project (separate):** missions on the real rover, the draft-versus-AI wording, the judges' brief and the demo
    rehearsals. Its own handoff is `docs\handoff\HANDOFF.md` in the parent folder.
 
 ---

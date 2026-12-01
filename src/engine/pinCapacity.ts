@@ -2,7 +2,8 @@ import { getPinSpec } from '../catalog/partsCatalog';
 import type { StudioProject, WirePinRef } from '../schema/projectSchema';
 
 /**
- * How many wires a pin can physically take. A 2.54 mm header pin takes one DuPont socket, so one jumper. A soldered
+ * How many wires a pin can physically take. A 2.54 mm header pin takes one DuPont socket, so one jumper; a hole in a
+ * female header takes one male jumper pin, so also one. A soldered
  * point (a resistor or LED lead, a buck converter pad, a motor tab, a battery lead, a solder splice) can take several
  * wires soldered together.
  */
@@ -23,8 +24,10 @@ export function pinRefusal(project: StudioProject, ref: WirePinRef): string | nu
   if (!comp) return null;
   const used = wiresOnPin(project, ref).length;
   if (used < pinCapacity(comp.kind, ref.pinId)) return null;
-  const label = getPinSpec(comp.kind, ref.pinId)?.label ?? ref.pinId;
-  return `${comp.label} ${label} already has a jumper: a header pin takes one DuPont socket. To share this signal, run one jumper to a solder splice (Passives) and branch from there.`;
+  const spec = getPinSpec(comp.kind, ref.pinId);
+  const label = spec?.label ?? ref.pinId;
+  const why = spec?.contact === 'socket' ? 'a header socket takes one jumper pin' : 'a header pin takes one DuPont socket';
+  return `${comp.label} ${label} already has a jumper: ${why}. To share this signal, run one jumper to a solder splice (Passives) and branch from there.`;
 }
 
 /** Header pins carrying more wires than fit (from an imported or older build). */

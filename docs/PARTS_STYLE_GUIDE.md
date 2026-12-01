@@ -154,6 +154,10 @@ rule below.
   above (a documented difference from boards that ship with pins pointing down). Sideways or right-angle headers get
   `dir` in the catalog and are drawn by the builder itself (see `parts/displays.ts` for the LCD backpack and
   `parts/modules.ts` for the HC-SR04).
+- **P2b.** **Female headers** (the Arduino Uno R3, Leonardo and Mega): mark the row `female: true` in its `HeaderRow`.
+  `moduleBoard` then draws it with `addFemaleHeaders` (`kit/headers.ts`) and the catalog gives its pins
+  `contact: 'socket'`: the pin position is the top of the 8.5 mm header, over the hole, and a wire ends in a male
+  DuPont pin (`viewport/wireGeometry.ts`).
 - **P3.** **One jumper per header pin.** A header pin takes one DuPont socket (`engine/pinCapacity.ts`). Only soldered
   points (`contact: 'lead'`: component leads, pads, tabs, battery leads, splices) take several wires. Choose `contact`
   to match the real part.
@@ -262,6 +266,10 @@ rule below.
 
 ## 8. Starting figures for an Arduino Uno R3 (verify before use)
 
+**Built on 2026-12-02** (`viewport/parts/arduinoBoards.ts`, with the Leonardo and the Mega). The numbers used, their
+sources and the ones not checked against a source are in `docs/05_COMPONENT_REFERENCE.md` ("Arduino boards"). The
+list below is the starting point it was built from.
+
 These numbers are a starting point from the common Arduino Uno Rev3 mechanical drawing. **Check each one against the
 official Arduino Uno Rev3 documentation and photos (S1-S3) before modelling, and mark any you cannot confirm.**
 
@@ -314,7 +322,7 @@ official Arduino Uno Rev3 documentation and photos (S1-S3) before modelling, and
 - **Build on `moduleBoard` for any module board** (`viewport/parts/moduleKit.ts`): it draws the PCB, the header rings,
   the silkscreen labels, the pads and the upright headers on the catalog tips. Add the module's own parts with `at`.
 - **Use `viewport/kit/thruhole.ts` for through-hole packages** (DIP, TO-92, TO-220, screw terminals, JST XH, relay, buzzer,
-  trimmers). `viewport/parts/shapes.ts` has `box`, `cyl`, `extrudeMm`, `sideLabel` and `topLabel` for anything else.
+  trimmers, the USB-B socket `usbB` and the DC jack `barrelJack`). `viewport/parts/shapes.ts` has `box`, `cyl`, `extrudeMm`, `sideLabel` and `topLabel` for anything else.
 - **Check every label against its body.** A label placed a little inside a body is hidden: the TO-92 face label was
   inside its body until the extended-library review caught it. Look at each part in the contact sheet from the front and the top.
 - **Check the pin side after a rotation.** A package placed with `rot` turns about its own centre, so its pins move too.

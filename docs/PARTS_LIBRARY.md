@@ -15,7 +15,8 @@ state in the RoboForge parts library. Dimensions, pin orders and what is simplif
 
 The library had 26 parts before this round (counting the four CAD shapes and the solder splice); 35 were added on
 2026-11-27, so it now has 61. On 2026-11-28 the servos, the buzzer, the relay and the DHT22 became simulated (see
-"Simulated actuators and the DHT22" below).
+"Simulated actuators and the DHT22" below). On 2026-12-02 the Arduino Uno R3, Leonardo and Mega 2560 R3 were added
+(wiring only), so it has 64.
 
 ## Controllers
 
@@ -25,8 +26,11 @@ The library had 26 parts before this round (counting the four CAD shapes and the
 | ESP32-CAM (AI-Thinker) | Simulated (power only) | Camera view not simulated |
 | Arduino Nano V3 (USB-C) | Wiring only, added | The simulator runs ESP32 sketches, not AVR code |
 | Raspberry Pi Pico (RP2040) | Wiring only, added | GPIO names are shown on hover (printed under the real board) |
-| Arduino Uno R3 | Planned | Needs a female-header "socket" contact type, so a jumper can be pushed into it |
-| Arduino Mega 2560 | Planned | Same as the Uno |
+| Arduino Uno R3 (ATmega328P) | Wiring only, added 2026-12-02 | Female headers: a jumper pushes in with a male pin (`contact: 'socket'`), one per socket. AVR code does not run |
+| Arduino Leonardo (ATmega32U4) | Wiring only, added 2026-12-02 | Uno R3 outline and headers; SDA/SCL on D2/D3; its SPI is on the ICSP, which cannot be wired yet |
+| Arduino Mega 2560 R3 | Wiring only, added 2026-12-02 | 86 sockets, including the 2 x 18 header (D22-D53) |
+| Arduino Pro Mini, Arduino Micro | Planned | Male pins like the Nano |
+| ICSP headers as wiring points | Planned | Drawn on the three boards above, not wireable yet |
 | ESP8266 NodeMCU / Wemos D1 mini | Planned | |
 | ESP32-S3 DevKit, ESP32-C3 SuperMini | Planned | |
 | STM32 "Blue Pill" | Planned | |

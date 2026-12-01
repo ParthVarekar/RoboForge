@@ -365,3 +365,94 @@ export function finnedHeatsink(g: THREE.Group, p: Place & { wMm: number; hMm: nu
     sub.add(mesh(new THREE.BoxGeometry(fin * MM, p.hMm * MM, (p.dMm - 2) * MM), mat, x * MM, (p.hMm / 2) * MM, 1 * MM));
   }
 }
+
+/* ------------------------------------------------------------------ board-edge power and USB sockets */
+
+/**
+ * USB type-B receptacle (through-hole, as on the Arduino Uno and Mega): a 12 x 10.9 x 16 mm nickel shell, the 8.45 x
+ * 7.78 mm mouth with its two chamfered top corners open to a 9.4 mm deep cavity, the white insulator tongue inside
+ * with two of the four contacts on top. Faces -z before rotation; `at` is under the middle of the shell.
+ */
+export function usbB(g: THREE.Group, p: Place): void {
+  const sub = placed(g, p);
+  const w = 12.0;
+  const h = 10.9;
+  const len = 16.0;
+  const front = 9.4;
+  const mw = 8.45;
+  const mh = 7.78;
+  const my = 1.7; // bottom of the mouth above the board
+  const ch = 1.3;
+  const outer = new THREE.Shape();
+  outer.moveTo(-w / 2, 0);
+  outer.lineTo(w / 2, 0);
+  outer.lineTo(w / 2, h);
+  outer.lineTo(-w / 2, h);
+  outer.closePath();
+  const mouth = new THREE.Path();
+  mouth.moveTo(-mw / 2, my);
+  mouth.lineTo(-mw / 2, my + mh - ch);
+  mouth.lineTo(-mw / 2 + ch, my + mh);
+  mouth.lineTo(mw / 2 - ch, my + mh);
+  mouth.lineTo(mw / 2, my + mh - ch);
+  mouth.lineTo(mw / 2, my);
+  mouth.closePath();
+  outer.holes.push(mouth);
+  const shell = new THREE.ExtrudeGeometry(outer, { depth: front, bevelEnabled: false });
+  shell.scale(MM, MM, MM);
+  shell.translate(0, 0, -len / 2 * MM);
+  sub.add(mesh(shell, PBR.nickel(), 0, 0, 0));
+  // the closed rear of the shell, and the dark back wall of the cavity
+  sub.add(mesh(new THREE.BoxGeometry(w * MM, h * MM, (len - front) * MM), PBR.nickel(), 0, (h / 2) * MM, ((front + (len - front) / 2) - len / 2) * MM));
+  sub.add(mesh(new THREE.BoxGeometry(mw * MM, mh * MM, 0.2 * MM), plastic(0x2a2b2e, 0.7), 0, (my + mh / 2) * MM, (front - len / 2 - 0.1) * MM, false));
+  // insulator tongue with its contacts, stopping short of the mouth
+  const tongueL = front - 1.6;
+  const tz = (front - len / 2 - tongueL / 2) * MM;
+  const ty = my + mh / 2;
+  sub.add(mesh(rbox(5.6, 3.0, tongueL, 0.2), plastic(0xeeebe3, 0.55), 0, ty * MM, tz));
+  for (const sx of [-1, 1]) {
+    sub.add(mesh(new THREE.BoxGeometry(1.0 * MM, 0.08 * MM, (tongueL - 1.0) * MM), PBR.gold(), sx * 1.25 * MM, (ty + 1.54) * MM, tz + 0.05 * MM, false));
+  }
+  // the stamped fold lines on the top of the shell
+  for (const sz of [-0.25, 0.25]) sub.add(mesh(new THREE.BoxGeometry(w * 0.82 * MM, 0.04 * MM, 0.25 * MM), PBR.steelDark(), 0, (h + 0.02) * MM, sz * len * MM, false));
+}
+
+/**
+ * 2.1 mm DC barrel jack (PJ-002A / DC-005 style, through-hole): a 9 x 11 x 14 mm black body with a 6.3 mm round mouth
+ * and the 2.0 mm centre pin inside. Faces -z before rotation; `at` is under the middle of the body.
+ */
+export function barrelJack(g: THREE.Group, p: Place): void {
+  const sub = placed(g, p);
+  const w = 9.0;
+  const h = 11.0;
+  const len = 14.0;
+  const front = 9.5;
+  const cy = 6.5;
+  const bevel = 0.3;
+  const outer = new THREE.Shape();
+  outer.moveTo(-w / 2 + bevel, bevel);
+  outer.lineTo(w / 2 - bevel, bevel);
+  outer.lineTo(w / 2 - bevel, h - bevel);
+  outer.lineTo(-w / 2 + bevel, h - bevel);
+  outer.closePath();
+  const mouth = new THREE.Path();
+  mouth.absarc(0, cy, 3.15 + bevel, 0, Math.PI * 2, true);
+  outer.holes.push(mouth);
+  const bodyMat = plastic(0x161618, 0.5);
+  const body = new THREE.ExtrudeGeometry(outer, { depth: front - 2 * bevel, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: 40 });
+  body.scale(MM, MM, MM);
+  body.translate(0, 0, (-len / 2 + bevel) * MM);
+  sub.add(mesh(body, bodyMat, 0, 0, 0));
+  sub.add(mesh(rbox(w, h, len - front + 0.4, bevel), bodyMat, 0, (h / 2) * MM, ((front - 0.4 + (len - front + 0.4) / 2) - len / 2) * MM));
+  // the dark bottom of the mouth (the face of the rear block), the centre pin and the sleeve spring
+  const bottom = front - 0.4 - len / 2;
+  const back = new THREE.Mesh(new THREE.CircleGeometry(3.2 * MM, 32), plastic(0x0b0b0c, 0.8));
+  back.position.set(0, cy * MM, (bottom - 0.05) * MM);
+  back.rotation.y = Math.PI;
+  sub.add(back);
+  const pinL = front - 0.4 - 2.0;
+  const pin = new THREE.CylinderGeometry(1.0 * MM, 1.0 * MM, pinL * MM, 20);
+  pin.rotateX(Math.PI / 2);
+  sub.add(mesh(pin, PBR.tin(), 0, cy * MM, (bottom - pinL / 2) * MM, false));
+  sub.add(mesh(new THREE.BoxGeometry(1.6 * MM, 0.3 * MM, 5.0 * MM), PBR.nickel(), 0, (cy - 3.0) * MM, (bottom - 3.0) * MM, false));
+}

@@ -21,6 +21,8 @@ export interface PcbOptions {
   mask: string;
   silk?: string;
   holes?: readonly PcbHole[];
+  /** Outline when the board is not a rounded rectangle: points in board mm (x from the left, y from the top), inside wMm x dMm. */
+  outline?: ReadonlyArray<readonly [number, number]>;
   /** Height of the board's underside in the part's frame, in cm. */
   yBottom: number;
   clearcoat?: number;
@@ -59,7 +61,12 @@ export function buildPcb(o: PcbOptions): PcbResult {
   const w = o.wMm;
   const d = o.dMm;
   const shape = new THREE.Shape();
-  roundedRect(shape, -w / 2, -d / 2, w, d, o.cornerMm ?? 0.8);
+  if (o.outline?.length) {
+    o.outline.forEach(([x, y], i) => (i === 0 ? shape.moveTo(x - w / 2, d / 2 - y) : shape.lineTo(x - w / 2, d / 2 - y)));
+    shape.closePath();
+  } else {
+    roundedRect(shape, -w / 2, -d / 2, w, d, o.cornerMm ?? 0.8);
+  }
   for (const hole of o.holes ?? []) {
     const p = new THREE.Path();
     p.absarc(hole.x - w / 2, d / 2 - hole.y, hole.d / 2, 0, Math.PI * 2, true);
