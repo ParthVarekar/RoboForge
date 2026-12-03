@@ -146,6 +146,42 @@ All GND sockets are one net. Pin labels give the PWM pins, the serial ports and 
 - The male jumper housing above the header is drawn 8 mm tall (real ones are about 12-14 mm), so a wire leaves a socket
   at the same height as it leaves a female DuPont on a pin.
 
+## Expansion lane A: platforms
+
+Lane A of the parts expansion (platforms and new infrastructure; `docs/PARTS_BUILD_PLAN.md`). Only lane A edits this section. Code:
+`src/schema/kinds/platforms.ts`, `src/catalog/expansion/platforms.ts` and `platformsGeometry.ts`,
+`src/viewport/parts/expansion/platforms.ts`. One reference row per part, written before its code, with the source of each
+number and "not checked against a source" on every number that could not be confirmed.
+
+No parts in this lane yet.
+
+## Expansion lane B: outputs
+
+Lane B of the parts expansion (outputs, motion and simulation; `docs/PARTS_BUILD_PLAN.md`). Only lane B edits this section. Code:
+`src/schema/kinds/outputs.ts`, `src/catalog/expansion/outputs.ts` and `outputsGeometry.ts`,
+`src/viewport/parts/expansion/outputs.ts`. One reference row per part, written before its code, with the source of each
+number and "not checked against a source" on every number that could not be confirmed.
+
+No parts in this lane yet.
+
+## Expansion lane C: sensors
+
+Lane C of the parts expansion (sensors and power modules; `docs/PARTS_BUILD_PLAN.md`). Only lane C edits this section. Code:
+`src/schema/kinds/sensors.ts`, `src/catalog/expansion/sensors.ts` and `sensorsGeometry.ts`,
+`src/viewport/parts/expansion/sensors.ts`. One reference row per part, written before its code, with the source of each
+number and "not checked against a source" on every number that could not be confirmed.
+
+No parts in this lane yet.
+
+## Expansion lane D: inputs
+
+Lane D of the parts expansion (inputs, communication, logic and small drivers; `docs/PARTS_BUILD_PLAN.md`). Only lane D edits this section. Code:
+`src/schema/kinds/inputs.ts`, `src/catalog/expansion/inputs.ts` and `inputsGeometry.ts`,
+`src/viewport/parts/expansion/inputs.ts`. One reference row per part, written before its code, with the source of each
+number and "not checked against a source" on every number that could not be confirmed.
+
+No parts in this lane yet.
+
 ## Known differences from the real parts
 
 - The Arduino Uno R3, Leonardo and Mega have female headers, as the real boards do; a wire ends in a male DuPont pin

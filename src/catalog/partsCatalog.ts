@@ -21,6 +21,7 @@ import {
   OLED_096,
   oledPinTip,
 } from './boardGeometry';
+import { EXPANSION_PARTS } from './expansion';
 import { EXTRA_PARTS } from './partsCatalogExtra';
 
 export type PinRole =
@@ -178,6 +179,7 @@ const PCB_T_MM_CAT = 1.6;
 
 export const PARTS_CATALOG: Record<ComponentKind, PartSpec> = {
   ...EXTRA_PARTS,
+  ...(EXPANSION_PARTS as Partial<Record<ComponentKind, PartSpec>>),
   esp32_devkit: {
     kind: 'esp32_devkit',
     name: 'ESP32 DevKit V1',

@@ -1,4 +1,8 @@
 import { z } from 'zod';
+import { PLATFORM_KINDS } from './kinds/platforms';
+import { OUTPUT_KINDS } from './kinds/outputs';
+import { SENSOR_KINDS } from './kinds/sensors';
+import { INPUT_KINDS } from './kinds/inputs';
 
 export const Vec3Schema = z.tuple([z.number(), z.number(), z.number()]);
 
@@ -68,6 +72,11 @@ export const ComponentKindSchema = z.enum([
   'npn_2n2222',
   'mosfet_irlz44n',
   'cap_100nf',
+  // the parts expansion lanes (docs/PARTS_BUILD_PLAN.md): each lane lists its ids in its own file in schema/kinds/
+  ...PLATFORM_KINDS,
+  ...OUTPUT_KINDS,
+  ...SENSOR_KINDS,
+  ...INPUT_KINDS,
 ]);
 
 export const ComponentInstanceSchema = z.object({

@@ -1,0 +1,8 @@
+/**
+ * Lane C of the parts expansion (sensors and power modules); see docs/PARTS_BUILD_PLAN.md. Only lane C edits this file.
+ * Add each new part kind id here, in the order you build them. `ComponentKindSchema` (schema/projectSchema.ts) spreads
+ * this list in, so no lane edits the shared schema.
+ */
+export const SENSOR_KINDS = [] as const;
+
+export type SensorKind = (typeof SENSOR_KINDS)[number];

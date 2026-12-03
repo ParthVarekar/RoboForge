@@ -14,6 +14,7 @@ import { buildCap100nf, buildDiode1n4007, buildMosfetIrlz44n, buildNpn2n2222 } f
 import { buildJoystick, buildMax7219, buildPot10k, buildTm1637 } from './inputsExtra';
 import { buildBme280, buildPirHcsr501, buildVl53l0x } from './sensorsExtra2';
 import { buildDht22, buildGpsNeo6m, buildLineTcrt5000 } from './sensorsExtra';
+import { EXPANSION_BUILDERS } from './expansion';
 import type { PartBuilder } from './types';
 
 export type { PartBuildContext, PartBuildResult, PartBuilder } from './types';
@@ -23,6 +24,7 @@ export type { PartBuildContext, PartBuildResult, PartBuilder } from './types';
  * (sources in docs/05_COMPONENT_REFERENCE.md).
  */
 export const PART_BUILDERS: Record<ComponentKind, PartBuilder> = {
+  ...(EXPANSION_BUILDERS as Partial<Record<ComponentKind, PartBuilder>>),
   esp32_devkit: buildEsp32Devkit,
   fc_esc_stack: buildFcStack,
   drv8833: buildDrv8833,

@@ -103,18 +103,18 @@ export type ExtraKind =
   | 'mosfet_irlz44n'
   | 'cap_100nf';
 
-interface PinDef {
+export interface PinDef {
   label?: string;
   role: PinRole;
   vNom?: number;
   vMax?: number;
 }
 
-const P = (role: PinRole, vMax?: number, label?: string, vNom?: number): PinDef => ({ role, vMax, label, vNom });
-const GND: PinDef = { role: 'gnd', vNom: 0 };
+export const P = (role: PinRole, vMax?: number, label?: string, vNom?: number): PinDef => ({ role, vMax, label, vNom });
+export const GND: PinDef = { role: 'gnd', vNom: 0 };
 
 /** Pin specs for every header pin and pad of a module, in board order, from one definition table. */
-function modulePins(g: ModuleGeom, defs: Record<string, PinDef>): PinSpec[] {
+export function modulePins(g: ModuleGeom, defs: Record<string, PinDef>): PinSpec[] {
   const out: PinSpec[] = [];
   for (const h of moduleHeaderPins(g)) {
     const d = defs[h.id];
@@ -129,7 +129,7 @@ function modulePins(g: ModuleGeom, defs: Record<string, PinDef>): PinSpec[] {
   return out;
 }
 
-const boardSize = (g: ModuleGeom, heightCm: number): Vec3 => [g.wMm * MM, heightCm, g.dMm * MM];
+export const boardSize = (g: ModuleGeom, heightCm: number): Vec3 => [g.wMm * MM, heightCm, g.dMm * MM];
 
 /** Pin roles of the boards with the Uno shield layout: 5 V I/O, power header, two or three GND sockets. */
 function arduinoPins(g: ModuleGeom, pwm: readonly string[], extra: Record<string, PinDef>): PinSpec[] {
@@ -159,7 +159,7 @@ const MEGA_PWM = ['D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11', 
 /** Board plus the USB socket and DC jack overhanging the west edge (counted on both sides so the footprint covers them). */
 const arduinoSize = (g: ModuleGeom): Vec3 => [(g.wMm + 12.6) * MM, 1.45, g.dMm * MM];
 
-interface Common {
+export interface Common {
   name: string;
   shortName: string;
   category: PartCategory;
@@ -173,7 +173,7 @@ interface Common {
   simulated?: boolean;
 }
 
-function spec(kind: ExtraKind, c: Common, pins: PinSpec[], internal?: ReadonlyArray<readonly string[]>): PartSpec {
+export function spec(kind: string, c: Common, pins: PinSpec[], internal?: ReadonlyArray<readonly string[]>): PartSpec {
   return { kind: kind as ComponentKind, simulated: c.simulated ?? false, roboforgePartId: kind, pins, internal, ...c };
 }
 
@@ -190,7 +190,7 @@ function servoPins(g: ServoGeom, vMax: number): PinSpec[] {
   }));
 }
 
-const lead = (id: string, label: string, role: PinRole, localPos: Vec3, dir?: Vec3, vMax?: number, vNom?: number): PinSpec => ({
+export const lead = (id: string, label: string, role: PinRole, localPos: Vec3, dir?: Vec3, vMax?: number, vNom?: number): PinSpec => ({
   id,
   label,
   role,

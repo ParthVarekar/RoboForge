@@ -1,0 +1,8 @@
+/**
+ * Lane D of the parts expansion (inputs, communication, logic and small drivers); see docs/PARTS_BUILD_PLAN.md. Only lane D edits this file.
+ * Add each new part kind id here, in the order you build them. `ComponentKindSchema` (schema/projectSchema.ts) spreads
+ * this list in, so no lane edits the shared schema.
+ */
+export const INPUT_KINDS = [] as const;
+
+export type InputKind = (typeof INPUT_KINDS)[number];

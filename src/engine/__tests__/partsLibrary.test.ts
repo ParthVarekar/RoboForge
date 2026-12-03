@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PARTS_CATALOG, getPinSpec } from '../../catalog/partsCatalog';
+import { EXPANSION_PARTS } from '../../catalog/expansion';
 import { EXTRA_PARTS } from '../../catalog/partsCatalogExtra';
 import { createPresetProject } from '../../catalog/presets';
 import { ComponentKindSchema, type ComponentKind, type StudioProject } from '../../schema/projectSchema';
@@ -30,6 +31,8 @@ describe('extended parts library', () => {
       expect(typeof PART_BUILDERS[kind], kind).toBe('function');
     }
     expect(Object.keys(EXTRA_PARTS).length).toBeGreaterThanOrEqual(35);
+    // no kind listed twice, across the core list and the four expansion lanes
+    expect(new Set(ComponentKindSchema.options).size).toBe(ComponentKindSchema.options.length);
   });
 
   it('gives every part unique pins with labels, inside (or just outside) its footprint', () => {
@@ -43,7 +46,7 @@ describe('extended parts library', () => {
         expect([x, y, z].every(Number.isFinite), `${kind}.${pin.id} position`).toBe(true);
         // new parts: leads and adapters may stick out of the body a little, nothing far away (the older battery
         // packs have long leads on purpose)
-        if (!(kind in EXTRA_PARTS)) continue;
+        if (!(kind in EXTRA_PARTS) && !(kind in EXPANSION_PARTS)) continue;
         expect(Math.abs(x), `${kind}.${pin.id} x`).toBeLessThanOrEqual(sx / 2 + 2.5);
         expect(Math.abs(z), `${kind}.${pin.id} z`).toBeLessThanOrEqual(sz / 2 + 2.5);
         expect(y, `${kind}.${pin.id} y`).toBeGreaterThanOrEqual(0);
