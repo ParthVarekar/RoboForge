@@ -1,12 +1,13 @@
 // One jumper on every pin of a part (parts guide V4): neighbouring pins are joined in pairs by short arched jumpers
 // (a pin left over goes to a solder splice beside the part), then Iso, Top and close-up shots so you can see each
 // DuPont end sitting on its pin. Usage: node scripts/checks/jumper_every_pin.cjs <kind> [kind ...]
-// Writes part_shots/jumpers/<kind>_{iso,top,close_a,close_b}.png. Needs the dev server on http://127.0.0.1:8070
+// Writes part_shots/jumpers/<kind>_{iso,top,close_a,close_b}.png. Needs the dev server on http://127.0.0.1:8070, or on the address in STUDIO_URL
 // and bun (it reads the pin list from the catalog).
 const path = require('path');
 const fs = require('fs');
 const { execSync } = require('child_process');
 const { chromium } = require(path.join(process.env.APPDATA, 'npm/node_modules/@playwright/mcp/node_modules/playwright'));
+const BASE = (process.env.STUDIO_URL || 'http://127.0.0.1:8070').replace(/\/+$/, '');
 
 const kinds = process.argv.slice(2);
 if (!kinds.length) {
@@ -33,7 +34,7 @@ function pinsOf(kind) {
   page.on('console', (m) => { if (m.type() === 'error') errors.push(`${m.type()}: ${m.text()}`); });
   page.on('pageerror', (e) => errors.push(`pageerror: ${e}`));
   page.on('dialog', (d) => d.accept());
-  await page.goto('http://127.0.0.1:8070/#app', { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/#app`, { waitUntil: 'networkidle' });
   await wait(page, 2000);
   const base = await page.evaluate(() => localStorage.getItem('roboforge.studio.session.v1'));
   if (!base) throw new Error('the app did not save a session');
@@ -50,14 +51,14 @@ function pinsOf(kind) {
       components.push({ id: 'splice_1', kind: 'wire_splice', label: 'splice', position: [0, 0, 9], rotationY: 0 });
       wires.push({ id: 'w_last', from: { componentId: 'part_1', pinId: pins[pins.length - 1][0] }, to: { componentId: 'splice_1', pinId: 'J' }, color: '#d23b2f' });
     }
-    await page.goto('http://127.0.0.1:8070/', { waitUntil: 'networkidle' });
+    await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
     await page.evaluate(([b, c, w]) => {
       const s = JSON.parse(b);
       s.project.components = c;
       s.project.wires = w;
       localStorage.setItem('roboforge.studio.session.v1', JSON.stringify(s));
     }, [base, components, wires]);
-    await page.goto('http://127.0.0.1:8070/#app', { waitUntil: 'networkidle' });
+    await page.goto(`${BASE}/#app`, { waitUntil: 'networkidle' });
     await wait(page, 3000);
     const canvas = page.locator('canvas').first();
     const b = await canvas.boundingBox();

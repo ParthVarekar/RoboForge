@@ -1,9 +1,10 @@
 // Photographs one part alone on the bench from every view the parts guide requires, in light and dark theme, and
 // lists console errors. Usage: node scripts/checks/part_shots.cjs <kind> [outDir]
-// Needs the dev server on http://127.0.0.1:8070 (bun run dev -- --port 8070). CHROME_PATH overrides Chrome's path.
+// Needs the dev server on http://127.0.0.1:8070, or on the address in STUDIO_URL (bun run dev -- --port 8070). CHROME_PATH overrides Chrome's path.
 const path = require('path');
 const fs = require('fs');
 const { chromium } = require(path.join(process.env.APPDATA, 'npm/node_modules/@playwright/mcp/node_modules/playwright'));
+const BASE = (process.env.STUDIO_URL || 'http://127.0.0.1:8070').replace(/\/+$/, '');
 
 const kind = process.argv[2];
 const OUT = process.argv[3] || path.join('part_shots', kind || 'unknown');
@@ -25,7 +26,7 @@ const wait = (page, ms) => page.waitForTimeout(ms);
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(`${m.type()}: ${m.text()}`); });
   page.on('pageerror', (e) => errors.push(`pageerror: ${e}`));
   page.on('dialog', (d) => d.accept());
-  await page.goto('http://127.0.0.1:8070/#app', { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/#app`, { waitUntil: 'networkidle' });
   await page.evaluate(() => localStorage.clear());
   await page.reload({ waitUntil: 'networkidle' });
   await wait(page, 1500);
