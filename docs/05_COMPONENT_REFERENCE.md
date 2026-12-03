@@ -153,7 +153,29 @@ Lane A of the parts expansion (platforms and new infrastructure; `docs/PARTS_BUI
 `src/viewport/parts/expansion/platforms.ts`. One reference row per part, written before its code, with the source of each
 number and "not checked against a source" on every number that could not be confirmed.
 
-No parts in this lane yet.
+**Batch 1 (2026-12-04): breadboards and the MB102.** All wiring only (no behaviour beyond the joined strips and
+the voltage ratings in the circuit check).
+
+Sources:
+- BusBoard BB830 datasheet (Rev 7, busboard.com) and the BB830/BB830T sheet on octopart.com: 830 tie-points (63
+  columns of 2 x 5, four 50-hole rails), 165.1 x 54.6 x 8.5 mm, 2.54 mm pitch, square holes, rails in groups of five
+  with a space, white ABS, red and black rail lines, rated 36 V 2 A, rails "positioned an additional 0.05 inch further
+  outwards" than on BusBoard's solderable boards (which keep every hole on the 0.1 in grid).
+- BusBoard BB400 datasheet (Rev 7): 400 tie-points (30 columns, four 25-hole rails), 3.30 x 2.10 in, 54.3 mm wide,
+  8.5 mm thick.
+- blindmakers.net (BB830 layout described by touch): the rails run the whole length; reading across the board the
+  rails are +, -, (circuit area), +, -.
+- MB102: the Handson Technology MB102 datasheet (with the Addicore YwRobot schematic), petervis.com, fredscave.com,
+  the YwRobot MB-V2 sheet (sayal.com): 5.3 x 3.5 cm, 6.5-12 V in on a 5.5 x 2.1 mm jack, AMS1117-5.0 and -3.3
+  (SOT-223), 1N4007 on the input, about 700 mA, a latching push switch and a green LED, two voltage selectors (5 V /
+  OFF / 3.3 V), a 2 x 4 output header (one row of GND, one row of 3.3 V, 3.3 V, 5 V, 5 V), two sets of pins underneath
+  per end that plug into the rails, yellow jumpers, USB-A socket.
+
+| Part | Size used (mm) | Pins / layout | Not checked against a source | Simplified |
+| --- | --- | --- | --- | --- |
+| Breadboard 830 (`breadboard_830`, BB830 layout) | 165.1 x 54.6 x 8.5 | 830 sockets: A1-J63 (columns of A-E and F-J joined), rails TP1-TP50 (north +), TN (north -), BP (south +), BN (south -), each joined end to end. Rows across the board from the centre line: F/E at -3.81/+3.81 (7.62 apart), J/A at -13.97/+13.97, rails at -20.32/-22.86 and +20.32/+22.86. Rail holes line up with columns 3-7, 9-13, ... 57-61 | the rails sitting 6.35 mm out from rows J and A (derived from BusBoard's 0.05 in note, and it is what lets a 53 mm MB102 span both rail pairs); the rails lining up with columns 3-61; the 2 mm width of the channel's groove; which edge has + outside (taken from the blindmakers description); mass 60 g; price | holes drawn on the top texture, not cut; no dovetail tabs or slots; no adhesive backing or metal plate; parts cannot be pushed into it yet (jumpers only) |
+| Breadboard 400 (`breadboard_400`, BB400 layout) | 83.82 x 54.3 x 8.5 | 400 sockets: A1-J30 and four 25-hole rails, joined as above | the rail position across the board (as the 830); the 25-hole rails centred along the 30 columns (1.27 mm off the column grid); mass 30 g; price | as the 830 |
+| MB102 power supply (`mb102_breadboard_psu`, YwRobot MB V2) | board 53 x 35, standing 8.5 mm up on its pins | 2 x 4 output header on top (GND x 4; 3V3, 3V3, 5V, 5V), VIN and GND_IN as leads at the DC jack (a wire there stands for a barrel-plug lead); 8 pins underneath (drawn, not wiring points) | every position on the board (jack, USB-A, switch, LED, regulators, selectors, header, pins underneath); which end of the output header is pin 1; the red mask colour; the 8.5 mm the pins stand it up; mass, price and idle current | pins underneath only hold it up (wire the header to the rails instead); shown with both selectors on 5 V; the USB-A socket is not a wiring point |
 
 ## Expansion lane B: outputs
 
