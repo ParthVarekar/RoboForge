@@ -46,7 +46,7 @@ describe('extended parts library', () => {
         expect([x, y, z].every(Number.isFinite), `${kind}.${pin.id} position`).toBe(true);
         // new parts: leads and adapters may stick out of the body a little, nothing far away (the older battery
         // packs have long leads on purpose)
-        if (!(kind in EXTRA_PARTS) && !(kind in EXPANSION_PARTS)) continue;
+        if (!(kind in EXTRA_PARTS) && !Object.hasOwn(EXPANSION_PARTS, kind)) continue;
         expect(Math.abs(x), `${kind}.${pin.id} x`).toBeLessThanOrEqual(sx / 2 + 2.5);
         expect(Math.abs(z), `${kind}.${pin.id} z`).toBeLessThanOrEqual(sz / 2 + 2.5);
         expect(y, `${kind}.${pin.id} y`).toBeGreaterThanOrEqual(0);

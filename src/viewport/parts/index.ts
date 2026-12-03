@@ -24,7 +24,7 @@ export type { PartBuildContext, PartBuildResult, PartBuilder } from './types';
  * (sources in docs/05_COMPONENT_REFERENCE.md).
  */
 export const PART_BUILDERS: Record<ComponentKind, PartBuilder> = {
-  ...(EXPANSION_BUILDERS as Partial<Record<ComponentKind, PartBuilder>>),
+  ...EXPANSION_BUILDERS,
   esp32_devkit: buildEsp32Devkit,
   fc_esc_stack: buildFcStack,
   drv8833: buildDrv8833,
