@@ -191,3 +191,122 @@ export function mb102JackTip(which: 'pos' | 'neg'): [number, number, number] {
   const y = g.boardBottomMm + PCB_T_MM + MB102_JACK_CENTRE_MM - (which === 'neg' ? 1.2 : 0);
   return [r4((x - g.wMm / 2) * MM), r4(y * MM), r4((-0.4 - g.dMm / 2) * MM)];
 }
+
+/* ================================================================== controller boards (batch 2) */
+
+/** Top of a pad a wire is soldered to (contact 'lead'), for through-hole pads without a header (cm, part frame). */
+export function boardPadTip(g: ModuleGeom, x: number, y: number): [number, number, number] {
+  return [r4((x - g.wMm / 2) * MM), r4((g.boardBottomMm + PCB_T_MM + 0.4) * MM), r4((y - g.dMm / 2) * MM)];
+}
+
+/** ESP32-S3-DevKitC-1 v1.1 (Espressif): 62.74 x 25.40 mm, 2 x 22 pins, the WROOM-1 antenna at the north end, two USB-C at the south end. */
+export const S3_J1 = ['3V3', '3V3_2', 'RST', 'GPIO4', 'GPIO5', 'GPIO6', 'GPIO7', 'GPIO15', 'GPIO16', 'GPIO17', 'GPIO18', 'GPIO8', 'GPIO3', 'GPIO46', 'GPIO9', 'GPIO10', 'GPIO11', 'GPIO12', 'GPIO13', 'GPIO14', '5V', 'GND'] as const;
+export const S3_J3 = ['GND_2', 'GPIO43', 'GPIO44', 'GPIO1', 'GPIO2', 'GPIO42', 'GPIO41', 'GPIO40', 'GPIO39', 'GPIO38', 'GPIO37', 'GPIO36', 'GPIO35', 'GPIO0', 'GPIO45', 'GPIO48', 'GPIO47', 'GPIO21', 'GPIO20', 'GPIO19', 'GND_3', 'GND_4'] as const;
+const s3silk = (ids: readonly string[]) => ids.map((id) => (id.startsWith('GPIO') ? (id === 'GPIO43' ? 'TX' : id === 'GPIO44' ? 'RX' : id.slice(4)) : id.startsWith('GND') ? 'G' : id.replace(/_\d$/, '')));
+export const ESP32_S3_DEVKITC: ModuleGeom = {
+  key: 'esp32-s3-devkitc',
+  wMm: 25.4,
+  dMm: 62.74,
+  boardBottomMm: 1.8,
+  mask: '#141518',
+  rows: [
+    row(S3_J1, 1.27, 8.0, 'y', { silk: s3silk(S3_J1), silkSide: 'e' }),
+    row(S3_J3, 24.13, 8.0, 'y', { silk: s3silk(S3_J3), silkSide: 'w' }),
+  ],
+};
+
+/** ESP32-C3 SuperMini (V1601 silkscreen): 22.52 x 18 mm, 2 x 8 pins 15.24 mm apart, USB-C at the north end, ceramic antenna at the south end. */
+export const C3_LEFT = ['GPIO5', 'GPIO6', 'GPIO7', 'GPIO8', 'GPIO9', 'GPIO10', 'GPIO20', 'GPIO21'] as const;
+export const C3_RIGHT = ['5V', 'GND', '3V3', 'GPIO4', 'GPIO3', 'GPIO2', 'GPIO1', 'GPIO0'] as const;
+export const ESP32_C3_SUPERMINI: ModuleGeom = {
+  key: 'esp32-c3-supermini',
+  wMm: 18.0,
+  dMm: 22.52,
+  boardBottomMm: 1.8,
+  mask: '#17191c',
+  rows: [
+    // the top silkscreen names only 5V, G, 3.3, 0 and 21; the other numbers are on the underside
+    row(C3_LEFT, 1.38, 2.37, 'y', { silk: ['', '', '', '', '', '', '', '21'], silkSide: 'e' }),
+    row(C3_RIGHT, 16.62, 2.37, 'y', { silk: ['5V', 'G', '3.3', '', '', '', '', '0'], silkSide: 'w' }),
+  ],
+};
+
+/** NodeMCU DevKit 1.0 "V2" (Amica, narrow): 48.5 x 26 mm, 2 x 15 pins 22.86 mm apart, ESP-12E at the north end, micro-USB at the south end. */
+export const NODEMCU_LEFT = ['A0', 'RSV', 'RSV_2', 'SD3', 'SD2', 'SD1', 'CMD', 'SD0', 'CLK', 'GND', '3V3', 'EN', 'RST', 'GND_2', 'VIN'] as const;
+export const NODEMCU_RIGHT = ['D0', 'D1', 'D2', 'D3', 'D4', '3V3_2', 'GND_3', 'D5', 'D6', 'D7', 'D8', 'RX', 'TX', 'GND_4', '3V3_3'] as const;
+const plainSilk = (ids: readonly string[]) => ids.map((id) => id.replace(/_\d$/, '').replace(/^VIN$/, 'Vin'));
+export const NODEMCU_V2: ModuleGeom = {
+  key: 'nodemcu-v2',
+  wMm: 26.0,
+  dMm: 48.5,
+  boardBottomMm: 1.8,
+  mask: '#151619',
+  rows: [
+    row(NODEMCU_LEFT, 1.57, 6.47, 'y', { silk: plainSilk(NODEMCU_LEFT), silkSide: 'e' }),
+    row(NODEMCU_RIGHT, 24.43, 6.47, 'y', { silk: plainSilk(NODEMCU_RIGHT), silkSide: 'w' }),
+  ],
+  holes: [
+    { x: 2.7, y: 2.7, d: 3.0 },
+    { x: 23.3, y: 2.7, d: 3.0 },
+    { x: 2.7, y: 45.8, d: 3.0 },
+    { x: 23.3, y: 45.8, d: 3.0 },
+  ],
+};
+
+/** Wemos / LOLIN D1 mini v3 (ESP-12F, micro-USB, CH340): 34.2 x 25.6 mm, 2 x 8 pins 22.86 mm apart, antenna at the north end. */
+export const D1_LEFT = ['RST', 'A0', 'D0', 'D5', 'D6', 'D7', 'D8', '3V3'] as const;
+export const D1_RIGHT = ['TX', 'RX', 'D1', 'D2', 'D3', 'D4', 'GND', '5V'] as const;
+export const WEMOS_D1_MINI: ModuleGeom = {
+  key: 'wemos-d1-mini',
+  wMm: 25.6,
+  dMm: 34.2,
+  boardBottomMm: 1.8,
+  mask: '#1f5fae',
+  rows: [
+    row(D1_LEFT, 1.37, 13.97, 'y', { silk: plainSilk(D1_LEFT), silkSide: 'e' }),
+    row(D1_RIGHT, 24.23, 13.97, 'y', { silk: ['TX', 'RX', 'D1', 'D2', 'D3', 'D4', 'G', '5V'], silkSide: 'w' }),
+  ],
+  holes: [
+    { x: 2.5, y: 2.2, d: 2.0 },
+    { x: 22.9, y: 2.2, d: 2.0 },
+  ],
+};
+
+/** Arduino Pro Mini 5 V / 16 MHz (the common blue copy of SparkFun's layout): 33.02 x 17.78 mm, 2 x 12 side pins 15.24 mm apart, the 6-pin FTDI header at the north edge. */
+export const PRO_MINI_LEFT = ['TXO', 'RXI', 'RST', 'GND', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9'] as const;
+export const PRO_MINI_RIGHT = ['RAW', 'GND_2', 'RST_2', 'VCC', 'A3', 'A2', 'A1', 'A0', 'D13', 'D12', 'D11', 'D10'] as const;
+export const PRO_MINI_FTDI = ['FTDI_BLK', 'FTDI_GND', 'FTDI_VCC', 'FTDI_RXI', 'FTDI_TXO', 'FTDI_GRN'] as const;
+export const ARDUINO_PRO_MINI: ModuleGeom = {
+  key: 'arduino-pro-mini',
+  wMm: 17.78,
+  dMm: 33.02,
+  boardBottomMm: 1.8,
+  mask: '#1b4f9c',
+  rows: [
+    row(PRO_MINI_FTDI, 2.54, 1.27, 'x', { silk: ['BLK', 'GND', 'VCC', 'RXI', 'TXO', 'GRN'], silkSide: 's' }),
+    row(PRO_MINI_LEFT, 1.27, 3.81, 'y', { silk: PRO_MINI_LEFT.map((s) => s.replace(/^D/, '')), silkSide: 'e' }),
+    row(PRO_MINI_RIGHT, 16.51, 3.81, 'y', { silk: ['RAW', 'GND', 'RST', 'VCC', 'A3', 'A2', 'A1', 'A0', '13', '12', '11', '10'], silkSide: 'w' }),
+  ],
+};
+/** A4-A7 on plated holes inside the board with no header (a wire is soldered on); positions not checked against a source. */
+export const PRO_MINI_INNER = [
+  { id: 'A4', x: 5.08, y: 12.3 },
+  { id: 'A5', x: 7.62, y: 12.3 },
+  { id: 'A6', x: 10.16, y: 12.3 },
+  { id: 'A7', x: 12.7, y: 12.3 },
+] as const;
+
+/** SparkFun Pro Micro 5 V / 16 MHz (ATmega32U4, micro-USB): 33.02 x 17.78 mm, 2 x 12 pins 15.24 mm apart, USB at the north end. */
+export const PRO_MICRO_LEFT = ['TX', 'RX', 'GND', 'GND_2', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9'] as const;
+export const PRO_MICRO_RIGHT = ['RAW', 'GND_3', 'RST', 'VCC', 'A3', 'A2', 'A1', 'A0', 'D15', 'D14', 'D16', 'D10'] as const;
+export const ARDUINO_PRO_MICRO: ModuleGeom = {
+  key: 'arduino-pro-micro',
+  wMm: 17.78,
+  dMm: 33.02,
+  boardBottomMm: 1.8,
+  mask: '#c0262d',
+  rows: [
+    row(PRO_MICRO_LEFT, 1.27, 3.81, 'y', { silk: ['TXO', 'RXI', 'GND', 'GND', '2', '3', '4', '5', '6', '7', '8', '9'], silkSide: 'e' }),
+    row(PRO_MICRO_RIGHT, 16.51, 3.81, 'y', { silk: ['RAW', 'GND', 'RST', 'VCC', 'A3', 'A2', 'A1', 'A0', '15', '14', '16', '10'], silkSide: 'w' }),
+  ],
+};

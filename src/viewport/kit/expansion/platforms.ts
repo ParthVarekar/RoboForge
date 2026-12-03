@@ -8,7 +8,9 @@ import {
   breadboardRailX,
   type BreadboardGeom,
 } from '../../../catalog/expansion/platformsGeometry';
-import { mesh, placed, rbox, type Place } from '../packages';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { labelTexture } from '../boardArt';
+import { decal, mesh, placed, rbox, type Place } from '../packages';
 import { PBR, markShared, plastic } from '../pbr';
 import { MM } from '../pcb';
 
@@ -240,4 +242,95 @@ export function pinsDown(group: THREE.Group, xz: ReadonlyArray<readonly [number,
     o.castShadow = true;
     group.add(o);
   }
+}
+
+/* ------------------------------------------------------------------ Wi-Fi modules and antennas (batch 2) */
+
+const meanderCache = new Map<string, THREE.CanvasTexture>();
+
+/** The module's printed meander antenna (bare copper, gold-tinted) as a transparent decal texture. */
+function meanderTexture(wMm: number, dMm: number): THREE.CanvasTexture {
+  const key = `${wMm}x${dMm}`;
+  const hit = meanderCache.get(key);
+  if (hit) return hit;
+  const pxPerMm = 24;
+  const c = document.createElement('canvas');
+  c.width = Math.round(wMm * pxPerMm);
+  c.height = Math.round(dMm * pxPerMm);
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    ctx.strokeStyle = 'rgba(214,176,92,0.95)';
+    ctx.lineWidth = 0.5 * pxPerMm;
+    ctx.lineJoin = 'miter';
+    const x0 = 1.0 * pxPerMm;
+    const x1 = c.width - 1.0 * pxPerMm;
+    const y0 = 0.8 * pxPerMm;
+    const y1 = c.height - 0.8 * pxPerMm;
+    const step = 1.6 * pxPerMm;
+    ctx.beginPath();
+    ctx.moveTo(x0, y1);
+    let x = x0;
+    let up = true;
+    while (x + step <= x1) {
+      ctx.lineTo(x, up ? y0 : y1);
+      x += step;
+      ctx.lineTo(x, up ? y0 : y1);
+      up = !up;
+    }
+    ctx.stroke();
+  }
+  const t = markShared(new THREE.CanvasTexture(c));
+  t.colorSpace = THREE.SRGBColorSpace;
+  meanderCache.set(key, t);
+  return t;
+}
+
+/**
+ * A Wi-Fi module soldered flat on a board (ESP32-S3-WROOM-1, ESP-12E/F): its own thin PCB with castellated pads along
+ * the long sides, the stamped shield can with its laser marking, and the bare meander antenna at the north end (-z
+ * before rotation). `antD` is the antenna area's length.
+ */
+export function espModule(
+  g: THREE.Group,
+  p: Place & { w: number; d: number; canW: number; canD: number; canH: number; antD: number; pcb: number; lines?: readonly string[]; padsPerSide?: number },
+): void {
+  const sub = placed(g, p);
+  const t = 0.8;
+  sub.add(mesh(rbox(p.w, t, p.d, 0.2), plastic(p.pcb, 0.45, 0.3), 0, (t / 2) * MM, 0));
+  const canZ = -p.d / 2 + p.antD + (p.d - p.antD - p.canD) / 2 + p.canD / 2;
+  sub.add(mesh(rbox(p.canW, p.canH, p.canD, 0.25, 3), PBR.nickel(), 0, (t + p.canH / 2) * MM, canZ * MM));
+  if (p.lines) {
+    const tex = labelTexture(p.lines, { wPx: 512, hPx: Math.round((512 * p.canD) / p.canW), color: 'rgba(66,70,76,0.85)', weight: 700 });
+    const lbl = decal(tex, p.canW * 0.86, p.canD * 0.8, (t + p.canH) * MM + 0.002, 0.95);
+    lbl.position.z = canZ * MM;
+    sub.add(lbl);
+  }
+  const ant = decal(meanderTexture(p.w * 0.92, p.antD * 0.84), p.w * 0.92, p.antD * 0.84, t * MM + 0.002, 1);
+  ant.position.z = (-p.d / 2 + p.antD / 2) * MM;
+  sub.add(ant);
+  // castellated pads: half-holes plated in gold along both long edges
+  const n = p.padsPerSide ?? 0;
+  if (n > 0) {
+    const pad = new THREE.BoxGeometry(0.9 * MM, (t + 0.06) * MM, 0.9 * MM);
+    const geos: THREE.BufferGeometry[] = [];
+    const z0 = -p.d / 2 + p.antD + 0.8;
+    const pitch = (p.d - p.antD - 1.6) / Math.max(1, n - 1);
+    for (let i = 0; i < n; i += 1) {
+      for (const sx of [-1, 1]) {
+        const b = pad.clone();
+        b.translate((sx * (p.w / 2 - 0.4)) * MM, (t / 2) * MM, (z0 + i * pitch) * MM);
+        geos.push(b);
+      }
+    }
+    sub.add(mesh(mergeGeometries(geos), PBR.gold(), 0, 0, 0, false));
+    geos.forEach((x) => x.dispose());
+    pad.dispose();
+  }
+}
+
+/** Ceramic 2.4 GHz chip antenna (about 3.2 x 1.6 x 1.1 mm): dark ceramic body with silver end caps. */
+export function chipAntenna(g: THREE.Group, p: Place): void {
+  const sub = placed(g, p);
+  sub.add(mesh(rbox(2.4, 1.1, 1.6, 0.1), plastic(0x2c2d30, 0.6), 0, 0.55 * MM, 0));
+  for (const sx of [-1, 1]) sub.add(mesh(rbox(0.45, 1.12, 1.62, 0.08), PBR.tin(), sx * 1.38 * MM, 0.56 * MM, 0));
 }

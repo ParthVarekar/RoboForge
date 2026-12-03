@@ -159,3 +159,67 @@ describe('MB102 breadboard power supply', () => {
     expect(run('battery_2s', '5V').some((d) => d.id === 'overvolt-psu-5V')).toBe(true);
   });
 });
+
+describe('controller boards (batch 2)', () => {
+  const boards = [
+    ['esp32_s3_devkit', 44, 22.86],
+    ['esp32_c3_supermini', 16, 15.24],
+    ['esp8266_nodemcu', 30, 22.86],
+    ['wemos_d1_mini', 16, 22.86],
+    ['arduino_pro_mini', 34, 15.24],
+    ['arduino_pro_micro', 24, 15.24],
+  ] as const;
+
+  it('has the right pin count, two rows the right distance apart, and no simulated GPIO numbers', () => {
+    for (const [kind, count, rowsMm] of boards) {
+      const pins = PARTS_CATALOG[kind].pins;
+      expect(pins.length, kind).toBe(count);
+      const xs = [...new Set(pins.filter((p) => (p.contact ?? 'header') === 'header').map((p) => p.localPos[0]))].sort((a, b) => a - b);
+      expect((xs[xs.length - 1]! - xs[0]!) * 10, kind).toBeCloseTo(rowsMm, 2);
+      // wiring only: a gpioNumber would make the circuit check treat the pin as driven by the simulated ESP32 sketch
+      expect(pins.some((p) => p.gpioNumber !== undefined || p.bootStrapping), kind).toBe(false);
+    }
+  });
+
+  it('keeps the pin order of the real headers', () => {
+    const ids = (kind: ComponentKind) => PARTS_CATALOG[kind].pins.map((p) => p.id);
+    expect(ids('esp32_s3_devkit').slice(0, 4)).toEqual(['3V3', '3V3_2', 'RST', 'GPIO4']);
+    expect(ids('esp32_s3_devkit').slice(22, 26)).toEqual(['GND_2', 'GPIO43', 'GPIO44', 'GPIO1']);
+    expect(ids('esp32_c3_supermini').slice(8, 11)).toEqual(['5V', 'GND', '3V3']);
+    expect(ids('esp8266_nodemcu').slice(15, 20)).toEqual(['D0', 'D1', 'D2', 'D3', 'D4']);
+    expect(ids('wemos_d1_mini').slice(0, 3)).toEqual(['RST', 'A0', 'D0']);
+    expect(ids('arduino_pro_micro').slice(12, 16)).toEqual(['RAW', 'GND_3', 'RST', 'VCC']);
+    expect(getPinSpec('esp32_s3_devkit', 'GPIO0')?.label).toMatch(/strapping/);
+    expect(getPinSpec('wemos_d1_mini', 'D1')?.label).toBe('D1 / GPIO5 (SCL)');
+  });
+
+  it('joins the Pro Mini FTDI header to its side pins', () => {
+    const a = analyzeCircuit(bench([['pm', 'arduino_pro_mini']]));
+    expect(netOf(a, 'pm', 'FTDI_TXO')).toBe(netOf(a, 'pm', 'TXO'));
+    expect(netOf(a, 'pm', 'FTDI_VCC')).toBe(netOf(a, 'pm', 'VCC'));
+    expect(netOf(a, 'pm', 'FTDI_BLK')).toBe(netOf(a, 'pm', 'GND'));
+    expect(getPinSpec('arduino_pro_mini', 'A4')?.contact).toBe('lead');
+  });
+
+  it('rates each power input: a 2S pack is fine on the regulator inputs and flagged on the 5 V pins', () => {
+    const over = (kind: ComponentKind, battery: ComponentKind, pin: string) =>
+      analyzeCircuit(
+        bench(
+          [
+            ['bat', battery],
+            ['mcu', kind],
+          ],
+          [
+            [['bat', 'BAT_POS'], ['mcu', pin]],
+            [['bat', 'GND'], ['mcu', 'GND']],
+          ],
+        ),
+      ).diagnostics.some((d) => d.id === `overvolt-mcu-${pin}`);
+    expect(over('esp8266_nodemcu', 'battery_2s', 'VIN')).toBe(false);
+    expect(over('esp8266_nodemcu', 'battery_6s_lipo', 'VIN')).toBe(true);
+    expect(over('arduino_pro_mini', 'battery_2s', 'RAW')).toBe(false);
+    expect(over('arduino_pro_mini', 'battery_2s', 'VCC')).toBe(true);
+    expect(over('arduino_pro_micro', 'battery_2s', 'RAW')).toBe(false);
+    for (const kind of ['esp32_s3_devkit', 'esp32_c3_supermini', 'wemos_d1_mini'] as const) expect(over(kind, 'battery_2s', '5V'), kind).toBe(true);
+  });
+});

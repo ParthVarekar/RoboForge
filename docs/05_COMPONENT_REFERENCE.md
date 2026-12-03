@@ -177,6 +177,33 @@ Sources:
 | Breadboard 400 (`breadboard_400`, BB400 layout) | 83.82 x 54.3 x 8.5 | 400 sockets: A1-J30 and four 25-hole rails, joined as above | the rail position across the board (as the 830); the 25-hole rails centred along the 30 columns (1.27 mm off the column grid); mass 30 g; price | as the 830 |
 | MB102 power supply (`mb102_breadboard_psu`, YwRobot MB V2) | board 53 x 35, standing 8.5 mm up on its pins | 2 x 4 output header on top (GND x 4; 3V3, 3V3, 5V, 5V), VIN and GND_IN as leads at the DC jack (a wire there stands for a barrel-plug lead); 8 pins underneath (drawn, not wiring points) | every position on the board (jack, USB-A, switch, LED, regulators, selectors, header, pins underneath); which end of the output header is pin 1; the red mask colour; the 8.5 mm the pins stand it up; mass, price and idle current | pins underneath only hold it up (wire the header to the rails instead); shown with both selectors on 5 V; the USB-A socket is not a wiring point |
 
+**Batch 2 (2026-12-04): six controller boards.** All wiring only. **No `gpioNumber` or `bootStrapping` on these
+boards' pins:** the circuit check reads `gpioNumber` as "driven by the simulated ESP32 sketch" (motor, OLED and HC-SR04
+wiring), so a number on a board that runs nothing would make its wiring look live. The GPIO number and any strapping
+note are in each pin's id and label instead. If one of these boards is simulated later, add the numbers then.
+
+Sources:
+- ESP32-S3-DevKitC-1 v1.1: Espressif's user guide (J1 and J3 header tables, pin functions, RGB LED on GPIO38) and the
+  PCB drawing (`PCB_ESP32-S3-DevKitC-1_V1.1_20220429.pdf`: 62.74 x 25.40 mm, 2.54 mm pitch, an 8.00 mm figure).
+- ESP32-C3 SuperMini: olerast.com (from the maker's datasheet and schematic: 18.00 x 22.52 mm, rows 15.24 mm apart,
+  pin nets, GPIO8 LED lighting LOW, BOOT on GPIO9, ME6211), the NuttX board page (V1601 silkscreen order), mokxi.com.
+- NodeMCU V2 (Amica): make-it.ca and etechnophiles.com (49 x 26 mm, rows 0.9 in apart, CP2102, VIN 4.5-10 V, D-pin to
+  GPIO table), speakcad.com (48.5 x 26 mm, rows 22.9 mm, four corner holes); the V3 (LoLin) rows are 1.1 in apart
+  (Fritzing forum), which is why the narrow V2 was chosen.
+- Wemos / LOLIN D1 mini: the LOLIN docs (34.2 x 25.6 mm, A0 3.2 V max), xemstudio.com (drawing 34.3 x 25.4 mm, rows
+  22.86 mm, two 2.0 mm holes on the top edge 20.4 mm apart), mokxi.com (pin order and GPIO numbers).
+- Pro Mini and Pro Micro: SparkFun's layouts as widely published (0.7 x 1.3 in boards, rows 0.6 in apart, pin order,
+  the Pro Mini's 6-pin FTDI header). Not re-read from SparkFun's own files in this round.
+
+| Part | Size used (mm) | Pins / layout | Not checked against a source | Simplified |
+| --- | --- | --- | --- | --- |
+| ESP32-S3-DevKitC-1 v1.1 (`esp32_s3_devkit`) | 62.74 x 25.40, black | J1 (west, from the antenna end): 3V3, 3V3, RST, GPIO4-7, 15-18, 8, 3, 46, 9-14, 5V, GND; J3 (east): GND, GPIO43 (TX), 44 (RX), 1, 2, 42-35, 0, 45, 48, 47, 21, 20, 19, GND, GND | rows 22.86 mm apart (from the 25.40 mm width); first pin 8.0 mm from the antenna end (read from the drawing's 8.00 mm figure); every part position (CP2102N, LDO, RGB LED, buttons, which USB-C is "UART"); mass, price, idle current | module drawn as a can and a printed antenna; the WROOM-1 module size 18 x 25.5 x 3.1 is the datasheet's but its can size is estimated |
+| ESP32-C3 SuperMini (`esp32_c3_supermini`) | 22.52 x 18.0, black | west: GPIO5, 6, 7, 8, 9, 10, 20, 21; east: 5V, GND, 3V3, GPIO4, 3, 2, 1, 0 (USB-C at the north end) | rows centred along the board; part positions; the mask colour (clones vary) | top silk shows only 5V, G, 3.3, 0 and 21, as on the board |
+| NodeMCU V2, Amica (`esp8266_nodemcu`) | 48.5 x 26.0, black | west: A0, RSV, RSV, SD3, SD2, SD1, CMD, SD0, CLK, GND, 3V3, EN, RST, GND, VIN; east: D0-D4, 3V3, GND, D5-D8, RX, TX, GND, 3V3 | rows centred along the board; corner hole positions and size (3.0 mm); part positions; the mask colour | ESP-12E drawn as a module with a can |
+| Wemos D1 mini v3 (`wemos_d1_mini`) | 34.2 x 25.6, blue | west: RST, A0, D0, D5-D8, 3V3; east: TX, RX, D1-D4, G, 5V | the first pin 13.97 mm from the antenna end; part positions; the 5V pin's 6.0 V rating (the ME6211 regulator's recommended limit) | the v3 board (ESP-12F, micro-USB, CH340G) rather than the current v4 |
+| Arduino Pro Mini 5 V (`arduino_pro_mini`) | 33.02 x 17.78, blue copy of SparkFun's layout | FTDI header (north): BLK, GND, VCC, RXI, TXO, GRN; west: TXO, RXI, RST, GND, 2-9; east: RAW, GND, RST, VCC, A3-A0, 13-10; A4-A7 on four inner holes (`lead`) | the inner holes' positions; the FTDI pin order; part positions | |
+| SparkFun Pro Micro 5 V (`arduino_pro_micro`) | 33.02 x 17.78, red | west: TX, RX, GND, GND, 2-9; east: RAW, GND, RST, VCC, A3-A0, 15, 14, 16, 10 (micro-USB at the north end) | part positions; the regulator marking | |
+
 ## Expansion lane B: outputs
 
 Lane B of the parts expansion (outputs, motion and simulation; `docs/PARTS_BUILD_PLAN.md`). Only lane B edits this section. Code:
