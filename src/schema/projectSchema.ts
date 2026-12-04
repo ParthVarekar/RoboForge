@@ -3,6 +3,7 @@ import { PLATFORM_KINDS } from './kinds/platforms';
 import { OUTPUT_KINDS } from './kinds/outputs';
 import { SENSOR_KINDS } from './kinds/sensors';
 import { INPUT_KINDS } from './kinds/inputs';
+import { OUTPUT2_KINDS } from './kinds/outputs2';
 
 export const Vec3Schema = z.tuple([z.number(), z.number(), z.number()]);
 
@@ -77,6 +78,8 @@ export const ComponentKindSchema = z.enum([
   ...OUTPUT_KINDS,
   ...SENSOR_KINDS,
   ...INPUT_KINDS,
+  // lane B's second half, built by lane A in its own files (schema/kinds/outputs2.ts)
+  ...OUTPUT2_KINDS,
 ]);
 
 export const ComponentInstanceSchema = z.object({
