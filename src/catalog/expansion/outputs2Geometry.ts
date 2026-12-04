@@ -1,5 +1,5 @@
 import { HEADER_PITCH_MM, MM, PCB_T_MM } from '../boardGeometry';
-import { corners, row, type ModuleGeom } from '../moduleGeometry';
+import { corners, row, type ModuleGeom, type ServoGeom } from '../moduleGeometry';
 
 /**
  * Lane B, second half (built by lane A; see `schema/kinds/outputs2.ts`). One geometry constant and pin-tip function per
@@ -280,3 +280,111 @@ export function pumpLeadTip(i: number): [number, number, number] {
   const g = PUMP_JTDC3W;
   return [r4((-g.lenMm / 2 - 3.0 + (i === 0 ? -1 : 1) * (g.leadPitchMm / 2)) * MM), r4(0.5 * MM), r4(g.leadEndZMm * MM)];
 }
+
+/* ================================================================== DS3218 servo */
+
+/** DSSERVO DS3218 (20 kg, digital, IP66): 40 x 20 x 40.5 mm, 60 g (DSSERVO datasheet); the MG996R's servo model with its own sizes. */
+export const DS3218: ServoGeom = { bodyL: 40.0, bodyW: 20.0, caseH: 35.5, tabSpan: 54.5, tabT: 2.6, tabTop: 28.0, bossD: 20.0, bossH: 5.0, shaftFromEnd: 10.0, color: 0x17181b, hornLen: 22, pinTipX: 70 };
+
+/* ================================================================== MAX7219 4-in-1 (FC-16) */
+
+/**
+ * FC-16 MAX7219 4-in-1 module: 128 x 32 mm, four 8 x 8 matrices (1088AS) plugged in side by side, about 14 mm tall
+ * (ShillehTek, ElectronicsWiki). Five right-angle pins at each short end, under the matrices, pointing outward: VCC,
+ * GND, DIN, CS, CLK in at the west end, VCC, GND, DOUT, CS, CLK out at the east end.
+ */
+export const MAX7219_4IN1: ModuleGeom = { key: 'max7219-4in1', wMm: 128.0, dMm: 32.0, boardBottomMm: 1.8, mask: '#1d55b0', rows: [], holes: corners(128.0, 32.0, 2.5, 3.1) };
+export const MAX7219_4IN1_IN = ['VCC', 'GND', 'DIN', 'CS', 'CLK'] as const;
+export const MAX7219_4IN1_OUT = ['VCC_OUT', 'GND_OUT', 'DOUT', 'CS_OUT', 'CLK_OUT'] as const;
+/** Solder holes 1.6 mm in from each end; the pins reach 10 mm past them; the matrices stand 4.4 mm up on their sockets. */
+export const MAX7219_4IN1_LAYOUT = { padInsetMm: 1.6, pinReachMm: 10.0, socketMm: 4.4 } as const;
+export function max7219_4in1PadY(i: number): number {
+  return 16.0 + (i - 2) * HEADER_PITCH_MM;
+}
+export function max7219_4in1Tip(out: boolean, i: number): [number, number, number] {
+  const g = MAX7219_4IN1;
+  const L = MAX7219_4IN1_LAYOUT;
+  const x = out ? g.wMm - L.padInsetMm + L.pinReachMm : L.padInsetMm - L.pinReachMm;
+  return [r4((x - g.wMm / 2) * MM), r4((g.boardBottomMm + PCB_T_MM + 2.54) * MM), r4((max7219_4in1PadY(i) - g.dMm / 2) * MM)];
+}
+
+/* ================================================================== 1.28" GC9A01 round TFT */
+
+/**
+ * 1.28" GC9A01 round IPS TFT (240 x 240) on the common round board with a header tab: 38 x 45.5 mm, 7 pins VCC, GND,
+ * SCL, SDA, DC, CS, RST, 3-5 V supply (Warning Engineering listing); the round glass 35.6 mm across, 32.4 mm active
+ * (Winstar, Waveshare).
+ */
+export const GC9A01_PINS = ['VCC', 'GND', 'SCL', 'SDA', 'DC', 'CS', 'RST'] as const;
+const GC9A01_OUTLINE: Array<readonly [number, number]> = (() => {
+  const r = 19.0;
+  const half = 10.0;
+  const a0 = Math.atan2(Math.sqrt(r * r - half * half), half);
+  const pts: Array<readonly [number, number]> = [];
+  // from the tab's east shoulder round the north to its west shoulder
+  const span = 2 * Math.PI - (Math.PI - 2 * a0);
+  for (let k = 0; k <= 72; k += 1) {
+    const a = a0 - (k / 72) * span;
+    pts.push([Number((r + r * Math.cos(a)).toFixed(3)), Number((r + r * Math.sin(a)).toFixed(3))]);
+  }
+  pts.push([r - half, 45.5], [r + half, 45.5]);
+  return pts;
+})();
+export const GC9A01_ROUND: ModuleGeom = {
+  key: 'gc9a01-round',
+  wMm: 38.0,
+  dMm: 45.5,
+  boardBottomMm: 1.8,
+  mask: '#1d55b0',
+  outline: GC9A01_OUTLINE,
+  rows: [row(GC9A01_PINS, 19.0 - 3 * HEADER_PITCH_MM, 42.6, 'x', { silkSide: 'n' })],
+};
+export const GC9A01_GLASS = { x: 19.0, y: 19.0, dia: 35.6, activeDia: 32.4, h: 1.5 } as const;
+
+/* ================================================================== 2.9" e-paper */
+
+/**
+ * Waveshare 2.9" e-Paper Module (296 x 128, black and white): driver board 89.5 x 38 mm, panel 79.0 x 36.7 x 1.05 mm,
+ * active area 66.89 x 29.05 mm, 3.3 V / 5 V, pins VCC, GND, DIN, CLK, CS, DC, RST, BUSY (Waveshare wiki). Drawn with a
+ * 1 x 8 header in the board's east margin; the real board has a PH2.0 socket with a cable.
+ */
+export const EPAPER_PINS = ['VCC', 'GND', 'DIN', 'CLK', 'CS', 'DC', 'RST', 'BUSY'] as const;
+export const EPAPER_29: ModuleGeom = {
+  key: 'epaper-29',
+  wMm: 89.5,
+  dMm: 38.0,
+  boardBottomMm: 1.8,
+  mask: '#1d55b0',
+  rows: [row(EPAPER_PINS, 86.6, 19.0 - 3.5 * HEADER_PITCH_MM, 'y', { silkSide: 'w' })],
+  holes: corners(89.5, 38.0, 2.2, 2.5),
+};
+export const EPAPER_PANEL = { x: 40.5, y: 19.0, w: 79.0, d: 36.7, h: 1.05, activeW: 66.89, activeD: 29.05, activeX: 38.5 } as const;
+
+/* ================================================================== speaker + PAM8403 */
+
+/**
+ * PAM8403 stereo amplifier board with volume knob, 29 x 20 mm (ProtoSupplies), and a 40 mm 3 W 8 ohm speaker soldered
+ * to its left output. One kind, because the catalog id names the pair and a speaker on its own has nothing to wire to
+ * but this amplifier; the right output stays free. Input L, G, R and power -, + along the south edge, outputs R-, R+
+ * (header) and L-, L+ (the speaker's pads) along the north edge.
+ */
+export const PAM8403_BOARD: ModuleGeom = {
+  key: 'pam8403',
+  wMm: 29.0,
+  dMm: 20.0,
+  boardBottomMm: 1.8,
+  mask: '#1f7a3a',
+  rows: [
+    row(['L', 'G', 'R'], 3.0, 17.8, 'x'),
+    row(['GND', 'VCC'], 23.4, 17.8, 'x'),
+    row(['R_N', 'R_P'], 3.0, 2.2, 'x'),
+  ],
+  pads: [
+    { id: 'L_N', x: 21.5, y: 2.2 },
+    { id: 'L_P', x: 25.0, y: 2.2 },
+  ],
+  holes: [],
+};
+/** The speaker north of the board (part frame mm: its centre) and the volume knob on the board (board mm). */
+export const PAM8403_SPEAKER = { x: 0.0, z: -34.0, dia: 40.0, h: 16.0, magnetDia: 22.0 } as const;
+export const PAM8403_POT = { x: 8.5, y: 10.0 } as const;

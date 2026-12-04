@@ -97,4 +97,34 @@ describe('parts expansion, lane B second half (built by lane A)', () => {
       expect(overvolt(kind, 'battery_2s', pos, neg), kind).toBe(true);
     }
   });
+
+  it('gives the DS3218 the MG996R wiring with its own 6.8 V rating', () => {
+    expect(PARTS_CATALOG.servo_ds3218.pins.map((p) => p.id)).toEqual(PARTS_CATALOG.servo_mg996r.pins.map((p) => p.id));
+    expect(overvolt('servo_ds3218', 'battery_4aa', 'VCC', 'GND')).toBe(false);
+    expect(overvolt('servo_ds3218', 'battery_2s', 'VCC', 'GND')).toBe(true);
+  });
+
+  it('chains the 4-in-1 matrix: in pins point west, out pins east, power and clock passed through', () => {
+    const m = PARTS_CATALOG.max7219_4in1;
+    expect(m.pins.map((p) => p.id)).toEqual(['VCC', 'GND', 'DIN', 'CS', 'CLK', 'VCC_OUT', 'GND_OUT', 'DOUT', 'CS_OUT', 'CLK_OUT']);
+    expect(getPinSpec('max7219_4in1', 'DIN')?.dir).toEqual([-1, 0, 0]);
+    expect(getPinSpec('max7219_4in1', 'DOUT')?.dir).toEqual([1, 0, 0]);
+    expect(m.internal).toContainEqual(['CLK', 'CLK_OUT']);
+    expect(m.internal?.some((pair) => pair.includes('DIN'))).toBe(false);
+  });
+
+  it('flags 5 V logic on the round TFT but not on the e-paper board, and keeps their pin orders', () => {
+    expect(PARTS_CATALOG.tft_gc9a01_round.pins.map((p) => p.id)).toEqual(['VCC', 'GND', 'SCL', 'SDA', 'DC', 'CS', 'RST']);
+    expect(PARTS_CATALOG.epaper_29.pins.map((p) => p.id)).toEqual(['VCC', 'GND', 'DIN', 'CLK', 'CS', 'DC', 'RST', 'BUSY']);
+    expect(getPinSpec('tft_gc9a01_round', 'SDA')?.maxVoltage).toBe(3.6);
+    expect(getPinSpec('tft_gc9a01_round', 'VCC')?.maxVoltage).toBe(5.5);
+    expect(getPinSpec('epaper_29', 'DIN')?.maxVoltage).toBe(5.5);
+  });
+
+  it('solders the speaker to the PAM8403 left output and keeps the right output on header pins', () => {
+    expect(getPinSpec('speaker_pam8403', 'L_P')?.contact).toBe('lead');
+    expect(getPinSpec('speaker_pam8403', 'R_P')?.contact).toBeUndefined();
+    expect(overvolt('speaker_pam8403', 'battery_4aa', 'VCC', 'GND')).toBe(false);
+    expect(overvolt('speaker_pam8403', 'battery_2s', 'VCC', 'GND')).toBe(true);
+  });
 });

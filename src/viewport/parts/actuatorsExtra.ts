@@ -17,7 +17,7 @@ import type { PartBuilder } from './types';
  * their holes, the output boss and spline with a single-arm horn, the maker's sticker on the side, and the lead
  * running east as a brown / red / orange ribbon into its 3-pin connector with a header adapter.
  */
-function buildServo(g: ServoGeom, model: string, sticker: string[]): PartBuilder {
+export function buildServo(g: ServoGeom, model: string, sticker: string[]): PartBuilder {
   return ({ group }) => {
     const L = g.bodyL * MM;
     const W = g.bodyW * MM;
@@ -46,7 +46,7 @@ function buildServo(g: ServoGeom, model: string, sticker: string[]): PartBuilder
     const output = new THREE.Group();
     output.position.set(shaftX, 0, 0);
     group.add(output);
-    const spline = g === MG996R ? PBR.brass() : plastic(0xf2f2ee, 0.5);
+    const spline = g === MG996R || model === 'DS3218' ? PBR.brass() : plastic(0xf2f2ee, 0.5);
     output.add(cyl(2.4 * MM, 3.0 * MM, spline, 0, H + (g.bossH + 1.5) * MM, 0, 24));
     const hornTop = H + (g.bossH + 3.0) * MM;
     const horn = plastic(0xf5f5f0, 0.45);
@@ -99,8 +99,8 @@ function buildServo(g: ServoGeom, model: string, sticker: string[]): PartBuilder
       tip.position.set(tipX - 0.3 * MM, 1.4 * MM, z);
       group.add(tip);
     }
-    // datasheet speed at 4.8 V: SG90 0.1 s per 60 degrees, MG996R 0.17 s per 60 degrees
-    output.userData.degPerSec = model === 'MG996R' ? 350 : 600;
+    // datasheet speed: SG90 0.1 s per 60 degrees and MG996R 0.17 s at 4.8 V, DS3218 0.16 s at 5 V
+    output.userData.degPerSec = model === 'MG996R' ? 350 : model === 'DS3218' ? 375 : 600;
     output.userData.angle = 90;
     return { servoHorn: output };
   };

@@ -1,5 +1,16 @@
 import * as THREE from 'three';
 import {
+  DS3218,
+  EPAPER_29,
+  EPAPER_PANEL,
+  GC9A01_GLASS,
+  GC9A01_ROUND,
+  MAX7219_4IN1,
+  MAX7219_4IN1_LAYOUT,
+  PAM8403_BOARD,
+  PAM8403_POT,
+  PAM8403_SPEAKER,
+  max7219_4in1PadY,
   BTS7960_LAYOUT,
   BTS7960_MODULE,
   BTS7960_TERMINAL,
@@ -38,8 +49,10 @@ import { chipPassive, decal, electrolyticRadial, ledSmd, mesh, rbox, soic, sot22
 import { dpak } from '../../kit/expansion/platforms';
 import { PBR, plastic, siliconeJacket } from '../../kit/pbr';
 import { MM } from '../../kit/pcb';
-import { screwTerminal } from '../../kit/thruhole';
-import { moduleBoard } from '../moduleKit';
+import { ledMatrix8, screwTerminal } from '../../kit/thruhole';
+import { rightAngleHeader } from '../../kit/expansion/sensors';
+import { buildServo } from '../actuatorsExtra';
+import { moduleBoard, tinnedPads } from '../moduleKit';
 import { cyl, cylAlong, roundedRectPath, sideLabel, topLabel } from '../shapes';
 import type { PartBuilder } from '../types';
 
@@ -510,6 +523,139 @@ const buildWaterPump: PartBuilder = ({ group }) => {
     { from: [v3((x0 - 2) * MM, r * MM, 0.8 * MM), v3((x0 - 2) * MM, 5 * MM, 6 * MM), v3((x0 - 1.5) * MM, 0.5 * MM, 15 * MM)], tip: pumpLeadTip(1), color: 0x1a1a1b },
   ], 0.5);
 };
+
+/* ================================================================== MAX7219 4-in-1 (FC-16) */
+
+/** FC-16: blue board, four 8 x 8 matrices on their sockets side by side, right-angle pins under each end pointing out. */
+const buildMax7219_4in1: PartBuilder = ({ group }) => {
+  const g = MAX7219_4IN1;
+  const L = MAX7219_4IN1_LAYOUT;
+  const ends = [L.padInsetMm, g.wMm - L.padInsetMm] as const;
+  const board = moduleBoard(group, g, {
+    draw: (p) => {
+      for (const x of ends) for (let i = 0; i < 5; i += 1) p.ring(x, max7219_4in1PadY(i), 1.75, 1.02, { finish: 'tin', square: i === 0 });
+    },
+  });
+  const at = board.at;
+  ends.forEach((x, e) => {
+    rightAngleHeader(group, {
+      solderPoints: [0, 1, 2, 3, 4].map((i) => at(x, max7219_4in1PadY(i))),
+      boardBottom: board.bottom,
+      tipExtendMm: L.pinReachMm,
+      dir: e === 0 ? 'W' : 'E',
+    });
+  });
+  for (let k = 0; k < 4; k += 1) {
+    const cx = 16 + k * 32;
+    for (const y of [3.3, 28.7]) {
+      const s = at(cx, y);
+      group.add(mesh(rbox(20.32, L.socketMm, 2.54, 0.2), PBR.headerPlastic(), s.x, board.top + (L.socketMm / 2) * MM, s.z));
+    }
+    const m = at(cx, 16);
+    ledMatrix8(group, { at: new THREE.Vector3(m.x, board.top + L.socketMm * MM, m.z) });
+  }
+};
+
+/* ================================================================== 1.28" GC9A01 round TFT */
+
+/** Round TFT: blue round board with its header tab, the round panel with its black bezel and glass, the flex folding to the board. */
+const buildGc9a01Round: PartBuilder = ({ group }) => {
+  const g = GC9A01_ROUND;
+  const G = GC9A01_GLASS;
+  const board = moduleBoard(group, g, { labelMm: 0.75 });
+  const c = board.at(G.x, G.y);
+  const y0 = board.top + 0.3 * MM;
+  group.add(cyl((G.dia / 2) * MM, G.h * MM, plastic(0x0e0f11, 0.5), c.x, y0 + (G.h / 2) * MM, c.z, 96));
+  group.add(cyl((G.activeDia / 2) * MM, 0.08 * MM, PBR.glassBlack(), c.x, y0 + (G.h + 0.04) * MM, c.z, 96));
+  const f = board.at(G.x, G.y + G.dia / 2 + 1.0);
+  group.add(mesh(new THREE.BoxGeometry(12 * MM, 0.12 * MM, 2.0 * MM), PBR.kapton(), f.x, board.top + 0.06 * MM, f.z, false));
+};
+
+/* ================================================================== 2.9" e-paper */
+
+/** E-paper: blue driver board, the panel's backplane glass, the front laminate and the slightly lighter active area, the amber flex at the east end. */
+const buildEpaper29: PartBuilder = ({ group }) => {
+  const g = EPAPER_29;
+  const E = EPAPER_PANEL;
+  const board = moduleBoard(group, g, { labelMm: 0.75 });
+  const at = board.at;
+  const y0 = board.top + 0.2 * MM;
+  const c = at(E.x, E.y);
+  group.add(mesh(rbox(E.w, 0.6, E.d, 0.08), plastic(0xbfc1bc, 0.6), c.x, y0 + 0.3 * MM, c.z));
+  const fpl = at(E.x - 2.0, E.y);
+  group.add(mesh(rbox(E.w - 5.0, 0.45, E.d - 2.4, 0.06), plastic(0xd6d7d1, 0.85), fpl.x, y0 + (0.6 + 0.225) * MM, fpl.z));
+  const a = at(E.activeX, E.y);
+  group.add(mesh(new THREE.BoxGeometry(E.activeW * MM, 0.03 * MM, E.activeD * MM), plastic(0xe4e4de, 0.9), a.x, y0 + 1.065 * MM, a.z, false));
+  const k = at(E.x + E.w / 2 + 1.0, E.y);
+  group.add(mesh(new THREE.BoxGeometry(2.4 * MM, 0.12 * MM, 16 * MM), PBR.kapton(), k.x, board.top + 0.06 * MM, k.z, false));
+};
+
+/* ================================================================== speaker + PAM8403 */
+
+/** PAM8403 board (chip, volume knob, headers, the tinned L pads) and the 40 mm speaker north of it, soldered to L+ / L-. */
+const buildSpeakerPam8403: PartBuilder = ({ group }) => {
+  const g = PAM8403_BOARD;
+  const S = PAM8403_SPEAKER;
+  const K = PAM8403_POT;
+  const board = moduleBoard(group, g, {
+    silk: false,
+    draw: (p) => {
+      for (const [s, x] of [['R-', 3.0], ['R+', 5.54], ['L-', 21.5], ['L+', 25.0]] as const) p.silkText(s, x, 4.3, 0.75, { weight: 700 });
+      for (const [s, x] of [['L', 3.0], ['G', 5.54], ['R', 8.08], ['-', 23.4], ['+', 25.94]] as const) p.silkText(s, x, 15.7, 0.75, { weight: 700 });
+    },
+  });
+  const at = board.at;
+  tinnedPads(group, g, board);
+  soic(group, { at: at(20, 10.2), pins: 16, rot: Math.PI / 2, marking: ['PAM8403'] });
+  for (const [x, y] of [[27.3, 7.0], [27.3, 13.0], [16.0, 4.3], [16.0, 15.8]] as const) chipPassive(group, { at: at(x, y), code: '0603', kind: 'C', rot: Math.PI / 2 });
+  // the volume knob: plastic base, steel can, knurled shaft
+  const kc = at(K.x, K.y);
+  group.add(mesh(rbox(9.5, 1.5, 9.5, 0.2), plastic(0x2f6fd6, 0.5), kc.x, board.top + 0.75 * MM, kc.z));
+  group.add(mesh(rbox(9.5, 4.6, 9.5, 0.15), PBR.steel(), kc.x, board.top + (1.5 + 2.3) * MM, kc.z));
+  group.add(cyl(3.0 * MM, 5.0 * MM, plastic(0xf0f0ec, 0.5), kc.x, board.top + (6.1 + 2.5) * MM, kc.z, 36));
+  for (let i = 0; i < 18; i += 1) {
+    const a = (i * Math.PI * 2) / 18;
+    const rib = mesh(new THREE.BoxGeometry(0.5 * MM, 4.6 * MM, 0.5 * MM), plastic(0xf0f0ec, 0.5), kc.x + Math.cos(a) * 3.0 * MM, board.top + (6.3 + 2.3) * MM, kc.z + Math.sin(a) * 3.0 * MM, false);
+    rib.rotation.y = -a + Math.PI / 4;
+    group.add(rib);
+  }
+  // the speaker: magnet, stamped basket, flange with its holes, paper cone, rubber surround, dust cap, solder tabs
+  const r = S.dia / 2;
+  const sx = S.x * MM;
+  const sz = S.z * MM;
+  const twoSided = new THREE.MeshStandardMaterial({ color: 0x9ea3aa, metalness: 0.85, roughness: 0.38, side: THREE.DoubleSide });
+  group.add(cyl((S.magnetDia / 2) * MM, 6.0 * MM, PBR.steelDark(), sx, 3.0 * MM, sz, 48));
+  group.add(mesh(new THREE.CylinderGeometry((r - 1.0) * MM, 11.5 * MM, 8.8 * MM, 56, 1, true), twoSided, sx, (6.0 + 4.4) * MM, sz));
+  const flange = new THREE.RingGeometry((r - 2.2) * MM, r * MM, 72);
+  flange.rotateX(-Math.PI / 2);
+  group.add(mesh(flange, twoSided, sx, 15.6 * MM, sz));
+  group.add(mesh(new THREE.CylinderGeometry(r * MM, r * MM, 0.6 * MM, 72, 1, true), twoSided, sx, 15.3 * MM, sz));
+  for (let i = 0; i < 4; i += 1) {
+    const a = Math.PI / 4 + (i * Math.PI) / 2;
+    const hole = new THREE.Mesh(new THREE.CircleGeometry(0.9 * MM, 16), plastic(0x0a0a0b, 0.9));
+    hole.rotation.x = -Math.PI / 2;
+    hole.position.set(sx + Math.cos(a) * (r - 1.1) * MM, 15.62 * MM, sz + Math.sin(a) * (r - 1.1) * MM);
+    group.add(hole);
+  }
+  const paper = new THREE.MeshStandardMaterial({ color: 0x1a1a1c, roughness: 0.9, side: THREE.DoubleSide });
+  const cone = new THREE.LatheGeometry([new THREE.Vector2(5.5 * MM, 8.8 * MM), new THREE.Vector2((r - 3.6) * MM, 14.8 * MM)], 64);
+  group.add(mesh(cone, paper, sx, 0, sz));
+  const roll = new THREE.Mesh(new THREE.TorusGeometry((r - 2.6) * MM, 1.0 * MM, 10, 72), PBR.rubber());
+  roll.rotation.x = Math.PI / 2;
+  roll.position.set(sx, 15.0 * MM, sz);
+  group.add(roll);
+  group.add(mesh(new THREE.SphereGeometry(8 * MM, 40, 12, 0, Math.PI * 2, 0, 0.78), plastic(0x111113, 0.45), sx, 3.3 * MM, sz));
+  // solder tabs on a fibre strip at the south edge of the basket, and the leads to the board's L pads
+  group.add(mesh(rbox(10, 0.8, 4, 0.1), plastic(0x8a5a2b, 0.8), sx, 13.0 * MM, sz + (r - 1.5) * MM));
+  const pads = g.pads ?? [];
+  ([['L_P', 0xc62d2d, -2.5], ['L_N', 0x1a1a1b, 2.5]] as const).forEach(([id, color, lx]) => {
+    group.add(mesh(new THREE.BoxGeometry(1.4 * MM, 0.4 * MM, 2.4 * MM), PBR.tin(), sx + lx * MM, 13.6 * MM, sz + (r - 0.6) * MM, false));
+    const pad = pads.find((q) => q.id === id)!;
+    const pc = at(pad.x, pad.y);
+    const pts = [v3(sx + lx * MM, 13.8 * MM, sz + (r + 0.4) * MM), v3(sx + lx * 0.6 * MM, 8 * MM, sz + (r + 3.0) * MM), v3(pc.x, board.top + 3.0 * MM, pc.z - 2.0 * MM), v3(pc.x, board.top + 0.4 * MM, pc.z)];
+    group.add(leadTube(pts, 0.45 * MM, siliconeJacket(color), 1.6 * MM, 8));
+  });
+};
 export const OUTPUT2_BUILDERS: Record<Output2Kind, PartBuilder> = {
   vibration_motor: buildVibrationMotor,
   dfplayer_mini: buildDfplayerMini,
@@ -521,4 +667,9 @@ export const OUTPUT2_BUILDERS: Record<Output2Kind, PartBuilder> = {
   esc_30a_single: buildEsc30a,
   cooling_fan_5v: buildFan4010,
   water_pump_5v: buildWaterPump,
+  servo_ds3218: buildServo(DS3218, 'DS3218', ['DS3218', '20KG DIGITAL', 'IP66']),
+  speaker_pam8403: buildSpeakerPam8403,
+  max7219_4in1: buildMax7219_4in1,
+  tft_gc9a01_round: buildGc9a01Round,
+  epaper_29: buildEpaper29,
 };
