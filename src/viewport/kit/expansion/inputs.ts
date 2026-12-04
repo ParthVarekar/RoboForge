@@ -689,3 +689,49 @@ export function jstXhShroud(g: THREE.Group, p: Place & { pins: number; wallHMm?:
   }
   sub.add(mesh(rbox(4.2, 2.2, t, 0.1), mat, 0, 1.1 * MM, (-d / 2 + t / 2) * MM));
 }
+
+
+/* ------------------------------------------------------------------ 4-position DIP switch top face */
+
+let dip4TexCache: THREE.CanvasTexture | null = null;
+
+/** Top silkscreen decal for a red 4-position DIP switch ("ON" on west side, "1 2 3 4" on east side). */
+export function dipSwitch4Texture(): THREE.CanvasTexture {
+  if (dip4TexCache) return dip4TexCache;
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 320;
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    ctx.clearRect(0, 0, 256, 320);
+    ctx.fillStyle = 'rgba(245,245,242,0.95)';
+    ctx.font = 'bold 28px Arial';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    // ON legend + arrow along west side
+    ctx.save();
+    ctx.translate(34, 160);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('ON', 0, 0);
+    ctx.restore();
+    // small directional arrow pointing west at north-west corner
+    ctx.beginPath();
+    ctx.moveTo(22, 30);
+    ctx.lineTo(44, 20);
+    ctx.lineTo(44, 40);
+    ctx.closePath();
+    ctx.fill();
+    // numbers 1-4 along east side
+    ctx.font = 'bold 34px Arial';
+    for (let i = 0; i < 4; i += 1) {
+      const y = 62 + i * 65;
+      ctx.fillText(String(i + 1), 224, y);
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  markShared(t);
+  dip4TexCache = t;
+  return t;
+}

@@ -555,3 +555,108 @@ export function uln2003JstTip(index: number): Vec3 {
     round4((ULN2003_JST.yMm - g.dMm / 2) * MM),
   ];
 }
+
+
+/* ================================================================== Batch 6 */
+
+/** MTS-102 SPDT mini toggle switch lying flat on its 8 mm thick side: bushing + bat lever north, 3 solder lugs south. */
+export const TOGGLE_MTS102 = {
+  bodyWMm: 13.0,
+  bodyDMm: 10.0,
+  bodyHMm: 8.0,
+  bodyCenterZMm: 7.5,
+  bushingLenMm: 9.0,
+  leverLenMm: 10.5,
+  lugLenMm: 4.0,
+  lugPitchMm: 4.7,
+  pins: [
+    ['A', 'Terminal A (Closed)'],
+    ['COM', 'Common (Centre)'],
+    ['B', 'Terminal B (Open)'],
+  ] as const,
+} as const;
+
+export function toggleSpdtTip(index: number): Vec3 {
+  const g = TOGGLE_MTS102;
+  const xMm = (index - 1) * g.lugPitchMm;
+  const zMm = g.bodyCenterZMm + g.bodyDMm / 2 + g.lugLenMm;
+  return [round4(xMm * MM), round4((g.bodyHMm / 2) * MM), round4(zMm * MM)];
+}
+
+/** 4-position through-hole DIP switch (CTS 206-4 style, red): 9.8 x 12.5 x 6.5 mm body, 8 loose leads at 2.54 mm pitch. */
+export const DIP_SWITCH_4 = {
+  wMm: 9.8,
+  dMm: 12.5,
+  hMm: 6.5,
+  liftMm: 1.6,
+  pitchMm: HEADER_PITCH_MM,
+  footXMm: 5.8,
+  footYMm: 0.35,
+  westPins: ['SW1A', 'SW2A', 'SW3A', 'SW4A'] as const,
+  eastPins: ['SW1B', 'SW2B', 'SW3B', 'SW4B'] as const,
+} as const;
+
+export function dipSwitch4Tip(side: 'west' | 'east', index: number): Vec3 {
+  const g = DIP_SWITCH_4;
+  const xMm = side === 'west' ? -g.footXMm : g.footXMm;
+  const zMm = (index - 1.5) * g.pitchMm;
+  return [round4(xMm * MM), round4(g.footYMm * MM), round4(zMm * MM)];
+}
+
+/** Magnetic reed switch sensor module (blue LM393, 32 x 14 mm, west 4-pin header, east glass reed switch). */
+export const REED_SWITCH: ModuleGeom = {
+  key: 'reed-switch',
+  wMm: 32.0,
+  dMm: 14.0,
+  boardBottomMm: 1.8,
+  mask: '#1d55b0',
+  cornerMm: 0.8,
+  rows: [
+    row(['VCC', 'GND', 'DO', 'AO'], 2.4, 3.19, 'y', { silkSide: 'e' }),
+  ],
+  holes: [{ x: 16.5, y: 7.0, d: 3.1 }],
+};
+
+/** Adafruit MPR121 12-key capacitive touch breakout (black 33.0 x 19.2 mm, 7 north control + 12 south electrodes). */
+export const TOUCH_MPR121: ModuleGeom = {
+  key: 'touch-mpr121',
+  wMm: 33.0,
+  dMm: 19.2,
+  boardBottomMm: 1.8,
+  mask: '#18191c',
+  cornerMm: 1.5,
+  rows: [
+    row(['VIN', 'V3O', 'GND', 'ADDR', 'SDA', 'SCL', 'IRQ'], 8.88, 2.0, 'x', {
+      silk: ['VIN', '3Vo', 'GND', 'ADD', 'SDA', 'SCL', 'IRQ'],
+      silkSide: 's',
+    }),
+    row(['E0', 'E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'E7', 'E8', 'E9', 'E10', 'E11'], 2.53, 17.2, 'x', {
+      silk: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11'],
+      silkSide: 'n',
+    }),
+  ],
+  holes: [
+    { x: 2.5, y: 2.5, d: 2.5 },
+    { x: 30.5, y: 2.5, d: 2.5 },
+  ],
+};
+
+/** 10-segment LED bar graph (Broadcom HDSP-48xx 20-pin DIP, red): 10.16 x 25.40 x 6.10 mm, 20 loose leads. */
+export const LED_BARGRAPH_10 = {
+  wMm: 10.16,
+  dMm: 25.4,
+  hMm: 6.1,
+  liftMm: 1.6,
+  pitchMm: HEADER_PITCH_MM,
+  footXMm: 6.0,
+  footYMm: 0.35,
+  anodes: ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10'] as const,
+  cathodes: ['K1', 'K2', 'K3', 'K4', 'K5', 'K6', 'K7', 'K8', 'K9', 'K10'] as const,
+} as const;
+
+export function ledBargraph10Tip(side: 'west' | 'east', index: number): Vec3 {
+  const g = LED_BARGRAPH_10;
+  const xMm = side === 'west' ? -g.footXMm : g.footXMm;
+  const zMm = (index - 4.5) * g.pitchMm;
+  return [round4(xMm * MM), round4(g.footYMm * MM), round4(zMm * MM)];
+}

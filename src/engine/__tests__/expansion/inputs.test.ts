@@ -404,4 +404,54 @@ describe('parts expansion, lane D: inputs, communication, logic and small driver
       expect(analyzeCircuit(ulnOk).diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
     });
   });
+
+  describe('Batch 6: toggle_switch_spdt, dip_switch_4, reed_switch, touch_mpr121, led_bargraph_10', () => {
+    it('defines pin counts, physical order, contacts, internal links and key pitches', () => {
+      const tog = INPUT_PARTS.toggle_switch_spdt;
+      expect(tog.pins.map((p) => p.id)).toEqual(['A', 'COM', 'B']);
+      expect(tog.pins.every((p) => p.contact === 'lead')).toBe(true);
+      expect(tog.internal).toEqual([['A', 'COM']]);
+      expect(distMm(tog.pins[0]!.localPos, tog.pins[1]!.localPos)).toBeCloseTo(4.7, 2);
+
+      const dipSw = INPUT_PARTS.dip_switch_4;
+      expect(dipSw.pins.map((p) => p.id)).toEqual(['SW1A', 'SW2A', 'SW3A', 'SW4A', 'SW1B', 'SW2B', 'SW3B', 'SW4B']);
+      expect(dipSw.pins.every((p) => p.contact === 'lead')).toBe(true);
+      expect(distMm(dipSw.pins[0]!.localPos, dipSw.pins[1]!.localPos)).toBeCloseTo(2.54, 2);
+
+      const reed = INPUT_PARTS.reed_switch;
+      expect(reed.pins.map((p) => p.id)).toEqual(['VCC', 'GND', 'DO', 'AO']);
+      expect(distMm(reed.pins[0]!.localPos, reed.pins[1]!.localPos)).toBeCloseTo(2.54, 2);
+
+      const mpr = INPUT_PARTS.touch_mpr121;
+      expect(mpr.pins.map((p) => p.id)).toEqual([
+        'VIN', 'V3O', 'GND', 'ADDR', 'SDA', 'SCL', 'IRQ',
+        'E0', 'E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'E7', 'E8', 'E9', 'E10', 'E11',
+      ]);
+      expect(mpr.pins.find((p) => p.id === 'V3O')?.nominalVoltage).toBe(3.3);
+      expect(distMm(mpr.pins[0]!.localPos, mpr.pins[1]!.localPos)).toBeCloseTo(2.54, 2);
+      expect(distMm(mpr.pins[7]!.localPos, mpr.pins[8]!.localPos)).toBeCloseTo(2.54, 2);
+
+      const bar = INPUT_PARTS.led_bargraph_10;
+      expect(bar.pins).toHaveLength(20);
+      expect(bar.pins.slice(0, 10).every((p) => p.role === 'led_anode' && p.contact === 'lead')).toBe(true);
+      expect(bar.pins.slice(10).every((p) => p.role === 'led_cathode' && p.contact === 'lead')).toBe(true);
+      expect(distMm(bar.pins[0]!.localPos, bar.pins[1]!.localPos)).toBeCloseTo(2.54, 2);
+    });
+
+    it('flags overvoltage and accepts rated supply on reed_switch and touch_mpr121', () => {
+      for (const [kind, vPin] of [['reed_switch', 'VCC'], ['touch_mpr121', 'VIN']] as const) {
+        const over = bench(
+          [['bat', 'battery_2s'], ['p', kind]],
+          [[['bat', 'BAT_POS'], ['p', vPin]], [['bat', 'BAT_NEG'], ['p', 'GND']]],
+        );
+        expect(analyzeCircuit(over).diagnostics.some((d) => d.id === `overvolt-p-${vPin}` && d.severity === 'critical')).toBe(true);
+
+        const ok = bench(
+          [['bat', 'battery_4aa'], ['p', kind]],
+          [[['bat', 'BAT_POS'], ['p', vPin]], [['bat', 'GND'], ['p', 'GND']]],
+        );
+        expect(analyzeCircuit(ok).diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
+      }
+    });
+  });
 });

@@ -34,6 +34,12 @@ export const INPUT_KINDS = [
   'ft232rl_usb_ttl',
   'ball_caster',
   'uln2003_array',
+  // Batch 6 (P2)
+  'toggle_switch_spdt',
+  'dip_switch_4',
+  'reed_switch',
+  'touch_mpr121',
+  'led_bargraph_10',
 ] as const;
 
 export type InputKind = (typeof INPUT_KINDS)[number];
