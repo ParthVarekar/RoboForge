@@ -16,7 +16,9 @@ state in the RoboForge parts library. Dimensions, pin orders and what is simplif
 The library had 26 parts before this round (counting the four CAD shapes and the solder splice); 35 were added on
 2026-11-27, so it now has 61. On 2026-11-28 the servos, the buzzer, the relay and the DHT22 became simulated (see
 "Simulated actuators and the DHT22" below). On 2026-12-02 the Arduino Uno R3, Leonardo and Mega 2560 R3 were added
-(wiring only), so it has 64.
+(wiring only), so it has 64. On 2026-12-04 lane A of the parts expansion ([PARTS_BUILD_PLAN.md](PARTS_BUILD_PLAN.md)) added 22 parts:
+breadboards, more controller boards, the RPLIDAR A1, a pan-tilt bracket and mecanum wheels (all wiring only, the
+wheels mechanical), so it has 86. Lanes B, C and D are still on their own branches.
 
 ## Controllers
 
@@ -29,12 +31,18 @@ The library had 26 parts before this round (counting the four CAD shapes and the
 | Arduino Uno R3 (ATmega328P) | Wiring only, added 2026-12-02 | Female headers: a jumper pushes in with a male pin (`contact: 'socket'`), one per socket. AVR code does not run |
 | Arduino Leonardo (ATmega32U4) | Wiring only, added 2026-12-02 | Uno R3 outline and headers; SDA/SCL on D2/D3; its SPI is on the ICSP, which cannot be wired yet |
 | Arduino Mega 2560 R3 | Wiring only, added 2026-12-02 | 86 sockets, including the 2 x 18 header (D22-D53) |
-| Arduino Pro Mini, Arduino Micro | Planned | Male pins like the Nano |
-| ICSP headers as wiring points | Planned | Drawn on the three boards above, not wireable yet |
-| ESP8266 NodeMCU / Wemos D1 mini | Planned | |
-| ESP32-S3 DevKit, ESP32-C3 SuperMini | Planned | |
-| STM32 "Blue Pill" | Planned | |
-| Raspberry Pi 4 / 5 | Planned | 40-pin header; a Linux computer is not something the simulator can run |
+| Arduino Uno R4 WiFi (RA4M1, ESP32-S3) | Wiring only, added 2026-12-04 | Uno R3 sockets and size; VIN 6-24 V; the OFF and VRTC holes take a soldered wire; the 12 x 8 matrix is drawn, not lit |
+| Arduino Pro Mini 5 V (ATmega328P) | Wiring only, added 2026-12-04 | No USB: its 6-pin FTDI header is joined to the side pins; A4-A7 are inner holes for a soldered wire |
+| SparkFun Pro Micro 5 V (ATmega32U4) | Wiring only, added 2026-12-04 | |
+| Arduino Micro | Planned | Male pins like the Nano |
+| ICSP headers as wiring points | Planned | Drawn on the Arduino boards, not wireable yet |
+| ESP8266 NodeMCU V2 (Amica), Wemos D1 mini v3 | Wiring only, added 2026-12-04 | D-names are not GPIO numbers: each label gives both |
+| ESP32-S3 DevKitC-1, ESP32-C3 SuperMini, ESP32-C6 DevKitC-1 | Wiring only, added 2026-12-04 | Sketches still run only on the ESP32 DevKit V1; the GPIO numbers are in the pin labels |
+| Raspberry Pi Pico W | Wiring only, added 2026-12-04 | The Pico's pins in the same places, plus three SWD holes |
+| STM32 "Blue Pill" (F103), WeAct "Black Pill" (F411) | Wiring only, added 2026-12-04 | Each pin is rated by its 5 V tolerance: the check flags 5 V on a pin that cannot take it |
+| Digispark (ATtiny85), Teensy 4.0 | Wiring only, added 2026-12-04 | The Digispark's holes take a soldered wire; only the Teensy's 24 edge pins are wiring points |
+| Raspberry Pi 4 Model B | Wiring only, added 2026-12-04 | 40-pin header numbered as on the board, with the GPIO number in each label; the simulator does not run Linux |
+| Raspberry Pi 5 | Planned | |
 | micro:bit | Planned | Edge connector needs its own contact type |
 
 ## Motor drivers and motor power
@@ -83,7 +91,8 @@ The library had 26 parts before this round (counting the four CAD shapes and the
 | DS3231 real-time clock (ZS-042) | Wiring only, added | |
 | BNO055, MPU9250, ICM-20948 IMUs | Planned | |
 | QMC5883L / HMC5883L compass | Planned | |
-| VL53L1X, TF-Luna lidar, RPLIDAR A1 | Planned | The lidar needs a rotating-scan model |
+| RPLIDAR A1 (A1M8) | Wiring only, added 2026-12-04 | One 7-pin plug stands for its two small connectors; the head does not spin or scan yet (that needs a rotating-scan model) |
+| VL53L1X, TF-Luna lidar | Planned | |
 | Sharp GP2Y0A21 IR distance | Planned | Analog output |
 | DS18B20, MLX90614, BMP280 | Planned | |
 | INA219 / ACS712 current sensor | Planned | |
@@ -104,7 +113,8 @@ The library had 26 parts before this round (counting the four CAD shapes and the
 | MAX7219 8 x 8 matrix | Wiring only, added | Pass-through header for chaining |
 | 1.3" SH1106 OLED, 1.8" ST7735 / 2.4" ILI9341 TFT | Planned | |
 | 2.9" e-paper | Planned | |
-| WS2812B ring and strip, RGB LED module | Planned | |
+| WS2812B strip piece (10 LEDs, 60 per metre) | Wiring only, added 2026-12-04 | A fixed length for now; soldered end pads, the two 5 V ends joined |
+| WS2812B ring, RGB LED module | Planned | |
 
 ## Input
 
@@ -127,7 +137,7 @@ The library had 26 parts before this round (counting the four CAD shapes and the
 | nRF24L01+ PA/LNA, HC-12 | Planned | |
 | LoRa SX1278 (Ra-02), SIM800L | Planned | |
 | MCP2515 CAN, MAX485 RS-485 | Planned | |
-| ESP-01 | Planned | |
+| ESP-01S | Wiring only, added 2026-12-04 | 3.3 V only: the check flags 5 V on it |
 
 ## Power
 
@@ -140,6 +150,7 @@ The library had 26 parts before this round (counting the four CAD shapes and the
 | MT3608 boost (set to 5.0 V) | Wiring only, added | |
 | TP4056 charger with protection (USB-C) | Wiring only, added | B+ and OUT+ are joined on the board |
 | AMS1117-3.3 module | Wiring only, added | 3.3 V source |
+| MB102 breadboard power supply | Wiring only, added 2026-12-04 | 6.5-12 V on the DC jack, 5 V and 3.3 V on its top header; its pins underneath do not plug into a breadboard yet |
 | XL4015 buck, XL6009 buck-boost, LM7805 | Planned | |
 | 2S / 3S BMS, battery level indicator | Planned | |
 | 1S 18650 holder, 3S LiPo | Planned | |
@@ -159,7 +170,7 @@ The library had 26 parts before this round (counting the four CAD shapes and the
 | 100 nF ceramic | Wiring only, added | |
 | 1N5819 Schottky, Zener diodes | Planned | |
 | BC547, BSS138 4-channel level shifter, PC817 optocoupler | Planned | |
-| Breadboard (830 / 400) | Planned | Needs the socket contact type and row connections |
+| Breadboard (830 / 400) | Wiring only, added 2026-12-04 | Every hole takes one jumper; strips and rails are joined as on the real board. Parts cannot be pushed into it yet: wire them with jumpers |
 | Perfboard, screw-terminal blocks, JST connectors | Planned | |
 
 ## Frames and mechanics
@@ -168,14 +179,18 @@ The library had 26 parts before this round (counting the four CAD shapes and the
 | --- | --- | --- |
 | 2WD chassis, 5" X frame | Simulated | |
 | CAD box, cylinder, standoff, plate | Mechanical | Sizes you set |
-| Ball caster, mecanum wheels, tank tracks | Planned | Need physics changes for the arena |
-| Pan-tilt servo bracket, servo horns | Planned | |
+| 60 mm mecanum wheels (one left-hand, one right-hand) | Mechanical, added 2026-12-04 | Looks only: the arena does not drive on them yet |
+| Ball caster, tank tracks | Planned | Need physics changes for the arena |
+| Pan-tilt bracket with two SG90s | Wiring only, added 2026-12-04 | Each servo keeps its plug; the servos do not move yet |
+| Servo horns | Planned | |
 
 ## What "added" does and does not mean
 
 - Each added part is modelled at its real size from datasheet numbers and common module layouts, with its real pins,
   so wires land on the drawn pin, and with voltage ratings the circuit check uses. Sizes were not re-checked against a
-  photo or drawing in this round: see the "Extended library" table in 06.
+  photo or drawing in this round: see the "Extended library" table in 06. The lane A parts added on 2026-12-04 list
+  their sources and every number not checked against a source in 05, "Expansion lane A: platforms"; none was compared
+  with photos side by side.
 - The other added parts are **wiring only**: a sketch cannot drive them yet. The Design tab does not place any of the
   added parts; it says so and the user adds them from the Parts list.
 
