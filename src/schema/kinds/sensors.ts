@@ -40,6 +40,12 @@ export const SENSOR_KINDS = [
   'tfluna_lidar',
   'adxl345',
   'sw420_vibration',
+  // Batch 7
+  'aht20',
+  'mlx90614',
+  'max6675_thermocouple',
+  'tcs3200_color',
+  'mq135_air',
 ] as const;
 
 export type SensorKind = (typeof SENSOR_KINDS)[number];

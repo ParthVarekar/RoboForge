@@ -42,6 +42,13 @@ import {
   buildSw420Vibration,
   buildTfLunaLidar,
 } from './sensors/batch6';
+import {
+  buildAht20,
+  buildMax6675Thermocouple,
+  buildMlx90614,
+  buildMq135Air,
+  buildTcs3200Color,
+} from './sensors/batch7';
 
 /**
  * Lane C of the parts expansion (sensors and power modules); see docs/PARTS_BUILD_PLAN.md. Only lane C edits this file.
@@ -84,4 +91,10 @@ export const SENSOR_BUILDERS: Record<SensorKind, PartBuilder> = {
   tfluna_lidar: buildTfLunaLidar,
   adxl345: buildAdxl345,
   sw420_vibration: buildSw420Vibration,
+  // Batch 7
+  aht20: buildAht20,
+  mlx90614: buildMlx90614,
+  max6675_thermocouple: buildMax6675Thermocouple,
+  tcs3200_color: buildTcs3200Color,
+  mq135_air: buildMq135Air,
 };

@@ -728,3 +728,105 @@ export function sw420Switch(g: THREE.Group, p: PlaceAt & { leadSpanMm?: number }
     addBox(sub, 0.55, 2.9, 0.55, PBR.tin(), 0, 0.65, sz * half);
   }
 }
+
+/** 4-pin 1.0 mm pitch horizontal JST-SH STEMMA QT cream socket (6.0 x 4.2 x 2.9 mm). */
+export function jstShSocket(g: THREE.Group, p: PlaceAt): void {
+  const sub = makeGroup(g, p.at, p.rot);
+  const cream = new THREE.MeshStandardMaterial({ color: 0xeee9da, roughness: 0.44 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x16181c, roughness: 0.85 });
+  addBox(sub, 4.2, 2.8, 6.0, cream, 0, 1.4, 0, 0.16);
+  // Opening faces +X before rotation
+  addBox(sub, 1.0, 1.9, 4.8, dark, 1.75, 1.45, 0);
+  for (let i = 0; i < 4; i += 1) {
+    addBox(sub, 0.7, 0.35, 0.42, PBR.tin(), -2.15, 0.2, -1.5 + i * 1.0);
+  }
+  for (const sz of [-2.85, 2.85]) {
+    addBox(sub, 1.4, 0.7, 0.45, PBR.tin(), 0.7, 0.35, sz);
+  }
+}
+
+/** Stepped brushed-nickel TO-39 infrared thermopile can (Ø9.1 mm brim, Ø8.2 x 4.1 mm body, IR lens window). */
+export function to39IrCan(g: THREE.Group, p: PlaceAt): void {
+  const sub = makeGroup(g, p.at, p.rot);
+  const metal = PBR.nickel();
+  const brim = new THREE.Mesh(new THREE.CylinderGeometry(4.55 * MM, 4.55 * MM, 0.85 * MM, 32), metal);
+  brim.position.y = 0.425 * MM;
+  brim.castShadow = true;
+  sub.add(brim);
+
+  // Small orientation index tab on brim
+  addBox(sub, 0.9, 0.85, 1.2, metal, 4.55, 0.425, 0);
+
+  const lower = new THREE.Mesh(new THREE.CylinderGeometry(4.1 * MM, 4.1 * MM, 2.15 * MM, 32), metal);
+  lower.position.y = 1.9 * MM;
+  lower.castShadow = true;
+  sub.add(lower);
+
+  const upper = new THREE.Mesh(new THREE.CylinderGeometry(3.45 * MM, 3.65 * MM, 1.25 * MM, 32), metal);
+  upper.position.y = 3.55 * MM;
+  upper.castShadow = true;
+  sub.add(upper);
+
+  // Dark slate-green silicon IR bandpass filter aperture recessed in top cap
+  const bezel = new THREE.Mesh(
+    new THREE.TorusGeometry(2.25 * MM, 0.32 * MM, 10, 28),
+    metal,
+  );
+  bezel.rotation.x = Math.PI / 2;
+  bezel.position.y = 4.18 * MM;
+  sub.add(bezel);
+
+  const windowMat = new THREE.MeshPhysicalMaterial({
+    color: 0x3b4d44,
+    roughness: 0.12,
+    metalness: 0.38,
+    clearcoat: 0.85,
+  });
+  const lens = new THREE.Mesh(new THREE.CylinderGeometry(2.1 * MM, 2.1 * MM, 0.25 * MM, 28), windowMat);
+  lens.position.y = 4.1 * MM;
+  sub.add(lens);
+}
+
+/** Upright 5 mm water-clear white dome LED on twin vertical leads (used on TCS3200 GY-31). */
+export function uprightLed5mm(g: THREE.Group, p: PlaceAt & { color?: number; glow?: number }): void {
+  const sub = makeGroup(g, p.at, p.rot);
+  const legH = 2.0;
+  for (const sx of [-1.27, 1.27]) {
+    addBox(sub, 0.48, legH + 0.6, 0.48, PBR.tin(), sx, (legH - 0.6) / 2, 0);
+  }
+  const glass = new THREE.MeshPhysicalMaterial({
+    color: p.color ?? 0xf5f8ff,
+    emissive: p.color ?? 0xffffff,
+    emissiveIntensity: p.glow ?? 0.22,
+    roughness: 0.12,
+    transmission: 0.58,
+    thickness: 0.15,
+    clearcoat: 0.9,
+  });
+  const baseLip = new THREE.Mesh(new THREE.CylinderGeometry(2.85 * MM, 2.85 * MM, 0.85 * MM, 20), glass);
+  baseLip.position.y = (legH + 0.42) * MM;
+  sub.add(baseLip);
+
+  const barrel = new THREE.Mesh(
+    new THREE.CylinderGeometry(2.5 * MM, 2.5 * MM, 4.4 * MM, 20, 1, true),
+    glass,
+  );
+  barrel.position.y = (legH + 3.0) * MM;
+  barrel.castShadow = true;
+  sub.add(barrel);
+
+  const dome = new THREE.Mesh(
+    new THREE.SphereGeometry(2.5 * MM, 20, 14, 0, Math.PI * 2, 0, Math.PI / 2),
+    glass,
+  );
+  dome.position.y = (legH + 5.2) * MM;
+  sub.add(dome);
+
+  // Tiny warm-yellow phosphor LED die inside cup
+  const die = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.0 * MM, 0.8 * MM, 0.6 * MM, 12),
+    new THREE.MeshStandardMaterial({ color: 0xeed458, emissive: 0xfff0a0, emissiveIntensity: 0.45, roughness: 0.4 }),
+  );
+  die.position.y = (legH + 2.4) * MM;
+  sub.add(die);
+}

@@ -591,3 +591,76 @@ export function sw420PinTip(index: number): Vec3 {
   const yCm = (SW420_VIBRATION.boardBottomMm + PCB_T_MM + 2.54) * MM;
   return boardPointCm(SW420_VIBRATION.wMm, SW420_VIBRATION.dMm, SW420_PAD_X_MM + 10.0, yMm, yCm);
 }
+
+/* ------------------------------------------------------------------ Batch 7 */
+
+/** Adafruit AHT20 STEMMA QT breakout (PID 4566, 25.4 x 17.7 mm black PCB, 4-pin south upright header). */
+export const AHT20_ADA4566: ModuleGeom = {
+  key: 'aht20-ada4566',
+  wMm: 25.4,
+  dMm: 17.7,
+  boardBottomMm: 1.8,
+  mask: '#181b20',
+  rows: [row(['VIN', 'GND', 'SCL', 'SDA'], 8.89, 16.0, 'x')],
+  holes: corners(25.4, 17.7, 2.54, 2.5),
+};
+
+/** GY-906 MLX90614ESF-BAA IR thermometer breakout (11.5 x 17.0 mm blue PCB, TO-39 can, 4-pin south header). */
+export const MLX90614_GY906: ModuleGeom = {
+  key: 'mlx90614-gy906',
+  wMm: 11.5,
+  dMm: 17.0,
+  boardBottomMm: 1.8,
+  mask: '#1654b0',
+  rows: [row(['VIN', 'GND', 'SCL', 'SDA'], 1.94, 15.2, 'x')],
+  holes: [
+    { x: 2.4, y: 2.3, d: 2.5 },
+    { x: 9.1, y: 2.3, d: 2.5 },
+  ],
+};
+
+/** HW-550 MAX6675 thermocouple converter PCB (32 x 15 mm blue PCB shifted west; braided M6 probe east). */
+export const MAX6675_HW550: ModuleGeom = {
+  key: 'max6675-hw550',
+  wMm: 32.0,
+  dMm: 15.0,
+  boardBottomMm: 1.8,
+  mask: '#1654b0',
+  rows: [],
+  holes: [{ x: 15.6, y: 7.5, d: 3.2 }],
+};
+
+export const MAX6675_BOARD_OFFSET_X_CM = -1.3;
+export const MAX6675_PAD_X_MM = 1.8;
+export const MAX6675_PAD_Y_MM = [2.42, 4.96, 7.5, 10.04, 12.58] as const;
+
+/** Pin tip of MAX6675 west right-angle SPI header (`i = 0..4`: `GND, VCC, SCK, CS, SO` N-to-S). */
+export function max6675PinTip(index: number): Vec3 {
+  const yMm = MAX6675_PAD_Y_MM[index]!;
+  const yCm = (MAX6675_HW550.boardBottomMm + PCB_T_MM + 2.54) * MM;
+  const local = boardPointCm(
+    MAX6675_HW550.wMm,
+    MAX6675_HW550.dMm,
+    MAX6675_PAD_X_MM - 10.0,
+    yMm,
+    yCm,
+  );
+  return [local[0] + MAX6675_BOARD_OFFSET_X_CM, local[1], local[2]];
+}
+
+/** GY-31 TCS3200 color sensor breakout (28.4 x 28.4 mm blue PCB, dual 5-pin upright headers, 4 LEDs). */
+export const TCS3200_GY31: ModuleGeom = {
+  key: 'tcs3200-gy31',
+  wMm: 28.4,
+  dMm: 28.4,
+  boardBottomMm: 1.8,
+  mask: '#1654b0',
+  rows: [
+    row(['GND', 'OUT', 'S2', 'S3', 'VCC'], 9.12, 26.4, 'x'),
+    row(['VCC2', 'S1', 'S0', 'LED', 'GND2'], 9.12, 2.0, 'x'),
+  ],
+  holes: corners(28.4, 28.4, 3.2, 3.0),
+};
+
+/** MQ-135 air quality sensor module sharing the 32 x 20 mm FC-22 geometry with `mq2_gas`. */
+export const MQ135_AIR_FC22: ModuleGeom = mqModuleGeom('mq135-air');

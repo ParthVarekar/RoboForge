@@ -300,4 +300,55 @@ describe('parts expansion, lane C: sensors and power modules', () => {
     );
     expect(tfLuna5vRx.diagnostics.some((d) => d.id.startsWith('overvolt'))).toBe(true);
   });
+
+  it('enforces Batch 7 ratings: MLX90614 3.3 V I2C limit, AHT20 native 5 V, TCS3200 rail bridge, MQ-135 heater', () => {
+    const aht5v = analyzeCircuit(
+      bench(
+        [
+          ['uno', 'arduino_uno'],
+          ['aht', 'aht20'],
+        ],
+        [
+          [['uno', '5V'], ['aht', 'VIN']],
+          [['uno', 'GND'], ['aht', 'GND']],
+          [['uno', '5V'], ['aht', 'SDA']],
+        ],
+      ),
+    );
+    expect(aht5v.diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
+
+    const mlx5vBus = analyzeCircuit(
+      bench(
+        [
+          ['uno', 'arduino_uno'],
+          ['ir', 'mlx90614'],
+        ],
+        [
+          [['uno', '5V'], ['ir', 'VIN']],
+          [['uno', 'GND'], ['ir', 'GND']],
+          [['uno', '5V'], ['ir', 'SDA']],
+        ],
+      ),
+    );
+    expect(mlx5vBus.diagnostics.some((d) => d.id.startsWith('overvolt'))).toBe(true);
+
+    // TCS3200 bridges VCC/VCC2 and GND/GND2 internally; passing 5 V through VCC -> VCC2 powers AHT20 cleanly
+    const tcsBridge = analyzeCircuit(
+      bench(
+        [
+          ['uno', 'arduino_uno'],
+          ['rgb', 'tcs3200_color'],
+          ['aht', 'aht20'],
+        ],
+        [
+          [['uno', '5V'], ['rgb', 'VCC']],
+          [['uno', 'GND'], ['rgb', 'GND']],
+          [['rgb', 'VCC2'], ['aht', 'VIN']],
+          [['rgb', 'GND2'], ['aht', 'GND']],
+        ],
+      ),
+    );
+    expect(tcsBridge.diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
+    expect(SENSOR_PARTS.mq135_air.idleCurrentMa).toBeGreaterThanOrEqual(150);
+  });
 });
