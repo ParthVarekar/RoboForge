@@ -422,3 +422,70 @@ export const BATTERY_1S_18650 = {
 export function bat18650PinTip(isPos: boolean): Vec3 {
   return [(isPos ? -1 : 1) * (BATTERY_1S_18650.leadPitchMm / 2) * MM, BATTERY_1S_18650.leadYCm, BATTERY_1S_18650.leadTipZCm];
 }
+
+/* ------------------------------------------------------------------ Batch 5 */
+
+/** 9 V PP3 cell with top molded snap clip and red/black wire leads exiting south. */
+export const BATTERY_9V_SNAP = {
+  wMm: 26.5,
+  hMm: 17.5,
+  dMm: 48.5,
+  leadPitchMm: 3.5,
+  leadYCm: 0.3,
+  leadTipZCm: 4.15,
+} as const;
+
+export function bat9vPinTip(isPos: boolean): Vec3 {
+  return [(isPos ? -1 : 1) * (BATTERY_9V_SNAP.leadPitchMm / 2) * MM, BATTERY_9V_SNAP.leadYCm, BATTERY_9V_SNAP.leadTipZCm];
+}
+
+/** Loose TO-220 LM7805 linear regulator on bent south leads (`IN, GND, OUT` W-to-E). */
+export const LM7805_FEET = [
+  ['IN', -0.254],
+  ['GND', 0],
+  ['OUT', 0.254],
+] as const;
+
+/** Green MP1584EN mini adjustable buck converter module (22.5 x 17.2 mm, corner `lead` pads, set to 5.0 V). */
+export const MP1584_BUCK: ModuleGeom = {
+  key: 'mp1584-buck',
+  wMm: 22.5,
+  dMm: 17.2,
+  boardBottomMm: 0.8,
+  mask: '#187a3b',
+  rows: [],
+  pads: [
+    { id: 'OUT_NEG', x: 2.0, y: 2.8, silk: 'OUT-' },
+    { id: 'OUT_POS', x: 2.0, y: 14.4, silk: 'OUT+' },
+    { id: 'IN_NEG', x: 20.5, y: 2.8, silk: 'IN-' },
+    { id: 'IN_POS', x: 20.5, y: 14.4, silk: 'IN+' },
+  ],
+};
+
+/** 5.5 x 2.1 mm coaxial DC barrel jack to 2-pin 5.0 mm green screw terminal adapter (`~37 x 14 x 12.5 mm`). */
+export const DC_BARREL_JACK = {
+  lenMm: 37.0,
+  wMm: 14.0,
+  hMm: 12.5,
+  termXCm: 1.85,
+  termYCm: 0.42,
+  termPitchMm: 5.0,
+} as const;
+
+export function barrelTerminalTip(isPos: boolean): Vec3 {
+  return [
+    DC_BARREL_JACK.termXCm,
+    DC_BARREL_JACK.termYCm,
+    (isPos ? -1 : 1) * (DC_BARREL_JACK.termPitchMm / 2) * MM,
+  ];
+}
+
+/** RCWL-0516 microwave Doppler motion radar module (35.9 x 17.3 mm green PCB, 5-pin west header). */
+export const RCWL0516_RADAR: ModuleGeom = {
+  key: 'rcwl0516-radar',
+  wMm: 35.9,
+  dMm: 17.3,
+  boardBottomMm: 1.8,
+  mask: '#187a3b',
+  rows: [row(['3V3', 'GND', 'OUT', 'VIN', 'CDS'], 1.6, 3.57, 'y')],
+};

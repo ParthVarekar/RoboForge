@@ -28,6 +28,12 @@ export const SENSOR_KINDS = [
   'ky038_sound',
   'vs1838b_ir_rx',
   'battery_1s_18650',
+  // Batch 5
+  'battery_9v_snap',
+  'lm7805',
+  'mp1584_buck',
+  'dc_barrel_jack',
+  'rcwl0516_radar',
 ] as const;
 
 export type SensorKind = (typeof SENSOR_KINDS)[number];

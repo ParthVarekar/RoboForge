@@ -4,11 +4,15 @@ import { boardSize, GND, lead, modulePins, P, spec } from './helpers';
 import {
   ACS712_MODULE,
   acs712TerminalTip,
+  barrelTerminalTip,
   BATTERY_1S_18650,
+  BATTERY_9V_SNAP,
   bat18650PinTip,
+  bat9vPinTip,
   BH1750_GY302,
   BMP280_GY_3V3,
   BNO055_ADAFRUIT,
+  DC_BARREL_JACK,
   ds18b20PinTip,
   FC51_IR_OBSTACLE,
   fc51PinTip,
@@ -22,11 +26,14 @@ import {
   ky038PinTip,
   LDR_PHOTORESISTOR,
   ldrPinTip,
+  LM7805_FEET,
+  MP1584_BUCK,
   MPU9250_GY9250,
   MQ2_GAS_FC22,
   mqPinTip,
   QMC5883L_GY271,
   rainPinTip,
+  RCWL0516_RADAR,
   SHARP_GP2Y0A21,
   sharpGp2yPinTip,
   SOIL_MOISTURE_CAP,
@@ -549,5 +556,124 @@ export const SENSOR_PARTS: Record<SensorKind, PartSpec> = {
       lead('BAT_POS', 'BAT+ (3.7 V)', 'power_out', bat18650PinTip(true), [0, 0, 1], undefined, 3.7),
       lead('GND', 'GND (-)', 'gnd', bat18650PinTip(false), [0, 0, 1], undefined, 0),
     ],
+  ),
+
+  /* ------------------------------------------------------------------ Batch 5 */
+  battery_9v_snap: spec(
+    'battery_9v_snap',
+    {
+      name: '9 V Battery with Snap Clip (PP3)',
+      shortName: '9V Battery',
+      category: 'Power',
+      description:
+        'Unbranded 9 V rectangular battery fitted with molded vinyl T-snap clip and red/black tinned wire leads.',
+      massGrams: 45.0,
+      unitPriceUsd: 3.0,
+      idleCurrentMa: 0,
+      peakCurrentMa: 0,
+      sizeCm: [BATTERY_9V_SNAP.wMm * 0.1, BATTERY_9V_SNAP.hMm * 0.1, 7.6],
+      defaultColor: '#25282e',
+      simulated: false,
+    },
+    [
+      lead('BAT_POS', 'BAT+ (9 V)', 'power_out', bat9vPinTip(true), [0, 0, 1], undefined, 9.0),
+      lead('GND', 'GND (-)', 'gnd', bat9vPinTip(false), [0, 0, 1], undefined, 0),
+    ],
+  ),
+
+  lm7805: spec(
+    'lm7805',
+    {
+      name: 'LM7805 5 V Linear Regulator (TO-220)',
+      shortName: 'LM7805 5V',
+      category: 'Power',
+      description:
+        'Fixed +5.0 V linear voltage regulator in TO-220 package (7-35 V input, ~1 A with heat sink; IN / GND / OUT front left-to-right).',
+      massGrams: 2.0,
+      unitPriceUsd: 0.75,
+      idleCurrentMa: 6,
+      peakCurrentMa: 0,
+      sizeCm: [1.1, 2.0, 1.0],
+      defaultColor: '#16171a',
+      simulated: false,
+    },
+    LM7805_FEET.map(([id, x]) =>
+      id === 'IN'
+        ? lead('IN', 'IN (7-35 V)', 'power_in', [x, 0.03, 0.55], [0, 0, 1], 35)
+        : id === 'GND'
+          ? lead('GND', 'GND', 'gnd', [x, 0.03, 0.55], [0, 0, 1], undefined, 0)
+          : lead('OUT', 'OUT (5.0 V)', 'power_out', [x, 0.03, 0.55], [0, 0, 1], 5.5, 5.0),
+    ),
+  ),
+
+  mp1584_buck: spec(
+    'mp1584_buck',
+    {
+      name: 'MP1584EN Mini Buck Converter (set to 5.0 V)',
+      shortName: 'MP1584 Buck 5V',
+      category: 'Power',
+      description:
+        'Compact 3 A step-down DC-DC converter (4.5-28 V input, 0.8-20 V trimmer adjustable; shown set to 5.0 V).',
+      massGrams: 2.5,
+      unitPriceUsd: 1.8,
+      idleCurrentMa: 0.2,
+      peakCurrentMa: 0,
+      sizeCm: boardSize(MP1584_BUCK, 0.7),
+      defaultColor: MP1584_BUCK.mask,
+      simulated: false,
+    },
+    modulePins(MP1584_BUCK, {
+      OUT_NEG: GND,
+      OUT_POS: P('power_out', 5.5, 'OUT+ (5.0 V as set)', 5.0),
+      IN_NEG: GND,
+      IN_POS: P('power_in', 28, 'IN+ (4.5-28 V)'),
+    }),
+  ),
+
+  dc_barrel_jack: spec(
+    'dc_barrel_jack',
+    {
+      name: '5.5 x 2.1 mm DC Barrel Jack Adapter',
+      shortName: 'DC Barrel Jack',
+      category: 'Power',
+      description:
+        'Coaxial 5.5 x 2.1 mm DC barrel socket molded onto a 2-pin 5.0 mm green screw terminal block (center-positive + / -).',
+      massGrams: 7.0,
+      unitPriceUsd: 1.1,
+      idleCurrentMa: 0,
+      peakCurrentMa: 0,
+      sizeCm: [DC_BARREL_JACK.lenMm * 0.1, DC_BARREL_JACK.hMm * 0.1, DC_BARREL_JACK.wMm * 0.1],
+      defaultColor: '#18191d',
+      simulated: false,
+    },
+    [
+      lead('POS', '+ (center pin, up to 30 V)', 'passive', barrelTerminalTip(true), [1, 0, 0], 30),
+      lead('NEG', '- (barrel sleeve)', 'gnd', barrelTerminalTip(false), [1, 0, 0], undefined, 0),
+    ],
+  ),
+
+  rcwl0516_radar: spec(
+    'rcwl0516_radar',
+    {
+      name: 'RCWL-0516 Microwave Radar Motion Sensor',
+      shortName: 'RCWL-0516 Radar',
+      category: 'Sensors',
+      description:
+        '3.2 GHz Doppler radar motion detector with planar PCB antenna, onboard 3.3 V output and wide 4-28 V input range.',
+      massGrams: 2.2,
+      unitPriceUsd: 1.6,
+      idleCurrentMa: 2.8,
+      peakCurrentMa: 3.0,
+      sizeCm: boardSize(RCWL0516_RADAR, 1.1),
+      defaultColor: RCWL0516_RADAR.mask,
+      simulated: false,
+    },
+    modulePins(RCWL0516_RADAR, {
+      '3V3': P('power_out', 3.6, '3V3 (3.3 V out)', 3.3),
+      GND,
+      OUT: P('gpio', 3.6, 'OUT (3.3 V trigger)'),
+      VIN: P('power_in', 28, 'VIN (4-28 V)', 5),
+      CDS: P('gpio', 3.6, 'CDS (LDR enable)'),
+    }),
   ),
 };

@@ -580,3 +580,18 @@ export function vs1838bCage(g: THREE.Group, p: PlaceAt): void {
     bar.rotation.x = ang;
   }
 }
+
+/** 3 x 3 mm SMD open-frame rotary trimpot (silver wiper rotor on white/grey ceramic carrier). */
+export function miniRotaryTrimmer(g: THREE.Group, p: PlaceAt): void {
+  const sub = makeGroup(g, p.at, p.rot);
+  const ceramic = new THREE.MeshStandardMaterial({ color: 0xe6e4dd, roughness: 0.55 });
+  addBox(sub, 3.0, 0.65, 3.0, ceramic, 0, 0.32, 0, 0.12);
+  const rotor = new THREE.Mesh(new THREE.CylinderGeometry(1.1 * MM, 1.1 * MM, 0.55 * MM, 18), PBR.nickel());
+  rotor.position.y = 0.85 * MM;
+  sub.add(rotor);
+  addBox(sub, 1.8, 0.16, 0.35, new THREE.MeshStandardMaterial({ color: 0x35373d, roughness: 0.7 }), 0, 1.16, 0);
+  for (const sx of [-1.2, 1.2]) {
+    addBox(sub, 0.5, 0.4, 0.9, PBR.tin(), sx, 0.2, 1.35);
+    addBox(sub, 0.5, 0.4, 0.9, PBR.tin(), sx, 0.2, -1.35);
+  }
+}

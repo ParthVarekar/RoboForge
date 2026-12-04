@@ -209,4 +209,46 @@ describe('parts expansion, lane C: sensors and power modules', () => {
     );
     expect(batTest.diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
   });
+
+  it('gives Batch 5 power modules accurate 9 V / 5 V regulation and wide RCWL-0516 VIN tolerance', () => {
+    expect(SENSOR_PARTS.battery_9v_snap.category).toBe('Power');
+    expect(SENSOR_PARTS.lm7805.category).toBe('Power');
+    expect(SENSOR_PARTS.mp1584_buck.category).toBe('Power');
+    expect(SENSOR_PARTS.dc_barrel_jack.category).toBe('Power');
+
+    // Connecting 9 V directly to a 5.5 V sensor (VL53L1X) warns; stepping through MP1584 (set to 5.0 V) is clean
+    const direct9v = analyzeCircuit(
+      bench(
+        [
+          ['bat9', 'battery_9v_snap'],
+          ['tof', 'vl53l1x'],
+        ],
+        [
+          [['bat9', 'BAT_POS'], ['tof', 'VIN']],
+          [['bat9', 'GND'], ['tof', 'GND']],
+        ],
+      ),
+    );
+    expect(direct9v.diagnostics.some((d) => d.id.startsWith('overvolt'))).toBe(true);
+
+    const viaBuck = analyzeCircuit(
+      bench(
+        [
+          ['bat9', 'battery_9v_snap'],
+          ['buck', 'mp1584_buck'],
+          ['radar', 'rcwl0516_radar'],
+          ['tof', 'vl53l1x'],
+        ],
+        [
+          [['bat9', 'BAT_POS'], ['buck', 'IN_POS']],
+          [['bat9', 'GND'], ['buck', 'IN_NEG']],
+          [['bat9', 'BAT_POS'], ['radar', 'VIN']],
+          [['bat9', 'GND'], ['radar', 'GND']],
+          [['buck', 'OUT_POS'], ['tof', 'VIN']],
+          [['buck', 'OUT_NEG'], ['tof', 'GND']],
+        ],
+      ),
+    );
+    expect(viaBuck.diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
+  });
 });

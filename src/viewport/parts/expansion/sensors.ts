@@ -28,6 +28,13 @@ import {
   buildKy038Sound,
   buildVs1838bIrRx,
 } from './sensors/batch4';
+import {
+  buildBattery9vSnap,
+  buildDcBarrelJack,
+  buildLm7805,
+  buildMp1584Buck,
+  buildRcwl0516Radar,
+} from './sensors/batch5';
 
 /**
  * Lane C of the parts expansion (sensors and power modules); see docs/PARTS_BUILD_PLAN.md. Only lane C edits this file.
@@ -58,4 +65,10 @@ export const SENSOR_BUILDERS: Record<SensorKind, PartBuilder> = {
   ky038_sound: buildKy038Sound,
   vs1838b_ir_rx: buildVs1838bIrRx,
   battery_1s_18650: buildBattery1s18650,
+  // Batch 5
+  battery_9v_snap: buildBattery9vSnap,
+  lm7805: buildLm7805,
+  mp1584_buck: buildMp1584Buck,
+  dc_barrel_jack: buildDcBarrelJack,
+  rcwl0516_radar: buildRcwl0516Radar,
 };
