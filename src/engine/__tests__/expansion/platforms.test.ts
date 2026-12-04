@@ -3,8 +3,10 @@ import { PLATFORM_PARTS } from '../../../catalog/expansion/platforms';
 import {
   BREADBOARD_400,
   BREADBOARD_830,
+  MECANUM_60,
   breadboardColumnX,
   breadboardRailX,
+  mecanumRollerProfile,
 } from '../../../catalog/expansion/platformsGeometry';
 import { PARTS_CATALOG, getPinSpec } from '../../../catalog/partsCatalog';
 import { createPresetProject } from '../../../catalog/presets';
@@ -355,5 +357,61 @@ describe('batch 4: Uno R4 WiFi, Blue Pill, Black Pill, Digispark', () => {
     expect(pins.every((p) => p.contact === 'lead')).toBe(true);
     expect(overvolt('attiny85_digispark', 'battery_2s', 'VIN', 'GND')).toBe(false);
     expect(overvolt('attiny85_digispark', 'battery_2s', '5V', 'GND')).toBe(true);
+  });
+});
+
+describe('batch 5: Teensy 4.0, Raspberry Pi 4, mecanum wheels, RPLIDAR A1', () => {
+  it('gives the Teensy 4.0 its 28 edge pins in order, 3.3 V only, VIN up to 5.5 V', () => {
+    const ids = PARTS_CATALOG.teensy_40.pins.map((p) => p.id);
+    expect(ids.length).toBe(28);
+    expect(ids.slice(0, 3)).toEqual(['GND', 'D0', 'D1']);
+    expect(ids.slice(14, 18)).toEqual(['VIN', 'GND_2', '3V3', 'D23']);
+    const x = (id: string) => getPinSpec('teensy_40', id)!.localPos[0] * 10;
+    expect(x('VIN') - x('GND')).toBeCloseTo(15.24, 3);
+    expect(overvolt('teensy_40', 'battery_4aa', 'VIN', 'GND')).toBe(false);
+    expect(overvolt('teensy_40', 'battery_2s', 'VIN', 'GND')).toBe(true);
+    expect(overvolt('teensy_40', 'battery_4aa', 'D0', 'GND')).toBe(true);
+  });
+
+  it('numbers the Raspberry Pi header as the board does: odd pins inner, pin 1 at the west end, 2.54 mm grid', () => {
+    const pins = PARTS_CATALOG.rpi_4_5.pins;
+    expect(pins.length).toBe(40);
+    const mm = (id: string) => {
+      const [x, , z] = getPinSpec('rpi_4_5', id)!.localPos;
+      return [x * 10, z * 10] as const;
+    };
+    // pin 1 (3V3) inner row, pin 2 (5V) beside it on the edge row (further north), pin 3 one step east of pin 1
+    expect(mm('5V')[0]).toBeCloseTo(mm('3V3')[0], 3);
+    expect(mm('3V3')[1] - mm('5V')[1]).toBeCloseTo(2.54, 3);
+    expect(mm('GPIO2')[0] - mm('3V3')[0]).toBeCloseTo(2.54, 3);
+    expect(mm('GPIO21')[0] - mm('3V3')[0]).toBeCloseTo(19 * 2.54, 3);
+    // the header is centred 32.5 mm from the west edge of the 85 mm board
+    expect((mm('3V3')[0] + mm('GPIO21')[0]) / 2 + 42.5).toBeCloseTo(32.5, 3);
+    expect(getPinSpec('rpi_4_5', 'GPIO2')?.label).toBe('Pin 3: GPIO2 (SDA1)');
+    expect(getPinSpec('rpi_4_5', 'GND_8')?.label).toBe('Pin 39: GND');
+    expect(overvolt('rpi_4_5', 'battery_4aa', '5V', 'GND')).toBe(false);
+    expect(overvolt('rpi_4_5', 'battery_4aa', 'GPIO17', 'GND')).toBe(true);
+    const a = analyzeCircuit(bench([['pi', 'rpi_4_5']]));
+    expect(netOf(a, 'pi', '5V')).toBe(netOf(a, 'pi', '5V_2'));
+  });
+
+  it('builds the mecanum pair with no wiring and rollers that keep the 60 mm outline', () => {
+    expect(PARTS_CATALOG.mecanum_wheel_set.pins).toEqual([]);
+    const prof = mecanumRollerProfile();
+    const mid = prof[(prof.length - 1) / 2]!;
+    expect(mid[1]).toBe(0);
+    expect(mid[0]).toBeCloseTo(MECANUM_60.rollerMaxRMm, 6);
+    expect(prof[0]![0]).toBeLessThan(mid[0]);
+    expect(prof[0]![1]).toBeCloseTo(-MECANUM_60.rollerLenMm / 2, 6);
+    // a roller at the bottom of the wheel touches the bench
+    expect(MECANUM_60.diameterMm / 2 - (MECANUM_60.diameterMm / 2 - MECANUM_60.rollerMaxRMm) - mid[0]).toBeCloseTo(0, 6);
+  });
+
+  it('gives the RPLIDAR A1 its seven plug pins, the core at 5 V and the motor up to 9 V', () => {
+    expect(PARTS_CATALOG.rplidar_a1.pins.map((p) => p.id)).toEqual(['TX', 'RX', 'VCC_5V', 'GND', 'GND_MOTO', 'CTRL_MOTO', '5V_MOTO']);
+    expect(overvolt('rplidar_a1', 'battery_2s', 'VCC_5V', 'GND')).toBe(true);
+    expect(overvolt('rplidar_a1', 'battery_2s', '5V_MOTO', 'GND_MOTO')).toBe(false);
+    expect(overvolt('rplidar_a1', 'battery_6s_lipo', '5V_MOTO', 'GND_MOTO')).toBe(true);
+    expect(pinCapacity('rplidar_a1', 'TX')).toBe(1);
   });
 });

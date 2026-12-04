@@ -22,6 +22,10 @@ export const PLATFORM_KINDS = [
   'stm32_blue_pill',
   'stm32_black_pill',
   'attiny85_digispark',
+  'teensy_40',
+  'rpi_4_5',
+  'mecanum_wheel_set',
+  'rplidar_a1',
 ] as const;
 
 export type PlatformKind = (typeof PLATFORM_KINDS)[number];

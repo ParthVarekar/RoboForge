@@ -258,6 +258,30 @@ Sources:
 | WeAct Black Pill v3.1 (`stm32_black_pill`) | 52.81 x 20.78, black | west: PB12-PB15, PA8-PA12, PA15, PB3-PB9, 5V, GND, 3V3; east: 5V, GND, 3V3, PB10, PB2, PB1, PB0, PA7-PA0, NRST, PC15-PC13, VBAT; SWD across the south end | as for the Blue Pill; the SWD order is drawn 3V3, SWDIO, SWCLK, GND from west to east | the optional SPI flash is an empty footprint, as shipped |
 | Digispark (`attiny85_digispark`) | 26.5 x 19.0 with the 9.0 x 12.03 USB tab, blue copy | P5-P0 down the east edge, 5V, GND, VIN along the south edge, bare holes (`lead`) | every hole position (not measured off the Eagle file); part positions | the ATtiny85 is drawn as a 3.9 mm SOIC-8 (the real one is the 5.3 mm wide SOIC); the zeners are drawn as small chips |
 
+**Batch 5 (2026-12-04): Teensy 4.0, Raspberry Pi 4, mecanum wheels, RPLIDAR A1.** All wiring only (the wheels have no
+wiring at all). Lane A is complete with this batch: 22 parts.
+
+Sources:
+- Teensy 4.0: PJRC's product page and pinout card (1.4 x 0.7 in, 24 edge I/O and 16 underside pads, 3.3 V and not 5 V
+  tolerant, 4 mA per pin, VIN joined to VUSB, 3.3V up to 250 mA, LED on pin 13), circuitlens.app (edge pin order,
+  VIN 3.6-5.5 V).
+- Raspberry Pi 4 Model B: Raspberry Pi's mechanical drawing as re-keyed by xemstudio.com and boxyourcircuit.com (85 x
+  56 mm, 3.0 mm corners, 2.7 mm holes on 58 x 49 mm, header centred 32.5 mm from the west edge on the hole line,
+  USB-C / micro-HDMI / A/V centres 11.2, 26.0, 39.5 and 54.0 mm, the east-edge stacks at 9, 27 and 45.75 mm from the
+  south edge, the two ribbon sockets, the SoC centre, the heights), the Pi 4 datasheet (5 V 3 A, the 40-pin pinout).
+- Mecanum wheels: Nexus Robot 14144, Seeed's kit and Mecawheel MM102, the same design (60 mm, 31 mm wide, 8 rollers 30
+  mm long, two aluminium plates, 86 g each).
+- RPLIDAR A1M8: Slamtec's spec page (96.8 x 70.3 x 55 mm, 170 g, 5.5 Hz, 0.15-12 m, 8 k samples a second, 5 V 100 mA),
+  the A1M8 datasheet and kit manual (core 4.9-5.5 V, motor 5-9 V, CTRL_MOTO up to VMOTO, 3.3 V UART at 115200, the
+  PH1.25 3-pin and 4-pin connectors), the kit drawing (pin order TX, RX, VCC_5V, GND, GND_MOTO, CTRL_MOTO, 5V_MOTO).
+
+| Part | Size used (mm) | Pins / layout | Not checked against a source | Simplified |
+| --- | --- | --- | --- | --- |
+| Teensy 4.0 (`teensy_40`) | 35.56 x 17.78, green | west (USB end first): GND, 0-12; east: VIN, GND, 3.3V, 23-13 | part positions (BGA, flash, bootloader chip, regulator, button); mass and price | the 16 underside pads are not drawn and are not wiring points; the BGA has no visible leads |
+| Raspberry Pi 4 Model B (`rpi_4_5`) | 85 x 56, green | the 40-pin header, odd pins on the inner row with pin 1 at the west end; labels "Pin n: GPIOk (job)" | the east stacks' overhang (2.9 mm); which stack is USB 3 (blue tongues drawn on the middle one); the PoE pins, RAM, USB chip, wireless can, power chip and LED positions | the microSD socket underneath is not drawn; ribbon sockets and the PoE pins are not wiring points; the Pi 5 is not drawn (the kind is named `rpi_4_5` as in the list) |
+| 60 mm mecanum pair (`mecanum_wheel_set`) | two wheels 60 x 31, 9 apart | no pins | the plate radius (22 mm), hub size, lug shape; which way the rollers lean on the wheel called left-hand | rollers are barrels whose outline keeps the 60 mm circle, drawn as one instanced mesh; no motor hub |
+| RPLIDAR A1 (`rplidar_a1`) | 96.8 x 70.3 x 55, black | one 7-pin plug east of the base: TX, RX, VCC_5V, GND, GND_MOTO, CTRL_MOTO, 5V_MOTO | the base's shape, the head's diameter (64 mm) and window, the motor and belt positions; the motor's current (350 mA peak used) | the two PH1.25 connectors are drawn as one cable to a 2.54 mm plug so jumpers fit; the head is its own group (it does not spin yet) |
+
 ## Expansion lane B: outputs
 
 Lane B of the parts expansion (outputs, motion and simulation; `docs/PARTS_BUILD_PLAN.md`). Only lane B edits this section. Code:

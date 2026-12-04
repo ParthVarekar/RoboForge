@@ -371,6 +371,64 @@ export function qwiicSh(g: THREE.Group, p: Place): void {
   for (const sx of [-1, 1]) sub.add(mesh(new THREE.BoxGeometry(0.9 * MM, 0.3 * MM, 1.6 * MM), PBR.tin(), sx * 3.4 * MM, 0.15 * MM, -0.6 * MM, false));
 }
 
+/* ------------------------------------------------------------------ batch 5: single-board-computer connectors */
+// Each one: `at` is the centre of its footprint on the board top, the opening faces -z (north) before `rot`.
+
+/** A front face detail: a thin box standing just in front of a connector's face. */
+function faceBox(sub: THREE.Group, w: number, h: number, y: number, zFront: number, mat: THREE.Material, x = 0, t = 0.25): void {
+  sub.add(mesh(new THREE.BoxGeometry(w * MM, h * MM, t * MM), mat, x * MM, y * MM, (zFront - t / 2) * MM, false));
+}
+
+/** Dual stacked USB-A socket (13.1 x 15.6 x 17.3 mm): steel shell, two openings, the tongues in `tongue` (blue for USB 3). */
+export function usbAStack(g: THREE.Group, p: Place & { tongue: number }): void {
+  const sub = placed(g, p);
+  const d = 17.3;
+  sub.add(mesh(rbox(13.1, 15.6, d, 0.3), PBR.steel(), 0, 7.8 * MM, 0));
+  for (const y of [4.1, 11.7]) {
+    faceBox(sub, 12.0, 5.2, y, -d / 2, plastic(0x0b0b0c, 0.9));
+    faceBox(sub, 10.6, 1.8, y + 0.9, -d / 2 - 0.25, plastic(p.tongue, 0.5));
+  }
+}
+
+/** RJ45 socket with its magnetics (15.9 x 13.5 x 21.3 mm): steel shell, the plug opening and the two LED windows. */
+export function rj45(g: THREE.Group, p: Place): void {
+  const sub = placed(g, p);
+  const d = 21.3;
+  sub.add(mesh(rbox(15.9, 13.5, d, 0.3), PBR.steel(), 0, 6.75 * MM, 0));
+  faceBox(sub, 11.8, 8.4, 5.2, -d / 2, plastic(0x0b0b0c, 0.9));
+  faceBox(sub, 2.2, 1.6, 11.8, -d / 2, ledEmitter(0x2ed060, 0.03), -5.6);
+  faceBox(sub, 2.2, 1.6, 11.8, -d / 2, ledEmitter(0xffa020, 0.03), 5.6);
+}
+
+/** Micro-HDMI socket (7.5 x 3.0 x 6.0 mm): steel shell with its opening. */
+export function microHdmi(g: THREE.Group, p: Place): void {
+  const sub = placed(g, p);
+  sub.add(mesh(rbox(7.5, 3.0, 6.0, 0.25), PBR.steel(), 0, 1.5 * MM, 0));
+  faceBox(sub, 6.3, 1.8, 1.5, -3.0, plastic(0x0b0b0c, 0.9));
+}
+
+/** 3.5 mm four-pole A/V jack: black body (7 x 6 x 12 mm) with its barrel standing 2.4 mm out of the front. */
+export function avJack(g: THREE.Group, p: Place): void {
+  const sub = placed(g, p);
+  const body = plastic(0x18181a, 0.6);
+  sub.add(mesh(rbox(7.0, 6.0, 12.0, 0.3), body, 0, 3.0 * MM, 0));
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(3.0 * MM, 3.0 * MM, 2.4 * MM, 32), body);
+  barrel.rotation.x = Math.PI / 2;
+  barrel.position.set(0, 3.0 * MM, -7.2 * MM);
+  sub.add(barrel);
+  const hole = new THREE.Mesh(new THREE.CircleGeometry(1.8 * MM, 24), plastic(0x050505, 0.9));
+  hole.rotation.y = Math.PI;
+  hole.position.set(0, 3.0 * MM, -8.42 * MM);
+  sub.add(hole);
+}
+
+/** Flat-flex ribbon socket (`w` x 3.6 mm, 5.5 mm tall): natural housing with the black latch on top. */
+export function ffcConnector(g: THREE.Group, p: Place & { w: number }): void {
+  const sub = placed(g, p);
+  sub.add(mesh(rbox(p.w, 4.3, 3.6, 0.2), plastic(0xe8e2cf, 0.55), 0, 2.15 * MM, 0));
+  sub.add(mesh(rbox(p.w - 0.6, 1.2, 3.9, 0.15), plastic(0x1a1a1c, 0.6), 0, 4.9 * MM, 0));
+}
+
 /** Ceramic 2.4 GHz chip antenna (about 3.2 x 1.6 x 1.1 mm): dark ceramic body with silver end caps. */
 export function chipAntenna(g: THREE.Group, p: Place): void {
   const sub = placed(g, p);

@@ -44,6 +44,13 @@ import {
   DIGISPARK,
   DIGISPARK_HOLES,
   R4_OFF_HOLES,
+  MECANUM_60,
+  PI_PIN_NUMBER,
+  RPI_4B,
+  RPI_4B_LAYOUT,
+  RPLIDAR_A1,
+  TEENSY_40,
+  rplidarPinTip,
   type BreadboardGeom,
 } from './platformsGeometry';
 
@@ -152,6 +159,66 @@ function stmDefs(ids: readonly string[], fiveVoltTolerant: (id: string) => boole
 const STM_ADC = ['PA0', 'PA1', 'PA2', 'PA3', 'PA4', 'PA5', 'PA6', 'PA7', 'PB0', 'PB1'];
 /** The Blue Pill's (STM32F103) 5 V tolerant pins, from ST's datasheet: PA8-PA15, PB2-PB4, PB6-PB15. */
 const f103Ft = (id: string) => /^PA(8|9|1[0-5])$/.test(id) || /^PB([2-4]|[6-9]|1[0-5])$/.test(id);
+
+/** The Teensy 4.0's edge pins 0-23 (3.3 V, not 5 V tolerant) with their usual jobs. */
+function teensyDefs(): Record<string, PinDef> {
+  const notes: Record<number, string> = {
+    0: 'RX1',
+    1: 'TX1',
+    7: 'RX2',
+    8: 'TX2',
+    10: 'CS',
+    11: 'MOSI',
+    12: 'MISO',
+    13: 'SCK, LED',
+    14: 'A0, TX3',
+    15: 'A1, RX3',
+    16: 'A2, RX4, SCL1',
+    17: 'A3, TX4, SDA1',
+    18: 'A4, SDA',
+    19: 'A5, SCL',
+    20: 'A6, TX5',
+    21: 'A7, RX5',
+    22: 'A8',
+    23: 'A9',
+  };
+  return Object.fromEntries(Array.from({ length: 24 }, (_, n) => [`D${n}`, P('passive', 3.6, notes[n] ? `Pin ${n} (${notes[n]})` : `Pin ${n}`)]));
+}
+
+/** The Raspberry Pi's 40-pin header: the header pin number, the BCM GPIO number and its usual job in each label. */
+function piDefs(): Record<string, PinDef> {
+  const notes: Record<number, string> = {
+    0: 'ID_SD, HAT EEPROM',
+    1: 'ID_SC, HAT EEPROM',
+    2: 'SDA1',
+    3: 'SCL1',
+    4: 'GPCLK0',
+    7: 'SPI0 CE1',
+    8: 'SPI0 CE0',
+    9: 'SPI0 MISO',
+    10: 'SPI0 MOSI',
+    11: 'SPI0 SCLK',
+    12: 'PWM0',
+    13: 'PWM1',
+    14: 'TXD, UART',
+    15: 'RXD, UART',
+    18: 'PCM CLK, PWM0',
+    19: 'PCM FS, PWM1',
+    20: 'PCM DIN',
+    21: 'PCM DOUT',
+  };
+  const out: Record<string, PinDef> = {};
+  for (const [id, n] of Object.entries(PI_PIN_NUMBER)) {
+    const m = /^GPIO(\d+)$/.exec(id);
+    if (m) {
+      const k = Number(m[1]);
+      out[id] = P('passive', 3.6, `Pin ${n}: GPIO${k}${notes[k] ? ` (${notes[k]})` : ''}`);
+    } else if (id.startsWith('5V')) out[id] = P('power_in', 5.5, `Pin ${n}: 5V (5 V in, 3 A, or out)`);
+    else if (id.startsWith('3V3')) out[id] = P('power_out', 3.6, `Pin ${n}: 3.3V (out)`, 3.3);
+    else out[id] = { ...GND, label: `Pin ${n}: GND` };
+  }
+  return out;
+}
 
 /** 5 V AVR I/O pins with the PWM ones marked. */
 function avrDefs(ids: readonly string[], pwm: readonly string[]): Record<string, PinDef> {
@@ -789,6 +856,95 @@ export const PLATFORM_PARTS: Record<PlatformKind, PartSpec> = {
         nominalVoltage: def.vNom,
         maxVoltage: def.vMax,
       };
+    }),
+  ),
+  teensy_40: spec(
+    'teensy_40',
+    {
+      name: 'PJRC Teensy 4.0 (NXP i.MX RT1062)',
+      shortName: 'Teensy 4.0',
+      category: 'Controllers',
+      description:
+        '600 MHz Arm Cortex-M7 on a 35.6 x 17.8 mm board with micro-USB. 3.3 V I/O, not 5 V tolerant, about 4 mA per pin. VIN 3.6-5.5 V, joined to USB 5 V (do not feed both); 3.3V gives up to 250 mA. LED on pin 13. Only the 24 edge pins are wiring points: pins 24-33 and the rest are pads underneath. Wiring only: the simulator runs ESP32 sketches, not Teensy code.',
+      massGrams: 3,
+      unitPriceUsd: 23.8,
+      idleCurrentMa: 100,
+      peakCurrentMa: 150,
+      sizeCm: [TEENSY_40.wMm * MM, 1.3, (TEENSY_40.dMm + 1.0) * MM],
+      defaultColor: TEENSY_40.mask,
+    },
+    modulePins(TEENSY_40, {
+      ...teensyDefs(),
+      GND,
+      GND_2: GND,
+      VIN: P('power_in', 5.5, 'VIN (3.6-5.5 V, joined to USB 5 V)'),
+      '3V3': P('power_out', 3.6, '3.3V (out, up to 250 mA)', 3.3),
+    }),
+  ),
+  rpi_4_5: spec(
+    'rpi_4_5',
+    {
+      name: 'Raspberry Pi 4 Model B (40-pin header)',
+      shortName: 'Raspberry Pi 4',
+      category: 'Controllers',
+      description:
+        'Linux single-board computer (BCM2711, four Cortex-A72 cores at 1.5 GHz) as a companion board: wire its 40-pin header to the robot. The GPIO is 3.3 V and not 5 V tolerant. Power it with 5 V, 3 A on USB-C or on the 5V header pins. Each label gives the header pin number and the BCM GPIO number. Wiring only: the simulator does not run Linux.',
+      massGrams: 46,
+      unitPriceUsd: 55,
+      idleCurrentMa: 600,
+      peakCurrentMa: 1300,
+      sizeCm: [(RPI_4B.wMm + 2 * RPI_4B_LAYOUT.eastOverhangMm) * MM, 2.0, (RPI_4B.dMm + 3.0) * MM],
+      defaultColor: RPI_4B.mask,
+    },
+    modulePins(RPI_4B, piDefs()),
+    [
+      ['5V', '5V_2'],
+      ['3V3', '3V3_2'],
+    ],
+  ),
+  mecanum_wheel_set: spec(
+    'mecanum_wheel_set',
+    {
+      name: '60 mm mecanum wheels, one left-hand and one right-hand',
+      shortName: 'Mecanum 60 mm (L+R)',
+      category: 'Drone / Frame',
+      description: `Two ${MECANUM_60.diameterMm} mm aluminium mecanum wheels, ${MECANUM_60.widthMm} mm wide, each with ${MECANUM_60.rollers} rubber rollers at 45 degrees: the left-hand wheel on the west, the right-hand wheel on the east. A four-wheel rover takes two sets, the left-hand wheels on diagonally opposite corners; with each wheel driven on its own it can drive sideways and turn on the spot. Fits a motor through a hub (not included). No wiring.`,
+      massGrams: 172,
+      unitPriceUsd: 20,
+      idleCurrentMa: 0,
+      peakCurrentMa: 0,
+      sizeCm: [(2 * MECANUM_60.widthMm + MECANUM_60.gapMm) * MM, MECANUM_60.diameterMm * MM, MECANUM_60.diameterMm * MM],
+      defaultColor: '#c9ced4',
+    },
+    [],
+  ),
+  rplidar_a1: spec(
+    'rplidar_a1',
+    {
+      name: 'Slamtec RPLIDAR A1 (A1M8) 360-degree laser scanner',
+      shortName: 'RPLIDAR A1',
+      category: 'Sensors',
+      description:
+        "2D laser range scanner: 360 degrees at about 5.5 turns a second, 0.15-12 m, 8000 samples a second, sent over a 3.3 V UART at 115200 baud. The scan core takes 4.9-5.5 V (about 100 mA); the belt motor takes 5-9 V on 5V_MOTO and spins while CTRL_MOTO is high (or PWM sets its speed). Keep the head's window clear. The real unit has two small 1.25 mm connectors; here they end in one 7-pin header plug. Wiring only: it does not scan in the simulator.",
+      massGrams: 170,
+      unitPriceUsd: 99,
+      idleCurrentMa: 100,
+      peakCurrentMa: 350,
+      sizeCm: [10.8, RPLIDAR_A1.heightMm * MM, RPLIDAR_A1.widthMm * MM],
+      defaultColor: '#1b1c1f',
+    },
+    RPLIDAR_A1.pins.map((id, i) => {
+      const d: Record<string, PinDef> = {
+        TX: P('passive', 5.5, 'TX (scan data out, 3.3 V level)'),
+        RX: P('passive', 5.5, 'RX (commands in)'),
+        VCC_5V: P('power_in', 5.5, 'VCC 5V (scan core, 4.9-5.5 V)'),
+        GND: { ...GND, label: 'GND (scan core)' },
+        GND_MOTO: { ...GND, label: 'GND (motor)' },
+        CTRL_MOTO: P('passive', 9, 'CTRL_MOTO (high or PWM spins the motor)'),
+        '5V_MOTO': P('power_in', 9, '5V_MOTO (motor, 5-9 V)'),
+      };
+      const def = d[id]!;
+      return { id, label: def.label ?? id, role: def.role, localPos: rplidarPinTip(i), dir: [1, 0, 0] as Vec3, nominalVoltage: def.vNom, maxVoltage: def.vMax };
     }),
   ),
 };

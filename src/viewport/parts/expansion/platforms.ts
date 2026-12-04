@@ -10,6 +10,13 @@ import {
   DIGISPARK_HOLES,
   R4_LAYOUT,
   R4_OFF_HOLES,
+  MECANUM_60,
+  MECANUM_WHEEL_X,
+  RPI_4B,
+  RPI_4B_LAYOUT,
+  RPLIDAR_A1,
+  TEENSY_40,
+  mecanumRollerProfile,
   C6_MODULE_OVERHANG_MM,
   ESP01S,
   ESP32_C6_DEVKITC,
@@ -36,9 +43,27 @@ import {
 } from '../../../catalog/expansion/platformsGeometry';
 import type { PlatformKind } from '../../../schema/kinds/platforms';
 import { addHeaderPins } from '../../kit/headers';
-import { boardTopPlane, breadboardAbs, breadboardTopMaterial, chipAntenna, dpak, espModule, jumperCap, latchSwitch8, ledGrid, pinsDown, qwiicSh, usbA } from '../../kit/expansion/platforms';
+import {
+  avJack,
+  boardTopPlane,
+  breadboardAbs,
+  breadboardTopMaterial,
+  chipAntenna,
+  dpak,
+  espModule,
+  ffcConnector,
+  jumperCap,
+  latchSwitch8,
+  ledGrid,
+  microHdmi,
+  pinsDown,
+  qwiicSh,
+  rj45,
+  usbA,
+  usbAStack,
+} from '../../kit/expansion/platforms';
 import { leadTube, v3 } from '../../kit/leads';
-import { chipPassive, crystalHc49s, crystalSmd3225, diodeSma, electrolyticSmd, inductorShielded, ledSmd, lqfp, mesh, microUsb, qfn, rbox, soic, sot223, sot23, tactSmd, usbC } from '../../kit/packages';
+import { chipPassive, crystalHc49s, crystalSmd3225, diodeSma, electrolyticSmd, inductorShielded, ledSmd, lqfp, markingTop, mesh, microUsb, qfn, rbox, soic, sot223, sot23, tactSmd, usbC } from '../../kit/packages';
 import { PBR, plastic, siliconeJacket } from '../../kit/pbr';
 import { MM, buildPcb, type PcbResult } from '../../kit/pcb';
 import { barrelJack, ws2812 } from '../../kit/thruhole';
@@ -501,15 +526,19 @@ function sg90Body(parent: THREE.Object3D): THREE.Group {
   return sub;
 }
 
-/** A servo lead's 3-pin plug with its header adapter, pins ending at x `tipX` and centred on z `zc` (cm), as on the servo_sg90 part. Returns the x where the wires go in. */
-function servoPlug(group: THREE.Group, tipX: number, zc: number): number {
+/**
+ * A lead's plug with its header adapter (`n` pins, 3 for a servo as on the servo_sg90 part), pins ending at x `tipX`
+ * and centred on z `zc` (cm). Returns the x where the wires go in.
+ */
+function servoPlug(group: THREE.Group, tipX: number, zc: number, n = 3): number {
   const housingL = 14 * MM;
   const housingEnd = tipX - 6.3 * MM;
   const housingStart = housingEnd - 2.5 * MM - housingL;
-  group.add(box(housingL, 2.6 * MM, 7.8 * MM, PBR.headerPlastic(), housingStart + housingL / 2, 1.3 * MM, zc, 0.25 * MM));
-  group.add(box(2.5 * MM, 2.5 * MM, 7.62 * MM, PBR.headerPlastic(), housingEnd - 1.25 * MM, 1.4 * MM, zc, 0.2 * MM));
-  for (let i = 0; i < 3; i += 1) {
-    const z = zc + (i - 1) * HEADER_PITCH_MM * MM;
+  const span = n * HEADER_PITCH_MM;
+  group.add(box(housingL, 2.6 * MM, (span + 0.18) * MM, PBR.headerPlastic(), housingStart + housingL / 2, 1.3 * MM, zc, 0.25 * MM));
+  group.add(box(2.5 * MM, 2.5 * MM, span * MM, PBR.headerPlastic(), housingEnd - 1.25 * MM, 1.4 * MM, zc, 0.2 * MM));
+  for (let i = 0; i < n; i += 1) {
+    const z = zc + (i - (n - 1) / 2) * HEADER_PITCH_MM * MM;
     group.add(box(8.8 * MM, 0.64 * MM, 0.64 * MM, PBR.gold(), housingEnd - 2.5 * MM + 4.4 * MM, 1.4 * MM, z));
     const tip = new THREE.Mesh(new THREE.ConeGeometry(0.46 * MM, 0.6 * MM, 4), PBR.gold());
     tip.rotation.z = -Math.PI / 2;
@@ -784,6 +813,209 @@ export const buildDigispark: PartBuilder = ({ group }) => {
   }
 };
 
+/* ================================================================== batch 5 */
+
+/**
+ * Teensy 4.0: green board, micro-USB at the north end, the regulator and the bootloader chip, the i.MX RT1062 (BGA,
+ * no visible leads), its flash, the orange LED on pin 13 and the program button at the south end.
+ */
+export const buildTeensy40: PartBuilder = ({ group }) => {
+  const g = TEENSY_40;
+  const cx = g.wMm / 2;
+  const board = moduleBoard(group, g, {
+    labelMm: 0.55,
+    draw: (p) => {
+      p.silkText('Teensy 4.0', cx, 29.4, 0.8);
+      p.pour(4.2, 11.0, 9.4, 12.0);
+      for (const [x, y] of [[4.6, 23.6], [13.2, 23.6], [cx, 10.6]] as const) p.via(x, y);
+    },
+  });
+  const at = board.at;
+  microUsb(group, { at: at(cx, 2.4), rot: north, overhangMm: 1.0 });
+  sot23(group, { at: at(12.6, 7.2), leads: 5 });
+  qfn(group, { at: at(5.2, 7.4), size: 3, pins: 24 });
+  const c = at(cx, 17.0);
+  group.add(mesh(rbox(10, 1.0, 10, 0.3), PBR.icEpoxy(), c.x, board.top + 0.5 * MM, c.z));
+  const mark = markingTop(['MIMXRT1062', 'DVJ6B'], 10, 10, board.top + 1.0 * MM);
+  mark.position.x += c.x;
+  mark.position.z += c.z;
+  group.add(mark);
+  qfn(group, { at: at(cx, 25.2), size: 5, sizeD: 6, pins: 8, marking: ['W25Q16'] });
+  ledSmd(group, { at: at(13.5, 31.4), code: '0603', color: 0xffa020, glow: 0.04 });
+  tactSmd(group, { at: at(cx, 32.8), size: 3.0 });
+  for (const [x, y] of [[3.8, 17.0], [13.98, 17.0], [cx, 11.4]] as const) chipPassive(group, { at: at(x, y), code: '0402', kind: 'C', rot: Math.PI / 2 });
+};
+
+/**
+ * Raspberry Pi 4 Model B: green board, the 40-pin header, the Ethernet and two USB stacks over the east edge (blue
+ * tongues on the middle one), USB-C, two micro-HDMI and the A/V jack on the south edge, the camera and display ribbon
+ * sockets, the SoC under its metal lid, the RAM, the USB 3 chip, the wireless module's can, the power chip and the PoE
+ * pins. Plain text only, no logo.
+ */
+export const buildRaspberryPi4: PartBuilder = ({ group }) => {
+  const g = RPI_4B;
+  const L = RPI_4B_LAYOUT;
+  const poe = pinBlock(61.5, 9.6, 2, 2);
+  const board = moduleBoard(group, g, {
+    silk: false,
+    draw: (p) => {
+      p.silkText('Raspberry Pi 4 Model B', 38.0, 33.0, 1.5);
+      p.silkText('J8', 5.6, 3.5, 0.9);
+      p.silkText('1', 8.37, 6.6, 0.8);
+      poe.forEach(([x, y], i) => p.ring(x, y, 1.75, 1.02, { finish: 'tin', square: i === 0 }));
+      p.silkText('PoE', 61.5, 12.8, 0.8);
+      p.silkText('DISPLAY', 7.6, L.dsi.y, 0.8, { rot: -Math.PI / 2 });
+      p.silkText('CAMERA', L.csi.x + 3.6, L.csi.y, 0.8, { rot: -Math.PI / 2 });
+      p.silkText('POWER', L.usbC, 47.0, 0.8);
+      p.silkText('HDMI0', L.hdmi[0], 48.6, 0.8);
+      p.silkText('HDMI1', L.hdmi[1], 48.6, 0.8);
+      p.silkText('A/V', L.av, 43.6, 0.8);
+      p.pour(40.0, 16.0, 13.0, 12.0);
+      for (const [x, y] of [[19.0, 26.0], [39.0, 30.0], [57.0, 24.0], [24.0, 40.0], [60.0, 32.0]] as const) p.via(x, y);
+      for (let i = 0; i < 6; i += 1) p.trace([[38.0, 18.0 + i * 1.6], [54.0, 18.0 + i * 1.6]], 0.25);
+    },
+  });
+  const at = board.at;
+  const east = -Math.PI / 2;
+  const edge = g.wMm + L.eastOverhangMm;
+  rj45(group, { at: at(edge - 21.3 / 2, L.eth.y), rot: east });
+  usbAStack(group, { at: at(edge - 17.3 / 2, L.usbMid.y), rot: east, tongue: 0x2f6fd6 });
+  usbAStack(group, { at: at(edge - 17.3 / 2, L.usbSouth.y), rot: east, tongue: 0x18181a });
+  usbC(group, { at: at(L.usbC, 52.4), rot: south, overhangMm: 0.6 });
+  for (const x of L.hdmi) microHdmi(group, { at: at(x, 53.4), rot: south });
+  avJack(group, { at: at(L.av, 50.8), rot: south });
+  ffcConnector(group, { at: at(L.dsi.x, L.dsi.y), rot: Math.PI / 2, w: 21 });
+  ffcConnector(group, { at: at(L.csi.x, L.csi.y), rot: Math.PI / 2, w: 21 });
+  const s = at(L.soc.x, L.soc.y);
+  group.add(mesh(rbox(17, 0.8, 17, 0.3), plastic(0x24432f, 0.6), s.x, board.top + 0.4 * MM, s.z));
+  group.add(mesh(rbox(15, 1.6, 15, 0.6, 3), PBR.nickel(), s.x, board.top + 1.6 * MM, s.z));
+  const ram = at(46.5, 23.5);
+  group.add(mesh(rbox(15, 1.0, 11, 0.3), PBR.icEpoxy(), ram.x, board.top + 0.5 * MM, ram.z));
+  qfn(group, { at: at(64.0, 25.0), size: 7, pins: 56, marking: ['VL805'] });
+  const can = at(13.0, 16.0);
+  group.add(mesh(rbox(11, 1.5, 13, 0.4, 3), PBR.nickel(), can.x, board.top + 0.75 * MM, can.z));
+  qfn(group, { at: at(21.0, 44.5), size: 6, pins: 40 });
+  inductorShielded(group, { at: at(15.0, 42.0), size: 3.0, h: 1.5 });
+  inductorShielded(group, { at: at(27.5, 42.0), size: 3.0, h: 1.5 });
+  drawnPins(group, board, poe);
+  ledSmd(group, { at: at(1.8, 44.0), code: '0603', color: 0xff3a2a, glow: 0.12, rot: Math.PI / 2 });
+  ledSmd(group, { at: at(1.8, 46.5), code: '0603', color: 0x2ed060, glow: 0.04, rot: Math.PI / 2 });
+  for (const [x, y, r] of [[37.6, 15.0, true], [37.6, 31.0, true], [55.5, 20.0, true], [55.5, 27.0, true], [18.0, 39.0, false], [24.5, 47.5, false]] as const) {
+    chipPassive(group, { at: at(x, y), code: '0402', kind: r ? 'C' : 'R', rot: r ? Math.PI / 2 : 0 });
+  }
+};
+
+/**
+ * 60 mm mecanum wheels, left-hand (west) and right-hand (east): two aluminium plates and a hub each, the plates' lugs
+ * holding the roller ends, and the 16 barrel rollers at 45 degrees as one instanced mesh (the lugs as another).
+ */
+export const buildMecanumWheelSet: PartBuilder = ({ group }) => {
+  const W = MECANUM_60;
+  const R = W.diameterMm / 2;
+  const rc = R - W.rollerMaxRMm;
+  const prof = mecanumRollerProfile();
+  const lathe = [new THREE.Vector2(0, prof[0]![1] * MM), ...prof.map(([r, s]) => new THREE.Vector2(r * MM, s * MM)), new THREE.Vector2(0, prof[prof.length - 1]![1] * MM)];
+  const n = 2 * W.rollers;
+  const rollers = new THREE.InstancedMesh(new THREE.LatheGeometry(lathe, 20), PBR.rubber(), n);
+  const lugs = new THREE.InstancedMesh(new THREE.BoxGeometry(2.4 * MM, 6.0 * MM, 3.6 * MM), PBR.aluminium(), 2 * n);
+  const up = new THREE.Vector3(0, 1, 0);
+  const one = new THREE.Vector3(1, 1, 1);
+  const m = new THREE.Matrix4();
+  let k = 0;
+  let j = 0;
+  for (const [hand, cx] of [
+    [1, MECANUM_WHEEL_X.left],
+    [-1, MECANUM_WHEEL_X.right],
+  ] as const) {
+    for (let i = 0; i < W.rollers; i += 1) {
+      const phi = (i / W.rollers) * Math.PI * 2;
+      const radial = new THREE.Vector3(0, Math.cos(phi), Math.sin(phi));
+      const tangent = new THREE.Vector3(0, -Math.sin(phi), Math.cos(phi));
+      const axis = new THREE.Vector3(Math.SQRT1_2, 0, 0).addScaledVector(tangent, hand * Math.SQRT1_2);
+      const pos = new THREE.Vector3(cx * MM, R * MM, 0).addScaledVector(radial, rc * MM);
+      rollers.setMatrixAt(k, m.compose(pos, new THREE.Quaternion().setFromUnitVectors(up, axis), one));
+      k += 1;
+      for (const end of [-1, 1]) {
+        // the lug sits against the plate at the roller's end, pointing out along the end's radius
+        const e = pos.clone().addScaledVector(axis, end * (W.rollerLenMm / 2) * MM);
+        const psi = Math.atan2(e.z, e.y - R * MM);
+        const rho = Math.hypot(e.z, e.y - R * MM) - 1.6 * MM;
+        const lugPos = new THREE.Vector3((cx + Math.sign(e.x - cx * MM) * (W.plateGapMm / 2 - 1.2)) * MM, R * MM + rho * Math.cos(psi), rho * Math.sin(psi));
+        lugs.setMatrixAt(j, m.compose(lugPos, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), psi), one));
+        j += 1;
+      }
+    }
+    for (const sx of [-1, 1]) group.add(cylAlong('x', W.plateRMm * MM, 1.5 * MM, PBR.aluminium(), (cx + (sx * W.plateGapMm) / 2) * MM, R * MM, 0, 48));
+    group.add(cylAlong('x', W.hubRMm * MM, W.widthMm * MM, PBR.aluminiumBrushed(), cx * MM, R * MM, 0, 32));
+    for (const sx of [-1, 1]) {
+      const hex = new THREE.Mesh(new THREE.CircleGeometry(3.4 * MM, 6), plastic(0x0a0a0b, 0.9));
+      hex.rotation.y = (sx * Math.PI) / 2;
+      hex.position.set((cx + (sx * W.widthMm) / 2) * MM + sx * 0.002, R * MM, 0);
+      group.add(hex);
+    }
+  }
+  rollers.castShadow = true;
+  lugs.castShadow = true;
+  group.add(rollers, lugs);
+};
+
+/**
+ * RPLIDAR A1: the teardrop base (round under the head, narrowing to the motor end), the motor and its pulley, the belt,
+ * the scanner head as its own group (`userData.spinAxis` 'y', for a later animation) with the optical window, and the
+ * cable to its 7-pin plug east of the base.
+ */
+export const buildRplidarA1: PartBuilder = ({ group }) => {
+  const L = RPLIDAR_A1;
+  const mm = (v: number) => v * MM;
+  const housing = plastic(0x1b1c1f, 0.62);
+  const r1 = L.widthMm / 2;
+  const r2 = 18;
+  const x2 = L.lengthMm / 2 - r2;
+  const alpha = Math.acos((r1 - r2) / (x2 - L.headX));
+  const outline = new THREE.Shape();
+  outline.absarc(L.headX, 0, r1, alpha, 2 * Math.PI - alpha, false);
+  outline.absarc(x2, 0, r2, -alpha, alpha, false);
+  outline.closePath();
+  const baseGeo = new THREE.ExtrudeGeometry(outline, { depth: 16, bevelEnabled: true, bevelThickness: 1.0, bevelSize: 1.0, bevelSegments: 2, curveSegments: 48 });
+  baseGeo.rotateX(-Math.PI / 2);
+  baseGeo.scale(MM, MM, MM);
+  const base = new THREE.Mesh(baseGeo, housing);
+  base.position.y = mm(1.0);
+  base.castShadow = true;
+  group.add(base);
+  group.add(cyl(mm(33), mm(3.0), plastic(0x2a2c30, 0.7), mm(L.headX), mm(18.5), 0, 64));
+  // the motor and its pulley at the east end, the belt round both pulleys
+  group.add(cyl(mm(6), mm(3.0), PBR.steelDark(), mm(L.motorX), mm(18.5), 0, 24));
+  group.add(cyl(mm(3.5), mm(3.0), PBR.brass(), mm(L.motorX), mm(L.baseTopMm + 1.5), 0, 24));
+  const beltPts: THREE.Vector3[] = [];
+  const pr = 26;
+  const ar = Math.acos((pr - 3.5) / (L.motorX - L.headX));
+  for (let a = ar; a <= 2 * Math.PI - ar + 1e-6; a += Math.PI / 24) beltPts.push(v3(mm(L.headX + pr * Math.cos(a)), mm(L.baseTopMm + 2.0), mm(pr * Math.sin(a))));
+  for (let a = -ar; a <= ar + 1e-6; a += Math.PI / 12) beltPts.push(v3(mm(L.motorX + 3.5 * Math.cos(a)), mm(L.baseTopMm + 2.0), mm(3.5 * Math.sin(a))));
+  beltPts.push(beltPts[0]!.clone());
+  group.add(leadTube(beltPts, mm(0.7), PBR.rubber(), mm(1.0), 8));
+  // the scanner head, turning about its own vertical axis
+  const head = new THREE.Group();
+  head.position.set(mm(L.headX), 0, 0);
+  head.userData.spinAxis = 'y';
+  group.add(head);
+  head.add(cyl(mm(pr), mm(3.5), plastic(0x2a2c30, 0.6), 0, mm(L.baseTopMm + 1.75), 0, 64));
+  head.add(cyl(mm(L.headDiaMm / 2), mm(27.5), housing, 0, mm(L.baseTopMm + 3.5 + 13.75), 0, 64));
+  head.add(cyl(mm(L.headDiaMm / 2 - 2), mm(4.0), plastic(0x121315, 0.5, 0.1), 0, mm(L.heightMm - 2.0), 0, 64));
+  const glass = PBR.glassBlack();
+  head.add(box(mm(1.6), mm(11), mm(18), glass, mm(-L.headDiaMm / 2 - 0.4), mm(37), 0, mm(0.4)));
+  for (const z of [-4.5, 4.5]) head.add(cylAlong('x', mm(2.6), mm(1.2), PBR.lensGlass(), mm(-L.headDiaMm / 2 - 1.4), mm(37), mm(z), 24));
+  // the cable from the base's east end to the plug
+  const tipX = mm(L.plugTipX);
+  const plugIn = servoPlug(group, tipX, 0, L.pins.length);
+  const colors = [0xe8c11c, 0x2aa04a, 0xc62d2d, 0x1a1a1b, 0x3a3a3c, 0x2f6fd6, 0xe8892a];
+  colors.forEach((col, i) => {
+    const o = (i - 3) * 0.95;
+    const pts = [v3(mm(L.lengthMm / 2 - 1.0), mm(4.0), mm(o)), v3(mm(L.lengthMm / 2 + 2.0), mm(2.0), mm(o)), v3(plugIn - mm(1.0), mm(0.9), mm((i - 3) * 2.0)), v3(plugIn + mm(0.5), mm(1.25), mm((i - 3) * HEADER_PITCH_MM))];
+    group.add(leadTube(pts, mm(0.45), siliconeJacket(col), mm(1.6), 8));
+  });
+};
+
 export const PLATFORM_BUILDERS: Record<PlatformKind, PartBuilder> = {
   breadboard_830: buildBreadboard(BREADBOARD_830),
   breadboard_400: buildBreadboard(BREADBOARD_400),
@@ -803,4 +1035,8 @@ export const PLATFORM_BUILDERS: Record<PlatformKind, PartBuilder> = {
   stm32_blue_pill: buildStm32BluePill,
   stm32_black_pill: buildStm32BlackPill,
   attiny85_digispark: buildDigispark,
+  teensy_40: buildTeensy40,
+  rpi_4_5: buildRaspberryPi4,
+  mecanum_wheel_set: buildMecanumWheelSet,
+  rplidar_a1: buildRplidarA1,
 };

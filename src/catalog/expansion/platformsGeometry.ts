@@ -545,3 +545,130 @@ export const DIGISPARK_HOLES = [
   ...['P5', 'P4', 'P3', 'P2', 'P1', 'P0'].map((id, i) => ({ id, x: 25.0, y: 2.15 + i * 2.54 })),
   ...['5V', 'GND', 'VIN'].map((id, i) => ({ id, x: 11.0 + i * 2.54, y: 17.4 })),
 ] as const;
+
+/* ================================================================== batch 5: Teensy 4.0, Raspberry Pi 4, mecanum wheels, RPLIDAR A1 */
+
+/**
+ * PJRC Teensy 4.0: 35.56 x 17.78 mm (1.4 x 0.7 in), 2 x 14 pins 15.24 mm apart from 1.27 mm in, micro-USB at the north
+ * end (PJRC's pinout card). The 16 pads on the underside (pins 24-33, VBAT, On/Off, Program, USB host, SD) are not
+ * drawn: the board lies on them.
+ */
+export const TEENSY_LEFT = ['GND', 'D0', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11', 'D12'] as const;
+export const TEENSY_RIGHT = ['VIN', 'GND_2', '3V3', 'D23', 'D22', 'D21', 'D20', 'D19', 'D18', 'D17', 'D16', 'D15', 'D14', 'D13'] as const;
+export const TEENSY_40: ModuleGeom = {
+  key: 'teensy-40',
+  wMm: 17.78,
+  dMm: 35.56,
+  boardBottomMm: 1.8,
+  mask: '#1f7a44',
+  rows: [
+    row(TEENSY_LEFT, 1.27, 1.27, 'y', { silk: TEENSY_LEFT.map((id) => id.replace(/^D/, '')), silkSide: 'e' }),
+    row(TEENSY_RIGHT, 16.51, 1.27, 'y', { silk: ['VIN', 'GND', '3.3V', ...TEENSY_RIGHT.slice(3).map((id) => id.replace(/^D/, ''))], silkSide: 'w' }),
+  ],
+};
+
+/**
+ * Raspberry Pi 4 Model B: 85 x 56 mm, 3 mm corners, four 2.7 mm holes on 58 x 49 mm 3.5 mm in from the west and long
+ * edges, the 40-pin header centred 32.5 mm from the west edge on the north hole line (Raspberry Pi's mechanical drawing,
+ * as re-keyed by xemstudio.com and boxyourcircuit.com). Pin 1 is at the west end of the inner row; odd pins inner, even
+ * pins on the edge row. USB and Ethernet on the east edge, USB-C, two micro-HDMI and the A/V jack on the south edge.
+ */
+const PI_PINS = [
+  '3V3', '5V', 'GPIO2', '5V_2', 'GPIO3', 'GND', 'GPIO4', 'GPIO14', 'GND_2', 'GPIO15',
+  'GPIO17', 'GPIO18', 'GPIO27', 'GND_3', 'GPIO22', 'GPIO23', '3V3_2', 'GPIO24', 'GPIO10', 'GND_4',
+  'GPIO9', 'GPIO25', 'GPIO11', 'GPIO8', 'GND_5', 'GPIO7', 'GPIO0', 'GPIO1', 'GPIO5', 'GND_6',
+  'GPIO6', 'GPIO12', 'GPIO13', 'GND_7', 'GPIO19', 'GPIO16', 'GPIO26', 'GPIO20', 'GND_8', 'GPIO21',
+] as const;
+/** Header pin number (1-40) of each pin id. */
+export const PI_PIN_NUMBER: Record<string, number> = Object.fromEntries(PI_PINS.map((id, i) => [id, i + 1]));
+export const PI_ODD = PI_PINS.filter((_, i) => i % 2 === 0);
+export const PI_EVEN = PI_PINS.filter((_, i) => i % 2 === 1);
+export const RPI_4B: ModuleGeom = {
+  key: 'rpi-4b',
+  wMm: 85,
+  dMm: 56,
+  boardBottomMm: 2.0,
+  mask: '#1a7340',
+  cornerMm: 3.0,
+  rows: [row(PI_ODD, 32.5 - 9.5 * 2.54, 3.5 + 1.27, 'x'), row(PI_EVEN, 32.5 - 9.5 * 2.54, 3.5 - 1.27, 'x')],
+  holes: [
+    { x: 3.5, y: 3.5, d: 2.7 },
+    { x: 61.5, y: 3.5, d: 2.7 },
+    { x: 3.5, y: 52.5, d: 2.7 },
+    { x: 61.5, y: 52.5, d: 2.7 },
+  ],
+};
+/**
+ * Connector and chip centres on the Pi 4, board mm (y from the north edge): the edge connectors and the SoC from the
+ * drawing; the overhang past the east edge, which stack is USB 3, and every other part are estimates.
+ */
+export const RPI_4B_LAYOUT = {
+  eastOverhangMm: 2.9,
+  eth: { y: 56 - 45.75, h: 13.5 },
+  usbMid: { y: 56 - 27, h: 16.0 },
+  usbSouth: { y: 56 - 9, h: 16.0 },
+  usbC: 11.2,
+  hdmi: [26.0, 39.5],
+  av: 54.0,
+  dsi: { x: 4.0, y: 28.0 },
+  csi: { x: 46.5, y: 56 - 11.5 },
+  soc: { x: 29.25, y: 56 - 32.5 },
+} as const;
+
+/**
+ * A 60 mm mecanum wheel pair, one left-hand and one right-hand: 31 mm wide, eight rollers 30 mm long between two
+ * aluminium plates, rollers at 45 degrees to the axle (the common aluminium design sold by Nexus Robot, Seeed and
+ * Mecawheel). Axles along x, the wheels standing on the bench side by side.
+ */
+export const MECANUM_60 = {
+  diameterMm: 60,
+  widthMm: 31,
+  rollers: 8,
+  rollerLenMm: 30,
+  /** Largest roller radius, at its middle; the roller axes sit this far inside the 30 mm outer radius. */
+  rollerMaxRMm: 6,
+  plateRMm: 22,
+  plateGapMm: 25,
+  hubRMm: 7,
+  /** Gap between the two wheels on the bench. */
+  gapMm: 9,
+} as const;
+/** x of the left-hand and right-hand wheel centres, mm. */
+export const MECANUM_WHEEL_X = { left: -(MECANUM_60.widthMm + MECANUM_60.gapMm) / 2, right: (MECANUM_60.widthMm + MECANUM_60.gapMm) / 2 } as const;
+/**
+ * A roller's barrel profile, (radius, position along its axis) in mm: the radius that keeps its surface on the
+ * wheel's 30 mm outer radius at 45 degrees, from the middle out to the ends.
+ */
+export function mecanumRollerProfile(steps = 8, g = MECANUM_60): Array<[number, number]> {
+  const R = g.diameterMm / 2;
+  const rc = R - g.rollerMaxRMm;
+  const half = g.rollerLenMm / 2;
+  const out: Array<[number, number]> = [];
+  for (let i = -steps; i <= steps; i += 1) {
+    const s = (half * i) / steps;
+    out.push([R - Math.hypot(rc, s * Math.SQRT1_2), s]);
+  }
+  return out;
+}
+
+/**
+ * Slamtec RPLIDAR A1 (A1M8): 96.8 x 70.3 x 55 mm, 170 g (Slamtec's spec page). The round scanner head sits over the
+ * west end of the base, the belt motor at the east end. Its two small connectors (PH1.25) are drawn as one cable to a
+ * 7-pin plug with a header adapter pointing east, pins in the order of Slamtec's kit drawing. Mm, origin at the base
+ * centre; head and base sizes other than the overall ones are estimates.
+ */
+export const RPLIDAR_A1 = {
+  lengthMm: 96.8,
+  widthMm: 70.3,
+  heightMm: 55,
+  headX: -96.8 / 2 + 70.3 / 2,
+  headDiaMm: 64,
+  baseTopMm: 20,
+  motorX: 36,
+  plugTipX: 78,
+  pins: ['TX', 'RX', 'VCC_5V', 'GND', 'GND_MOTO', 'CTRL_MOTO', '5V_MOTO'],
+} as const;
+/** Tip of plug pin `index` (cm, part frame): seven pins 2.54 mm apart across z. */
+export function rplidarPinTip(index: number): [number, number, number] {
+  return [r4(RPLIDAR_A1.plugTipX * MM), r4(1.4 * MM), r4((index - 3) * HEADER_PITCH_MM * MM)];
+}
