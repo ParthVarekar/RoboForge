@@ -3,6 +3,13 @@
  * Add each new part kind id here, in the order you build them. `ComponentKindSchema` (schema/projectSchema.ts) spreads
  * this list in, so no lane edits the shared schema.
  */
-export const SENSOR_KINDS = [] as const;
+export const SENSOR_KINDS = [
+  // Batch 1
+  'fc51_ir_obstacle',
+  'vl53l1x',
+  'bno055',
+  'mpu9250',
+  'qmc5883l',
+] as const;
 
 export type SensorKind = (typeof SENSOR_KINDS)[number];

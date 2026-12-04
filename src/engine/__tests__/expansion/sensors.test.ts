@@ -1,9 +1,48 @@
 import { describe, expect, it } from 'vitest';
 import { SENSOR_PARTS } from '../../../catalog/expansion/sensors';
-import { PARTS_CATALOG } from '../../../catalog/partsCatalog';
-import { SENSOR_KINDS } from '../../../schema/kinds/sensors';
+import { PARTS_CATALOG, getPinSpec } from '../../../catalog/partsCatalog';
+import { SENSOR_KINDS, type SensorKind } from '../../../schema/kinds/sensors';
+import { DEFAULT_ARENA_CONFIG, type ComponentInstance, type ComponentKind, type StudioProject } from '../../../schema/projectSchema';
+import { analyzeCircuit } from '../../circuit';
 import { PART_BUILDERS } from '../../../viewport/parts';
-import type { ComponentKind } from '../../../schema/projectSchema';
+
+function bench(
+  comps: ReadonlyArray<readonly [string, ComponentKind]>,
+  wires: ReadonlyArray<readonly [readonly [string, string], readonly [string, string]]>,
+): StudioProject {
+  return {
+    version: 1,
+    name: 'lane-c-sensor-bench',
+    description: '',
+    components: comps.map(
+      ([id, kind], idx): ComponentInstance => ({
+        id,
+        kind,
+        label: id,
+        position: [idx * 10, 0, 0],
+        rotationY: 0,
+      }),
+    ),
+    wires: wires.map(([from, to], idx) => ({
+      id: `w${idx}`,
+      from: { componentId: from[0], pinId: from[1] },
+      to: { componentId: to[0], pinId: to[1] },
+      color: '#d83a3a',
+    })),
+    code: '',
+    obstacles: [],
+    arena: DEFAULT_ARENA_CONFIG,
+    faults: {
+      leftMotorScale: 1,
+      rightMotorScale: 1,
+      minStartPwm: 0,
+      gyroDriftDegPerSec: 0,
+      floorFriction: 1,
+      usNoiseCm: 0,
+    },
+    circuitProtection: true,
+  };
+}
 
 // Lane C of the parts expansion (sensors and power modules); see docs/PARTS_BUILD_PLAN.md. Only lane C edits this file.
 describe('parts expansion, lane C: sensors and power modules', () => {
@@ -12,7 +51,72 @@ describe('parts expansion, lane C: sensors and power modules', () => {
     for (const kind of SENSOR_KINDS as readonly ComponentKind[]) {
       expect(PARTS_CATALOG[kind], kind).toBe((SENSOR_PARTS as Record<string, unknown>)[kind]);
       expect(PARTS_CATALOG[kind].kind, kind).toBe(kind);
+      expect(PARTS_CATALOG[kind].simulated, kind).toBe(false);
       expect(typeof PART_BUILDERS[kind], kind).toBe('function');
     }
+  });
+
+  it('keeps unique pin ids and valid footprint bounds on every sensor/power part', () => {
+    for (const kind of SENSOR_KINDS as readonly SensorKind[]) {
+      const spec = SENSOR_PARTS[kind];
+      const ids = spec.pins.map((p) => p.id);
+      expect(new Set(ids).size, kind).toBe(ids.length);
+      for (const pin of spec.pins) {
+        expect(Math.abs(pin.localPos[0]), `${kind}.${pin.id} x`).toBeLessThanOrEqual(spec.sizeCm[0] / 2 + 2.5);
+        expect(Math.abs(pin.localPos[2]), `${kind}.${pin.id} z`).toBeLessThanOrEqual(spec.sizeCm[2] / 2 + 2.5);
+        expect(pin.localPos[1], `${kind}.${pin.id} y`).toBeGreaterThanOrEqual(0);
+      }
+    }
+  });
+
+  it('gives Batch 1 parts accurate 2.54 mm headers, contacts, and voltage ratings', () => {
+    // FC-51 right-angle south header points +Z on 2.54 mm pitch
+    const fc51 = SENSOR_PARTS.fc51_ir_obstacle;
+    expect(fc51.pins.map((p) => p.id)).toEqual(['OUT', 'GND', 'VCC']);
+    expect(fc51.pins.every((p) => p.contact === 'header')).toBe(true);
+    expect(fc51.pins[0]?.dir).toEqual([0, 0, 1]);
+    expect((fc51.pins[1]!.localPos[0] - fc51.pins[0]!.localPos[0]) * 10).toBeCloseTo(2.54, 3);
+
+    // VL53L1X Pololu #3415: shifted I2C (5.5 V), unshifted XSHUT/GPIO1 (3.6 V)
+    expect(getPinSpec('vl53l1x', 'SDA')?.maxVoltage).toBe(5.5);
+    expect(getPinSpec('vl53l1x', 'XSHUT')?.maxVoltage).toBe(3.6);
+
+    // BNO055 Adafruit #2472: shifted SDA/SCL/RST (5.5 V), 3.3 V mode/int/adr pins
+    expect(getPinSpec('bno055', 'SDA')?.maxVoltage).toBe(5.5);
+    expect(getPinSpec('bno055', 'RST')?.maxVoltage).toBe(5.5);
+    expect(getPinSpec('bno055', 'INT')?.maxVoltage).toBe(3.6);
+
+    // Tying an unshifted 3.3 V-max pin directly to 5 V triggers an overvoltage diagnostic
+    const mpuOvervolt = analyzeCircuit(
+      bench(
+        [
+          ['uno', 'arduino_uno'],
+          ['imu', 'mpu9250'],
+        ],
+        [
+          [['uno', '5V'], ['imu', 'VCC']],
+          [['uno', 'GND'], ['imu', 'GND']],
+          [['uno', '5V'], ['imu', 'NCS']],
+        ],
+      ),
+    );
+    expect(mpuOvervolt.diagnostics.some((d) => d.id.startsWith('overvolt'))).toBe(true);
+
+    const bnoClean = analyzeCircuit(
+      bench(
+        [
+          ['uno', 'arduino_uno'],
+          ['imu', 'bno055'],
+        ],
+        [
+          [['uno', '5V'], ['imu', 'VIN']],
+          [['uno', 'GND'], ['imu', 'GND']],
+          [['uno', '5V'], ['imu', 'RST']],
+          [['uno', 'A4'], ['imu', 'SDA']],
+          [['uno', 'A5'], ['imu', 'SCL']],
+        ],
+      ),
+    );
+    expect(bnoClean.diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
   });
 });
