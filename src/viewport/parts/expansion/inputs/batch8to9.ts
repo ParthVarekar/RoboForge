@@ -4,15 +4,17 @@ import {
   OPTO_PC817,
   OPTO_PC817_TERM_X,
   PCF8574_EXPANDER,
+  SIM800L_GSM,
+  ULTRASONIC_MOUNT,
   W5500_ETHERNET,
 } from '../../../../catalog/expansion/inputsGeometry';
-import { rj45Jack } from '../../../kit/expansion/inputs';
-import { chipPassive, crystalHc49s, ledSmd, lqfp, soic, sot223, tssop } from '../../../kit/packages';
+import { rj45Jack, springAntenna } from '../../../kit/expansion/inputs';
+import { chipPassive, crystalHc49s, ledSmd, lqfp, mesh, shieldCan, soic, sot223, tssop } from '../../../kit/packages';
 import { PBR, plastic } from '../../../kit/pbr';
 import { MM } from '../../../kit/pcb';
 import { dip, screwTerminal } from '../../../kit/thruhole';
 import { moduleBoard } from '../../moduleKit';
-import { box } from '../../shapes';
+import { box, cyl } from '../../shapes';
 import type { PartBuilder } from '../../types';
 
 /* ================================================================== Batch 8: w5500_ethernet */
@@ -169,10 +171,132 @@ const buildScrewTerminal2p: PartBuilder = ({ group }) => {
   screwTerminal(group, { at: new THREE.Vector3(0, 0, 0), ways: 2, rot: Math.PI });
 };
 
+/* ================================================================== Batch 9: ultrasonic_mount */
+
+function roundedRectShape(x1: number, y1: number, x2: number, y2: number, r: number): THREE.Shape {
+  const s = new THREE.Shape();
+  s.moveTo(x1 + r, y1);
+  s.lineTo(x2 - r, y1);
+  s.quadraticCurveTo(x2, y1, x2, y1 + r);
+  s.lineTo(x2, y2 - r);
+  s.quadraticCurveTo(x2, y2, x2 - r, y2);
+  s.lineTo(x1 + r, y2);
+  s.quadraticCurveTo(x1, y2, x1, y2 - r);
+  s.lineTo(x1, y1 + r);
+  s.quadraticCurveTo(x1, y1, x1 + r, y1);
+  return s;
+}
+
+const buildUltrasonicMount: PartBuilder = ({ group }) => {
+  const g = ULTRASONIC_MOUNT;
+  const acrylic = new THREE.MeshPhysicalMaterial({
+    color: 0x2468d6,
+    roughness: 0.2,
+    metalness: 0.04,
+    clearcoat: 0.9,
+    clearcoatRoughness: 0.12,
+    transparent: true,
+    opacity: 0.88,
+  });
+
+  // 1. Vertical sensor face at the north edge (z = -baseDMm/2 .. -baseDMm/2 + thickMm, y = 0 .. hMm)
+  const face = roundedRectShape(-g.wMm / 2, 0, g.wMm / 2, g.hMm, 2.2);
+  // two 16.5 mm circular transducer cutouts at 26.0 mm centre-to-centre (matching HCSR04)
+  for (const sx of [-1, 1]) {
+    const canHole = new THREE.Path();
+    canHole.absarc(sx * (g.canSpacingMm / 2), g.canCenterYMm, g.canHoleDiaMm / 2, 0, Math.PI * 2, true);
+    face.holes.push(canHole);
+  }
+  // four 1.8 mm HC-SR04 PCB corner screw holes
+  for (const sx of [-1, 1]) {
+    for (const sy of [-1, 1]) {
+      const mHole = new THREE.Path();
+      mHole.absarc(sx * g.sensorHoleDxMm, g.canCenterYMm + sy * g.sensorHoleDyMm, 0.9, 0, Math.PI * 2, true);
+      face.holes.push(mHole);
+    }
+  }
+  const faceGeo = new THREE.ExtrudeGeometry(face, { depth: g.thickMm, bevelEnabled: false, curveSegments: 32 });
+  faceGeo.scale(MM, MM, MM);
+  group.add(mesh(faceGeo, acrylic, 0, 0, (-g.baseDMm / 2) * MM));
+
+  // 2. Horizontal base foot extending south from the vertical wall (z = -baseDMm/2 + thickMm .. +baseDMm/2, y = 0 .. thickMm)
+  // After rotateX(-PI/2): shape (x, y) -> world (x, 0, -y), depth -> world +y
+  const foot = roundedRectShape(-g.wMm / 2, -g.baseDMm / 2, g.wMm / 2, g.baseDMm / 2 - g.thickMm, 2.0);
+  for (const sx of [-1, 1]) {
+    const bHole = new THREE.Path();
+    bHole.absarc(sx * (g.baseHoleSpacingMm / 2), -1.5, g.baseHoleDiaMm / 2, 0, Math.PI * 2, true);
+    foot.holes.push(bHole);
+  }
+  const footGeo = new THREE.ExtrudeGeometry(foot, { depth: g.thickMm, bevelEnabled: false, curveSegments: 24 });
+  footGeo.scale(MM, MM, MM);
+  footGeo.rotateX(-Math.PI / 2);
+  group.add(mesh(footGeo, acrylic, 0, 0, 0));
+
+  // 3. Two side triangular gussets stiffening the L-bend
+  const gussetShape = new THREE.Shape();
+  gussetShape.moveTo(0, 0);
+  gussetShape.lineTo(8.5, 0);
+  gussetShape.lineTo(0, 10.5);
+  gussetShape.closePath();
+  const gussetGeo = new THREE.ExtrudeGeometry(gussetShape, { depth: 2.2, bevelEnabled: false });
+  gussetGeo.scale(MM, MM, MM);
+  gussetGeo.rotateY(-Math.PI / 2);
+  for (const sx of [-1, 1]) {
+    const xPos = sx === -1 ? (-g.wMm / 2 + 2.2) * MM : (g.wMm / 2) * MM;
+    group.add(mesh(gussetGeo, acrylic, xPos, g.thickMm * MM, (-g.baseDMm / 2 + g.thickMm) * MM));
+  }
+};
+
+/* ================================================================== Batch 9: sim800l_gsm */
+
+const buildSim800lGsm: PartBuilder = ({ group }) => {
+  const g = SIM800L_GSM;
+  const westLabels = ['NET', 'VCC', 'RST', 'RXD', 'TXD', 'GND'];
+  const eastLabels = ['RING', 'DTR', 'MIC+', 'MIC-', 'SPK+', 'SPK-'];
+  const board = moduleBoard(group, g, {
+    silk: false,
+    draw: (p) => {
+      p.silkText('SIM800L', 13.5, 2.2, 0.95, { weight: 700 });
+      p.silkText('3.7-4.2V 2A', 12.5, 21.1, 0.68, { weight: 700 });
+      for (let i = 0; i < 6; i += 1) {
+        const py = 5.15 + i * 2.54;
+        p.silkText(westLabels[i]!, 4.8, py, 0.52, { weight: 700 });
+        p.silkText(eastLabels[i]!, 20.1, py, 0.52, { weight: 700 });
+      }
+      // north-west antenna solder pad (clear of the NET header pin DuPont housing at y = 5.15)
+      p.pad(3.4, 1.85, 2.0, 2.0, { round: true, finish: 'gold' });
+    },
+  });
+  const at = board.at;
+  // SIM800L metal RF shield can centred on board, leaving clear space for pin labels on both sides
+  shieldCan(group, {
+    at: at(12.5, 12.0),
+    w: 11.6,
+    d: 13.8,
+    h: 2.3,
+    lines: ['SIM800L', 'GSM/GPRS', 'CE'],
+    sizes: [76, 52, 46],
+  });
+  // IPEX coax socket on the north edge + helical brass spring antenna soldered at north-west NET pad
+  const ipex = at(8.2, 2.2);
+  group.add(box(2.4 * MM, 0.55 * MM, 2.4 * MM, plastic(0xf0ece2, 0.5), ipex.x, board.top + 0.275 * MM, ipex.z));
+  group.add(cyl(0.85 * MM, 0.8 * MM, PBR.gold(), ipex.x, board.top + 0.85 * MM, ipex.z, 18));
+  springAntenna(group, { at: at(3.4, 1.85), turns: 8, coilDiaMm: 2.8, lengthMm: 16.5, wireDiaMm: 0.48, tiltX: -0.2 });
+  // status blinking red LED + yellow 100 uF tantalum bulk cap for 2 A GSM bursts
+  ledSmd(group, { at: at(20.6, 2.2), code: '0603', color: 0xff2a2a, glow: 0.1 });
+  const tant = at(17.5, 2.2);
+  group.add(box(3.2 * MM, 1.5 * MM, 1.8 * MM, plastic(0xe3a82b, 0.45), tant.x, board.top + 0.75 * MM, tant.z, 0.15 * MM));
+  group.add(box(0.55 * MM, 1.54 * MM, 1.82 * MM, plastic(0x8a5614, 0.5), tant.x - 1.0 * MM, board.top + 0.75 * MM, tant.z));
+  // underside micro-SIM metal cage peeking beneath the raised red PCB (y = 0.7..3.45 mm)
+  group.add(box(14.0 * MM, 2.6 * MM, 15.0 * MM, PBR.nickel(), 0, 2.0 * MM, 0, 0.25 * MM));
+};
+
 export const INPUT_BUILDERS_BATCH8_9 = {
   w5500_ethernet: buildW5500Ethernet,
   i2c_expander_pcf8574: buildI2cExpanderPcf8574,
   mux_cd74hc4067: buildMuxCd74hc4067,
   optocoupler_pc817: buildOptocouplerPc817,
   screw_terminal_2p: buildScrewTerminal2p,
+  ultrasonic_mount: buildUltrasonicMount,
+  sim800l_gsm: buildSim800lGsm,
 } satisfies Record<string, PartBuilder>;

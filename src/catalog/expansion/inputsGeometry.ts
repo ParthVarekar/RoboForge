@@ -1,4 +1,4 @@
-import { HEADER_PITCH_MM, MM, PCB_T_MM } from '../boardGeometry';
+import { HCSR04, HEADER_PITCH_MM, MM, PCB_T_MM } from '../boardGeometry';
 import { A4988_MODULE, AXIAL_LEAD_END, corners, row, type ModuleGeom } from '../moduleGeometry';
 import type { Vec3 } from '../../schema/projectSchema';
 
@@ -874,3 +874,38 @@ export function screwTerm2pTip(index: number): Vec3 {
   const xMm = (index === 0 ? -0.5 : 0.5) * SCREW_TERM_2P.pitchMm;
   return [round4(xMm * MM), round4(SCREW_TERM_2P.entryYMm * MM), round4(SCREW_TERM_2P.entryZMm * MM)];
 }
+
+
+/* ================================================================== Batch 9 */
+
+/** HC-SR04 acrylic L-mounting bracket (50 x 26 x 15 mm, cutouts derived directly from HCSR04 in boardGeometry.ts). */
+export const ULTRASONIC_MOUNT = {
+  wMm: 50.0,
+  hMm: 26.0,
+  baseDMm: 15.0,
+  thickMm: 3.0,
+  canHoleDiaMm: HCSR04.canDMm + 0.5,
+  canSpacingMm: HCSR04.canSpacingMm,
+  canCenterYMm: 14.5,
+  sensorHoleDxMm: 20.9,
+  sensorHoleDyMm: 8.4,
+  baseHoleSpacingMm: 30.0,
+  baseHoleDiaMm: 3.2,
+} as const;
+
+/** SIM800L red mini GSM/GPRS module (25 x 23 mm, raised 3.5 mm over underside micro-SIM cage, 2 x 6 headers). */
+export const SIM800L_GSM: ModuleGeom = {
+  key: 'sim800l-gsm',
+  wMm: 25.0,
+  dMm: 23.0,
+  boardBottomMm: 3.5,
+  mask: '#b3262a',
+  cornerMm: 0.8,
+  rows: [
+    row(['NET', 'VCC', 'RST', 'RXD', 'TXD', 'GND'], 2.34, 5.15, 'y', { silkSide: 'e' }),
+    row(['RING', 'DTR', 'MICP', 'MICN', 'SPKP', 'SPKN'], 22.66, 5.15, 'y', {
+      silk: ['RING', 'DTR', 'MIC+', 'MIC-', 'SPK+', 'SPK-'],
+      silkSide: 'w',
+    }),
+  ],
+};

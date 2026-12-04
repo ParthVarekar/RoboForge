@@ -52,6 +52,9 @@ export const INPUT_KINDS = [
   'mux_cd74hc4067',
   'optocoupler_pc817',
   'screw_terminal_2p',
+  // Batch 9 (P2 + P3)
+  'ultrasonic_mount',
+  'sim800l_gsm',
 ] as const;
 
 export type InputKind = (typeof INPUT_KINDS)[number];

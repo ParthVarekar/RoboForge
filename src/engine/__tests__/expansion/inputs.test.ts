@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { HCSR04 } from '../../../catalog/boardGeometry';
 import { INPUT_PARTS } from '../../../catalog/expansion/inputs';
+import { ULTRASONIC_MOUNT } from '../../../catalog/expansion/inputsGeometry';
 import { PARTS_CATALOG } from '../../../catalog/partsCatalog';
 import { createPresetProject } from '../../../catalog/presets';
 import { INPUT_KINDS } from '../../../schema/kinds/inputs';
@@ -29,10 +31,12 @@ function distMm(a: readonly [number, number, number], b: readonly [number, numbe
 // Lane D of the parts expansion (inputs, communication, logic and small drivers); see docs/PARTS_BUILD_PLAN.md. Only lane D edits this file.
 describe('parts expansion, lane D: inputs, communication, logic and small drivers', () => {
   it('registers every lane kind once, in the catalog and with a 3D builder', () => {
+    expect(INPUT_KINDS).toHaveLength(42);
     expect(Object.keys(INPUT_PARTS).sort()).toEqual([...INPUT_KINDS].sort());
     for (const kind of INPUT_KINDS as readonly ComponentKind[]) {
       expect(PARTS_CATALOG[kind], kind).toBe((INPUT_PARTS as Record<string, unknown>)[kind]);
       expect(PARTS_CATALOG[kind].kind, kind).toBe(kind);
+      expect(PARTS_CATALOG[kind].simulated, kind).toBe(false);
       expect(typeof PART_BUILDERS[kind], kind).toBe('function');
     }
   });
@@ -581,6 +585,45 @@ describe('parts expansion, lane D: inputs, communication, logic and small driver
         [[['bat', 'BAT_POS'], ['o', 'V1']], [['bat', 'BAT_NEG'], ['o', 'GND_OUT']]],
       );
       expect(analyzeCircuit(optoOk).diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
+    });
+  });
+
+  describe('Batch 9: ultrasonic_mount, sim800l_gsm (all 42 Lane D parts complete)', () => {
+    it('completes all 42 Lane D kinds and verifies ultrasonic_mount and sim800l_gsm geometry', () => {
+      expect(INPUT_KINDS).toHaveLength(42);
+
+      const mount = INPUT_PARTS.ultrasonic_mount;
+      expect(mount.pins).toEqual([]);
+      expect(ULTRASONIC_MOUNT.canSpacingMm).toBe(HCSR04.canSpacingMm);
+      expect(ULTRASONIC_MOUNT.canHoleDiaMm).toBeGreaterThan(HCSR04.canDMm);
+
+      const gsm = INPUT_PARTS.sim800l_gsm;
+      expect(gsm.pins.map((p) => p.id)).toEqual([
+        'NET', 'VCC', 'RST', 'RXD', 'TXD', 'GND',
+        'RING', 'DTR', 'MICP', 'MICN', 'SPKP', 'SPKN',
+      ]);
+      expect(gsm.peakCurrentMa).toBe(2000);
+      expect(distMm(gsm.pins[0]!.localPos, gsm.pins[1]!.localPos)).toBeCloseTo(2.54, 2);
+      expect(distMm(gsm.pins[0]!.localPos, gsm.pins[6]!.localPos)).toBeCloseTo(20.32, 2);
+    });
+
+    it('flags 4.8 V overvoltage and accepts 3.3 V / Li-ion range on sim800l_gsm (max 4.4 V)', () => {
+      const over = bench(
+        [['bat', 'battery_4aa'], ['g', 'sim800l_gsm']],
+        [[['bat', 'BAT_POS'], ['g', 'VCC']], [['bat', 'GND'], ['g', 'GND']]],
+      );
+      expect(analyzeCircuit(over).diagnostics.some((d) => d.id === 'overvolt-g-VCC' && d.severity === 'critical')).toBe(true);
+
+      const ok = bench(
+        [['bat', 'battery_4aa'], ['reg', 'ams1117_3v3'], ['g', 'sim800l_gsm']],
+        [
+          [['bat', 'BAT_POS'], ['reg', 'VIN']],
+          [['bat', 'GND'], ['reg', 'GND']],
+          [['reg', 'VOUT'], ['g', 'VCC']],
+          [['reg', 'GND'], ['g', 'GND']],
+        ],
+      );
+      expect(analyzeCircuit(ok).diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
     });
   });
 });
