@@ -4,6 +4,7 @@ import {
   ADC_ADS1115,
   DIODE_1N5819,
   DRV8825_MODULE,
+  HM10_BLE,
   IR_REMOTE_NEC,
   KEYPAD_4X4,
   L9110S_MODULE,
@@ -13,12 +14,16 @@ import {
   LIMIT_KW11,
   MOSFET_PWM_MODULE,
   MOSFET_PWM_TERM_X,
+  RC522_RFID,
   RESISTOR_220,
+  RGB_LED_5MM,
   ROTARY_KY040,
+  SEG7_5161AS,
   SHIFT_REG_74HC595,
   SLIDE_SS12D00,
   TMC2209_MODULE,
   TOUCH_TTP223,
+  TRIMPOT_10K,
   keypad4x4Tip,
 } from '../../../catalog/expansion/inputsGeometry';
 import {
@@ -30,16 +35,18 @@ import {
   irRemote21Texture,
   keypad4x4Texture,
   msop,
+  sevenSeg1Texture,
   smdTrimpot,
 } from '../../kit/expansion/inputs';
+import { labelTexture } from '../../kit/boardArt';
 import { addFemaleHeaders } from '../../kit/headers';
 import { leadTube, v3 } from '../../kit/leads';
-import { chipPassive, decal, ledSmd, mesh, qfn, rbox, soic, sot23, tssop } from '../../kit/packages';
+import { chipPassive, crystalHc49s, crystalSmd3225, decal, ledSmd, mesh, qfn, rbox, soic, sot23, tssop } from '../../kit/packages';
 import { PBR, plastic } from '../../kit/pbr';
-import { MM } from '../../kit/pcb';
-import { screwTerminal } from '../../kit/thruhole';
+import { MM, buildPcb } from '../../kit/pcb';
+import { screwTerminal, trimpot3362 } from '../../kit/thruhole';
 import { moduleBoard } from '../moduleKit';
-import { cyl, cylAlong } from '../shapes';
+import { box, cyl, cylAlong } from '../shapes';
 import type { PartBuilder } from '../types';
 
 /**
@@ -461,6 +468,257 @@ const buildIrRemoteNec: PartBuilder = ({ group }) => {
   }
 };
 
+/* ================================================================== Batch 4 builders */
+
+const buildTrimpot10k: PartBuilder = ({ group }) => {
+  const g = TRIMPOT_10K;
+  trimpot3362(group, { at: v3(0, g.liftMm * MM, 0) });
+  // side "103" marking on the south face
+  const tex = labelTexture(['103'], { wPx: 192, hPx: 128, color: 'rgba(242,244,248,0.92)' });
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(4.2 * MM, 2.4 * MM), new THREE.MeshStandardMaterial({ map: tex, transparent: true, depthWrite: false }));
+  face.position.set(0, (g.liftMm + 2.3) * MM, 3.32 * MM);
+  group.add(face);
+  for (let i = 0; i < 3; i += 1) {
+    const xMm = (i - 1) * g.pitchMm;
+    group.add(
+      leadTube(
+        [v3(xMm * MM, (g.liftMm + 0.3) * MM, 0), v3(xMm * MM, g.footYMm * MM, 0), v3(xMm * MM, g.footYMm * MM, g.footZMm * MM)],
+        0.24 * MM,
+        PBR.tin(),
+        0.5 * MM,
+        6,
+      ),
+    );
+  }
+};
+
+const buildRgbLed5mm: PartBuilder = ({ group }) => {
+  const g = RGB_LED_5MM;
+  const yBase = g.yBaseMm * MM;
+  const epoxy = new THREE.MeshPhysicalMaterial({
+    color: 0xeaf0f6,
+    roughness: 0.14,
+    metalness: 0,
+    transparent: true,
+    opacity: 0.72,
+    clearcoat: 1,
+    clearcoatRoughness: 0.08,
+  });
+
+  // flange with the flat on the Red (-x) side
+  const fl = new THREE.Shape();
+  const r = 2.9;
+  const flatX = 2.5;
+  const a0 = Math.acos(flatX / r);
+  fl.absarc(0, 0, r, Math.PI + a0, Math.PI * 3 - a0, false);
+  fl.lineTo(-flatX, Math.sqrt(r * r - flatX * flatX));
+  fl.closePath();
+  const flGeo = new THREE.ExtrudeGeometry(fl, { depth: 1.0, bevelEnabled: false, curveSegments: 40 });
+  flGeo.scale(MM, MM, MM);
+  flGeo.rotateX(-Math.PI / 2);
+  group.add(mesh(flGeo, epoxy, 0, yBase, 0));
+
+  // clear 5 mm dome
+  const prof: THREE.Vector2[] = [new THREE.Vector2(2.5, 1.0), new THREE.Vector2(2.5, 6.1)];
+  for (let i = 1; i <= 16; i += 1) {
+    const t = (i / 16) * (Math.PI / 2);
+    prof.push(new THREE.Vector2(2.5 * Math.cos(t), 6.1 + 2.5 * Math.sin(t)));
+  }
+  const bodyGeo = new THREE.LatheGeometry(prof, 48);
+  bodyGeo.scale(MM, MM, MM);
+  group.add(mesh(bodyGeo, epoxy, 0, yBase, 0));
+
+  // internal lead frame: 4 posts + tiny R/G/B micro-dies visible inside the clear dome
+  const frame = PBR.steel();
+  const innerX = [-1.5, -0.5, 0.5, 1.5];
+  innerX.forEach((ix, i) => {
+    group.add(mesh(new THREE.BoxGeometry(0.38 * MM, (i === 1 ? 4.2 : 3.4) * MM, 0.35 * MM), frame, ix * MM, yBase + (i === 1 ? 3.1 : 2.7) * MM, 0, false));
+  });
+  for (const [dx, col] of [[-0.85, 0xc8281e], [-0.45, 0x2f8f3a], [-0.05, 0x2453b3]] as const) {
+    group.add(mesh(new THREE.BoxGeometry(0.32 * MM, 0.22 * MM, 0.32 * MM), plastic(col, 0.35), dx * MM, yBase + 5.1 * MM, 0, false));
+  }
+
+  // 4 formed legs leaving at 1.27 mm and fanning to 2.54 mm feet (GND common cathode extends longest!)
+  g.pins.forEach(([, , footX, footZ], i) => {
+    const startX = (i - 1.5) * 1.27;
+    group.add(
+      leadTube(
+        [
+          v3(startX * MM, yBase + 0.4 * MM, 0),
+          v3(footX * MM, (g.yBaseMm * 0.45) * MM, 0),
+          v3(footX * MM, g.footYMm * MM, 0),
+          v3(footX * MM, g.footYMm * MM, footZ * MM),
+        ],
+        0.24 * MM,
+        PBR.tin(),
+        0.5 * MM,
+        6,
+      ),
+    );
+  });
+};
+
+const buildSeg7Single: PartBuilder = ({ group }) => {
+  const g = SEG7_5161AS;
+  // light-grey moulded housing sides with recessed black top bezel
+  group.add(mesh(rbox(g.wMm, g.hMm - 0.5, g.dMm, 0.25), plastic(0xcfd3d8, 0.55), 0, (g.liftMm + (g.hMm - 0.5) / 2) * MM, 0));
+  group.add(mesh(rbox(g.wMm - 0.3, 0.6, g.dMm - 0.3, 0.15), plastic(0x161619, 0.48), 0, (g.liftMm + g.hMm - 0.3) * MM, 0));
+  group.add(decal(sevenSeg1Texture(), g.wMm - 0.6, g.dMm - 0.6, (g.liftMm + g.hMm) * MM + 0.002));
+
+  // 10 loose DIP legs in 2 x 5 rows (15.24 mm spacing), splayed slightly outward to +-footZMm
+  const halfRow = g.rowSpacingMm / 2;
+  for (let i = 0; i < 5; i += 1) {
+    const xMm = (i - 2) * g.pitchMm;
+    for (const sz of [-1, 1]) {
+      group.add(
+        leadTube(
+          [
+            v3(xMm * MM, (g.liftMm + 0.4) * MM, sz * halfRow * MM),
+            v3(xMm * MM, g.footYMm * MM, sz * halfRow * MM),
+            v3(xMm * MM, g.footYMm * MM, sz * g.footZMm * MM),
+          ],
+          0.24 * MM,
+          PBR.tin(),
+          0.45 * MM,
+          6,
+        ),
+      );
+    }
+  }
+};
+
+const buildRc522Rfid: PartBuilder = ({ group }) => {
+  const g = RC522_RFID;
+  const labels = ['SDA', 'SCK', 'MOSI', 'MISO', 'IRQ', 'GND', 'RST', '3.3V'] as const;
+  const board = moduleBoard(group, g, {
+    silk: false,
+    draw: (p) => {
+      // 4-turn 13.56 MHz rectangular PCB loop antenna on the east half (x = 24..57.5, y = 2.8..37.2)
+      for (let t = 0; t < 4; t += 1) {
+        const x0 = 24.5 + t * 1.35;
+        const x1 = 57.5 - t * 1.35;
+        const y0 = 2.8 + t * 1.35;
+        const y1 = 37.2 - t * 1.35;
+        const c = 2.2;
+        p.trace(
+          [
+            [x0, 18.0],
+            [x0, y0 + c],
+            [x0 + c, y0],
+            [x1 - c, y0],
+            [x1, y0 + c],
+            [x1, y1 - c],
+            [x1 - c, y1],
+            [x0 + c, y1],
+            [x0, y1 - c],
+            [x0, 22.0],
+          ],
+          0.65,
+        );
+      }
+      // antenna feed traces back to the MFRC522 matching network
+      p.trace([[24.5, 18.0], [20.2, 18.0], [18.0, 19.2]], 0.45);
+      p.trace([[24.5, 22.0], [20.2, 22.0], [18.0, 20.8]], 0.45);
+      // west header traces and cleanly offset pin labels
+      for (let i = 0; i < 8; i += 1) {
+        const y = 11.11 + i * 2.54;
+        p.trace([[2.5, y], [11.5, y], [13.2, 17.5 + i * 0.7]], 0.25);
+        p.silkText(labels[i]!, 4.5, y - 0.85, 0.85, { align: 'left', weight: 700 });
+      }
+      p.pour(11.0, 13.0, 11.5, 14.0);
+      p.silkText('RFID-RC522', 41.0, 17.5, 2.2, { weight: 800 });
+      p.silkText('13.56 MHz', 41.0, 22.0, 1.35, { weight: 700 });
+      p.silkCircle(41.0, 28.0, 3.0, 0.25);
+      p.silkCircle(41.0, 28.0, 1.6, 0.2);
+      p.via(11.5, 14.0);
+      p.via(11.5, 26.0);
+      p.via(22.0, 15.0);
+      p.via(22.0, 25.0);
+    },
+  });
+  const at = board.at;
+  // NXP MFRC522 QFN-32 + 27.12 MHz HC-49S crystal + matching network passives
+  qfn(group, { at: at(15.5, 20.0), size: 5.0, pins: 32, marking: ['MFRC522', '02'] });
+  crystalHc49s(group, { at: at(15.5, 8.0), marking: '27.120' });
+  for (const [x, y, kind] of [
+    [21.2, 16.5, 'L'],
+    [21.2, 23.5, 'L'],
+    [21.2, 18.8, 'C'],
+    [21.2, 21.2, 'C'],
+    [15.5, 27.2, 'C'],
+    [15.5, 29.4, 'R'],
+    [12.5, 32.0, 'R'],
+  ] as const) {
+    chipPassive(group, { at: at(x, y), code: '0603', kind, marking: kind === 'R' ? '102' : undefined });
+  }
+  ledSmd(group, { at: at(16.0, 32.0), code: '0805', color: 0xd93030, glow: 0.04 });
+};
+
+const buildHm10Ble: PartBuilder = ({ group }) => {
+  const g = HM10_BLE;
+  const labels = ['STATE', 'RXD', 'TXD', 'GND', 'VCC', 'BRK'] as const;
+  const board = moduleBoard(group, g, {
+    silk: false,
+    draw: (p) => {
+      p.silkText('HM-10 BLE', 8.0, 29.2, 0.82, { weight: 700 });
+      labels.forEach((lbl, i) => {
+        const px = 1.65 + i * 2.54;
+        p.trace([[px, 34.8], [px, 30.2]], 0.25);
+        p.silkText(lbl, px, 32.1, 0.65, { rot: -Math.PI / 2, weight: 700 });
+      });
+    },
+  });
+  const at = board.at;
+  // castellated green CC2541 BLE core daughterboard on top of the blue base board (like HC-05)
+  const subW = 13.0;
+  const subD = 27.0;
+  const subY0 = 0.8;
+  const sub = buildPcb({
+    key: 'hm10-core',
+    wMm: subW,
+    dMm: subD,
+    thicknessMm: 0.8,
+    cornerMm: 0.4,
+    mask: '#1d4f9e',
+    yBottom: board.top + 0.05 * MM,
+    draw: (p) => {
+      // inverted-F / meander 2.4 GHz PCB antenna on north end
+      const pts: Array<[number, number]> = [[1.4, 6.2]];
+      for (let i = 0; i < 6; i += 1) {
+        const x = 1.4 + i * 1.9;
+        pts.push([x, 1.0], [x + 0.95, 1.0], [x + 0.95, 5.2], [x + 1.9, 5.2]);
+      }
+      p.trace(pts, 0.5);
+      for (let i = 0; i < 13; i += 1) {
+        const y = 8.4 + i * 1.5;
+        p.pad(0.35, y, 0.7, 0.9, { finish: 'gold' });
+        p.pad(subW - 0.35, y, 0.7, 0.9, { finish: 'gold' });
+      }
+      p.silkLine([[0.6, 7.0], [subW - 0.6, 7.0]], 0.14);
+      p.silkText('HM-10', 6.5, 24.8, 0.85, { weight: 700 });
+    },
+  });
+  const dz = (subY0 + subD / 2 - g.dMm / 2) * MM;
+  sub.mesh.position.z += dz;
+  group.add(sub.mesh);
+  const sat = (x: number, y: number) => sub.at(x, y).add(new THREE.Vector3(0, 0, dz));
+  qfn(group, { at: sat(6.5, 15.2), size: 6.0, pins: 40, marking: ['CC2541', 'TI 24'] });
+  crystalSmd3225(group, { at: sat(3.5, 9.6) });
+  for (const [x, y] of [[9.8, 9.6], [10.4, 15.2], [2.4, 15.2], [9.8, 21.4], [3.2, 21.4]] as const) {
+    chipPassive(group, { at: sat(x, y), code: '0402', kind: 'C', rot: Math.PI / 2 });
+  }
+  // solder fillets where castellations meet the base board
+  for (let i = 0; i < 13; i += 1) {
+    for (const sx of [-1, 1]) {
+      const pt = at(8.0 + sx * (subW / 2 + 0.15), subY0 + 8.4 + i * 1.5);
+      group.add(box(0.5 * MM, 0.6 * MM, 0.8 * MM, PBR.solder(), pt.x, board.top + 0.3 * MM, pt.z));
+    }
+  }
+  // base board 3.3 V LDO regulator, status LED and pull-up resistor
+  sot23(group, { at: at(12.2, 29.2), marking: ['662K'] });
+  ledSmd(group, { at: at(3.2, 29.2), code: '0603', color: 0x2f7bd2, glow: 0.05 });
+};
+
 export const INPUT_BUILDERS: Record<InputKind, PartBuilder> = {
   resistor_220_330: buildResistor220,
   diode_1n5819: buildDiode1n5819,
@@ -477,4 +735,9 @@ export const INPUT_BUILDERS: Record<InputKind, PartBuilder> = {
   limit_switch_kw11: buildLimitSwitchKw11,
   slide_switch_spdt: buildSlideSwitchSpdt,
   ir_remote_nec: buildIrRemoteNec,
+  trimpot_10k: buildTrimpot10k,
+  rgb_led_5mm: buildRgbLed5mm,
+  seg7_1digit: buildSeg7Single,
+  rc522_rfid: buildRc522Rfid,
+  hm10_ble: buildHm10Ble,
 };

@@ -269,4 +269,68 @@ describe('parts expansion, lane D: inputs, communication, logic and small driver
       expect(analyzeCircuit(ok).diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
     });
   });
+
+  describe('Batch 4: trimpot_10k, rgb_led_5mm, seg7_1digit, rc522_rfid, hm10_ble', () => {
+    it('defines pin counts, physical order, contacts and key pitches', () => {
+      const pot = INPUT_PARTS.trimpot_10k;
+      expect(pot.pins.map((p) => p.id)).toEqual(['A', 'W', 'B']);
+      expect(pot.pins.every((p) => p.contact === 'lead')).toBe(true);
+      expect(distMm(pot.pins[0]!.localPos, pot.pins[1]!.localPos)).toBeCloseTo(2.54, 2);
+
+      const rgb = INPUT_PARTS.rgb_led_5mm;
+      expect(rgb.pins.map((p) => p.id)).toEqual(['R', 'GND', 'G', 'B']);
+      expect(rgb.pins.every((p) => p.contact === 'lead')).toBe(true);
+      // common cathode leg extends further along +Z than R/G/B
+      expect(rgb.pins[1]!.localPos[2]).toBeGreaterThan(rgb.pins[0]!.localPos[2]);
+
+      const seg = INPUT_PARTS.seg7_1digit;
+      expect(seg.pins.map((p) => p.id)).toEqual(['E', 'D', 'CC1', 'C', 'DP', 'G', 'F', 'CC2', 'A', 'B']);
+      expect(seg.pins.every((p) => p.contact === 'lead')).toBe(true);
+      expect(seg.internal).toEqual([['CC1', 'CC2']]);
+      expect(distMm(seg.pins[0]!.localPos, seg.pins[1]!.localPos)).toBeCloseTo(2.54, 2);
+
+      const rfid = INPUT_PARTS.rc522_rfid;
+      expect(rfid.pins.map((p) => p.id)).toEqual(['SDA', 'SCK', 'MOSI', 'MISO', 'IRQ', 'GND', 'RST', 'VCC_3V3']);
+      expect(rfid.pins.every((p) => p.contact === undefined)).toBe(true);
+      expect(distMm(rfid.pins[0]!.localPos, rfid.pins[1]!.localPos)).toBeCloseTo(2.54, 2);
+
+      const hm = INPUT_PARTS.hm10_ble;
+      expect(hm.pins.map((p) => p.id)).toEqual(['STATE', 'RXD', 'TXD', 'GND', 'VCC', 'BRK']);
+      expect(hm.pins.every((p) => p.contact === undefined)).toBe(true);
+      expect(distMm(hm.pins[0]!.localPos, hm.pins[1]!.localPos)).toBeCloseTo(2.54, 2);
+    });
+
+    it('flags overvoltage and accepts rated supply on rc522_rfid (3.3 V strict) and hm10_ble (6.0 V)', () => {
+      // rc522_rfid: 4.8 V flagged, 3.3 V accepted
+      const rfidOver = bench(
+        [['bat', 'battery_4aa'], ['r', 'rc522_rfid']],
+        [[['bat', 'BAT_POS'], ['r', 'VCC_3V3']], [['bat', 'GND'], ['r', 'GND']]],
+      );
+      expect(analyzeCircuit(rfidOver).diagnostics.some((d) => d.id === 'overvolt-r-VCC_3V3' && d.severity === 'critical')).toBe(true);
+
+      const rfidOk = bench(
+        [['bat', 'battery_4aa'], ['reg', 'ams1117_3v3'], ['r', 'rc522_rfid']],
+        [
+          [['bat', 'BAT_POS'], ['reg', 'VIN']],
+          [['bat', 'GND'], ['reg', 'GND']],
+          [['reg', 'VOUT'], ['r', 'VCC_3V3']],
+          [['reg', 'GND'], ['r', 'GND']],
+        ],
+      );
+      expect(analyzeCircuit(rfidOk).diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
+
+      // hm10_ble: 7.4 V flagged, 4.8 V accepted
+      const hmOver = bench(
+        [['bat', 'battery_2s'], ['h', 'hm10_ble']],
+        [[['bat', 'BAT_POS'], ['h', 'VCC']], [['bat', 'BAT_NEG'], ['h', 'GND']]],
+      );
+      expect(analyzeCircuit(hmOver).diagnostics.some((d) => d.id === 'overvolt-h-VCC' && d.severity === 'critical')).toBe(true);
+
+      const hmOk = bench(
+        [['bat', 'battery_4aa'], ['h', 'hm10_ble']],
+        [[['bat', 'BAT_POS'], ['h', 'VCC']], [['bat', 'GND'], ['h', 'GND']]],
+      );
+      expect(analyzeCircuit(hmOk).diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
+    });
+  });
 });

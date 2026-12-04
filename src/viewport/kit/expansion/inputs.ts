@@ -483,3 +483,77 @@ export function irRemote21Texture(): THREE.CanvasTexture {
   irRemoteTexCache = t;
   return t;
 }
+
+
+/* ------------------------------------------------------------------ single-digit 7-segment display face */
+
+let seg7SingleCache: THREE.CanvasTexture | null = null;
+
+/** 0.56" single-digit 7-segment display top face texture (black face, unlit grey segments + decimal point). */
+export function sevenSeg1Texture(): THREE.CanvasTexture {
+  if (seg7SingleCache) return seg7SingleCache;
+  const c = document.createElement('canvas');
+  c.width = 252;
+  c.height = 380;
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = '#18181b';
+    ctx.fillRect(0, 0, 252, 380);
+    ctx.fillStyle = '#c8c4be';
+
+    const drawHexH = (cx: number, cy: number, len: number, thick: number) => {
+      const h = thick / 2;
+      const w = len / 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - w + h, cy - h);
+      ctx.lineTo(cx + w - h, cy - h);
+      ctx.lineTo(cx + w, cy);
+      ctx.lineTo(cx + w - h, cy + h);
+      ctx.lineTo(cx - w + h, cy + h);
+      ctx.lineTo(cx - w, cy);
+      ctx.closePath();
+      ctx.fill();
+    };
+    const drawHexV = (cx: number, cy: number, len: number, thick: number) => {
+      const h = thick / 2;
+      const l = len / 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - l);
+      ctx.lineTo(cx + h, cy - l + h);
+      ctx.lineTo(cx + h, cy + l - h);
+      ctx.lineTo(cx, cy + l);
+      ctx.lineTo(cx - h, cy + l - h);
+      ctx.lineTo(cx - h, cy - l + h);
+      ctx.closePath();
+      ctx.fill();
+    };
+
+    ctx.save();
+    ctx.translate(112, 190);
+    ctx.transform(1, 0, -0.11, 1, 0, 0);
+    const t = 24;
+    const hw = 108;
+    const vh = 114;
+    // a, g, d (horizontal)
+    drawHexH(0, -124, hw, t);
+    drawHexH(0, 0, hw, t);
+    drawHexH(0, 124, hw, t);
+    // f, b, e, c (vertical)
+    drawHexV(-60, -62, vh, t);
+    drawHexV(60, -62, vh, t);
+    drawHexV(-60, 62, vh, t);
+    drawHexV(60, 62, vh, t);
+    ctx.restore();
+
+    // right-hand decimal point (DP)
+    ctx.beginPath();
+    ctx.arc(204, 314, 15, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  markShared(t);
+  seg7SingleCache = t;
+  return t;
+}

@@ -339,3 +339,106 @@ export const IR_REMOTE_NEC = {
   dMm: 86.0,
   hMm: 6.5,
 } as const;
+
+
+/* ================================================================== Batch 4 */
+
+/** 10 kOhm Bourns 3362P-style trimmer potentiometer (6.6 x 6.6 x 4.6 mm) on 3 formed south legs at 2.54 mm pitch. */
+export const TRIMPOT_10K = {
+  liftMm: 1.8,
+  pitchMm: HEADER_PITCH_MM,
+  footZMm: 4.8,
+  footYMm: 0.35,
+  pins: [
+    ['A', 'Terminal A (CCW)'],
+    ['W', 'Wiper (Output)'],
+    ['B', 'Terminal B (CW)'],
+  ] as const,
+} as const;
+
+export function trimpot10kTip(index: number): Vec3 {
+  const xMm = (index - 1) * TRIMPOT_10K.pitchMm;
+  return [round4(xMm * MM), round4(TRIMPOT_10K.footYMm * MM), round4(TRIMPOT_10K.footZMm * MM)];
+}
+
+/** 5 mm Common-Cathode RGB LED (4 legs fanned to 2.54 mm feet; GND common cathode is longest). */
+export const RGB_LED_5MM = {
+  yBaseMm: 5.0,
+  footYMm: 0.35,
+  pins: [
+    ['R', 'Red Anode (R)', -3.81, 4.5],
+    ['GND', 'Common Cathode (Longest Leg)', -1.27, 6.2],
+    ['G', 'Green Anode (G)', 1.27, 4.5],
+    ['B', 'Blue Anode (B)', 3.81, 4.5],
+  ] as const,
+} as const;
+
+export function rgbLedTip(index: number): Vec3 {
+  const p = RGB_LED_5MM.pins[index]!;
+  return [round4(p[2] * MM), round4(RGB_LED_5MM.footYMm * MM), round4(p[3] * MM)];
+}
+
+/** 5161AS 0.56" single-digit 7-segment LED display (Common Cathode, 12.6 x 19.0 x 8.0 mm, 10 pins). */
+export const SEG7_5161AS = {
+  wMm: 12.6,
+  dMm: 19.0,
+  hMm: 8.0,
+  liftMm: 1.6,
+  pitchMm: HEADER_PITCH_MM,
+  rowSpacingMm: 15.24,
+  footZMm: 9.8,
+  footYMm: 0.35,
+  /** South row (pins 1-5, W -> E). */
+  southPins: [
+    ['E', 'Segment E (Pin 1)'],
+    ['D', 'Segment D (Pin 2)'],
+    ['CC1', 'Common Cathode (Pin 3)'],
+    ['C', 'Segment C (Pin 4)'],
+    ['DP', 'Decimal Point (Pin 5)'],
+  ] as const,
+  /** North row (pins 10-6, W -> E). */
+  northPins: [
+    ['G', 'Segment G (Pin 10)'],
+    ['F', 'Segment F (Pin 9)'],
+    ['CC2', 'Common Cathode (Pin 8)'],
+    ['A', 'Segment A (Pin 7)'],
+    ['B', 'Segment B (Pin 6)'],
+  ] as const,
+} as const;
+
+export function seg7Tip(rowSide: 'south' | 'north', index: number): Vec3 {
+  const xMm = (index - 2) * SEG7_5161AS.pitchMm;
+  const zMm = rowSide === 'south' ? SEG7_5161AS.footZMm : -SEG7_5161AS.footZMm;
+  return [round4(xMm * MM), round4(SEG7_5161AS.footYMm * MM), round4(zMm * MM)];
+}
+
+/** MFRC522 13.56 MHz RFID reader module (blue, 60 x 40 mm, 8-pin west header, east copper loop antenna). */
+export const RC522_RFID: ModuleGeom = {
+  key: 'rc522-rfid',
+  wMm: 60.0,
+  dMm: 40.0,
+  boardBottomMm: 1.8,
+  mask: '#1d55b0',
+  cornerMm: 1.2,
+  rows: [
+    row(['SDA', 'SCK', 'MOSI', 'MISO', 'IRQ', 'GND', 'RST', 'VCC_3V3'], 2.5, 11.11, 'y', {
+      silk: ['SDA', 'SCK', 'MOSI', 'MISO', 'IRQ', 'GND', 'RST', '3.3V'],
+      silkSide: 'e',
+    }),
+  ],
+};
+
+/** HM-10 BLE 4.0 module on 6-pin blue base board (16 x 37 mm, like HC-05). */
+export const HM10_BLE: ModuleGeom = {
+  key: 'hm10-ble',
+  wMm: 16.0,
+  dMm: 37.0,
+  boardBottomMm: 1.8,
+  mask: '#1d55b0',
+  cornerMm: 0.8,
+  rows: [
+    row(['STATE', 'RXD', 'TXD', 'GND', 'VCC', 'BRK'], 1.65, 34.8, 'x', {
+      silkSide: 'n',
+    }),
+  ],
+};

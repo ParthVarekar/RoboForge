@@ -22,6 +22,12 @@ export const INPUT_KINDS = [
   'limit_switch_kw11',
   'slide_switch_spdt',
   'ir_remote_nec',
+  // Batch 4 (P1)
+  'trimpot_10k',
+  'rgb_led_5mm',
+  'seg7_1digit',
+  'rc522_rfid',
+  'hm10_ble',
 ] as const;
 
 export type InputKind = (typeof INPUT_KINDS)[number];

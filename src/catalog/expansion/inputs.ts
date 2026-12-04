@@ -4,6 +4,7 @@ import { GND, P, boardSize, lead, modulePins, spec } from './helpers';
 import {
   ADC_ADS1115,
   DRV8825_MODULE,
+  HM10_BLE,
   IR_REMOTE_NEC,
   KEYPAD_4X4,
   L9110S_MODULE,
@@ -12,19 +13,26 @@ import {
   LIMIT_KW11,
   MOSFET_PWM_MODULE,
   MOSFET_PWM_TERMINALS,
+  RC522_RFID,
+  RGB_LED_5MM,
   ROTARY_KY040,
+  SEG7_5161AS,
   SHIFT_REG_74HC595,
   SLIDE_SS12D00,
   TMC2209_MODULE,
   TOUCH_TTP223,
+  TRIMPOT_10K,
   diode1n5819Tip,
   keypad4x4Tip,
   l9110sTerminalTip,
   limitKw11Tip,
   mosfetPwmTerminalTip,
   resistor220Tip,
+  rgbLedTip,
+  seg7Tip,
   shiftReg595Tip,
   slideSpdtTip,
+  trimpot10kTip,
 } from './inputsGeometry';
 
 /**
@@ -410,5 +418,123 @@ export const INPUT_PARTS: Record<InputKind, PartSpec> = {
       defaultColor: '#1d1e22',
     },
     [],
+  ),
+
+  /* ================================================================ Batch 4 (P1) */
+  trimpot_10k: spec(
+    'trimpot_10k',
+    {
+      name: '10 kOhm Trimmer Potentiometer (3362P)',
+      shortName: '10k Trimpot',
+      category: 'Input',
+      description: 'Single-turn 10 kOhm blue PCB trimmer potentiometer (Bourns 3362P style, 6.6 mm square) with three legs formed at 2.54 mm pitch.',
+      massGrams: 0.5,
+      unitPriceUsd: 0.25,
+      idleCurrentMa: 0,
+      peakCurrentMa: 1,
+      sizeCm: [0.8, 0.7, 0.9],
+      defaultColor: '#2f62c4',
+    },
+    TRIMPOT_10K.pins.map(([id, label], i) => lead(id, label, 'passive', trimpot10kTip(i), [0, 0, 1], 50)),
+  ),
+
+  rgb_led_5mm: spec(
+    'rgb_led_5mm',
+    {
+      name: '5mm RGB LED (Common Cathode)',
+      shortName: 'RGB LED',
+      category: 'Displays',
+      description: '5 mm clear/frosted 4-leg common-cathode RGB LED (R, GND, G, B). The common cathode leg is visibly the longest; each anode needs a current-limiting resistor.',
+      massGrams: 0.4,
+      unitPriceUsd: 0.2,
+      idleCurrentMa: 0,
+      peakCurrentMa: 60,
+      sizeCm: [0.9, 1.4, 1.0],
+      defaultColor: '#e2e8f0',
+    },
+    RGB_LED_5MM.pins.map(([id, label], i) =>
+      id === 'GND'
+        ? lead(id, label, 'gnd', rgbLedTip(i), [0, 0, 1], undefined, 0)
+        : lead(id, label, 'led_anode', rgbLedTip(i), [0, 0, 1], 5.5),
+    ),
+  ),
+
+  seg7_1digit: spec(
+    'seg7_1digit',
+    {
+      name: '0.56" 1-Digit 7-Segment Display (5161AS, CC)',
+      shortName: '7-Seg (CC)',
+      category: 'Displays',
+      description: '0.56-inch single-digit common-cathode 7-segment LED display with decimal point (5161AS, 10 loose pins at 2.54 mm pitch, 15.24 mm row spacing). CC1 and CC2 are joined internally.',
+      massGrams: 2.0,
+      unitPriceUsd: 0.5,
+      idleCurrentMa: 0,
+      peakCurrentMa: 160,
+      sizeCm: [1.3, 1.0, 2.0],
+      defaultColor: '#18181b',
+    },
+    [
+      ...SEG7_5161AS.southPins.map(([id, label], i) =>
+        id === 'CC1'
+          ? lead(id, label, 'gnd', seg7Tip('south', i), [0, 0, 1], undefined, 0)
+          : lead(id, label, 'led_anode', seg7Tip('south', i), [0, 0, 1], 5.5),
+      ),
+      ...SEG7_5161AS.northPins.map(([id, label], i) =>
+        id === 'CC2'
+          ? lead(id, label, 'gnd', seg7Tip('north', i), [0, 0, -1], undefined, 0)
+          : lead(id, label, 'led_anode', seg7Tip('north', i), [0, 0, -1], 5.5),
+      ),
+    ],
+    [['CC1', 'CC2']],
+  ),
+
+  rc522_rfid: spec(
+    'rc522_rfid',
+    {
+      name: 'MFRC522 13.56 MHz RFID Reader Module',
+      shortName: 'RC522 RFID',
+      category: 'Communication',
+      description: '13.56 MHz SPI RFID reader/writer board (60 x 40 mm blue PCB with etched loop antenna). Requires a strict 3.3 V supply (max 3.6 V).',
+      massGrams: 10,
+      unitPriceUsd: 2.5,
+      idleCurrentMa: 13,
+      peakCurrentMa: 30,
+      sizeCm: boardSize(RC522_RFID, 1.3),
+      defaultColor: '#1d55b0',
+    },
+    modulePins(RC522_RFID, {
+      SDA: P('passive', 3.6, 'SDA / SS (SPI Chip Select)'),
+      SCK: P('passive', 3.6, 'SCK (SPI Clock)'),
+      MOSI: P('passive', 3.6, 'MOSI (SPI Data In)'),
+      MISO: P('passive', 3.6, 'MISO (SPI Data Out)'),
+      IRQ: P('passive', 3.6, 'IRQ (Interrupt Out)'),
+      GND,
+      RST: P('passive', 3.6, 'RST (Reset / Power-Down)'),
+      VCC_3V3: P('power_in', 3.6, '3.3V (Strictly 2.5-3.3 V)'),
+    }),
+  ),
+
+  hm10_ble: spec(
+    'hm10_ble',
+    {
+      name: 'HM-10 Bluetooth 4.0 BLE Serial Module',
+      shortName: 'HM-10 BLE',
+      category: 'Communication',
+      description: 'CC2541 BLE 4.0 UART module on a 6-pin base board (3.6-6 V VCC through onboard 3.3 V regulator; 3.3 V logic on RXD/TXD).',
+      massGrams: 4.0,
+      unitPriceUsd: 4.5,
+      idleCurrentMa: 9,
+      peakCurrentMa: 30,
+      sizeCm: boardSize(HM10_BLE, 1.3),
+      defaultColor: '#1d55b0',
+    },
+    modulePins(HM10_BLE, {
+      STATE: P('passive', 3.6, 'STATE (BLE Link Status)'),
+      RXD: P('passive', 3.6, 'RXD (3.3 V UART In)'),
+      TXD: P('passive', 3.6, 'TXD (3.3 V UART Out)'),
+      GND,
+      VCC: P('power_in', 6.0, 'VCC (3.6-6.0 V)'),
+      BRK: P('passive', 3.6, 'BRK / EN (Disconnect / Wake)'),
+    }),
   ),
 };
