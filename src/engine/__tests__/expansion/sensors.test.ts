@@ -164,4 +164,21 @@ describe('parts expansion, lane C: sensors and power modules', () => {
     );
     expect(bmp3v.diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
   });
+
+  it('gives Batch 3 parts accurate contacts, high-side bus bridging, and heater draw', () => {
+    // MQ-2 gas heater draw (~150 mA) and sideways east RA header
+    expect(SENSOR_PARTS.mq2_gas.idleCurrentMa).toBeGreaterThanOrEqual(150);
+    expect(SENSOR_PARTS.mq2_gas.pins[0]?.dir).toEqual([1, 0, 0]);
+    expect(SENSOR_PARTS.mq2_gas.pins.every((p) => p.contact === 'header')).toBe(true);
+
+    // Capacitive soil moisture spear exposes 3 north-pointing leads
+    expect(SENSOR_PARTS.soil_moisture_cap.pins.map((p) => p.id)).toEqual(['GND', 'VCC', 'AOUT']);
+    expect(SENSOR_PARTS.soil_moisture_cap.pins.every((p) => p.contact === 'lead')).toBe(true);
+
+    // INA219 bridges screw terminals BUS_MINUS / BUS_PLUS to VIN- / VIN+ header pins (rated up to 26 V)
+    expect(SENSOR_PARTS.ina219.internal).toContainEqual(['VIN-', 'BUS_MINUS']);
+    expect(SENSOR_PARTS.ina219.internal).toContainEqual(['VIN+', 'BUS_PLUS']);
+    expect(getPinSpec('ina219', 'BUS_PLUS')?.contact).toBe('lead');
+    expect(getPinSpec('ina219', 'BUS_PLUS')?.maxVoltage).toBe(26);
+  });
 });

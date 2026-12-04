@@ -404,3 +404,104 @@ export function ldrGl5528(
   topDisc.position.set(0, (centerH + 0.92) * MM, waferZ * MM);
   sub.add(topDisc);
 }
+
+/** 3.5 mm pitch PCB screw terminal (green or blue, wire openings facing -Z before rotation). */
+export function screwTerminal35(
+  g: THREE.Group,
+  p: PlaceAt & { ways: number; color?: number },
+): void {
+  const sub = makeGroup(g, p.at, p.rot);
+  const pitch = 3.5;
+  const w = p.ways * pitch + 0.6;
+  const h = 8.4;
+  const d = 6.5;
+  const mat = new THREE.MeshStandardMaterial({ color: p.color ?? 0x299649, roughness: 0.5, metalness: 0.04 });
+  const holeMat = new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: 0.8 });
+  addBox(sub, w, h, d, mat, 0, h / 2, 0, 0.35);
+  for (let i = 0; i < p.ways; i += 1) {
+    const xMm = (i - (p.ways - 1) / 2) * pitch;
+    const screw = new THREE.Mesh(new THREE.CylinderGeometry(1.25 * MM, 1.25 * MM, 0.9 * MM, 20), PBR.nickel());
+    screw.position.set(xMm * MM, (h - 0.15) * MM, 0.9 * MM);
+    sub.add(screw);
+    const slot = addBox(sub, 2.0, 0.25, 0.4, holeMat, xMm, h + 0.35, 0.9);
+    slot.rotation.y = Math.PI / 5;
+    addBox(sub, 2.3, 2.4, 0.3, holeMat, xMm, 3.1, -d / 2 + 0.08);
+    addBox(sub, 1.8, 0.45, 0.35, PBR.nickel(), xMm, 2.1, -d / 2 + 0.15);
+  }
+}
+
+/** MQ-series cylindrical mesh gas sensor head (`Ø20 mm` brushed collar + woven stainless-steel mesh cage). */
+export function mqSensorCan(g: THREE.Group, p: PlaceAt & { label: string }): void {
+  const sub = makeGroup(g, p.at, p.rot);
+  // Label collar around chrome base ring
+  const lc = document.createElement('canvas');
+  lc.width = 512;
+  lc.height = 128;
+  const lctx = lc.getContext('2d');
+  if (lctx) {
+    lctx.fillStyle = '#c8cdd3';
+    lctx.fillRect(0, 0, 512, 128);
+    lctx.fillStyle = '#181a1f';
+    lctx.font = 'bold 54px Arial';
+    lctx.textAlign = 'center';
+    lctx.textBaseline = 'middle';
+    lctx.fillText(p.label, 256, 68);
+  }
+  const labelTex = new THREE.CanvasTexture(lc);
+  labelTex.colorSpace = THREE.SRGBColorSpace;
+  const skirt = new THREE.Mesh(
+    new THREE.CylinderGeometry(9.8 * MM, 10.0 * MM, 5.2 * MM, 36),
+    new THREE.MeshStandardMaterial({ map: labelTex, metalness: 0.78, roughness: 0.28 }),
+  );
+  skirt.position.y = 2.6 * MM;
+  skirt.castShadow = true;
+  sub.add(skirt);
+
+  // Inner black separator bezel + bevelled shoulder ring
+  const sep = new THREE.Mesh(
+    new THREE.CylinderGeometry(8.9 * MM, 9.5 * MM, 1.4 * MM, 32),
+    new THREE.MeshStandardMaterial({ color: 0x1f2126, roughness: 0.6 }),
+  );
+  sep.position.y = 5.6 * MM;
+  sub.add(sep);
+
+  // Fine woven mesh texture for the stainless-steel dome cage
+  const mc = document.createElement('canvas');
+  mc.width = 256;
+  mc.height = 256;
+  const mctx = mc.getContext('2d');
+  if (mctx) {
+    mctx.fillStyle = '#5c6066';
+    mctx.fillRect(0, 0, 256, 256);
+    mctx.strokeStyle = '#d4d8de';
+    mctx.lineWidth = 4;
+    for (let k = -256; k < 512; k += 16) {
+      mctx.beginPath();
+      mctx.moveTo(k, 0);
+      mctx.lineTo(k + 256, 256);
+      mctx.moveTo(k, 256);
+      mctx.lineTo(k + 256, 0);
+      mctx.stroke();
+    }
+  }
+  const meshTex = new THREE.CanvasTexture(mc);
+  meshTex.colorSpace = THREE.SRGBColorSpace;
+  meshTex.wrapS = THREE.RepeatWrapping;
+  meshTex.wrapT = THREE.RepeatWrapping;
+  meshTex.repeat.set(6, 3);
+  const meshMat = new THREE.MeshStandardMaterial({ map: meshTex, metalness: 0.72, roughness: 0.42 });
+
+  const cage = new THREE.Mesh(new THREE.CylinderGeometry(7.6 * MM, 8.4 * MM, 9.6 * MM, 32), meshMat);
+  cage.position.y = 11.1 * MM;
+  cage.castShadow = true;
+  sub.add(cage);
+
+  const cap = new THREE.Mesh(
+    new THREE.SphereGeometry(7.6 * MM, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+    meshMat,
+  );
+  cap.scale.set(1, 0.32, 1);
+  cap.position.y = 15.8 * MM;
+  cap.castShadow = true;
+  sub.add(cap);
+}

@@ -183,3 +183,129 @@ export const SHARP_GP2Y0A21 = {
 export function sharpGp2yPinTip(index: number): Vec3 {
   return [(index - 1) * SHARP_GP2Y0A21.leadPitchMm * MM, SHARP_GP2Y0A21.leadYCm, SHARP_GP2Y0A21.leadTipZCm];
 }
+
+/* ------------------------------------------------------------------ Batch 3 */
+
+/** Shared MQ gas module board factory (FC-22 style, 32 x 20 mm blue PCB + east right-angle 4-pin header). */
+export function mqModuleGeom(key: string): ModuleGeom {
+  return {
+    key,
+    wMm: 32.0,
+    dMm: 20.0,
+    boardBottomMm: 1.8,
+    mask: '#164a9a',
+    rows: [],
+    holes: corners(32.0, 20.0, 2.5, 3.0),
+  };
+}
+
+export const MQ_PAD_X_MM = 30.2;
+export const MQ_PAD_Y_MM = [6.19, 8.73, 11.27, 13.81] as const;
+export const MQ_TIP_X_MM = 40.2;
+
+/** Pin tip of MQ-2 / MQ-135 east right-angle header (`i = 0..3`: `VCC, GND, DO, AO` N-to-S). */
+export function mqPinTip(index: number): Vec3 {
+  const yMm = MQ_PAD_Y_MM[index]!;
+  const hCm = (1.8 + PCB_T_MM + 2.54) * MM;
+  return boardPointCm(32.0, 20.0, MQ_TIP_X_MM, yMm, hCm);
+}
+
+export const MQ2_GAS_FC22: ModuleGeom = mqModuleGeom('mq2-gas');
+
+/** Capacitive Soil Moisture Sensor v1.2 (98 x 23 mm tapered matte-black blade + north 3-pin JST-PH pigtail). */
+export const SOIL_MOISTURE_CAP: ModuleGeom = {
+  key: 'soil-moisture-cap',
+  wMm: 23.0,
+  dMm: 98.0,
+  boardBottomMm: 0.6,
+  mask: '#16171b',
+  outline: [
+    [0, 0],
+    [23.0, 0],
+    [23.0, 78.0],
+    [11.5, 98.0],
+    [0, 78.0],
+  ],
+  rows: [],
+};
+
+/** Pin tip of capacitive soil sensor north JST-PH pigtail (`i = 0..2`: `GND (black), VCC (red), AOUT (yellow)`). */
+export function soilCapPinTip(index: number): Vec3 {
+  return [(index - 1) * 2.54 * MM, 0.28, -6.55];
+}
+
+/** Raindrop sensor kit: FC-37 40 x 54 mm pad (west) + YL-38 14.2 x 31 mm LM393 comparator board (east). */
+export const RAIN_PAD_GEOM: ModuleGeom = {
+  key: 'rain-pad',
+  wMm: 40.0,
+  dMm: 54.0,
+  boardBottomMm: 0.6,
+  mask: '#16171b',
+  rows: [],
+  holes: corners(40.0, 54.0, 3.5, 3.0),
+};
+
+export const RAIN_COMP_GEOM: ModuleGeom = {
+  key: 'rain-comp',
+  wMm: 14.2,
+  dMm: 31.0,
+  boardBottomMm: 1.8,
+  mask: '#1d55b0',
+  rows: [],
+  holes: [{ x: 7.1, y: 14.2, d: 3.0 }],
+};
+
+export const RAIN_COMP_OFFSET_X_CM = 2.3;
+export const RAIN_COMP_OFFSET_Z_CM = 0.0;
+export const RAIN_PAD_OFFSET_X_CM = -1.4;
+export const RAIN_PIN_X_MM = [3.29, 5.83, 8.37, 10.91] as const;
+
+/** Pin tip of YL-38 comparator north right-angle header (`i = 0..3`: `AO, DO, GND, VCC` W-to-E). */
+export function rainPinTip(index: number): Vec3 {
+  const xMm = RAIN_PIN_X_MM[index]!;
+  const hCm = (RAIN_COMP_GEOM.boardBottomMm + PCB_T_MM + 2.54) * MM;
+  const local = boardPointCm(RAIN_COMP_GEOM.wMm, RAIN_COMP_GEOM.dMm, xMm, -10.0, hCm);
+  return [local[0] + RAIN_COMP_OFFSET_X_CM, local[1], local[2] + RAIN_COMP_OFFSET_Z_CM];
+}
+
+/** Green HX711 24-bit ADC board (20 x 35 mm) paired with TAL220 aluminium bar load cell (12.7 x 12.7 x 80 mm). */
+export const HX711_PCB_GEOM: ModuleGeom = {
+  key: 'hx711-pcb',
+  wMm: 20.0,
+  dMm: 35.0,
+  boardBottomMm: 1.8,
+  mask: '#187a3b',
+  rows: [row(['GND', 'DT', 'SCK', 'VCC'], 6.19, 1.8, 'x')],
+  holes: [
+    { x: 2.8, y: 2.8, d: 2.8 },
+    { x: 17.2, y: 2.8, d: 2.8 },
+  ],
+};
+
+export const HX711_BAR_OFFSET_X_CM = -1.6;
+export const HX711_PCB_OFFSET_X_CM = 1.4;
+
+/** Pin tip of HX711 north MCU header (`i = 0..3`: `GND, DT, SCK, VCC` W-to-E). */
+export function hx711PinTip(index: number): Vec3 {
+  const id = (['GND', 'DT', 'SCK', 'VCC'] as const)[index]!;
+  const base = moduleTip(HX711_PCB_GEOM, id);
+  return [base[0] + HX711_PCB_OFFSET_X_CM, base[1], base[2]];
+}
+
+/** GY-219 INA219 I2C current sensor breakout (22.3 x 25.5 mm blue PCB, 6-pin south + 3.5 mm north screw terminal). */
+export const INA219_GY219: ModuleGeom = {
+  key: 'ina219',
+  wMm: 22.3,
+  dMm: 25.5,
+  boardBottomMm: 1.8,
+  mask: '#1654b0',
+  rows: [row(['VCC', 'GND', 'SCL', 'SDA', 'VIN-', 'VIN+'], 4.8, 23.8, 'x')],
+  holes: corners(22.3, 25.5, 2.5, 3.0),
+};
+
+/** Screw-terminal `lead` positions along north edge (`i = 0`: `BUS_MINUS / VIN-`, `i = 1`: `BUS_PLUS / VIN+`). */
+export function ina219BusLeadTip(index: number): Vec3 {
+  const xMm = index === 0 ? 9.4 : 12.9;
+  const yCm = (INA219_GY219.boardBottomMm + PCB_T_MM + 3.4) * MM;
+  return boardPointCm(INA219_GY219.wMm, INA219_GY219.dMm, xMm, -0.3, yCm);
+}

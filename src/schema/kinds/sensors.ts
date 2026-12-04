@@ -16,6 +16,12 @@ export const SENSOR_KINDS = [
   'ldr_photoresistor',
   'bh1750',
   'sharp_gp2y0a21',
+  // Batch 3
+  'mq2_gas',
+  'soil_moisture_cap',
+  'rain_water_level',
+  'hx711_loadcell',
+  'ina219',
 ] as const;
 
 export type SensorKind = (typeof SENSOR_KINDS)[number];

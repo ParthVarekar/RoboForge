@@ -8,12 +8,21 @@ import {
   ds18b20PinTip,
   FC51_IR_OBSTACLE,
   fc51PinTip,
+  HX711_PCB_GEOM,
+  hx711PinTip,
+  INA219_GY219,
+  ina219BusLeadTip,
   LDR_PHOTORESISTOR,
   ldrPinTip,
   MPU9250_GY9250,
+  MQ2_GAS_FC22,
+  mqPinTip,
   QMC5883L_GY271,
+  rainPinTip,
   SHARP_GP2Y0A21,
   sharpGp2yPinTip,
+  SOIL_MOISTURE_CAP,
+  soilCapPinTip,
   VL53L1X_POLOLU,
 } from './sensorsGeometry';
 
@@ -279,6 +288,136 @@ export const SENSOR_PARTS: Record<SensorKind, PartSpec> = {
       lead('VO', 'VO (yellow, analog out)', 'gpio', sharpGp2yPinTip(0), [0, 0, 1], 5.5),
       lead('GND', 'GND (black)', 'gnd', sharpGp2yPinTip(1), [0, 0, 1], undefined, 0),
       lead('VCC', 'VCC (red, 4.5-5.5 V)', 'power_in', sharpGp2yPinTip(2), [0, 0, 1], 5.5, 5),
+    ],
+  ),
+
+  /* ------------------------------------------------------------------ Batch 3 */
+  mq2_gas: spec(
+    'mq2_gas',
+    {
+      name: 'MQ-2 Flammable Gas & Smoke Sensor',
+      shortName: 'MQ-2 Gas',
+      category: 'Sensors',
+      description:
+        'Tin-oxide combustible gas and smoke sensor (LPG, methane, propane, CO) with LM393 comparator and internal ~150 mA 5 V heater.',
+      massGrams: 8.5,
+      unitPriceUsd: 2.8,
+      idleCurrentMa: 150,
+      peakCurrentMa: 165,
+      sizeCm: boardSize(MQ2_GAS_FC22, 2.2),
+      defaultColor: MQ2_GAS_FC22.mask,
+      simulated: false,
+    },
+    [
+      { ...lead('VCC', 'VCC (5 V heater)', 'power_in', mqPinTip(0), [1, 0, 0], 5.5, 5), contact: 'header' as const },
+      { ...lead('GND', 'GND', 'gnd', mqPinTip(1), [1, 0, 0], undefined, 0), contact: 'header' as const },
+      { ...lead('DO', 'DO (digital out)', 'gpio', mqPinTip(2), [1, 0, 0], 5.5), contact: 'header' as const },
+      { ...lead('AO', 'AO (analog out)', 'gpio', mqPinTip(3), [1, 0, 0], 5.5), contact: 'header' as const },
+    ],
+  ),
+
+  soil_moisture_cap: spec(
+    'soil_moisture_cap',
+    {
+      name: 'Capacitive Soil Moisture Sensor v1.2',
+      shortName: 'Soil Cap v1.2',
+      category: 'Sensors',
+      description:
+        'Corrosion-resistant capacitive soil moisture probe with NE555/TL555 oscillator and 3.3 V LDO (3.3-5.5 V supply, analog output).',
+      massGrams: 9.5,
+      unitPriceUsd: 2.0,
+      idleCurrentMa: 5,
+      peakCurrentMa: 7,
+      sizeCm: [SOIL_MOISTURE_CAP.wMm * 0.1, 0.9, 11.6],
+      defaultColor: SOIL_MOISTURE_CAP.mask,
+      simulated: false,
+    },
+    [
+      lead('GND', 'GND (black)', 'gnd', soilCapPinTip(0), [0, 0, -1], undefined, 0),
+      lead('VCC', 'VCC (red, 3.3-5.5 V)', 'power_in', soilCapPinTip(1), [0, 0, -1], 5.5, 5),
+      lead('AOUT', 'AOUT (yellow, analog)', 'gpio', soilCapPinTip(2), [0, 0, -1], 5.5),
+    ],
+  ),
+
+  rain_water_level: spec(
+    'rain_water_level',
+    {
+      name: 'Raindrop Sensor Module (FC-37 + YL-38)',
+      shortName: 'Raindrop Sensor',
+      category: 'Sensors',
+      description:
+        'Nickel-plated raindrop sensing plate paired with YL-38 LM393 comparator board (3.3-5 V, analog AO and threshold-trimmed DO).',
+      massGrams: 14.0,
+      unitPriceUsd: 1.9,
+      idleCurrentMa: 5,
+      peakCurrentMa: 15,
+      sizeCm: [6.8, 1.1, 5.6],
+      defaultColor: '#16171b',
+      simulated: false,
+    },
+    [
+      { ...lead('AO', 'AO (analog out)', 'gpio', rainPinTip(0), [0, 0, -1], 5.5), contact: 'header' as const },
+      { ...lead('DO', 'DO (digital out)', 'gpio', rainPinTip(1), [0, 0, -1], 5.5), contact: 'header' as const },
+      { ...lead('GND', 'GND', 'gnd', rainPinTip(2), [0, 0, -1], undefined, 0), contact: 'header' as const },
+      { ...lead('VCC', 'VCC (3.3-5 V)', 'power_in', rainPinTip(3), [0, 0, -1], 5.5, 5), contact: 'header' as const },
+    ],
+  ),
+
+  hx711_loadcell: spec(
+    'hx711_loadcell',
+    {
+      name: 'HX711 Load Cell Amplifier + TAL220 Bar',
+      shortName: 'HX711 Load Cell',
+      category: 'Sensors',
+      description:
+        '24-bit Wheatstone bridge ADC wired to a TAL220 aluminium parallel-beam load cell (2.6-5.5 V supply, DT/SCK two-wire interface).',
+      massGrams: 34.0,
+      unitPriceUsd: 4.9,
+      idleCurrentMa: 0.001,
+      peakCurrentMa: 1.5,
+      sizeCm: [5.0, 1.4, 8.0],
+      defaultColor: HX711_PCB_GEOM.mask,
+      simulated: false,
+    },
+    [
+      { ...lead('GND', 'GND', 'gnd', hx711PinTip(0), [0, 1, 0], undefined, 0), contact: 'header' as const },
+      { ...lead('DT', 'DT (data out)', 'gpio', hx711PinTip(1), [0, 1, 0], 5.5), contact: 'header' as const },
+      { ...lead('SCK', 'SCK (clock in)', 'gpio', hx711PinTip(2), [0, 1, 0], 5.5), contact: 'header' as const },
+      { ...lead('VCC', 'VCC (2.6-5.5 V)', 'power_in', hx711PinTip(3), [0, 1, 0], 5.5, 5), contact: 'header' as const },
+    ],
+  ),
+
+  ina219: spec(
+    'ina219',
+    {
+      name: 'INA219 I2C High-Side Current Sensor (GY-219)',
+      shortName: 'INA219 Current',
+      category: 'Sensors',
+      description:
+        'Bidirectional high-side DC current and power monitor (0.1 Ohm shunt, 0-26 V bus range, 3.0-5.5 V I2C logic, addr 0x40).',
+      massGrams: 3.5,
+      unitPriceUsd: 3.9,
+      idleCurrentMa: 0.7,
+      peakCurrentMa: 1.0,
+      sizeCm: boardSize(INA219_GY219, 1.25),
+      defaultColor: INA219_GY219.mask,
+      simulated: false,
+    },
+    [
+      ...modulePins(INA219_GY219, {
+        VCC: P('power_in', 5.5, 'VCC (3.0-5.5 V)', 5),
+        GND,
+        SCL: P('i2c_scl', 5.5),
+        SDA: P('i2c_sda', 5.5),
+        'VIN-': P('passive', 26, 'Vin- (load)'),
+        'VIN+': P('passive', 26, 'Vin+ (supply)'),
+      }),
+      lead('BUS_MINUS', 'Vin- terminal (0-26 V)', 'passive', ina219BusLeadTip(0), [0, 0, -1], 26),
+      lead('BUS_PLUS', 'Vin+ terminal (0-26 V)', 'passive', ina219BusLeadTip(1), [0, 0, -1], 26),
+    ],
+    [
+      ['VIN-', 'BUS_MINUS'],
+      ['VIN+', 'BUS_PLUS'],
     ],
   ),
 };

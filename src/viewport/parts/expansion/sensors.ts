@@ -14,6 +14,13 @@ import {
   buildLdrPhotoresistor,
   buildSharpGp2y0a21,
 } from './sensors/batch2';
+import {
+  buildHx711Loadcell,
+  buildIna219,
+  buildMq2Gas,
+  buildRainWaterLevel,
+  buildSoilMoistureCap,
+} from './sensors/batch3';
 
 /**
  * Lane C of the parts expansion (sensors and power modules); see docs/PARTS_BUILD_PLAN.md. Only lane C edits this file.
@@ -32,4 +39,10 @@ export const SENSOR_BUILDERS: Record<SensorKind, PartBuilder> = {
   ldr_photoresistor: buildLdrPhotoresistor,
   bh1750: buildBh1750,
   sharp_gp2y0a21: buildSharpGp2y0a21,
+  // Batch 3
+  mq2_gas: buildMq2Gas,
+  soil_moisture_cap: buildSoilMoistureCap,
+  rain_water_level: buildRainWaterLevel,
+  hx711_loadcell: buildHx711Loadcell,
+  ina219: buildIna219,
 };
