@@ -44,7 +44,7 @@ export interface ModuleGeom extends ModuleBoard {
   outline?: ReadonlyArray<readonly [number, number]>;
 }
 
-const row = (ids: readonly string[], x: number, y: number, axis: 'x' | 'y', extra: Partial<HeaderRow> = {}): HeaderRow => ({ ids, x, y, axis, ...extra });
+export const row = (ids: readonly string[], x: number, y: number, axis: 'x' | 'y', extra: Partial<HeaderRow> = {}): HeaderRow => ({ ids, x, y, axis, ...extra });
 
 export function rowPinXY(r: HeaderRow, i: number): [number, number] {
   const step = (r.pitch ?? HEADER_PITCH_MM) * i;
@@ -79,7 +79,7 @@ export function modulePadTip(g: ModuleGeom, id: string): [number, number, number
 }
 
 /** Four corner holes `inset` mm from the edges. */
-const corners = (w: number, d: number, inset: number, dia: number) => [
+export const corners = (w: number, d: number, inset: number, dia: number) => [
   { x: inset, y: inset, d: dia },
   { x: w - inset, y: inset, d: dia },
   { x: inset, y: d - inset, d: dia },

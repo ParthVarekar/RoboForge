@@ -209,6 +209,8 @@ rule below.
 
 ## 5. Registering a new part (all of these, every time)
 
+**Parts-expansion lanes (from 2026-12-04, `docs/PARTS_BUILD_PLAN.md`):** do not edit the shared files in steps 1 to 5. Add the kind id to your lane's `src/schema/kinds/<lane>.ts`, the geometry to `src/catalog/expansion/<lane>Geometry.ts`, the `PartSpec` to `src/catalog/expansion/<lane>.ts` (helpers in `src/catalog/expansion/helpers.ts`) and the builder to `src/viewport/parts/expansion/<lane>.ts`. The lane files are spread into `ComponentKindSchema`, `PARTS_CATALOG` and `PART_BUILDERS` for you. Steps 6 to 8 still apply (the reference row goes in your lane's section of `docs/05_COMPONENT_REFERENCE.md`, tests in `src/engine/__tests__/expansion/<lane>.test.ts`).
+
 1. `src/schema/projectSchema.ts`: add the kind to `ComponentKindSchema`.
 2. `src/catalog/boardGeometry.ts`: add the geometry constant and the pin-tip function (section 3).
 3. `src/catalog/partsCatalog.ts`: add the `PartSpec` with these fields:

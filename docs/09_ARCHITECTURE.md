@@ -163,6 +163,9 @@ Sketch template ids in `SKETCH_TEMPLATES` (used by the Load example sketch selec
 | `viewport/parts/{actuators,controllers,discretes,inputs,outputs,power,sensors,sensors2}Extra.ts` | builders for the extended kinds | 11.10 |
 | `viewport/parts/moduleKit.ts`, `viewport/parts/shapes.ts` | `moduleBoard` (PCB, headers, labels) and shared shape helpers | 11.10 |
 | `viewport/kit/thruhole.ts` | through-hole packages and modules: DIP, TO-92, TO-220, screw terminal, JST XH, relay, buzzer, trimmers, WS2812B, displays, USB-B socket, DC jack | 11.10 |
+| `schema/kinds/{platforms,outputs,sensors,inputs}.ts` | the parts-expansion lanes' kind lists, spread into `ComponentKindSchema` (`docs/PARTS_BUILD_PLAN.md`) | 05 "Expansion lane A-D" |
+| `catalog/expansion/` | each lane's catalog record and geometry file; `index.ts` merges them into `PARTS_CATALOG`; `helpers.ts` re-exports `spec`, `modulePins`, `P`, `GND`, `lead` | 05 "Expansion lane A-D" |
+| `viewport/parts/expansion/`, `viewport/kit/expansion/` | each lane's 3D builders (merged into `PART_BUILDERS` by `index.ts`) and its own kit packages | 05 "Expansion lane A-D" |
 | `viewport/parts/arduinoBoards.ts` | the Arduino Uno R3, Leonardo and Mega 2560 R3 (female headers, `contact: 'socket'`) | 05 "Arduino boards" |
 | `viewport/kit/headers.ts` | male pin headers (`addHeaderPins`) and female header strips (`addFemaleHeaders`) | 11.10 |
 | `viewport/actuatorSound.ts` | the buzzer tone and relay clicks (Web Audio) | 11.11 |
