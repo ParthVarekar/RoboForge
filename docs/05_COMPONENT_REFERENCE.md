@@ -233,6 +233,31 @@ Sources:
 | WS2812B strip, 10 LEDs (`ws2812_strip`) | 166.7 x 10, white, 0.25 board on 0.15 tape | +5V, DIN, GND at the west end and +5V, DOUT, GND at the east end, 1.3 mm in from each cut, soldered pads (`lead`); the two +5V ends are joined, data in and out are not | the pad size and the 1.3 mm inset; the mass and price | a fixed 10-LED piece: a length per instance needs a component setting the schema does not have yet (changing `WS2812_STRIP.leds` changes everything at once) |
 | Pan-tilt bracket with two SG90s (`pan_tilt_bracket`) | base 37 x 33 x 3, 67 tall, top plate 38 x 36 | two servo plugs east of the base, PAN at z -6.5 mm and TILT at z +6.5 mm: GND, V+, signal at 2.54 mm | every bracket size other than the base, top plate and height; where the leads run | the servos do not move (wiring only); the bracket is plain blocks, not one maker's moulding |
 
+**Batch 4 (2026-12-04): Uno R4 WiFi, Blue Pill, Black Pill, Digispark.** All wiring only, no `gpioNumber`. On the two
+STM32 boards each port pin's rating follows its 5 V tolerance: 5.5 V on a tolerant (FT) pin, 3.6 V on any other, so
+the circuit check flags 5 V on a pin that cannot take it (a test covers both).
+
+Sources:
+- Arduino Uno R4 WiFi: Arduino's datasheet ABX00087 (VIN 6-24 V, USB-C 5 V only, 8 mA per pin, the pin list with BOOT
+  as the power header's first pin, the OFF / VRTC header, the ESP header pins, the 12 x 8 red matrix, Qwiic on a second
+  3.3 V I2C bus), the store page and Waveshare's interface page. The outline, holes and header grid are the Uno R3's
+  (`ARDUINO_UNO`).
+- STM32F103C8T6 Blue Pill: stm32-base.org (23 x 53 mm, both 20-pin rows and the SWD header in order, 5V straight to
+  USB with no diode), mcauser's notes (53.0 x 22.5 mm), chiptron.eu and ST's datasheet table (the FT pins: PA8-PA15,
+  PB2-PB4, PB6-PB15).
+- WeAct Black Pill STM32F411CEU6 v3.1: stm32-base and mcauser (52.81 x 20.78 mm, SWD order GND, SWCLK, SWDIO, 3V3),
+  mokxi.com (both rows in order with the USB-C at the top), olerast.com (every header GPIO 5 V tolerant except PA0 and
+  PB5, KEY on PA0 without a pull-up, LED on PC13 lighting LOW).
+- Digispark: olerast.com from the Digistump Eagle file (26.5 x 19.0 mm with a 9.0 x 12.03 mm USB-A tab; P0-P5 and 5V,
+  GND, VIN; VIN 7-12 V recommended) and Digistump's product page as quoted by tinkered.ai (7-35 V into a 500 mA 78M05).
+
+| Part | Size used (mm) | Pins / layout | Not checked against a source | Simplified |
+| --- | --- | --- | --- | --- |
+| Arduino Uno R4 WiFi (`arduino_uno_r4_wifi`) | 68.58 x 53.34, teal | the Uno R3's 32 sockets at the R3's positions (BOOT where the R3 has NC; a test checks they match), plus VRTC, OFF, GND as three bare holes (`lead`) | the OFF holes' position and order; every part position (module, RA4M1, matrix, Qwiic, buck converter, LEDs); mass and idle current | the ICSP and ESP headers and the Qwiic socket are drawn but are not wiring points; the matrix is 96 tiny LEDs at a 2.0 mm pitch |
+| STM32 Blue Pill (`stm32_blue_pill`) | 53.0 x 22.5, blue | west (USB end first): PB12-PB15, PA8-PA12, PA15, PB3-PB9, 5V, GND, 3.3; east: GND, GND, 3.3, NRST, PB11, PB10, PB1, PB0, PA7-PA0, PC15-PC13, VBAT; SWD across the south end | the row spacing (15.24 mm) and the rows centred along the board; which end of the SWD header is 3.3 V; part positions | the BOOT jumpers are drawn on 0 and are not wiring points |
+| WeAct Black Pill v3.1 (`stm32_black_pill`) | 52.81 x 20.78, black | west: PB12-PB15, PA8-PA12, PA15, PB3-PB9, 5V, GND, 3V3; east: 5V, GND, 3V3, PB10, PB2, PB1, PB0, PA7-PA0, NRST, PC15-PC13, VBAT; SWD across the south end | as for the Blue Pill; the SWD order is drawn 3V3, SWDIO, SWCLK, GND from west to east | the optional SPI flash is an empty footprint, as shipped |
+| Digispark (`attiny85_digispark`) | 26.5 x 19.0 with the 9.0 x 12.03 USB tab, blue copy | P5-P0 down the east edge, 5V, GND, VIN along the south edge, bare holes (`lead`) | every hole position (not measured off the Eagle file); part positions | the ATtiny85 is drawn as a 3.9 mm SOIC-8 (the real one is the 5.3 mm wide SOIC); the zeners are drawn as small chips |
+
 ## Expansion lane B: outputs
 
 Lane B of the parts expansion (outputs, motion and simulation; `docs/PARTS_BUILD_PLAN.md`). Only lane B edits this section. Code:

@@ -1,5 +1,5 @@
 import { HEADER_PITCH_MM, MM, PCB_T_MM } from '../boardGeometry';
-import { RPI_PICO, SG90, row, type ModuleGeom } from '../moduleGeometry';
+import { ARDUINO_UNO, RPI_PICO, SG90, row, type ModuleGeom } from '../moduleGeometry';
 
 /**
  * Lane A of the parts expansion (platforms and new infrastructure); see docs/PARTS_BUILD_PLAN.md. Only lane A edits this file.
@@ -442,3 +442,106 @@ export const PAN_TILT_PLUGS = ['PAN', 'TILT'] as const;
 export function panTiltPinTip(plug: (typeof PAN_TILT_PLUGS)[number], index: number): [number, number, number] {
   return [r4(PAN_TILT.plugTipX * MM), r4(1.4 * MM), r4((PAN_TILT.plugZ[plug] + (index - 1) * HEADER_PITCH_MM) * MM)];
 }
+
+/* ================================================================== batch 4: Uno R4 WiFi, Blue Pill, Black Pill, Digispark */
+
+/**
+ * Arduino Uno R4 WiFi (ABX00087): the Uno R3's 68.58 x 53.34 mm outline, holes and female headers (Arduino's datasheet
+ * gives the same pin list; the power header's first socket is BOOT where the R3 has NC), USB-C where the R3 has USB-B.
+ */
+export const ARDUINO_UNO_R4_WIFI: ModuleGeom = {
+  ...ARDUINO_UNO,
+  key: 'arduino-uno-r4-wifi',
+  rows: ARDUINO_UNO.rows.map((r) => (r.ids.includes('NC') ? { ...r, ids: r.ids.map((id) => (id === 'NC' ? 'BOOT' : id)) } : r)),
+};
+/** The OFF header's holes (no header fitted): VRTC, OFF and GND, board mm; position and order not checked against a source. */
+export const R4_OFF_HOLES = [
+  { id: 'VRTC', x: 19.05, y: 50.8 },
+  { id: 'OFF', x: 21.59, y: 50.8 },
+  { id: 'OFF_GND', x: 24.13, y: 50.8 },
+] as const;
+/** Parts of the R4 WiFi, board mm; positions estimated, not checked against a source. */
+export const R4_LAYOUT = {
+  matrix: { x: 48.5, y: 29.0, cols: 12, rows: 8, pitch: 2.0 },
+  esp: { x: 21.0, y: 22.5 },
+  mcu: { x: 26.0, y: 40.0 },
+  espHeader: { x: 12.0, y: 4.5 },
+  qwiic: { x: 63.6, y: 33.5 },
+} as const;
+
+/** The STM32 pills' header labels as printed: the port letter and number without the P, G for ground, R for reset. */
+const stmSilk = (ids: readonly string[]) =>
+  ids.map((id) => (/^P[ABC]\d+$/.test(id) ? id.slice(1) : id.includes('GND') ? 'G' : id === 'NRST' ? 'R' : id === 'VBAT' ? 'VB' : id.includes('3V3') ? '3.3' : id === 'SWDIO' ? 'IO' : id === 'SWCLK' ? 'CLK' : id.replace(/_\d$/, '')));
+
+/**
+ * STM32F103C8T6 "Blue Pill": 53.0 x 22.5 mm (mcauser's notes; stm32-base says 53 x 23), 2 x 20 pins and a 4-pin SWD
+ * header across the far end, micro-USB at the north end. Pin order from stm32-base.org; the row spacing (15.24 mm)
+ * and the rows centred along the board are not checked against a drawing.
+ */
+export const BLUE_PILL_WEST = ['PB12', 'PB13', 'PB14', 'PB15', 'PA8', 'PA9', 'PA10', 'PA11', 'PA12', 'PA15', 'PB3', 'PB4', 'PB5', 'PB6', 'PB7', 'PB8', 'PB9', '5V', 'GND', '3V3'] as const;
+export const BLUE_PILL_EAST = ['GND_2', 'GND_3', '3V3_2', 'NRST', 'PB11', 'PB10', 'PB1', 'PB0', 'PA7', 'PA6', 'PA5', 'PA4', 'PA3', 'PA2', 'PA1', 'PA0', 'PC15', 'PC14', 'PC13', 'VBAT'] as const;
+export const PILL_SWD = ['SWD_3V3', 'SWDIO', 'SWCLK', 'SWD_GND'] as const;
+export const BLUE_PILL: ModuleGeom = {
+  key: 'stm32-blue-pill',
+  wMm: 22.5,
+  dMm: 53.0,
+  boardBottomMm: 1.8,
+  mask: '#1f4ea6',
+  rows: [
+    row(BLUE_PILL_WEST, 3.63, 2.37, 'y', { silk: stmSilk(BLUE_PILL_WEST), silkSide: 'e' }),
+    row(BLUE_PILL_EAST, 18.87, 2.37, 'y', { silk: stmSilk(BLUE_PILL_EAST), silkSide: 'w' }),
+    // the SWD header across the south end; which end is 3.3 V is not checked against a source
+    row(PILL_SWD, 7.44, 51.7, 'x', { silk: stmSilk(PILL_SWD), silkSide: 'n' }),
+  ],
+};
+/** The BOOT0 and BOOT1 jumper headers (1 x 3 each, along y) and the reset button, board mm; positions not checked. */
+export const BLUE_PILL_LAYOUT = { boot: { x: [9.98, 12.52], y: 10.6 }, reset: [11.25, 20.0] as const, mcu: [11.25, 30.0] as const } as const;
+
+/**
+ * WeAct "Black Pill" STM32F411CEU6 v3.1: 52.81 x 20.78 mm (stm32-base, mcauser), 2 x 20 pins, SWD across the far
+ * end, USB-C at the north end. Pin order from WeAct's drawing as published by mokxi.com and olerast.com; the row
+ * spacing (15.24 mm) and the rows centred along the board are not checked against the drawing.
+ */
+export const BLACK_PILL_WEST = ['PB12', 'PB13', 'PB14', 'PB15', 'PA8', 'PA9', 'PA10', 'PA11', 'PA12', 'PA15', 'PB3', 'PB4', 'PB5', 'PB6', 'PB7', 'PB8', 'PB9', '5V', 'GND', '3V3'] as const;
+export const BLACK_PILL_EAST = ['5V_2', 'GND_2', '3V3_2', 'PB10', 'PB2', 'PB1', 'PB0', 'PA7', 'PA6', 'PA5', 'PA4', 'PA3', 'PA2', 'PA1', 'PA0', 'NRST', 'PC15', 'PC14', 'PC13', 'VBAT'] as const;
+export const BLACK_PILL: ModuleGeom = {
+  key: 'stm32-black-pill',
+  wMm: 20.78,
+  dMm: 52.81,
+  boardBottomMm: 1.8,
+  mask: '#17181b',
+  rows: [
+    row(BLACK_PILL_WEST, 2.77, 2.275, 'y', { silk: stmSilk(BLACK_PILL_WEST), silkSide: 'e' }),
+    row(BLACK_PILL_EAST, 18.01, 2.275, 'y', { silk: stmSilk(BLACK_PILL_EAST), silkSide: 'w' }),
+    row(PILL_SWD, 6.58, 51.5, 'x', { silk: stmSilk(PILL_SWD), silkSide: 'n' }),
+  ],
+};
+
+/**
+ * Digispark (the Digistump layout, ATtiny85): 26.5 x 19.0 mm including the 9.0 x 12.03 mm USB-A plug at the west end,
+ * which is the board itself with four gold fingers (sizes from the Digistump Eagle file, via olerast.com). P5 to P0
+ * down the east edge and 5V, GND, VIN along the south edge are bare holes: a wire or a header is soldered in. Hole
+ * positions are not checked against the Eagle file.
+ */
+export const DIGISPARK: ModuleGeom = {
+  key: 'digispark',
+  wMm: 26.5,
+  dMm: 19.0,
+  boardBottomMm: 0.6,
+  mask: '#1f4fa0',
+  rows: [],
+  outline: [
+    [0, 3.485],
+    [9.0, 3.485],
+    [9.0, 0],
+    [26.5, 0],
+    [26.5, 19.0],
+    [9.0, 19.0],
+    [9.0, 15.515],
+    [0, 15.515],
+  ],
+};
+export const DIGISPARK_HOLES = [
+  ...['P5', 'P4', 'P3', 'P2', 'P1', 'P0'].map((id, i) => ({ id, x: 25.0, y: 2.15 + i * 2.54 })),
+  ...['5V', 'GND', 'VIN'].map((id, i) => ({ id, x: 11.0 + i * 2.54, y: 17.4 })),
+] as const;

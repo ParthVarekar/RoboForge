@@ -1,7 +1,15 @@
 import * as THREE from 'three';
 import { HEADER_PITCH_MM, HEADER_TIP_ABOVE_BOARD_MM } from '../../../catalog/boardGeometry';
-import { SG90 } from '../../../catalog/moduleGeometry';
+import { ARDUINO_ICSP_CENTRE, SG90 } from '../../../catalog/moduleGeometry';
 import {
+  ARDUINO_UNO_R4_WIFI,
+  BLACK_PILL,
+  BLUE_PILL,
+  BLUE_PILL_LAYOUT,
+  DIGISPARK,
+  DIGISPARK_HOLES,
+  R4_LAYOUT,
+  R4_OFF_HOLES,
   C6_MODULE_OVERHANG_MM,
   ESP01S,
   ESP32_C6_DEVKITC,
@@ -28,11 +36,11 @@ import {
 } from '../../../catalog/expansion/platformsGeometry';
 import type { PlatformKind } from '../../../schema/kinds/platforms';
 import { addHeaderPins } from '../../kit/headers';
-import { boardTopPlane, breadboardAbs, breadboardTopMaterial, chipAntenna, espModule, jumperCap, latchSwitch8, pinsDown, usbA } from '../../kit/expansion/platforms';
+import { boardTopPlane, breadboardAbs, breadboardTopMaterial, chipAntenna, dpak, espModule, jumperCap, latchSwitch8, ledGrid, pinsDown, qwiicSh, usbA } from '../../kit/expansion/platforms';
 import { leadTube, v3 } from '../../kit/leads';
-import { chipPassive, crystalSmd3225, diodeSma, electrolyticSmd, inductorShielded, ledSmd, lqfp, mesh, microUsb, qfn, rbox, soic, sot223, sot23, tactSmd, usbC } from '../../kit/packages';
+import { chipPassive, crystalHc49s, crystalSmd3225, diodeSma, electrolyticSmd, inductorShielded, ledSmd, lqfp, mesh, microUsb, qfn, rbox, soic, sot223, sot23, tactSmd, usbC } from '../../kit/packages';
 import { PBR, plastic, siliconeJacket } from '../../kit/pbr';
-import { MM, buildPcb } from '../../kit/pcb';
+import { MM, buildPcb, type PcbResult } from '../../kit/pcb';
 import { barrelJack, ws2812 } from '../../kit/thruhole';
 import { moduleBoard } from '../moduleKit';
 import { box, cyl, cylAlong, sideLabel } from '../shapes';
@@ -601,6 +609,181 @@ export const buildPanTiltBracket: PartBuilder = ({ group }) => {
   });
 };
 
+/* ================================================================== batch 4 */
+
+/** Board points of a block of header pins centred on (cx, cy): `nx` along x by `ny` along y, 2.54 mm apart. */
+function pinBlock(cx: number, cy: number, nx: number, ny: number): Array<readonly [number, number]> {
+  const out: Array<readonly [number, number]> = [];
+  for (let j = 0; j < ny; j += 1) for (let i = 0; i < nx; i += 1) out.push([cx + (i - (nx - 1) / 2) * HEADER_PITCH_MM, cy + (j - (ny - 1) / 2) * HEADER_PITCH_MM]);
+  return out;
+}
+
+/** Upright male pins on board points that are not wiring points in the catalog (ICSP, ESP header, jumper headers). */
+function drawnPins(group: THREE.Group, board: PcbResult, pts: ReadonlyArray<readonly [number, number]>): void {
+  const tipY = board.top + HEADER_TIP_ABOVE_BOARD_MM * MM;
+  const tips = pts.map(([x, y]) => {
+    const a = board.at(x, y);
+    return [a.x, tipY, a.z] as const;
+  });
+  addHeaderPins(group, { tips, boardTop: board.top, boardBottom: board.bottom });
+}
+
+/**
+ * Arduino Uno R4 WiFi: the Uno grid and female headers, USB-C and the DC jack on the west edge, the ESP32-S3-MINI-1,
+ * the RA4M1, the 12 x 8 red LED matrix, the Qwiic socket, the ICSP and ESP headers (drawn only), the OFF holes, the
+ * buck converter, the reset button and the LEDs. Plain text only, no logo artwork; part positions are estimates.
+ */
+export const buildArduinoUnoR4Wifi: PartBuilder = ({ group }) => {
+  const g = ARDUINO_UNO_R4_WIFI;
+  const L = R4_LAYOUT;
+  const esp = pinBlock(L.espHeader.x, L.espHeader.y, 3, 2);
+  const icsp = pinBlock(ARDUINO_ICSP_CENTRE[0], ARDUINO_ICSP_CENTRE[1], 2, 3);
+  const board = moduleBoard(group, g, {
+    labelMm: 0.85,
+    draw: (p) => {
+      p.silkText('DIGITAL (PWM~)', 46.0, 9.6, 1.25);
+      p.silkText('POWER', 36.83, 44.6, 1.2);
+      p.silkText('ANALOG IN', 57.15, 44.6, 1.2);
+      p.silkText('UNO R4 WiFi', 48.5, 40.4, 1.7, { weight: 800 });
+      ['L', 'TX', 'RX'].forEach((t, i) => p.silkText(t, 30.5 + i * 2.0, 13.4, 0.7));
+      p.silkText('ON', 58.5, 14.6, 0.8);
+      p.silkText('RESET', 5.0, 8.6, 0.8);
+      esp.forEach(([x, y], i) => p.ring(x, y, 1.75, 1.02, { finish: 'tin', square: i === 0 }));
+      icsp.forEach(([x, y], i) => p.ring(x, y, 1.75, 1.02, { finish: 'tin', square: i === 0 }));
+      p.silkText('ESP', L.espHeader.x, L.espHeader.y + 3.4, 0.8);
+      p.silkText('ICSP', ARDUINO_ICSP_CENTRE[0] + 4.3, ARDUINO_ICSP_CENTRE[1], 1.1, { rot: -Math.PI / 2 });
+      for (const h of R4_OFF_HOLES) {
+        p.ring(h.x, h.y, 1.75, 1.02, { finish: 'tin', square: h.id === 'VRTC' });
+        p.silkText(h.id === 'OFF_GND' ? 'GND' : h.id, h.x, h.y - 2.0, 0.55);
+      }
+      p.silkText('I2C', L.qwiic.x - 1.0, L.qwiic.y - 4.2, 0.7);
+      p.trace([[6.2, 13.6], [12.6, 13.6], [14.6, 15.6]], 0.3);
+      p.trace([[6.2, 16.8], [12.6, 16.8], [14.6, 18.8]], 0.3);
+      for (const [x, y] of [[12.0, 36.0], [33.0, 30.0], [34.0, 18.0], [62.0, 40.0], [8.0, 34.0]] as const) p.via(x, y);
+    },
+  });
+  const at = board.at;
+  usbC(group, { at: at(3.6, 15.24), rot: Math.PI / 2, overhangMm: 1.2 });
+  barrelJack(group, { at: at(5.2, 44.8), rot: Math.PI / 2 });
+  tactSmd(group, { at: at(5.0, 4.6), size: 5.0 });
+  drawnPins(group, board, esp);
+  drawnPins(group, board, icsp);
+  espModule(group, { at: at(L.esp.x, L.esp.y), w: 15.4, d: 20.5, canW: 13.2, canD: 13.6, canH: 1.9, antD: 5.6, pcb: 0x1a1b1e, lines: ['ESP32-S3-MINI-1', 'N8'], padsPerSide: 0 });
+  lqfp(group, { at: at(L.mcu.x, L.mcu.y), size: 10, pins: 64, pitch: 0.5, marking: ['R7FA4M1', 'AB3CFM'] });
+  ledGrid(group, { at: at(L.matrix.x, L.matrix.y), cols: L.matrix.cols, rows: L.matrix.rows, pitch: L.matrix.pitch, color: 0xff3020 });
+  qwiicSh(group, { at: at(L.qwiic.x, L.qwiic.y), rot: Math.PI / 2 });
+  inductorShielded(group, { at: at(16.5, 38.5), size: 4.0, h: 2.0 });
+  qfn(group, { at: at(16.5, 44.0), size: 3, pins: 16 });
+  sot23(group, { at: at(8.5, 27.0), leads: 5 });
+  qfn(group, { at: at(31.6, 22.0), size: 3.5, pins: 20 });
+  [0xffa020, 0xffa020, 0xffa020].forEach((c, i) => ledSmd(group, { at: at(30.5 + i * 2.0, 11.5), code: '0603', color: c, glow: 0.03, rot: Math.PI / 2 }));
+  ledSmd(group, { at: at(58.5, 16.5), code: '0603', color: 0x2ed060, glow: 0.12 });
+  for (const [x, y, r] of [[20.0, 40.0, true], [32.0, 40.0, true], [26.0, 34.4, false], [26.0, 45.6, false], [8.5, 30.0, true], [31.6, 25.0, false], [12.8, 44.0, true]] as const) {
+    chipPassive(group, { at: at(x, y), code: '0603', kind: r ? 'C' : 'R', rot: r ? Math.PI / 2 : 0, marking: r ? undefined : '103' });
+  }
+};
+
+/**
+ * STM32 Blue Pill: blue board, micro-USB at the north end, the 3.3 V regulator, the BOOT0 / BOOT1 jumper headers (both
+ * caps on 0), the reset button, power and PC13 LEDs, the LQFP-48 turned 45 degrees, the 8 MHz and 32 kHz crystals.
+ */
+export const buildStm32BluePill: PartBuilder = ({ group }) => {
+  const g = BLUE_PILL;
+  const L = BLUE_PILL_LAYOUT;
+  const boot = L.boot.x.flatMap((x) => [0, 1, 2].map((i) => [x, L.boot.y + i * HEADER_PITCH_MM] as const));
+  const board = moduleBoard(group, g, {
+    labelMm: 0.6,
+    draw: (p) => {
+      boot.forEach(([x, y], i) => p.ring(x, y, 1.6, 1.0, { finish: 'tin', square: i % 3 === 0 }));
+      p.silkText('B0', L.boot.x[0], 9.0, 0.55);
+      p.silkText('B1', L.boot.x[1], 9.0, 0.55);
+      p.silkText('0', 8.0, L.boot.y, 0.55);
+      p.silkText('1', 8.0, L.boot.y + 2 * HEADER_PITCH_MM, 0.55);
+      p.silkText('RESET', L.reset[0], 23.0, 0.5);
+      p.silkText('PWR', 6.3, 17.4, 0.45);
+      p.silkText('PC13', 16.2, 17.4, 0.45);
+      for (const [x, y] of [[7.0, 40.0], [15.5, 44.0], [11.25, 24.6]] as const) p.via(x, y);
+    },
+  });
+  const at = board.at;
+  microUsb(group, { at: at(g.wMm / 2, 2.5), rot: north, overhangMm: 1.0 });
+  sot23(group, { at: at(g.wMm / 2, 7.2), leads: 5 });
+  drawnPins(group, board, boot);
+  for (const x of L.boot.x) jumperCap(group, { at: at(x, L.boot.y + HEADER_PITCH_MM / 2) });
+  tactSmd(group, { at: at(L.reset[0], L.reset[1]), size: 4.5 });
+  ledSmd(group, { at: at(6.3, 19.0), code: '0603', color: 0xff3a2a, glow: 0.12 });
+  ledSmd(group, { at: at(16.2, 19.0), code: '0603', color: 0x2ed060, glow: 0.03 });
+  lqfp(group, { at: at(L.mcu[0], L.mcu[1]), size: 7, pins: 48, pitch: 0.5, rot: Math.PI / 4, marking: ['STM32F103', 'C8T6'] });
+  crystalHc49s(group, { at: at(g.wMm / 2, 43.5), rot: Math.PI / 2, marking: '8.000' });
+  crystalSmd3225(group, { at: at(15.6, 37.8) });
+  for (const [x, y, r] of [[6.5, 37.8, true], [6.5, 24.5, false], [16.0, 24.5, false], [6.5, 47.5, true]] as const) {
+    chipPassive(group, { at: at(x, y), code: '0603', kind: r ? 'C' : 'R', rot: r ? Math.PI / 2 : 0, marking: r ? undefined : '102' });
+  }
+};
+
+/**
+ * WeAct Black Pill: black board, USB-C at the north end, the regulator, BOOT0 / NRST / KEY buttons, the F411 (QFN-48),
+ * the 25 MHz and 32 kHz crystals, power and PC13 LEDs, and the empty footprint for the optional SPI flash.
+ */
+export const buildStm32BlackPill: PartBuilder = ({ group }) => {
+  const g = BLACK_PILL;
+  const cx = g.wMm / 2;
+  const board = moduleBoard(group, g, {
+    labelMm: 0.6,
+    draw: (p) => {
+      p.silkText('BOOT0', 6.0, 15.6, 0.5);
+      p.silkText('NRST', cx, 15.6, 0.5);
+      p.silkText('KEY', 14.78, 15.6, 0.5);
+      for (let i = 0; i < 4; i += 1) for (const sx of [-1, 1]) p.pad(cx + sx * 2.7, 41.0 + (i - 1.5) * 1.27, 1.5, 0.6, { finish: 'tin' });
+      p.silkRect(cx - 2.0, 38.0, 4.0, 6.0, 0.12);
+      p.silkText('V3.1', cx, 47.0, 0.7);
+      for (const [x, y] of [[6.0, 20.0], [14.8, 20.0], [cx, 34.0]] as const) p.via(x, y);
+    },
+  });
+  const at = board.at;
+  usbC(group, { at: at(cx, 3.675), rot: north, overhangMm: 0.8 });
+  sot23(group, { at: at(cx, 9.4), leads: 5 });
+  for (const x of [6.0, cx, 14.78]) tactSmd(group, { at: at(x, 13.0), size: 3.6 });
+  qfn(group, { at: at(cx, 24.5), size: 7, pins: 48, marking: ['STM32F411', 'CEU6'] });
+  crystalSmd3225(group, { at: at(cx - 2.8, 31.6) });
+  crystalSmd3225(group, { at: at(cx + 2.8, 31.6) });
+  ledSmd(group, { at: at(6.3, 35.5), code: '0603', color: 0xff3a2a, glow: 0.12 });
+  ledSmd(group, { at: at(14.5, 35.5), code: '0603', color: 0x3a7bff, glow: 0.03 });
+  for (const [x, y, r] of [[5.6, 24.5, true], [15.2, 24.5, true], [cx, 19.6, false], [cx, 29.0, true]] as const) {
+    chipPassive(group, { at: at(x, y), code: '0402', kind: r ? 'C' : 'R', rot: r ? Math.PI / 2 : 0 });
+  }
+};
+
+/**
+ * Digispark: blue board whose west end is the USB-A plug (four gold fingers, the outer two longer), the ATtiny85, the
+ * 78M05 in its DPAK, the power and P1 LEDs, the USB zeners and resistors, and the nine bare holes with their labels.
+ */
+export const buildDigispark: PartBuilder = ({ group }) => {
+  const g = DIGISPARK;
+  const board = moduleBoard(group, g, {
+    draw: (p) => {
+      for (const [y, x0] of [[5.75, 0.6], [8.25, 1.4], [10.75, 1.4], [13.25, 0.6]] as const) p.pad((x0 + 7.6) / 2, y, 7.6 - x0, 1.5, { finish: 'gold', radiusMm: 0.3 });
+      for (const y of [5.75, 8.25, 10.75, 13.25]) p.trace([[7.6, y], [10.4, y]], 0.4);
+      for (const h of DIGISPARK_HOLES) {
+        p.ring(h.x, h.y, 1.8, 1.0, { finish: 'tin', square: h.id === 'P0' || h.id === '5V' });
+        if (h.id.startsWith('P')) p.silkText(h.id, h.x - 1.6, h.y, 0.6, { align: 'right' });
+        else p.silkText(h.id, h.x, h.y - 1.7, 0.55);
+      }
+      p.silkText('Digispark', 15.5, 1.3, 0.7);
+      p.via(13.0, 9.5);
+      p.via(21.5, 4.0);
+    },
+  });
+  const at = board.at;
+  soic(group, { at: at(15.5, 5.6), pins: 8, marking: ['ATTINY85', '20SU'] });
+  dpak(group, { at: at(20.5, 12.8), marking: ['78M05'] });
+  ledSmd(group, { at: at(11.4, 11.4), code: '0603', color: 0xff3a2a, glow: 0.12, rot: Math.PI / 2 });
+  ledSmd(group, { at: at(13.2, 11.4), code: '0603', color: 0x2ed060, glow: 0.03, rot: Math.PI / 2 });
+  for (const [x, y, r] of [[10.6, 6.6, true], [10.6, 9.0, true], [12.6, 13.6, false], [14.6, 13.6, false], [15.5, 9.4, false]] as const) {
+    chipPassive(group, { at: at(x, y), code: '0805', kind: r ? 'C' : 'R', rot: r ? Math.PI / 2 : 0, marking: r ? undefined : '1K5' });
+  }
+};
+
 export const PLATFORM_BUILDERS: Record<PlatformKind, PartBuilder> = {
   breadboard_830: buildBreadboard(BREADBOARD_830),
   breadboard_400: buildBreadboard(BREADBOARD_400),
@@ -616,4 +799,8 @@ export const PLATFORM_BUILDERS: Record<PlatformKind, PartBuilder> = {
   esp32_c6_devkit: buildEsp32C6Devkit,
   ws2812_strip: buildWs2812Strip,
   pan_tilt_bracket: buildPanTiltBracket,
+  arduino_uno_r4_wifi: buildArduinoUnoR4Wifi,
+  stm32_blue_pill: buildStm32BluePill,
+  stm32_black_pill: buildStm32BlackPill,
+  attiny85_digispark: buildDigispark,
 };

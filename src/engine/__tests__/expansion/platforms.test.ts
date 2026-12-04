@@ -309,3 +309,51 @@ describe('batch 3: Pico W, ESP-01S, ESP32-C6, LED strip, pan-tilt bracket', () =
     expect(overvolt('pan_tilt_bracket', 'battery_2s', 'TILT_VCC', 'TILT_GND')).toBe(true);
   });
 });
+
+describe('batch 4: Uno R4 WiFi, Blue Pill, Black Pill, Digispark', () => {
+  it('gives the Uno R4 WiFi the Uno R3 headers in the same places (BOOT for NC) plus the OFF holes, and VIN up to 24 V', () => {
+    const r3 = PARTS_CATALOG.arduino_uno.pins;
+    const r4 = PARTS_CATALOG.arduino_uno_r4_wifi.pins;
+    expect(r4.length).toBe(r3.length + 3);
+    expect(r4.slice(0, r3.length).map((p) => [p.id === 'BOOT' ? 'NC' : p.id, p.localPos, p.contact])).toEqual(r3.map((p) => [p.id, p.localPos, p.contact]));
+    expect(r4.slice(r3.length).map((p) => p.id)).toEqual(['VRTC', 'OFF', 'OFF_GND']);
+    expect(overvolt('arduino_uno_r4_wifi', 'battery_6s_lipo', 'VIN', 'GND')).toBe(false);
+    expect(overvolt('arduino_uno_r4_wifi', 'battery_2s', '5V', 'GND')).toBe(true);
+    const a = analyzeCircuit(bench([['r4', 'arduino_uno_r4_wifi']]));
+    expect(netOf(a, 'r4', 'SDA')).toBe(netOf(a, 'r4', 'A4'));
+  });
+
+  it('lays out both STM32 pills: 2 x 20 pins 15.24 mm apart and the SWD header, in the boards\' order', () => {
+    for (const kind of ['stm32_blue_pill', 'stm32_black_pill'] as const) {
+      const pins = PARTS_CATALOG[kind].pins;
+      expect(pins.length, kind).toBe(44);
+      expect(pins.slice(0, 4).map((p) => p.id), kind).toEqual(['PB12', 'PB13', 'PB14', 'PB15']);
+      expect(pins.slice(40).map((p) => p.id), kind).toEqual(['SWD_3V3', 'SWDIO', 'SWCLK', 'SWD_GND']);
+      const x = (id: string) => getPinSpec(kind, id)!.localPos[0] * 10;
+      expect(x('PA0') - x('PB12'), kind).toBeCloseTo(15.24, 3);
+      expect(pins.some((p) => p.gpioNumber !== undefined), kind).toBe(false);
+    }
+    expect(PARTS_CATALOG.stm32_blue_pill.pins[20]!.id).toBe('GND_2');
+    expect(PARTS_CATALOG.stm32_black_pill.pins[20]!.id).toBe('5V_2');
+    expect(getPinSpec('stm32_blue_pill', 'PB6')?.label).toMatch(/5 V tolerant/);
+    expect(getPinSpec('stm32_blue_pill', 'PA0')?.label).toMatch(/3\.3 V only/);
+  });
+
+  it('flags a 5 V signal only on the pills\' pins that are not 5 V tolerant', () => {
+    expect(overvolt('stm32_blue_pill', 'battery_4aa', 'PA9', 'GND')).toBe(false);
+    expect(overvolt('stm32_blue_pill', 'battery_4aa', 'PB6', 'GND')).toBe(false);
+    expect(overvolt('stm32_blue_pill', 'battery_4aa', 'PA0', 'GND')).toBe(true);
+    expect(overvolt('stm32_blue_pill', 'battery_4aa', 'PB5', 'GND')).toBe(true);
+    expect(overvolt('stm32_black_pill', 'battery_4aa', 'PA1', 'GND')).toBe(false);
+    expect(overvolt('stm32_black_pill', 'battery_4aa', 'PA0', 'GND')).toBe(true);
+    expect(overvolt('stm32_black_pill', 'battery_4aa', 'PB5', 'GND')).toBe(true);
+  });
+
+  it('gives the Digispark nine soldered holes, VIN through the 78M05 and 5V for 5 V only', () => {
+    const pins = PARTS_CATALOG.attiny85_digispark.pins;
+    expect(pins.map((p) => p.id)).toEqual(['P5', 'P4', 'P3', 'P2', 'P1', 'P0', '5V', 'GND', 'VIN']);
+    expect(pins.every((p) => p.contact === 'lead')).toBe(true);
+    expect(overvolt('attiny85_digispark', 'battery_2s', 'VIN', 'GND')).toBe(false);
+    expect(overvolt('attiny85_digispark', 'battery_2s', '5V', 'GND')).toBe(true);
+  });
+});

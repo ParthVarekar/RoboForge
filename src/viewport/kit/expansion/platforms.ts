@@ -10,8 +10,8 @@ import {
 } from '../../../catalog/expansion/platformsGeometry';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { labelTexture } from '../boardArt';
-import { decal, mesh, placed, rbox, type Place } from '../packages';
-import { PBR, markShared, plastic } from '../pbr';
+import { decal, markingTop, mesh, placed, rbox, type Place } from '../packages';
+import { PBR, ledEmitter, markShared, plastic } from '../pbr';
 import { MM } from '../pcb';
 
 /**
@@ -326,6 +326,49 @@ export function espModule(
     geos.forEach((x) => x.dispose());
     pad.dispose();
   }
+}
+
+/* ------------------------------------------------------------------ batch 4 packages */
+
+/**
+ * A grid of tiny SMD LEDs (the Uno R4 WiFi's 12 x 8 matrix), centred on `at`: white bodies and coloured lenses as two
+ * instanced meshes, so 96 LEDs cost two draw calls.
+ */
+export function ledGrid(g: THREE.Group, p: Place & { cols: number; rows: number; pitch: number; color: number }): void {
+  const sub = placed(g, p);
+  const n = p.cols * p.rows;
+  const body = new THREE.InstancedMesh(new THREE.BoxGeometry(1.0 * MM, 0.25 * MM, 0.5 * MM), plastic(0xf2efe6, 0.4), n);
+  const lens = new THREE.InstancedMesh(new THREE.BoxGeometry(0.62 * MM, 0.14 * MM, 0.42 * MM), ledEmitter(p.color, 0.02), n);
+  const m = new THREE.Matrix4();
+  let i = 0;
+  for (let r = 0; r < p.rows; r += 1) {
+    for (let c = 0; c < p.cols; c += 1) {
+      const x = (c - (p.cols - 1) / 2) * p.pitch * MM;
+      const z = (r - (p.rows - 1) / 2) * p.pitch * MM;
+      body.setMatrixAt(i, m.makeTranslation(x, 0.125 * MM, z));
+      lens.setMatrixAt(i, m.makeTranslation(x, 0.32 * MM, z));
+      i += 1;
+    }
+  }
+  sub.add(body, lens);
+}
+
+/** TO-252 (DPAK) regulator such as the 78M05: moulded body, the metal tab behind it (-z) soldered down, two leads in front. */
+export function dpak(g: THREE.Group, p: Place & { marking?: readonly string[] }): void {
+  const sub = placed(g, p);
+  const h = 2.3;
+  sub.add(mesh(new THREE.BoxGeometry(5.4 * MM, 0.5 * MM, 1.6 * MM), PBR.tin(), 0, 0.25 * MM, -3.4 * MM, false));
+  sub.add(mesh(rbox(6.6, h, 6.1, 0.2), PBR.icEpoxy(), 0, (h / 2 + 0.05) * MM, 0));
+  for (const sx of [-1, 1]) sub.add(mesh(new THREE.BoxGeometry(0.8 * MM, 0.5 * MM, 2.6 * MM), PBR.tin(), sx * 2.28 * MM, 0.25 * MM, 4.1 * MM, false));
+  if (p.marking) sub.add(markingTop(p.marking, 6.6, 6.1, (h + 0.05) * MM));
+}
+
+/** JST SH 4-pin right-angle socket (a Qwiic connector): natural housing, its opening facing +z before rotation. */
+export function qwiicSh(g: THREE.Group, p: Place): void {
+  const sub = placed(g, p);
+  sub.add(mesh(rbox(6.0, 2.9, 4.25, 0.2), plastic(0xe9e3d3, 0.55), 0, 1.45 * MM, 0));
+  sub.add(mesh(new THREE.BoxGeometry(4.2 * MM, 1.6 * MM, 0.4 * MM), plastic(0x2a2a2c, 0.8), 0, 1.5 * MM, 2.0 * MM, false));
+  for (const sx of [-1, 1]) sub.add(mesh(new THREE.BoxGeometry(0.9 * MM, 0.3 * MM, 1.6 * MM), PBR.tin(), sx * 3.4 * MM, 0.15 * MM, -0.6 * MM, false));
 }
 
 /** Ceramic 2.4 GHz chip antenna (about 3.2 x 1.6 x 1.1 mm): dark ceramic body with silver end caps. */

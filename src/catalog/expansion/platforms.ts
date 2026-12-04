@@ -38,6 +38,12 @@ import {
   ws2812StripLength,
   ws2812StripPadTip,
   ws2812StripPads,
+  ARDUINO_UNO_R4_WIFI,
+  BLACK_PILL,
+  BLUE_PILL,
+  DIGISPARK,
+  DIGISPARK_HOLES,
+  R4_OFF_HOLES,
   type BreadboardGeom,
 } from './platformsGeometry';
 
@@ -129,6 +135,23 @@ function panTiltPins(): PinSpec[] {
   }
   return out;
 }
+
+/**
+ * STM32 port pins (PA0, PB12...) with their usual job and their 5 V tolerance in the label: a 5 V tolerant (FT) pin is
+ * rated 5.5 V, any other 3.6 V, so the circuit check flags 5 V on a pin that cannot take it.
+ */
+function stmDefs(ids: readonly string[], fiveVoltTolerant: (id: string) => boolean, notes: Record<string, string>): Record<string, PinDef> {
+  const out: Record<string, PinDef> = {};
+  for (const id of ids) {
+    if (!/^P[ABC]\d+$/.test(id)) continue;
+    const ft = fiveVoltTolerant(id);
+    out[id] = P('passive', ft ? 5.5 : 3.6, `${id} (${notes[id] ? `${notes[id]}, ` : ''}${ft ? '5 V tolerant' : '3.3 V only'})`);
+  }
+  return out;
+}
+const STM_ADC = ['PA0', 'PA1', 'PA2', 'PA3', 'PA4', 'PA5', 'PA6', 'PA7', 'PB0', 'PB1'];
+/** The Blue Pill's (STM32F103) 5 V tolerant pins, from ST's datasheet: PA8-PA15, PB2-PB4, PB6-PB15. */
+const f103Ft = (id: string) => /^PA(8|9|1[0-5])$/.test(id) || /^PB([2-4]|[6-9]|1[0-5])$/.test(id);
 
 /** 5 V AVR I/O pins with the PWM ones marked. */
 function avrDefs(ids: readonly string[], pwm: readonly string[]): Record<string, PinDef> {
@@ -567,5 +590,205 @@ export const PLATFORM_PARTS: Record<PlatformKind, PartSpec> = {
       defaultColor: '#1c1c1e',
     },
     panTiltPins(),
+  ),
+  arduino_uno_r4_wifi: spec(
+    'arduino_uno_r4_wifi',
+    {
+      name: 'Arduino Uno R4 WiFi (Renesas RA4M1, ESP32-S3)',
+      shortName: 'Uno R4 WiFi',
+      category: 'Controllers',
+      description:
+        '48 MHz Arm Cortex-M4 (RA4M1) at 5 V, with an ESP32-S3 module for Wi-Fi and Bluetooth, a 12 x 8 red LED matrix, USB-C and a Qwiic socket (3.3 V I2C, drawn only). Uno R3 headers and size: a jumper plugs into each socket with a male pin. Each pin gives only 8 mA. Power from USB-C (5 V only), 6-24 V on VIN or the DC jack, or 5 V on the 5V pin. A0 is also a 12-bit DAC. The OFF and VRTC holes have no header. Wiring only: the simulator runs ESP32 sketches, not RA4M1 code.',
+      massGrams: 26,
+      unitPriceUsd: 27.5,
+      idleCurrentMa: 60,
+      peakCurrentMa: 300,
+      sizeCm: [(ARDUINO_UNO_R4_WIFI.wMm + 12.6) * MM, 1.45, ARDUINO_UNO_R4_WIFI.dMm * MM],
+      defaultColor: ARDUINO_UNO_R4_WIFI.mask,
+    },
+    modulePins(ARDUINO_UNO_R4_WIFI, {
+      ...avrDefs(['D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D12', 'A1', 'A2', 'A3'], ['D3', 'D5', 'D6', 'D9']),
+      D0: P('passive', 5.5, 'D0 / RX (Serial1)'),
+      D1: P('passive', 5.5, 'D1 / TX (Serial1)'),
+      D10: P('passive', 5.5, 'D10 (PWM) / CS'),
+      D11: P('passive', 5.5, 'D11 (PWM) / COPI'),
+      D12: P('passive', 5.5, 'D12 / CIPO'),
+      D13: P('passive', 5.5, 'D13 / SCK (LED L)'),
+      A0: P('passive', 5.5, 'A0 (analog in, or the 12-bit DAC out)'),
+      A4: P('passive', 5.5, 'A4 / SDA'),
+      A5: P('passive', 5.5, 'A5 / SCL'),
+      SDA: P('passive', 5.5, 'SDA (same pin as A4)'),
+      SCL: P('passive', 5.5, 'SCL (same pin as A5)'),
+      AREF: P('passive', 5.5, 'AREF (analog reference in)'),
+      BOOT: P('passive', 5.5, 'BOOT (mode select)'),
+      IOREF: P('power_out', 5.5, 'IOREF (5 V I/O level)', 5.0),
+      RESET: P('passive', 5.5, 'RESET (pull LOW to reset)'),
+      '3V3': P('power_out', 3.6, '3.3V (out)', 3.3),
+      '5V': P('power_out', 5.5, '5V', 5.0),
+      GND: { ...GND, label: 'GND' },
+      GND_2: { ...GND, label: 'GND' },
+      GND_D: { ...GND, label: 'GND' },
+      VIN: P('power_in', 24, 'VIN (6-24 V)'),
+    }).concat(
+      R4_OFF_HOLES.map((h) => ({
+        id: h.id,
+        label: { VRTC: 'VRTC (a coin cell here keeps the clock running)', OFF: 'OFF (to GND switches the board off)', OFF_GND: 'GND (OFF header)' }[h.id],
+        role: h.id === 'OFF_GND' ? ('gnd' as const) : ('passive' as const),
+        localPos: boardPadTip(ARDUINO_UNO_R4_WIFI, h.x, h.y),
+        contact: 'lead' as const,
+        nominalVoltage: h.id === 'OFF_GND' ? 0 : undefined,
+        maxVoltage: h.id === 'VRTC' ? 3.6 : h.id === 'OFF' ? 5.5 : undefined,
+      })),
+    ),
+    [
+      ['SDA', 'A4'],
+      ['SCL', 'A5'],
+      ['5V', 'IOREF'],
+    ],
+  ),
+  stm32_blue_pill: spec(
+    'stm32_blue_pill',
+    {
+      name: 'STM32F103C8T6 "Blue Pill"',
+      shortName: 'Blue Pill',
+      category: 'Controllers',
+      description:
+        '72 MHz Arm Cortex-M3 at 3.3 V on a breadboard-friendly board, micro-USB, SWD header, BOOT0/BOOT1 jumpers (both on 0: run from flash). Many pins are 5 V tolerant as inputs (each label says): PA0-PA7, PB0, PB1, PB5 and PC13-PC15 are not. The 5V pins go straight to USB 5 V with no diode: do not feed both. The LED on PC13 lights LOW. Wiring only: the simulator runs ESP32 sketches, not STM32 code.',
+      massGrams: 6,
+      unitPriceUsd: 4,
+      idleCurrentMa: 30,
+      peakCurrentMa: 100,
+      sizeCm: [BLUE_PILL.wMm * MM, 1.3, (BLUE_PILL.dMm + 1.0) * MM],
+      defaultColor: BLUE_PILL.mask,
+    },
+    modulePins(BLUE_PILL, {
+      ...stmDefs([...BLUE_PILL.rows.flatMap((r) => r.ids)], f103Ft, {
+        ...Object.fromEntries(STM_ADC.map((id) => [id, 'ADC'])),
+        PA2: 'USART2 TX, ADC',
+        PA3: 'USART2 RX, ADC',
+        PA5: 'SPI1 SCK, ADC',
+        PA6: 'SPI1 MISO, ADC',
+        PA7: 'SPI1 MOSI, ADC',
+        PA9: 'USART1 TX',
+        PA10: 'USART1 RX',
+        PA11: 'USB D-',
+        PA12: 'USB D+',
+        PA15: 'JTAG at reset',
+        PB3: 'JTAG at reset',
+        PB4: 'JTAG at reset',
+        PB6: 'I2C1 SCL',
+        PB7: 'I2C1 SDA',
+        PB10: 'I2C2 SCL',
+        PB11: 'I2C2 SDA',
+        PC13: 'LED, lights LOW; 3 mA at most',
+        PC14: '32 kHz crystal',
+        PC15: '32 kHz crystal',
+      }),
+      '5V': P('power_in', 5.5, '5V (USB 5 V, in or out; no diode)'),
+      '3V3': P('power_out', 3.6, '3.3 (out, or 3.3 V in)', 3.3),
+      '3V3_2': P('power_out', 3.6, '3.3 (out, or 3.3 V in)', 3.3),
+      NRST: P('passive', 3.6, 'NRST (low resets)'),
+      VBAT: P('passive', 3.6, 'VBAT (1.8-3.6 V backup for the clock)'),
+      GND,
+      GND_2: GND,
+      GND_3: GND,
+      SWD_3V3: P('power_out', 3.6, '3.3 (SWD header)', 3.3),
+      SWDIO: P('passive', 5.5, 'SWDIO / PA13 (debug data, 5 V tolerant)'),
+      SWCLK: P('passive', 5.5, 'SWCLK / PA14 (debug clock, 5 V tolerant)'),
+      SWD_GND: { ...GND, label: 'GND (SWD header)' },
+    }),
+    [['3V3', '3V3_2', 'SWD_3V3']],
+  ),
+  stm32_black_pill: spec(
+    'stm32_black_pill',
+    {
+      name: 'WeAct "Black Pill" STM32F411CEU6 v3.1',
+      shortName: 'Black Pill F411',
+      category: 'Controllers',
+      description:
+        '100 MHz Arm Cortex-M4 with floating point at 3.3 V, USB-C, buttons BOOT0, NRST and KEY (on PA0, no pull-up: use INPUT_PULLUP), SWD header. Every header GPIO is 5 V tolerant as an input except PA0 and PB5, and only while the board has 3.3 V and the pin is not an analog input. The LED on PC13 lights LOW. Hold BOOT0 and tap NRST for the USB bootloader. Wiring only: the simulator runs ESP32 sketches, not STM32 code.',
+      massGrams: 5,
+      unitPriceUsd: 6,
+      idleCurrentMa: 30,
+      peakCurrentMa: 120,
+      sizeCm: [BLACK_PILL.wMm * MM, 1.3, (BLACK_PILL.dMm + 1.0) * MM],
+      defaultColor: BLACK_PILL.mask,
+    },
+    modulePins(BLACK_PILL, {
+      ...stmDefs([...BLACK_PILL.rows.flatMap((r) => r.ids)], (id) => id !== 'PA0' && id !== 'PB5', {
+        ...Object.fromEntries(STM_ADC.map((id) => [id, 'ADC'])),
+        PA0: 'KEY button, ADC',
+        PA2: 'USART2 TX, ADC',
+        PA3: 'USART2 RX, ADC',
+        PA5: 'SPI1 SCK, ADC',
+        PA6: 'SPI1 MISO, ADC',
+        PA7: 'SPI1 MOSI, ADC',
+        PA9: 'USART1 TX',
+        PA10: 'USART1 RX',
+        PA11: 'USB D-',
+        PA12: 'USB D+',
+        PB2: 'BOOT1',
+        PB6: 'I2C1 SCL',
+        PB7: 'I2C1 SDA',
+        PC13: 'blue LED, lights LOW',
+        PC14: '32 kHz crystal',
+        PC15: '32 kHz crystal',
+      }),
+      '5V': P('power_in', 5.5, '5V (USB 5 V through a diode, or 5 V in)'),
+      '5V_2': P('power_in', 5.5, '5V (USB 5 V through a diode, or 5 V in)'),
+      '3V3': P('power_out', 3.6, '3V3 (out)', 3.3),
+      '3V3_2': P('power_out', 3.6, '3V3 (out)', 3.3),
+      NRST: P('passive', 3.6, 'NRST (low resets)'),
+      VBAT: P('passive', 3.6, 'VBAT (1.65-3.6 V backup for the clock)'),
+      GND,
+      GND_2: GND,
+      SWD_3V3: P('power_out', 3.6, '3V3 (SWD header)', 3.3),
+      SWDIO: P('passive', 5.5, 'SWDIO / PA13 (debug data, 5 V tolerant)'),
+      SWCLK: P('passive', 5.5, 'SWCLK / PA14 (debug clock, 5 V tolerant)'),
+      SWD_GND: { ...GND, label: 'GND (SWD header)' },
+    }),
+    [
+      ['5V', '5V_2'],
+      ['3V3', '3V3_2', 'SWD_3V3'],
+    ],
+  ),
+  attiny85_digispark: spec(
+    'attiny85_digispark',
+    {
+      name: 'Digispark ATtiny85 USB board',
+      shortName: 'Digispark',
+      category: 'Controllers',
+      description:
+        'ATtiny85 (8 KB flash, about 6 KB free) on a board whose end is the USB-A plug itself. Six I/O holes P0-P5 at 5 V: P3 and P4 are the USB lines, P1 has the LED on most boards, P5 is a weak pin (and the reset pin on many copies). VIN 7-35 V (12 V or less is better) through a 78M05, or 5 V on 5V. The holes have no header: solder a wire or pins in. Wiring only: the simulator runs ESP32 sketches, not AVR code.',
+      massGrams: 3,
+      unitPriceUsd: 2,
+      idleCurrentMa: 20,
+      peakCurrentMa: 100,
+      sizeCm: [DIGISPARK.wMm * MM, 0.5, DIGISPARK.dMm * MM],
+      defaultColor: DIGISPARK.mask,
+    },
+    DIGISPARK_HOLES.map((h) => {
+      const d: Record<string, PinDef> = {
+        P0: P('passive', 5.5, 'P0 / PB0 (PWM, I2C SDA, MOSI)'),
+        P1: P('passive', 5.5, 'P1 / PB1 (PWM, MISO; the LED on most boards)'),
+        P2: P('passive', 5.5, 'P2 / PB2 (A1, I2C SCL, SCK)'),
+        P3: P('passive', 5.5, 'P3 / PB3 (A3; USB D-, 1.5 k pull-up)'),
+        P4: P('passive', 5.5, 'P4 / PB4 (A2, PWM; USB D+)'),
+        P5: P('passive', 5.5, 'P5 / PB5 (A0; weak output, reset on many copies)'),
+        '5V': P('power_out', 5.5, '5V (regulator out, or 5 V in)', 5.0),
+        GND: { ...GND, label: 'GND' },
+        VIN: P('power_in', 35, 'VIN (7-35 V, 12 V or less is better)'),
+      };
+      const def = d[h.id]!;
+      return {
+        id: h.id,
+        label: def.label ?? h.id,
+        role: def.role,
+        localPos: boardPadTip(DIGISPARK, h.x, h.y),
+        contact: 'lead' as const,
+        nominalVoltage: def.vNom,
+        maxVoltage: def.vMax,
+      };
+    }),
   ),
 };

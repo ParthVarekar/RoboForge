@@ -18,6 +18,10 @@ export const PLATFORM_KINDS = [
   'esp32_c6_devkit',
   'ws2812_strip',
   'pan_tilt_bracket',
+  'arduino_uno_r4_wifi',
+  'stm32_blue_pill',
+  'stm32_black_pill',
+  'attiny85_digispark',
 ] as const;
 
 export type PlatformKind = (typeof PLATFORM_KINDS)[number];
