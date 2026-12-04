@@ -454,4 +454,65 @@ describe('parts expansion, lane D: inputs, communication, logic and small driver
       }
     });
   });
+
+  describe('Batch 7: nrf24l01_palna, hc12_433, pn532_nfc, mcp2515_can, max485_rs485', () => {
+    it('defines pin counts, physical order, contacts, internal links and key pitches', () => {
+      const nrf = INPUT_PARTS.nrf24l01_palna;
+      expect(nrf.pins.map((p) => p.id)).toEqual(['GND', 'CE', 'SCK', 'MISO', 'VCC', 'CSN', 'MOSI', 'IRQ']);
+      expect(distMm(nrf.pins[0]!.localPos, nrf.pins[1]!.localPos)).toBeCloseTo(2.54, 2);
+      expect(distMm(nrf.pins[0]!.localPos, nrf.pins[4]!.localPos)).toBeCloseTo(2.54, 2);
+
+      const hc12 = INPUT_PARTS.hc12_433;
+      expect(hc12.pins.map((p) => p.id)).toEqual(['VCC', 'GND', 'RXD', 'TXD', 'SET']);
+      expect(distMm(hc12.pins[0]!.localPos, hc12.pins[1]!.localPos)).toBeCloseTo(2.54, 2);
+
+      const pn = INPUT_PARTS.pn532_nfc;
+      expect(pn.pins.map((p) => p.id)).toEqual(['GND', 'VCC', 'SDA', 'SCL', 'SCK', 'MISO', 'MOSI', 'SS', 'IRQ', 'RSTO']);
+
+      const can = INPUT_PARTS.mcp2515_can;
+      expect(can.pins.map((p) => p.id)).toEqual(['INT', 'SCK', 'SI', 'SO', 'CS', 'GND', 'VCC', 'CANH', 'CANL']);
+      expect(can.pins.slice(7).every((p) => p.contact === 'lead')).toBe(true);
+      expect(distMm(can.pins[7]!.localPos, can.pins[8]!.localPos)).toBeCloseTo(5.08, 2);
+
+      const rs = INPUT_PARTS.max485_rs485;
+      expect(rs.pins.map((p) => p.id)).toEqual(['RO', 'RE', 'DE', 'DI', 'VCC', 'B', 'A', 'GND', 'BUS_A', 'BUS_B']);
+      expect(rs.internal).toEqual([['A', 'BUS_A'], ['B', 'BUS_B']]);
+      expect(distMm(rs.pins[8]!.localPos, rs.pins[9]!.localPos)).toBeCloseTo(5.08, 2);
+    });
+
+    it('flags overvoltage and accepts rated supply on nrf24l01_palna (3.3 V strict) and 5 V comm modules', () => {
+      // nrf24l01_palna: 4.8 V flagged, 3.3 V accepted
+      const nrfOver = bench(
+        [['bat', 'battery_4aa'], ['n', 'nrf24l01_palna']],
+        [[['bat', 'BAT_POS'], ['n', 'VCC']], [['bat', 'GND'], ['n', 'GND']]],
+      );
+      expect(analyzeCircuit(nrfOver).diagnostics.some((d) => d.id === 'overvolt-n-VCC' && d.severity === 'critical')).toBe(true);
+
+      const nrfOk = bench(
+        [['bat', 'battery_4aa'], ['reg', 'ams1117_3v3'], ['n', 'nrf24l01_palna']],
+        [
+          [['bat', 'BAT_POS'], ['reg', 'VIN']],
+          [['bat', 'GND'], ['reg', 'GND']],
+          [['reg', 'VOUT'], ['n', 'VCC']],
+          [['reg', 'GND'], ['n', 'GND']],
+        ],
+      );
+      expect(analyzeCircuit(nrfOk).diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
+
+      // 5 V comm modules: 7.4 V flagged, 4.8 V accepted
+      for (const kind of ['hc12_433', 'pn532_nfc', 'mcp2515_can', 'max485_rs485'] as const) {
+        const over = bench(
+          [['bat', 'battery_2s'], ['m', kind]],
+          [[['bat', 'BAT_POS'], ['m', 'VCC']], [['bat', 'BAT_NEG'], ['m', 'GND']]],
+        );
+        expect(analyzeCircuit(over).diagnostics.some((d) => d.id === 'overvolt-m-VCC' && d.severity === 'critical')).toBe(true);
+
+        const ok = bench(
+          [['bat', 'battery_4aa'], ['m', kind]],
+          [[['bat', 'BAT_POS'], ['m', 'VCC']], [['bat', 'GND'], ['m', 'GND']]],
+        );
+        expect(analyzeCircuit(ok).diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
+      }
+    });
+  });
 });

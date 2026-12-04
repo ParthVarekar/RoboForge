@@ -40,6 +40,12 @@ export const INPUT_KINDS = [
   'reed_switch',
   'touch_mpr121',
   'led_bargraph_10',
+  // Batch 7 (P2)
+  'nrf24l01_palna',
+  'hc12_433',
+  'pn532_nfc',
+  'mcp2515_can',
+  'max485_rs485',
 ] as const;
 
 export type InputKind = (typeof INPUT_KINDS)[number];

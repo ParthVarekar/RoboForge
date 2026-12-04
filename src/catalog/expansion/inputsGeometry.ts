@@ -660,3 +660,110 @@ export function ledBargraph10Tip(side: 'west' | 'east', index: number): Vec3 {
   const zMm = (index - 4.5) * g.pitchMm;
   return [round4(xMm * MM), round4(g.footYMm * MM), round4(zMm * MM)];
 }
+
+
+/* ================================================================== Batch 7 */
+
+/** nRF24L01+ PA+LNA 2.4 GHz transceiver (black 41.0 x 15.5 mm, same 2 x 4 west header as NRF24_MODULE + east SMA whip). */
+export const NRF24_PALNA: ModuleGeom = {
+  key: 'nrf24l01-palna',
+  wMm: 41.0,
+  dMm: 15.5,
+  boardBottomMm: 1.8,
+  mask: '#18191c',
+  cornerMm: 0.6,
+  rows: [
+    row(['GND', 'CE', 'SCK', 'MISO'], 2.0, 3.94, 'y', { silkSide: 'e' }),
+    row(['VCC', 'CSN', 'MOSI', 'IRQ'], 4.54, 3.94, 'y', { silkSide: 'e' }),
+  ],
+};
+
+/** HC-12 433 MHz SI4463 UART transceiver (green 27.8 x 14.4 mm, west 5-pin header, east spring antenna). */
+export const HC12_433: ModuleGeom = {
+  key: 'hc12-433',
+  wMm: 27.8,
+  dMm: 14.4,
+  boardBottomMm: 1.8,
+  mask: '#1a7a3a',
+  cornerMm: 0.7,
+  rows: [
+    row(['VCC', 'GND', 'RXD', 'TXD', 'SET'], 2.2, 2.12, 'y', { silkSide: 'e' }),
+  ],
+};
+
+/** Elechouse PN532 NFC RFID module V3 (red 42.7 x 40.4 mm, 4-pin west I2C/HSU + 6-pin north SPI/aux, loop antenna). */
+export const PN532_NFC: ModuleGeom = {
+  key: 'pn532-nfc',
+  wMm: 42.7,
+  dMm: 40.4,
+  boardBottomMm: 1.8,
+  mask: '#b3262a',
+  cornerMm: 1.5,
+  rows: [
+    row(['GND', 'VCC', 'SDA', 'SCL'], 2.6, 16.39, 'y', { silkSide: 'e' }),
+    row(['SCK', 'MISO', 'MOSI', 'SS', 'IRQ', 'RSTO'], 15.0, 2.6, 'x', { silkSide: 's' }),
+  ],
+  holes: corners(42.7, 40.4, 2.6, 2.2),
+};
+
+/** MCP2515 + TJA1050 CAN bus module (blue 40 x 28 mm, 7-pin west SPI header, east 2-pin 5.08 mm CANH/CANL terminal). */
+export const MCP2515_CAN: ModuleGeom = {
+  key: 'mcp2515-can',
+  wMm: 40.0,
+  dMm: 28.0,
+  boardBottomMm: 1.8,
+  mask: '#1d55b0',
+  cornerMm: 1.0,
+  rows: [
+    row(['INT', 'SCK', 'SI', 'SO', 'CS', 'GND', 'VCC'], 2.6, 6.38, 'y', { silkSide: 'e' }),
+  ],
+  holes: corners(40.0, 28.0, 2.8, 3.0),
+};
+
+export const MCP2515_TERM_X_MM = 35.8;
+export const MCP2515_TERMINALS: ReadonlyArray<readonly [string, string, number]> = [
+  ['CANH', 'CANH (CAN Bus High)', 14.0 - 2.54],
+  ['CANL', 'CANL (CAN Bus Low)', 14.0 + 2.54],
+];
+
+export function mcp2515TerminalTip(id: string): Vec3 {
+  const g = MCP2515_CAN;
+  const t = MCP2515_TERMINALS.find((x) => x[0] === id);
+  if (!t) throw new Error(`mcp2515_can: unknown terminal ${id}`);
+  return [
+    round4((MCP2515_TERM_X_MM + 4.0 - g.wMm / 2) * MM),
+    round4((g.boardBottomMm + PCB_T_MM + 3.4) * MM),
+    round4((t[2] - g.dMm / 2) * MM),
+  ];
+}
+
+/** MAX485 TTL-to-RS485 transceiver module (blue 44 x 14 mm, west TTL header, east-mid power/bus header, east screw terminal). */
+export const MAX485_RS485: ModuleGeom = {
+  key: 'max485-rs485',
+  wMm: 44.0,
+  dMm: 14.0,
+  boardBottomMm: 1.8,
+  mask: '#1d55b0',
+  cornerMm: 0.7,
+  rows: [
+    row(['RO', 'RE', 'DE', 'DI'], 2.4, 3.19, 'y', { silkSide: 'e' }),
+    row(['VCC', 'B', 'A', 'GND'], 31.8, 3.19, 'y', { silkSide: 'w' }),
+  ],
+};
+
+export const MAX485_TERM_X_MM = 39.8;
+export const MAX485_TERMINALS: ReadonlyArray<readonly [string, string, number]> = [
+  ['BUS_A', 'A (RS-485 Non-Inverting Screw Terminal)', 7.0 - 2.54],
+  ['BUS_B', 'B (RS-485 Inverting Screw Terminal)', 7.0 + 2.54],
+];
+
+export function max485TerminalTip(id: string): Vec3 {
+  const g = MAX485_RS485;
+  const t = MAX485_TERMINALS.find((x) => x[0] === id);
+  if (!t) throw new Error(`max485_rs485: unknown terminal ${id}`);
+  return [
+    round4((MAX485_TERM_X_MM + 4.0 - g.wMm / 2) * MM),
+    round4((g.boardBottomMm + PCB_T_MM + 3.4) * MM),
+    round4((t[2] - g.dMm / 2) * MM),
+  ];
+}
