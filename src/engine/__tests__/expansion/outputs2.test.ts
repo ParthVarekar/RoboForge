@@ -60,4 +60,41 @@ describe('parts expansion, lane B second half (built by lane A)', () => {
     expect(overvolt('solenoid_5v', 'battery_4aa', 'COIL_A', 'COIL_B')).toBe(false);
     expect(overvolt('solenoid_5v', 'battery_2s', 'COIL_A', 'COIL_B')).toBe(true);
   });
+
+  it('gives the IBT-2 its 8-pin header and the four terminals B-, B+, M+, M- facing east', () => {
+    const pins = PARTS_CATALOG.bts7960.pins;
+    expect(pins.slice(0, 8).map((p) => p.id)).toEqual(['GND', 'VCC', 'L_IS', 'R_IS', 'L_EN', 'R_EN', 'LPWM', 'RPWM']);
+    expect(pins.slice(8).map((p) => p.id)).toEqual(['B_N', 'B_P', 'M_P', 'M_N']);
+    for (const id of ['B_N', 'B_P', 'M_P', 'M_N']) expect(getPinSpec('bts7960', id)?.contact, id).toBe('lead');
+    // the terminal cells run north to south, 5.08 mm apart
+    const z = (id: string) => getPinSpec('bts7960', id)!.localPos[2] * 10;
+    expect(z('B_P') - z('B_N')).toBeCloseTo(5.08, 2);
+    expect(z('M_N') - z('M_P')).toBeCloseTo(5.08, 2);
+    expect(overvolt('bts7960', 'battery_2s', 'B_P', 'B_N')).toBe(false);
+    expect(overvolt('bts7960', 'battery_2s', 'VCC', 'GND')).toBe(true);
+  });
+
+  it('keeps the MDD10A terminal and input header in the order of its manual', () => {
+    const ids = PARTS_CATALOG.cytron_mdd10a.pins.map((p) => p.id);
+    expect(ids.slice(0, 5)).toEqual(['GND', 'PWM2', 'DIR2', 'PWM1', 'DIR1']);
+    expect(ids.slice(5)).toEqual(['M1B', 'M1A', 'POWER_P', 'POWER_N', 'M2A', 'M2B']);
+    expect(getPinSpec('cytron_mdd10a', 'POWER_P')?.maxVoltage).toBe(30);
+    expect(overvolt('cytron_mdd10a', 'battery_2s', 'POWER_P', 'POWER_N')).toBe(false);
+  });
+
+  it('gives the ESC battery and motor leads and a servo plug whose red wire is a 5 V output', () => {
+    const esc = PARTS_CATALOG.esc_30a_single;
+    expect(esc.pins.map((p) => p.id)).toEqual(['BAT_P', 'BAT_N', 'MOT_A', 'MOT_B', 'MOT_C', 'SIG', 'BEC_5V', 'BEC_GND']);
+    expect(getPinSpec('esc_30a_single', 'BEC_5V')).toMatchObject({ role: 'power_out', nominalVoltage: 5, contact: 'socket' });
+    expect(getPinSpec('esc_30a_single', 'SIG')?.contact).toBe('socket');
+    expect(getPinSpec('esc_30a_single', 'MOT_A')?.contact).toBe('lead');
+    expect(overvolt('esc_30a_single', 'battery_2s', 'BAT_P', 'BAT_N')).toBe(false);
+  });
+
+  it('rates the 5 V fan and pump so a 4 x AA pack is fine and a 2S pack is flagged', () => {
+    for (const [kind, pos, neg] of [['cooling_fan_5v', 'FAN_P', 'FAN_N'], ['water_pump_5v', 'PUMP_P', 'PUMP_N']] as const) {
+      expect(overvolt(kind, 'battery_4aa', pos, neg), kind).toBe(false);
+      expect(overvolt(kind, 'battery_2s', pos, neg), kind).toBe(true);
+    }
+  });
 });

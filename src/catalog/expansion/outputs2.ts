@@ -1,9 +1,26 @@
 import type { Output2Kind } from '../../schema/kinds/outputs2';
-import type { PartSpec } from '../partsCatalog';
+import type { PartSpec, PinSpec } from '../partsCatalog';
 import { MM } from '../boardGeometry';
 import { boardSize, GND, lead, modulePins, P, spec } from './helpers';
 import {
+  BTS7960_MODULE,
+  BTS7960_TERMINAL,
   DFPLAYER_MINI,
+  ESC_BATTERY,
+  ESC_MOTOR,
+  ESC_SERVO,
+  FAN_4010,
+  MDD10A,
+  MDD10A_TERMINAL,
+  MDD10A_TERMINAL_ORDER,
+  PUMP_JTDC3W,
+  edgeTerminalDir,
+  edgeTerminalTip,
+  escBatteryTip,
+  escMotorTip,
+  escServoTip,
+  fanLeadTip,
+  pumpLeadTip,
   NOKIA_5110,
   SOLENOID_JF0530B,
   SSR_G3MB,
@@ -141,6 +158,142 @@ export const OUTPUT2_PARTS: Record<Output2Kind, PartSpec> = {
     [
       lead('COIL_A', 'Coil lead (red, 5 V; either way round)', 'power_in', solenoidLeadTip(0), [0, 0, 1], 6.0),
       lead('COIL_B', 'Coil lead (black; either way round)', 'passive', solenoidLeadTip(1), [0, 0, 1]),
+    ],
+  ),
+  bts7960: spec(
+    'bts7960',
+    {
+      name: 'BTS7960 43 A H-bridge motor driver (IBT-2)',
+      shortName: 'BTS7960 IBT-2',
+      category: 'Drivers',
+      description:
+        'One big brushed DC motor at 6-27 V, up to 43 A peak (the chips limit it there). RPWM drives forward, LPWM reverse; R_EN and L_EN must be HIGH for each side to work. R_IS / L_IS give a small current proportional to the load (put 1 kOhm to GND). VCC is the 3.3-5 V logic supply; GND is joined to B- on the board. Wiring only.',
+      massGrams: 66,
+      unitPriceUsd: 6,
+      idleCurrentMa: 5,
+      peakCurrentMa: 43000,
+      sizeCm: [5.0, 4.3, 5.0],
+      defaultColor: BTS7960_MODULE.mask,
+    },
+    [
+      ...modulePins(BTS7960_MODULE, {
+        RPWM: P('passive', 5.5, 'RPWM (PWM: forward)'),
+        LPWM: P('passive', 5.5, 'LPWM (PWM: reverse)'),
+        R_EN: P('passive', 5.5, 'R_EN (HIGH enables the M+ side)'),
+        L_EN: P('passive', 5.5, 'L_EN (HIGH enables the M- side)'),
+        R_IS: P('passive', 5.5, 'R_IS (current sense, M+ side)'),
+        L_IS: P('passive', 5.5, 'L_IS (current sense, M- side)'),
+        VCC: P('power_in', 5.5, 'VCC (logic, 3.3-5 V)'),
+        GND,
+      }),
+      lead('B_N', 'B- (motor supply -, joined to GND)', 'gnd', edgeTerminalTip(BTS7960_MODULE, BTS7960_TERMINAL, 'B_N'), edgeTerminalDir(BTS7960_TERMINAL), undefined, 0),
+      lead('B_P', 'B+ (motor supply, 6-27 V)', 'power_in', edgeTerminalTip(BTS7960_MODULE, BTS7960_TERMINAL, 'B_P'), edgeTerminalDir(BTS7960_TERMINAL), 27),
+      lead('M_P', 'M+ (motor)', 'passive', edgeTerminalTip(BTS7960_MODULE, BTS7960_TERMINAL, 'M_P'), edgeTerminalDir(BTS7960_TERMINAL), 27),
+      lead('M_N', 'M- (motor)', 'passive', edgeTerminalTip(BTS7960_MODULE, BTS7960_TERMINAL, 'M_N'), edgeTerminalDir(BTS7960_TERMINAL), 27),
+    ],
+  ),
+  cytron_mdd10a: spec(
+    'cytron_mdd10a',
+    {
+      name: 'Cytron MDD10A dual 10 A motor driver (Rev2.0)',
+      shortName: 'Cytron MDD10A',
+      category: 'Drivers',
+      description:
+        'Two brushed DC motors at 5-30 V, 10 A each continuous (30 A for up to 10 s). Each motor takes a DIR and a PWM input (3.3 V or 5 V logic, up to 20 kHz); PWM LOW stops it. Test buttons on the board drive each motor by hand. Use a battery, not a bench supply, for motors. Wiring only.',
+      massGrams: 55,
+      unitPriceUsd: 14,
+      idleCurrentMa: 30,
+      peakCurrentMa: 20000,
+      sizeCm: boardSize(MDD10A, 1.8),
+      defaultColor: MDD10A.mask,
+    },
+    [
+      ...modulePins(MDD10A, {
+        GND,
+        PWM2: P('passive', 5.5, 'PWM2 (speed, motor 2)'),
+        DIR2: P('passive', 5.5, 'DIR2 (direction, motor 2)'),
+        PWM1: P('passive', 5.5, 'PWM1 (speed, motor 1)'),
+        DIR1: P('passive', 5.5, 'DIR1 (direction, motor 1)'),
+      }),
+      ...MDD10A_TERMINAL_ORDER.map((id) => {
+        const tip = edgeTerminalTip(MDD10A, MDD10A_TERMINAL, id);
+        const dir = edgeTerminalDir(MDD10A_TERMINAL);
+        if (id === 'POWER_P') return lead(id, 'POWER + (battery, 5-30 V)', 'power_in', tip, dir, 30);
+        if (id === 'POWER_N') return lead(id, 'POWER - (battery -)', 'gnd', tip, dir, undefined, 0);
+        return lead(id, `${id} (motor ${id[1]} output ${id[2]})`, 'passive', tip, dir, 30);
+      }),
+    ],
+  ),
+  esc_30a_single: spec(
+    'esc_30a_single',
+    {
+      name: '30 A brushless ESC with 5 V BEC (2-4S, SimonK)',
+      shortName: 'ESC 30 A',
+      category: 'Drivers',
+      description:
+        'Runs one brushless motor from a 2-4S LiPo (7.4-16.8 V), 30 A continuous, 35 A for 10 s. Controlled like a servo: 50-490 Hz pulses of 1-2 ms on the signal wire, after the arming beeps. The red wire of the servo lead is a 5 V 2 A BEC output: do not join it to another 5 V supply. Swap any two motor leads to reverse the motor. Wiring only.',
+      massGrams: 24,
+      unitPriceUsd: 12,
+      idleCurrentMa: 30,
+      peakCurrentMa: 30000,
+      sizeCm: [11.0, 0.9, 5.4],
+      defaultColor: '#2456b8',
+    },
+    [
+      ...ESC_BATTERY.map((id, i) =>
+        i === 0 ? lead(id, 'Battery + (red, 2-4S)', 'power_in', escBatteryTip(i), [-1, 0, 0], 17.0) : lead(id, 'Battery - (black)', 'gnd', escBatteryTip(i), [-1, 0, 0], undefined, 0),
+      ),
+      ...ESC_MOTOR.map((id, i) => lead(id, `Motor lead ${'ABC'[i]} (3.5 mm bullet)`, 'passive', escMotorTip(i), [1, 0, 0], 17.0)),
+      ...ESC_SERVO.map((id, i): PinSpec => ({
+        id,
+        label: ['Signal (white, servo PWM)', 'BEC + (red, 5 V out)', 'BEC - (black, GND)'][i]!,
+        role: id === 'SIG' ? 'passive' : id === 'BEC_5V' ? 'power_out' : 'gnd',
+        localPos: escServoTip(i),
+        dir: [0, 0, 1],
+        contact: 'socket',
+        maxVoltage: id === 'BEC_GND' ? undefined : 5.5,
+        nominalVoltage: id === 'BEC_5V' ? 5.0 : id === 'BEC_GND' ? 0 : undefined,
+      })),
+    ],
+  ),
+  cooling_fan_5v: spec(
+    'cooling_fan_5v',
+    {
+      name: '40 x 40 x 10 mm cooling fan, 5 V (4010)',
+      shortName: 'Fan 40 mm 5 V',
+      category: 'Actuators',
+      description:
+        'Brushless 5 V fan, about 0.14 A and 5000 rpm, two wires (no speed signal). Red to +5 V, black to GND; switch it with a transistor or MOSFET from a pin, not straight from the pin. Mount with four screws 32 mm apart. Wiring only: the blades do not turn in the simulator.',
+      massGrams: 14,
+      unitPriceUsd: 2.5,
+      idleCurrentMa: 0,
+      peakCurrentMa: 140,
+      sizeCm: [FAN_4010.sizeMm * MM, FAN_4010.hMm * MM, 7.6],
+      defaultColor: '#1b1c1f',
+    },
+    [
+      lead('FAN_P', 'Red lead (+5 V)', 'power_in', fanLeadTip(0), [0, 0, 1], 6.0),
+      lead('FAN_N', 'Black lead (-)', 'passive', fanLeadTip(1), [0, 0, 1]),
+    ],
+  ),
+  water_pump_5v: spec(
+    'water_pump_5v',
+    {
+      name: 'Mini submersible water pump, 3-5 V (JT-DC3W)',
+      shortName: 'Water pump 5 V',
+      category: 'Actuators',
+      description:
+        'Small horizontal pump for 7.5 mm tubing, 80-120 L/h, lifts water up to about 0.4-1.1 m, 130-220 mA at 3-5 V. Use it under water only (running dry wears it out). Switch it with a transistor, MOSFET or relay, with a diode across it. Red is +. Wiring only: no water moves in the simulator.',
+      massGrams: 30,
+      unitPriceUsd: 2,
+      idleCurrentMa: 0,
+      peakCurrentMa: 220,
+      sizeCm: [5.4, PUMP_JTDC3W.diaMm * MM, 5.6],
+      defaultColor: '#1c1d20',
+    },
+    [
+      lead('PUMP_P', 'Red lead (+, 3-5 V)', 'power_in', pumpLeadTip(0), [0, 0, 1], 6.0),
+      lead('PUMP_N', 'Black lead (-)', 'passive', pumpLeadTip(1), [0, 0, 1]),
     ],
   ),
 };

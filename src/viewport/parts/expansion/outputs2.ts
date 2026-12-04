@@ -1,7 +1,27 @@
 import * as THREE from 'three';
 import {
+  BTS7960_LAYOUT,
+  BTS7960_MODULE,
+  BTS7960_TERMINAL,
   DFPLAYER_MINI,
   DFPLAYER_SD,
+  ESC_30A,
+  ESC_BATTERY,
+  ESC_MOTOR,
+  ESC_SERVO,
+  FAN_4010,
+  MDD10A,
+  MDD10A_BUTTONS,
+  MDD10A_HEADER,
+  MDD10A_TERMINAL,
+  PUMP_JTDC3W,
+  TERMINAL_ROT,
+  escBatteryTip,
+  escMotorTip,
+  escServoTip,
+  fanLeadTip,
+  pumpLeadTip,
+  terminalCellXY,
   NOKIA_5110,
   NOKIA_LCD,
   SOLENOID_JF0530B,
@@ -14,12 +34,13 @@ import {
 import type { Output2Kind } from '../../../schema/kinds/outputs2';
 import { labelTexture } from '../../kit/boardArt';
 import { leadTube, v3 } from '../../kit/leads';
-import { chipPassive, decal, ledSmd, mesh, rbox, sot23 } from '../../kit/packages';
+import { chipPassive, decal, electrolyticRadial, ledSmd, mesh, rbox, soic, sot223, sot23, tactSmd } from '../../kit/packages';
+import { dpak } from '../../kit/expansion/platforms';
 import { PBR, plastic, siliconeJacket } from '../../kit/pbr';
 import { MM } from '../../kit/pcb';
 import { screwTerminal } from '../../kit/thruhole';
 import { moduleBoard } from '../moduleKit';
-import { cyl, cylAlong, sideLabel } from '../shapes';
+import { cyl, cylAlong, roundedRectPath, sideLabel, topLabel } from '../shapes';
 import type { PartBuilder } from '../types';
 
 /**
@@ -185,10 +206,319 @@ const buildSolenoid5v: PartBuilder = ({ group }) => {
   ]);
 };
 
+/** A wire ending in a tinned bare end at `tip` (cm), its last stretch running along `axis` into the tip. */
+function wireEnd(group: THREE.Group, from: THREE.Vector3[], tip: readonly [number, number, number], axis: 'x+' | 'x-', color: number, radiusMm: number, bareMm = 3.0): void {
+  const [tx, ty, tz] = tip;
+  const d = axis === 'x+' ? 1 : -1;
+  const b = bareMm * MM;
+  group.add(leadTube([...from, v3(tx - d * b, ty, tz)], radiusMm * MM, siliconeJacket(color), Math.max(1.6, radiusMm * 2.5) * MM, 10));
+  group.add(cylAlong('x', radiusMm * 0.55 * MM, b, PBR.tin(), tx - (d * b) / 2, ty, tz, 12));
+}
+
+/* ================================================================== BTS7960 (IBT-2) */
+
+/**
+ * IBT-2: standing on its finned aluminium heatsink, the two BTS7960 (TO-263) chips clamped between the heatsink and the
+ * red board, on top the 74HC244 buffer, the input capacitor, the 4-way terminal facing east and the 8-pin header with
+ * its printed pin table.
+ */
+const buildBts7960: PartBuilder = ({ group }) => {
+  const g = BTS7960_MODULE;
+  const L = BTS7960_LAYOUT;
+  const T = BTS7960_TERMINAL;
+  const hs = L.heatsink;
+  const alu = PBR.aluminium();
+  const sinkTop = g.boardBottomMm - 4.5;
+  group.add(mesh(new THREE.BoxGeometry(hs.w * MM, hs.base * MM, hs.d * MM), alu, 0, (sinkTop - hs.base / 2) * MM, 0));
+  const finH = sinkTop - hs.base;
+  const step = (hs.w - hs.finT) / (hs.fins - 1);
+  for (let i = 0; i < hs.fins; i += 1) group.add(mesh(new THREE.BoxGeometry(hs.finT * MM, finH * MM, hs.d * MM), alu, (-hs.w / 2 + hs.finT / 2 + i * step) * MM, (finH / 2) * MM, 0));
+  const cellY = (id: string) => terminalCellXY(T, T.ids.indexOf(id))[1];
+  const board = moduleBoard(group, g, {
+    labelMm: 0.75,
+    draw: (p) => {
+      p.silkText('IBT-2', 11.0, 5.2, 1.5, { weight: 800 });
+      // the pin table printed beside the header
+      p.silkRect(2.4, 25.4, 9.4, 16.2, 0.15);
+      ['RPWM', 'LPWM', 'R_EN', 'L_EN', 'R_IS', 'L_IS', 'VCC', 'GND'].forEach((n, i) => p.silkText(`${i + 1} ${n}`, 3.1, 27.0 + i * 1.95, 0.8, { align: 'left' }));
+      // heavy copper from the terminal to the chips underneath, and their via fields
+      p.trace([[32, cellY('B_P')], [8, cellY('B_P')]], 2.4, 0.4);
+      p.trace([[32, cellY('M_P')], [26, cellY('M_P')], [26, 21]], 2.0, 0.4);
+      p.trace([[32, cellY('M_N')], [13, cellY('M_N')], [13, 21]], 2.0, 0.4);
+      p.trace([[32, cellY('B_N')], [19, cellY('B_N')], [19, 12]], 2.0, 0.4);
+      for (const c of L.chips) for (let i = 0; i < 3; i += 1) for (let j = 0; j < 3; j += 1) p.via(c.x - 2.2 + i * 2.2, c.y - 3.4 + j * 2.0, 0.7);
+    },
+  });
+  const at = board.at;
+  // the chips in the gap between board and heatsink, on grey thermal pads, their leads soldered to the board's underside
+  for (const c of L.chips) {
+    const cc = at(c.x, c.y);
+    group.add(mesh(new THREE.BoxGeometry(12 * MM, 0.3 * MM, 11 * MM), plastic(0x8f9399, 0.8), cc.x, (sinkTop + 0.15) * MM, cc.z, false));
+    group.add(mesh(rbox(10.0, 4.1, 9.0, 0.2), PBR.icEpoxy(), cc.x, (sinkTop + 0.3 + 2.05) * MM, cc.z));
+    for (let k = 0; k < 7; k += 1) group.add(mesh(new THREE.BoxGeometry(0.6 * MM, 0.5 * MM, 2.4 * MM), PBR.tin(), cc.x + (k - 3) * 1.27 * MM, (g.boardBottomMm - 0.25) * MM, cc.z + 5.6 * MM, false));
+  }
+  electrolyticRadial(group, { at: at(L.cap.x, L.cap.y), dMm: L.cap.d, hMm: L.cap.h, lines: ['470uF', '35V'] });
+  screwTerminal(group, { at: at(T.x, T.y), ways: T.ids.length, rot: TERMINAL_ROT[T.face] });
+  soic(group, { at: at(L.buffer.x, L.buffer.y), pins: 20, rot: Math.PI / 2, marking: ['74HC244'] });
+  for (const x of [15.5, 18.0, 20.5, 23.0, 25.5, 28.0]) chipPassive(group, { at: at(x, 31.6), code: '0805', kind: 'R', marking: '103', rot: Math.PI / 2 });
+  for (const x of [29.5, 31.5]) chipPassive(group, { at: at(x, 37), code: '0603', kind: 'C', rot: Math.PI / 2 });
+};
+
+/* ================================================================== Cytron MDD10A */
+
+/** MDD10A: red board, the 6-way terminal on the west edge, two 4-MOSFET bridges, drivers, caps, test buttons and LEDs, the white 2510 header. */
+const buildMdd10a: PartBuilder = ({ group }) => {
+  const g = MDD10A;
+  const T = MDD10A_TERMINAL;
+  const silkName: Record<string, string> = { POWER_P: 'PWR+', POWER_N: 'PWR-' };
+  const cellY = (id: string) => terminalCellXY(T, T.ids.indexOf(id))[1];
+  const fets = [[32, 11], [42, 11], [32, 22], [42, 22], [32, 40], [42, 40], [32, 51], [42, 51]] as const;
+  const board = moduleBoard(group, g, {
+    labelMm: 0.9,
+    draw: (p) => {
+      p.silkText('MDD10A', 62.0, 5.2, 2.4, { weight: 800 });
+      p.silkText('Rev2.0  5-30V 10A', 62.0, 8.4, 1.0);
+      p.silkText('CYTRON', 62.0, 57.6, 1.7, { weight: 800 });
+      T.ids.forEach((id) => p.silkText(silkName[id] ?? id, 9.4, cellY(id), 1.0, { align: 'left', weight: 700 }));
+      p.pour(27.5, 5.5, 19, 21);
+      p.pour(27.5, 34.5, 19, 21);
+      p.trace([[14.5, cellY('M1B')], [27.5, 13]], 2.4, 0.4);
+      p.trace([[14.5, cellY('M1A')], [27.5, 22]], 2.4, 0.4);
+      p.trace([[14.5, cellY('POWER_P')], [27.5, 28.5], [48, 28.5]], 2.6, 0.4);
+      p.trace([[14.5, cellY('POWER_N')], [27.5, 33.5], [48, 33.5]], 2.6, 0.4);
+      p.trace([[14.5, cellY('M2A')], [27.5, 40]], 2.4, 0.4);
+      p.trace([[14.5, cellY('M2B')], [27.5, 49]], 2.4, 0.4);
+      for (const b of MDD10A_BUTTONS) p.silkText(b.id, 76.8, b.y, 0.9, { align: 'left' });
+      p.silkText('PWR', 67.5, 33.4, 0.8);
+    },
+  });
+  const at = board.at;
+  screwTerminal(group, { at: at(T.x, T.y), ways: T.ids.length, rot: TERMINAL_ROT[T.face] });
+  for (const y of [20, 42]) electrolyticRadial(group, { at: at(20, y), dMm: 10, hMm: 16, lines: ['470uF', '35V'] });
+  for (const [x, y] of fets) dpak(group, { at: at(x, y) });
+  soic(group, { at: at(54, 16), pins: 8 });
+  soic(group, { at: at(54, 46), pins: 8 });
+  soic(group, { at: at(57, 31), pins: 14, rot: Math.PI / 2 });
+  sot223(group, { at: at(44, 31) });
+  for (const [x, y] of [[50, 21], [50, 41], [52, 25], [52, 37], [62, 24], [62, 38]] as const) chipPassive(group, { at: at(x, y), code: '0603', kind: x > 55 ? 'C' : 'R' });
+  for (const b of MDD10A_BUTTONS) {
+    tactSmd(group, { at: at(73, b.y), size: 6 });
+    ledSmd(group, { at: at(67.5, b.y), code: '0603', color: 0xff3a2a, glow: 0.04 });
+  }
+  ledSmd(group, { at: at(67.5, 31), code: '0603', color: 0x35e04a, glow: 0.08 });
+  // the 2510 header: natural-coloured base round the black spacers, and its friction-lock wall on the inboard side
+  const hc = at(80, 31);
+  const nylon = plastic(0xefe9dc, 0.55);
+  const len = MDD10A_HEADER.length * 2.54 + 0.3;
+  group.add(mesh(rbox(2.9, 2.75, len, 0.1), nylon, hc.x, board.top + 1.375 * MM, hc.z));
+  group.add(mesh(rbox(0.8, 5.8, len, 0.1), nylon, hc.x - 1.85 * MM, board.top + 2.9 * MM, hc.z));
+};
+
+/* ================================================================== 30 A brushless ESC */
+
+/** ESC: blue heat-shrink body over the FETs and caps with its sticker, battery and servo leads west, three bulleted motor leads east. */
+const buildEsc30a: PartBuilder = ({ group }) => {
+  const g = ESC_30A;
+  const H = g.hMm;
+  const shrink = plastic(0x2456b8, 0.32, 0.35);
+  group.add(mesh(rbox(g.lenMm, H, g.wMm, 2.0), shrink, 0, (H / 2) * MM, 0));
+  // the capacitor bank and FET row pressing up through the shrink, and the shrink pinched round the leads at each end
+  group.add(mesh(rbox(30, 1.6, 20, 0.7), shrink, 6 * MM, (H - 0.1) * MM, 0));
+  for (const sx of [-1, 1]) group.add(mesh(rbox(5, H * 0.62, g.wMm * 0.82, 1.4), shrink, sx * (g.lenMm / 2 + 1.4) * MM, (H * 0.31) * MM, 0));
+  topLabel(group, ['30A ESC', '2-4S LiPo   BEC 5V 2A', 'SimonK'], 28, 16, 6 * MM, (H + 0.72) * MM, 0, { color: 'rgba(25,28,34,0.92)', bg: 'rgba(240,242,245,0.97)', sizes: [96, 40, 36] });
+  // battery leads (16 AWG), out of the west end down to the bench
+  ESC_BATTERY.forEach((_, i) => {
+    const z = g.batZMm[i]!;
+    wireEnd(group, [v3((-g.lenMm / 2 - 2) * MM, (H / 2) * MM, z * MM), v3((-g.lenMm / 2 - 11) * MM, g.batR * MM, z * MM)], escBatteryTip(i), 'x-', i === 0 ? 0xc62d2d : 0x1a1a1b, g.batR, 4.0);
+  });
+  // motor leads with gold 3.5 mm female bullets, the back of each bullet under heat-shrink
+  const gold = PBR.gold();
+  ESC_MOTOR.forEach((_, i) => {
+    const [tx, ty, tz] = escMotorTip(i);
+    const x0 = tx - g.bulletLenMm * MM;
+    group.add(leadTube([v3((g.lenMm / 2 + 2) * MM, (H / 2) * MM, tz), v3((g.lenMm / 2 + 9) * MM, ty, tz), v3(x0 + 1 * MM, ty, tz)], g.batR * MM, siliconeJacket(0x1a1a1b), 3.2 * MM, 10));
+    group.add(cylAlong('x', g.bulletR * MM, g.bulletLenMm * MM, gold, x0 + (g.bulletLenMm / 2) * MM, ty, tz, 24));
+    group.add(cylAlong('x', (g.bulletR + 0.25) * MM, 6 * MM, plastic(0x26272b, 0.5), x0 + 3 * MM, ty, tz, 24));
+    group.add(cylAlong('x', 1.75 * MM, 0.1 * MM, plastic(0x0d0d0e, 0.9), tx + 0.03 * MM, ty, tz, 20));
+  });
+  // servo lead: white / red / black ribbon to a black 3-pin JR plug, its sockets facing south
+  const P = g.plug;
+  [0xe8e8e6, 0xc62d2d, 0x1a1a1b].forEach((color, k) => {
+    const [sx] = escServoTip(k);
+    const pts = [v3((-g.lenMm / 2 - 1) * MM, 2.6 * MM, (7.0 + k) * MM), v3((-g.lenMm / 2 - 8) * MM, 0.55 * MM, (9.0 + k) * MM), v3(sx, 0.55 * MM, (P.z - P.d / 2 - 5) * MM), v3(sx, (P.h / 2) * MM, (P.z - P.d / 2 + 0.5) * MM)];
+    group.add(leadTube(pts, 0.5 * MM, siliconeJacket(color), 1.6 * MM, 8));
+  });
+  group.add(mesh(rbox(P.w, P.h, P.d, 0.3), plastic(0x161618, 0.55), P.x * MM, (P.h / 2) * MM, P.z * MM));
+  group.add(mesh(new THREE.BoxGeometry(3.0 * MM, 0.4 * MM, 6.0 * MM), plastic(0x161618, 0.55), P.x * MM, (P.h + 0.2) * MM, (P.z + 2) * MM, false));
+  ESC_SERVO.forEach((_, k) => {
+    const [sx, sy, sz] = escServoTip(k);
+    group.add(mesh(new THREE.BoxGeometry(1.0 * MM, 1.0 * MM, 0.06 * MM), plastic(0x050505, 0.9), sx, sy, sz + 0.03 * MM, false));
+  });
+};
+
+/* ================================================================== 40 mm fan */
+
+/** One fan blade as a thin pitched, swept slab from `r0` to `r1` (mm), in the part's frame. */
+function fanBladeGeometry(r0: number, r1: number): THREE.BufferGeometry {
+  const nA = 10;
+  const nB = 8;
+  const th = 0.7;
+  const point = (u: number, v: number): [number, number, number] => {
+    const r = r0 + (r1 - r0) * u;
+    const chord = 7.5 + 4.5 * u;
+    const pitch = ((42 - 16 * u) * Math.PI) / 180;
+    const phi = 0.55 * u * u - (v * chord * Math.cos(pitch)) / r;
+    return [r * Math.cos(phi), 5.6 + (0.5 - v) * chord * Math.sin(pitch), r * Math.sin(phi)];
+  };
+  const pos: number[] = [];
+  const idx: number[] = [];
+  const N = (nA + 1) * (nB + 1);
+  for (const s of [1, -1]) {
+    for (let a = 0; a <= nA; a += 1) {
+      for (let b = 0; b <= nB; b += 1) {
+        const [x, y, z] = point(a / nA, b / nB);
+        pos.push(x * MM, (y + (s * th) / 2) * MM, z * MM);
+      }
+    }
+  }
+  const id = (s: number, a: number, b: number) => (s > 0 ? 0 : N) + a * (nB + 1) + b;
+  const quad = (q: readonly number[]) => idx.push(q[0]!, q[1]!, q[2]!, q[0]!, q[2]!, q[3]!);
+  for (let a = 0; a < nA; a += 1) {
+    for (let b = 0; b < nB; b += 1) {
+      quad([id(1, a, b), id(1, a, b + 1), id(1, a + 1, b + 1), id(1, a + 1, b)]);
+      quad([id(-1, a, b), id(-1, a + 1, b), id(-1, a + 1, b + 1), id(-1, a, b + 1)]);
+    }
+  }
+  // the four edges get their own vertices so they shade as crisp faces, not rounded into the blade's faces
+  const edge = (pairs: ReadonlyArray<readonly [number, number]>) => {
+    for (let k = 0; k + 1 < pairs.length; k += 1) {
+      const base = pos.length / 3;
+      for (const [a, b] of [pairs[k]!, pairs[k + 1]!]) {
+        for (const s of [1, -1]) {
+          const [x, y, z] = point(a / nA, b / nB);
+          pos.push(x * MM, (y + (s * th) / 2) * MM, z * MM);
+        }
+      }
+      quad([base, base + 1, base + 3, base + 2]);
+    }
+  };
+  edge(Array.from({ length: nB + 1 }, (_, b) => [0, b] as const));
+  edge(Array.from({ length: nB + 1 }, (_, b) => [nA, b] as const));
+  edge(Array.from({ length: nA + 1 }, (_, a) => [a, 0] as const));
+  edge(Array.from({ length: nA + 1 }, (_, a) => [a, nB] as const));
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * 4010 fan lying flat: the square frame with its round bore and four through holes, the motor mount on four struts at
+ * the bottom, the rotor (hub and seven pitched blades) as its own group (`userData.spinAxis` 'y', for a later
+ * animation), the leads out of the south side.
+ */
+const buildFan4010: PartBuilder = ({ group }) => {
+  const g = FAN_4010;
+  const s = g.sizeMm / 2;
+  const frameMat = plastic(0x1b1c1f, 0.62);
+  const shape = new THREE.Shape();
+  roundedRectPath(shape, -s, -s, g.sizeMm, g.sizeMm, 2.0);
+  const bore = new THREE.Path();
+  bore.absarc(0, 0, g.boreDiaMm / 2, 0, Math.PI * 2, true);
+  shape.holes.push(bore);
+  const hp = g.holeSpacingMm / 2;
+  for (const [hx, hy] of [[-hp, -hp], [hp, -hp], [-hp, hp], [hp, hp]] as const) {
+    const h = new THREE.Path();
+    h.absarc(hx, hy, g.holeDiaMm / 2, 0, Math.PI * 2, true);
+    shape.holes.push(h);
+  }
+  const frame = new THREE.ExtrudeGeometry(shape, { depth: g.hMm - 0.4, bevelEnabled: true, bevelSize: 0.2, bevelThickness: 0.2, bevelSegments: 1, curveSegments: 40 });
+  frame.rotateX(-Math.PI / 2);
+  frame.translate(0, 0.2, 0);
+  frame.scale(MM, MM, MM);
+  group.add(mesh(frame, frameMat));
+  // the motor mount and its four struts on the outlet side
+  group.add(cyl(7.6 * MM, 1.6 * MM, frameMat, 0, 0.8 * MM, 0, 40));
+  for (let k = 0; k < 4; k += 1) {
+    const a = Math.PI / 4 + (k * Math.PI) / 2;
+    const st = mesh(new THREE.BoxGeometry(12 * MM, 1.6 * MM, 1.8 * MM), frameMat, Math.cos(a) * 13 * MM, 0.8 * MM, Math.sin(a) * 13 * MM);
+    st.rotation.y = -a;
+    group.add(st);
+  }
+  sideLabel(group, ['DC 5V  0.14A'], 16, 3, 0, 5 * MM, (s + 0.22) * MM, 1, { color: 'rgba(128,130,136,0.8)' });
+  // the rotor
+  const rotor = new THREE.Group();
+  rotor.userData.spinAxis = 'y';
+  const bladeMat = new THREE.MeshPhysicalMaterial({ color: 0x1e1f22, roughness: 0.42, clearcoat: 0.15, side: THREE.DoubleSide });
+  rotor.add(cyl(7.4 * MM, 7.2 * MM, bladeMat, 0, 5.6 * MM, 0, 48));
+  rotor.add(cyl(6.0 * MM, 0.1 * MM, plastic(0x131416, 0.35), 0, 9.25 * MM, 0, 40));
+  const blade = fanBladeGeometry(7.0, 18.4);
+  for (let i = 0; i < g.blades; i += 1) {
+    const m = new THREE.Mesh(blade, bladeMat);
+    m.rotation.y = (i * Math.PI * 2) / g.blades;
+    m.castShadow = true;
+    rotor.add(m);
+  }
+  group.add(rotor);
+  // the leads leave through a grommet in the south side
+  group.add(mesh(rbox(3.6, 1.6, 1.2, 0.3), frameMat, g.leadXMm * MM, 1.2 * MM, (s + 0.5) * MM));
+  bareLeads(group, [
+    { from: [v3((g.leadXMm - 0.6) * MM, 1.0 * MM, (s + 0.8) * MM), v3((g.leadXMm - 1.2) * MM, 0.5 * MM, (s + 7) * MM)], tip: fanLeadTip(0), color: 0xc62d2d },
+    { from: [v3((g.leadXMm + 0.6) * MM, 1.0 * MM, (s + 0.8) * MM), v3((g.leadXMm + 1.2) * MM, 0.5 * MM, (s + 7) * MM)], tip: fanLeadTip(1), color: 0x1a1a1b },
+  ], 0.5);
+};
+
+/* ================================================================== mini submersible pump */
+
+/** JT-DC3W: black motor can on its side, the seam to the pump head, the intake on the head's end face, the outlet spout pointing north, the leads out of the back. */
+const buildWaterPump: PartBuilder = ({ group }) => {
+  const g = PUMP_JTDC3W;
+  const r = g.diaMm / 2;
+  const body = plastic(0x1c1d20, 0.6);
+  const head = plastic(0x1f2023, 0.45, 0.15);
+  const dark = plastic(0x08080a, 0.9);
+  const x0 = -g.lenMm / 2;
+  const x1 = g.lenMm / 2;
+  const xh = x1 - g.headLenMm;
+  group.add(cylAlong('x', r * MM, (xh - 0.35 - x0 - 1.2) * MM, body, ((x0 + 1.2 + xh - 0.35) / 2) * MM, r * MM, 0, 56));
+  group.add(cylAlong('x', (r - 0.7) * MM, 1.2 * MM, body, (x0 + 0.6) * MM, r * MM, 0, 56));
+  group.add(cylAlong('x', 4.2 * MM, 2.0 * MM, plastic(0x141416, 0.4), (x0 - 1.0) * MM, r * MM, 0, 32));
+  group.add(cylAlong('x', (r - 0.5) * MM, 0.7 * MM, dark, xh * MM, r * MM, 0, 56));
+  group.add(cylAlong('x', r * MM, (g.headLenMm - 0.35) * MM, head, ((xh + 0.35 + x1) / 2) * MM, r * MM, 0, 56));
+  // intake: a ring of holes and a centre hole in the end face, inside a moulded lip
+  const lip = new THREE.Mesh(new THREE.TorusGeometry(9.4 * MM, 0.35 * MM, 8, 48), head);
+  lip.rotation.y = Math.PI / 2;
+  lip.position.set(x1 * MM, r * MM, 0);
+  group.add(lip);
+  group.add(cylAlong('x', 2.0 * MM, 0.1 * MM, dark, (x1 + 0.05) * MM, r * MM, 0, 24));
+  for (let k = 0; k < 8; k += 1) {
+    const a = (k * Math.PI) / 4;
+    group.add(cylAlong('x', 1.1 * MM, 0.1 * MM, dark, (x1 + 0.05) * MM, (r + Math.sin(a) * 6.2) * MM, Math.cos(a) * 6.2 * MM, 20));
+  }
+  // the outlet: a tangential volute block, the spout with one barb, its bore
+  const xo = xh + g.headLenMm / 2;
+  const yo = r + g.outletLiftMm;
+  group.add(mesh(rbox(g.headLenMm - 2, 9.0, 6.0, 0.8), head, xo * MM, (yo - 1.0) * MM, -(r - 2.0) * MM));
+  const spoutLen = g.outletReachMm - (r - 2.0);
+  group.add(cylAlong('z', (g.outletOdMm / 2) * MM, spoutLen * MM, head, xo * MM, yo * MM, -((r - 2.0 + g.outletReachMm) / 2) * MM, 32));
+  group.add(cylAlong('z', (g.outletOdMm / 2 + 0.35) * MM, 1.2 * MM, head, xo * MM, yo * MM, -(g.outletReachMm - 2.6) * MM, 32));
+  group.add(cylAlong('z', (g.outletIdMm / 2) * MM, 0.1 * MM, dark, xo * MM, yo * MM, -(g.outletReachMm + 0.05) * MM, 24));
+  topLabel(group, ['JT-DC3W   DC 3-5V'], 16, 3.2, -6 * MM, (2 * r + 0.06) * MM, 0, { color: 'rgba(150,152,158,0.75)' });
+  bareLeads(group, [
+    { from: [v3((x0 - 2) * MM, r * MM, -0.8 * MM), v3((x0 - 4) * MM, 5 * MM, 6 * MM), v3((x0 - 4.5) * MM, 0.5 * MM, 15 * MM)], tip: pumpLeadTip(0), color: 0xc62d2d },
+    { from: [v3((x0 - 2) * MM, r * MM, 0.8 * MM), v3((x0 - 2) * MM, 5 * MM, 6 * MM), v3((x0 - 1.5) * MM, 0.5 * MM, 15 * MM)], tip: pumpLeadTip(1), color: 0x1a1a1b },
+  ], 0.5);
+};
 export const OUTPUT2_BUILDERS: Record<Output2Kind, PartBuilder> = {
   vibration_motor: buildVibrationMotor,
   dfplayer_mini: buildDfplayerMini,
   ssr_g3mb: buildSsrG3mb,
   nokia_5110: buildNokia5110,
   solenoid_5v: buildSolenoid5v,
+  bts7960: buildBts7960,
+  cytron_mdd10a: buildMdd10a,
+  esc_30a_single: buildEsc30a,
+  cooling_fan_5v: buildFan4010,
+  water_pump_5v: buildWaterPump,
 };
