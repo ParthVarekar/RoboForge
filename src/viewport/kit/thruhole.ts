@@ -126,17 +126,43 @@ export function screwTerminal(g: THREE.Group, p: Place & { ways: number; color?:
   const sub = placed(g, p);
   const pitch = 5.08;
   const w = p.ways * pitch;
-  const mat = plastic(p.color ?? 0x2b7fd0, 0.55, 0.1);
-  sub.add(mesh(rbox(w, 10, 7.5, 0.4), mat, 0, 5 * MM, 0));
+  const mat = plastic(p.color ?? 0x2b7fd0, 0.5, 0.1);
+  const dark = plastic(0x0f1012, 0.85);
+  // moulded body with crisp edges (owner review 2026-12-05: was a soft rounded block with painted openings)
+  sub.add(mesh(rbox(w, 10, 7.5, 0.12), mat, 0, 5 * MM, 0));
+  // the V-grooves between the poles, on the top and down the front and back: a shadowed shade of the body
+  const groove = plastic(new THREE.Color(p.color ?? 0x2b7fd0).multiplyScalar(0.55).getHex(), 0.6);
+  for (let i = 1; i < p.ways; i += 1) {
+    const x = (i * pitch - w / 2) * MM;
+    sub.add(mesh(new THREE.BoxGeometry(0.18 * MM, 0.04 * MM, 7.4 * MM), groove, x, 10.01 * MM, 0, false));
+    for (const sz of [-1, 1]) sub.add(mesh(new THREE.BoxGeometry(0.18 * MM, 9.9 * MM, 0.04 * MM), groove, x, 5 * MM, sz * 3.76 * MM, false));
+  }
+  const nickel = PBR.nickel();
   for (let i = 0; i < p.ways; i += 1) {
     const x = (i - (p.ways - 1) / 2) * pitch;
-    sub.add(mesh(new THREE.CylinderGeometry(1.6 * MM, 1.6 * MM, 1.2 * MM, 20), PBR.nickel(), x * MM, 9.6 * MM, 1.2 * MM));
-    const slot = mesh(new THREE.BoxGeometry(2.8 * MM, 0.3 * MM, 0.5 * MM), plastic(0x2a2c30, 0.6), x * MM, 10.25 * MM, 1.2 * MM, false);
-    slot.rotation.y = Math.PI / 5;
-    sub.add(slot);
-    // the wire entry: a dark square opening with the clamp plate inside
-    sub.add(mesh(new THREE.BoxGeometry(3.4 * MM, 3.4 * MM, 0.3 * MM), plastic(0x15171a, 0.8), x * MM, 3.4 * MM, -3.62 * MM, false));
-    sub.add(mesh(new THREE.BoxGeometry(2.6 * MM, 0.5 * MM, 0.35 * MM), PBR.nickel(), x * MM, 2.2 * MM, -3.55 * MM, false));
+    // the screw sunk in its round well: dark well floor, the moulded rim, the slotted head below the rim
+    sub.add(mesh(new THREE.CylinderGeometry(1.95 * MM, 1.95 * MM, 0.08 * MM, 28), dark, x * MM, 10.04 * MM, 1.0 * MM, false));
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(2.0 * MM, 0.22 * MM, 8, 28), mat);
+    rim.rotation.x = Math.PI / 2;
+    rim.position.set(x * MM, 10.05 * MM, 1.0 * MM);
+    sub.add(rim);
+    const head = new THREE.Group();
+    head.position.set(x * MM, 10.08 * MM, 1.0 * MM);
+    head.rotation.y = Math.PI / 5;
+    for (const sz of [-1, 1]) {
+      // two half-discs either side of a real slot
+      // three.js cylinders put theta 0..PI on +x, so the halves part along x
+      const half = new THREE.CylinderGeometry(1.6 * MM, 1.6 * MM, 0.5 * MM, 24, 1, false, sz > 0 ? 0 : Math.PI, Math.PI);
+      half.translate(sz * 0.24 * MM, 0, 0);
+      head.add(mesh(half, nickel, 0, 0.25 * MM, 0, false));
+    }
+    sub.add(head);
+    // the wire mouth on the front: a dark pocket with the clamp's U-shaped cage and its pressure plate inside
+    const z0 = -3.75;
+    sub.add(mesh(new THREE.BoxGeometry(3.6 * MM, 3.6 * MM, 0.5 * MM), dark, x * MM, 3.4 * MM, (z0 - 0.02) * MM, false));
+    sub.add(mesh(new THREE.BoxGeometry(3.2 * MM, 0.35 * MM, 0.45 * MM), nickel, x * MM, 1.85 * MM, (z0 - 0.12) * MM, false));
+    for (const sx of [-1, 1]) sub.add(mesh(new THREE.BoxGeometry(0.3 * MM, 3.2 * MM, 0.45 * MM), nickel, (x + sx * 1.45) * MM, 3.4 * MM, (z0 - 0.12) * MM, false));
+    sub.add(mesh(new THREE.BoxGeometry(2.6 * MM, 0.35 * MM, 0.45 * MM), nickel, x * MM, 4.4 * MM, (z0 - 0.14) * MM, false));
   }
 }
 
@@ -188,13 +214,22 @@ export function buzzer12(g: THREE.Group, p: Place & { sealed?: boolean }): THREE
 /** Small square single-turn trimmer (3362-style, 6.6 x 6.6 x 4.6 mm): blue body, white cross rotor. */
 export function trimpot3362(g: THREE.Group, p: Place & { color?: number }): void {
   const sub = placed(g, p);
-  sub.add(mesh(rbox(6.6, 4.6, 6.6, 0.3), plastic(p.color ?? 0x2f62c4, 0.42, 0.2), 0, 2.3 * MM, 0));
-  sub.add(mesh(new THREE.CylinderGeometry(2.0 * MM, 2.0 * MM, 0.8 * MM, 24), plastic(0xf2f2ee, 0.5), 0, 5.0 * MM, 0));
+  // crisp moulded body and the rotor set into its round well (owner review 2026-12-05: was a rounded block with a
+  // knob sitting on top): dark well, the rotor standing just proud of the top, a real cross slot cut into it
+  const body = plastic(p.color ?? 0x2f62c4, 0.42, 0.2);
+  sub.add(mesh(rbox(6.6, 4.6, 6.6, 0.12), body, 0, 2.3 * MM, 0));
+  sub.add(mesh(new THREE.CylinderGeometry(2.75 * MM, 2.75 * MM, 0.06 * MM, 32), plastic(0x15161a, 0.8), 0, 4.62 * MM, 0, false));
+  const rotorMat = plastic(0xeeece6, 0.5);
+  const rotor = new THREE.Group();
+  rotor.position.y = 4.6 * MM;
+  rotor.add(mesh(new THREE.CylinderGeometry(2.45 * MM, 2.45 * MM, 0.45 * MM, 32), rotorMat, 0, 0.225 * MM, 0, false));
+  // the cross slot: parallel-sided and dark, sunk into the rotor face
   for (const r of [0, Math.PI / 2]) {
-    const slot = mesh(new THREE.BoxGeometry(3.0 * MM, 0.3 * MM, 0.55 * MM), plastic(0x9a9a96, 0.6), 0, 5.42 * MM, 0, false);
+    const slot = mesh(new THREE.BoxGeometry(4.3 * MM, 0.32 * MM, 0.55 * MM), plastic(0x55534e, 0.75), 0, 0.3 * MM, 0, false);
     slot.rotation.y = r;
-    sub.add(slot);
+    rotor.add(slot);
   }
+  sub.add(rotor);
 }
 
 /**

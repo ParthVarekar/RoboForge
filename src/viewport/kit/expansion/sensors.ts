@@ -465,45 +465,62 @@ export function mqSensorCan(g: THREE.Group, p: PlaceAt & { label: string }): voi
   sep.position.y = 5.6 * MM;
   sub.add(sep);
 
-  // Fine woven mesh texture for the stainless-steel dome cage
-  const mc = document.createElement('canvas');
-  mc.width = 256;
-  mc.height = 256;
-  const mctx = mc.getContext('2d');
-  if (mctx) {
-    mctx.fillStyle = '#5c6066';
-    mctx.fillRect(0, 0, 256, 256);
-    mctx.strokeStyle = '#d4d8de';
-    mctx.lineWidth = 4;
-    for (let k = -256; k < 512; k += 16) {
-      mctx.beginPath();
-      mctx.moveTo(k, 0);
-      mctx.lineTo(k + 256, 256);
-      mctx.moveTo(k, 256);
-      mctx.lineTo(k + 256, 0);
-      mctx.stroke();
+  // A see-through woven stainless cage (owner review 2026-12-05: was a smooth silver dome with the weave only
+  // painted on): the weave cuts real holes (alpha test) and shows the dark sensing element and the inner mesh layer
+  // behind it; flat top as on the real MQ cans.
+  const weave = document.createElement('canvas');
+  weave.width = 128;
+  weave.height = 128;
+  const wctx = weave.getContext('2d');
+  if (wctx) {
+    wctx.fillStyle = '#000';
+    wctx.fillRect(0, 0, 128, 128);
+    wctx.strokeStyle = '#fff';
+    wctx.lineWidth = 3.2;
+    for (let k = 0; k <= 128; k += 8) {
+      wctx.beginPath();
+      wctx.moveTo(k, 0);
+      wctx.lineTo(k, 128);
+      wctx.moveTo(0, k);
+      wctx.lineTo(128, k);
+      wctx.stroke();
     }
   }
-  const meshTex = new THREE.CanvasTexture(mc);
-  meshTex.colorSpace = THREE.SRGBColorSpace;
-  meshTex.wrapS = THREE.RepeatWrapping;
-  meshTex.wrapT = THREE.RepeatWrapping;
-  meshTex.repeat.set(6, 3);
-  const meshMat = new THREE.MeshStandardMaterial({ map: meshTex, metalness: 0.72, roughness: 0.42 });
+  const weaveTex = new THREE.CanvasTexture(weave);
+  weaveTex.wrapS = THREE.RepeatWrapping;
+  weaveTex.wrapT = THREE.RepeatWrapping;
+  weaveTex.repeat.set(10, 3);
+  // no mipmaps: blurred levels average the holes away and the cage turns solid grey from a distance
+  weaveTex.generateMipmaps = false;
+  weaveTex.minFilter = THREE.LinearFilter;
+  const meshMat = new THREE.MeshStandardMaterial({ color: 0xc9cdd2, alphaMap: weaveTex, alphaTest: 0.5, metalness: 0.85, roughness: 0.32, side: THREE.DoubleSide });
+  const topTex = weaveTex.clone();
+  topTex.repeat.set(3, 3);
+  topTex.needsUpdate = true;
+  const topMat = meshMat.clone();
+  topMat.alphaMap = topTex;
 
-  const cage = new THREE.Mesh(new THREE.CylinderGeometry(7.6 * MM, 8.4 * MM, 9.6 * MM, 32), meshMat);
-  cage.position.y = 11.1 * MM;
-  cage.castShadow = true;
+  // the outer weave, the inner weave (finer, a little darker) and the dark element inside
+  const cage = new THREE.Mesh(new THREE.CylinderGeometry(8.3 * MM, 8.3 * MM, 9.4 * MM, 48, 1, true), meshMat);
+  cage.position.y = 11.0 * MM;
   sub.add(cage);
-
-  const cap = new THREE.Mesh(
-    new THREE.SphereGeometry(7.6 * MM, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2),
-    meshMat,
-  );
-  cap.scale.set(1, 0.32, 1);
-  cap.position.y = 15.8 * MM;
-  cap.castShadow = true;
-  sub.add(cap);
+  const innerMat = meshMat.clone();
+  innerMat.color.setHex(0x8e9298);
+  const inner = new THREE.Mesh(new THREE.CylinderGeometry(7.4 * MM, 7.4 * MM, 9.0 * MM, 40, 1, true), innerMat);
+  inner.position.y = 10.9 * MM;
+  sub.add(inner);
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(6.6 * MM, 6.6 * MM, 8.6 * MM, 32), new THREE.MeshStandardMaterial({ color: 0x24201c, roughness: 0.8 }));
+  core.position.y = 10.6 * MM;
+  sub.add(core);
+  const top = new THREE.Mesh(new THREE.CircleGeometry(8.3 * MM, 48), topMat);
+  top.rotation.x = -Math.PI / 2;
+  top.position.y = 15.7 * MM;
+  sub.add(top);
+  // the rolled rim holding the weave at the top
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(8.3 * MM, 0.35 * MM, 8, 48), PBR.steel());
+  rim.rotation.x = Math.PI / 2;
+  rim.position.y = 15.7 * MM;
+  sub.add(rim);
 }
 
 /** Horizontal TO-92S package on 3 bent silver leads (for A3144 Hall sensor / DS18B20 TO-92). */

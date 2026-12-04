@@ -363,6 +363,24 @@ const buildKeypad4x4: PartBuilder = ({ group }) => {
   const face = decal(keypad4x4Texture(), g.padWMm - 0.6, g.padDMm - 0.6, g.padThickMm * MM + 0.002);
   face.position.z = g.padCenterZMm * MM;
   group.add(face);
+  // raised keys over the printed layout (owner review 2026-12-05: the face was only a flat picture): a light frame
+  // ring and an embossed coloured dome per key, with its legend on top
+  const keys = ['123A', '456B', '789C', '*0#D'];
+  const frame = plastic(0xe3e5e9, 0.5);
+  const top = g.padThickMm;
+  keys.forEach((row, r) => {
+    [...row].forEach((ch, c) => {
+      const x = -g.padWMm / 2 + 4.6 + 6.8 + c * 15.4;
+      const z = g.padCenterZMm - g.padDMm / 2 + 5.1 + 7.4 + r * 17.0;
+      const red = c === 3 || ch === '*' || ch === '#';
+      group.add(mesh(rbox(13.6, 0.3, 14.8, 0.9), frame, x * MM, (top + 0.15) * MM, z * MM));
+      group.add(mesh(rbox(11.8, 0.9, 13.0, 0.5, 3), plastic(red ? 0xb3322c : 0x255fa6, 0.38, 0.25), x * MM, (top + 0.3 + 0.45) * MM, z * MM));
+      const legend = decal(labelTexture([ch], { wPx: 128, hPx: 128, color: '#f8fafc', weight: 800, sizes: [96] }), 8.5, 8.5, (top + 1.2) * MM + 0.003);
+      legend.position.x = x * MM;
+      legend.position.z = z * MM;
+      group.add(legend);
+    });
+  });
 
   // translucent flex ribbon tail connecting the south edge of the keypad to the 8-pin female header
   const padSouthMm = g.padCenterZMm + g.padDMm / 2;
@@ -469,14 +487,34 @@ const buildIrRemoteNec: PartBuilder = ({ group }) => {
   group.add(decal(irRemote21Texture(), g.wMm - 1.2, g.dMm - 1.2, g.hMm * MM + 0.002));
   // subtle 5 mm clear IR emitter LED peeking out north end (-Z)
   group.add(cylAlong('z', 2.2 * MM, 2.4 * MM, plastic(0x2e2b38, 0.15, 0.8), 0, (g.hMm / 2) * MM, (-g.dMm / 2 - 0.5) * MM, 24));
-  // subtle tactile bump discs under the 21 key centers
+  // embossed membrane buttons over the printed layout (owner review 2026-12-05: was only the flat print): a low
+  // dome per key in the key's colour, its legend on the dome
   const colX = [-11.2, 0, 11.2];
-  for (let r = 0; r < 7; r += 1) {
-    const zMm = -32.6 + r * 10.6;
-    for (const xMm of colX) {
-      group.add(cyl(3.4 * MM, 0.25 * MM, plastic(0x2a2c32, 0.5), xMm * MM, g.hMm * MM - 0.04 * MM, zMm * MM, 16));
-    }
-  }
+  const rows: ReadonlyArray<ReadonlyArray<readonly [string, number]>> = [
+    [['CH-', 0x9c2d28], ['CH', 0x9c2d28], ['CH+', 0x9c2d28]],
+    [['<<', 0x2d5c9e], ['>>', 0x2d5c9e], ['>||', 0x2b7a4b]],
+    [['-', 0x2d5c9e], ['+', 0x2d5c9e], ['EQ', 0xb56e24]],
+    [['0', 0x2c2f36], ['100+', 0x2c2f36], ['200+', 0x2c2f36]],
+    [['1', 0x2c2f36], ['2', 0x2c2f36], ['3', 0x2c2f36]],
+    [['4', 0x2c2f36], ['5', 0x2c2f36], ['6', 0x2c2f36]],
+    [['7', 0x2c2f36], ['8', 0x2c2f36], ['9', 0x2c2f36]],
+  ];
+  const domeGeo = new THREE.SphereGeometry(3.5 * MM, 20, 6, 0, Math.PI * 2, 0, Math.PI / 2);
+  domeGeo.scale(1, 0.3, 1);
+  const ring = new THREE.TorusGeometry(3.85 * MM, 0.32 * MM, 5, 24);
+  ring.rotateX(Math.PI / 2);
+  rows.forEach((row, r) => {
+    // key centres as on the printed layout (400 x 860 px over 38.8 x 84.8 mm)
+    const zMm = -32.15 + r * 10.45;
+    row.forEach(([label, color], c) => {
+      const xMm = colX[c]! * 0.97;
+      group.add(mesh(ring, plastic(0xd8dbe0, 0.45), xMm * MM, g.hMm * MM + 0.05 * MM, zMm * MM, false));
+      group.add(mesh(domeGeo, plastic(color, 0.4, 0.3), xMm * MM, g.hMm * MM, zMm * MM));
+      const legend = decal(labelTexture([label], { wPx: 128, hPx: 128, color: '#f8fafc', weight: 800, sizes: [label.length > 2 ? 46 : 64] }), 5.6, 5.6, g.hMm * MM + 1.06 * MM + 0.003);
+      legend.position.set(xMm * MM, legend.position.y, zMm * MM);
+      group.add(legend);
+    });
+  });
 };
 
 /* ================================================================== Batch 4 builders */
@@ -575,6 +613,36 @@ const buildSeg7Single: PartBuilder = ({ group }) => {
   group.add(mesh(rbox(g.wMm, g.hMm - 0.5, g.dMm, 0.25), plastic(0xcfd3d8, 0.55), 0, (g.liftMm + (g.hMm - 0.5) / 2) * MM, 0));
   group.add(mesh(rbox(g.wMm - 0.3, 0.6, g.dMm - 0.3, 0.15), plastic(0x161619, 0.48), 0, (g.liftMm + g.hMm - 0.3) * MM, 0));
   group.add(decal(sevenSeg1Texture(), g.wMm - 0.6, g.dMm - 0.6, (g.liftMm + g.hMm) * MM + 0.002));
+  // the segments as raised diffuser shapes over the print (owner review 2026-12-05: was only the flat print);
+  // positions from the print's own layout (252 x 380 px over the face, italic slant 0.11)
+  const pxMm = (g.wMm - 0.6) / 252;
+  const face = (g.liftMm + g.hMm) * MM;
+  const segMat = plastic(0xd9d5cd, 0.35, 0.2);
+  const seg = (cx: number, cy: number, len: number, vertical: boolean) => {
+    const t = 24 / 2;
+    const l = len / 2;
+    const s = new THREE.Shape();
+    const pts: Array<[number, number]> = vertical
+      ? [[0, -l], [t, -l + t], [t, l - t], [0, l], [-t, l - t], [-t, -l + t]]
+      : [[-l + t, -t], [l - t, -t], [l, 0], [l - t, t], [-l + t, t], [-l, 0]];
+    pts.forEach(([x, y], i) => {
+      // italic slant as in the print, then centred on the face (canvas origin 112, 190 px)
+      const px = 112 + cx + x - 0.11 * (cy + y);
+      const pz = 190 + cy + y;
+      const X = (px - 126) * pxMm;
+      const Z = (pz - 190) * pxMm;
+      if (i === 0) s.moveTo(X, Z);
+      else s.lineTo(X, Z);
+    });
+    s.closePath();
+    const geo = new THREE.ExtrudeGeometry(s, { depth: 0.35, bevelEnabled: false });
+    geo.rotateX(Math.PI / 2);
+    geo.scale(MM, MM, MM);
+    group.add(mesh(geo, segMat, 0, face + 0.35 * MM, 0, false));
+  };
+  for (const cy of [-124, 0, 124]) seg(0, cy, 108, false);
+  for (const [cx, cy] of [[-60, -62], [60, -62], [-60, 62], [60, 62]] as const) seg(cx, cy, 114, true);
+  group.add(cyl(15 * pxMm * MM, 0.35 * MM, segMat, (204 - 126) * pxMm * MM, face + 0.175 * MM, (314 - 190) * pxMm * MM, 20));
 
   // 10 loose DIP legs in 2 x 5 rows (15.24 mm spacing), splayed slightly outward to +-footZMm
   const halfRow = g.rowSpacingMm / 2;

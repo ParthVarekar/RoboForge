@@ -340,16 +340,22 @@ export function ec11Encoder(g: THREE.Group, p: { at: THREE.Vector3; rot?: number
   sub.add(mesh(new THREE.CylinderGeometry(5.2 * MM, 5.2 * MM, 1.6 * MM, 6), PBR.nickel(), 0, 7.3 * MM, 0));
   // 6 mm diameter D-flat knurled aluminium shaft (14 mm tall)
   sub.add(mesh(new THREE.CylinderGeometry(3.0 * MM, 3.0 * MM, 4.5 * MM, 32), PBR.aluminium(), 0, 14.15 * MM, 0));
-  const dShape = new THREE.Shape();
-  const r = 3.0;
-  const flat = 1.6;
-  const a0 = Math.acos(flat / r);
-  dShape.absarc(0, 0, r, a0, Math.PI * 2 - a0, false);
-  dShape.closePath();
-  const dGeo = new THREE.ExtrudeGeometry(dShape, { depth: 9.5, bevelEnabled: true, bevelSize: 0.18, bevelThickness: 0.18, curveSegments: 32 });
-  dGeo.scale(MM, MM, MM);
-  dGeo.rotateX(-Math.PI / 2);
-  sub.add(mesh(dGeo, PBR.aluminium(), 0, 16.4 * MM, 0));
+  // the knurled top of the shaft (18 teeth) split by the slot down its middle, as on the EC11 (owner review
+  // 2026-12-05: was a smooth extruded D)
+  const knurl = new THREE.Shape();
+  const teeth = 18;
+  for (let i = 0; i < teeth * 2; i += 1) {
+    const a = (i / (teeth * 2)) * Math.PI * 2;
+    const rr = i % 2 === 0 ? 3.0 : 2.62;
+    if (i === 0) knurl.moveTo(rr * Math.cos(a), rr * Math.sin(a));
+    else knurl.lineTo(rr * Math.cos(a), rr * Math.sin(a));
+  }
+  knurl.closePath();
+  const kGeo = new THREE.ExtrudeGeometry(knurl, { depth: 9.5, bevelEnabled: true, bevelSize: 0.12, bevelThickness: 0.12, bevelSegments: 1 });
+  kGeo.scale(MM, MM, MM);
+  kGeo.rotateX(-Math.PI / 2);
+  sub.add(mesh(kGeo, PBR.aluminium(), 0, 16.4 * MM, 0));
+  sub.add(mesh(new THREE.BoxGeometry(5.2 * MM, 6.0 * MM, 0.9 * MM), plastic(0x2a2c30, 0.8), 0, (16.4 + 9.6 - 2.9) * MM, 0, false));
 }
 
 
