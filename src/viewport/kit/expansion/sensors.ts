@@ -830,3 +830,57 @@ export function uprightLed5mm(g: THREE.Group, p: PlaceAt & { color?: number; glo
   die.position.y = (legH + 2.4) * MM;
   sub.add(die);
 }
+
+/** Standard yellow PA66 XT60 connector body (15.5 L x 15.8 W x 8.1 H mm; open face +X, +/- bullets at z = -/+3.5 mm). */
+export function xt60Connector(g: THREE.Group, p: PlaceAt): void {
+  const sub = makeGroup(g, p.at, p.rot);
+  const yellow = new THREE.MeshPhysicalMaterial({ color: 0xf0b516, roughness: 0.36, clearcoat: 0.18 });
+  const darkRecess = new THREE.MeshStandardMaterial({ color: 0x1a1710, roughness: 0.82 });
+
+  // Main housing with slightly beveled negative side (D-keyed silhouette)
+  addBox(sub, 15.5, 8.1, 15.8, yellow, 0, 4.05, 0, 0.45);
+  // Subtle chamfer ridge strips on the +Z (negative) end to indicate polarity keying
+  addBox(sub, 15.6, 1.4, 1.4, yellow, 0, 7.6, 7.2);
+  addBox(sub, 15.6, 1.4, 1.4, yellow, 0, 0.5, 7.2);
+
+  // Recessed socket cavities & twin 3.5 mm gold bullet sleeves facing +X
+  for (const [sz, isNeg] of [[-3.5, false], [3.5, true]] as const) {
+    addBox(sub, 2.4, 5.4, 5.6, darkRecess, 6.65, 4.05, sz, isNeg ? 0.9 : 0.2);
+    const bullet = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.75 * MM, 1.75 * MM, 5.2 * MM, 18),
+      PBR.gold(),
+    );
+    bullet.rotation.z = Math.PI / 2;
+    bullet.position.set(5.2 * MM, 4.05 * MM, sz * MM);
+    sub.add(bullet);
+  }
+}
+
+/** TO-252 (DPAK) power MOSFET package (6.5 x 6.1 x 2.3 mm black epoxy with wide silver drain tab & 3 leads). */
+export function dpakMosfet(g: THREE.Group, p: PlaceAt & { marking?: readonly string[] }): void {
+  const sub = makeGroup(g, p.at, p.rot);
+  const body = addBox(sub, 6.5, 2.3, 6.1, PBR.icEpoxy(), 0, 1.15, 0, 0.16);
+  if (p.marking?.length) {
+    const tex = labelTexture(p.marking, {
+      bg: '#1c1e22',
+      color: '#cfd4dc',
+      font: 'bold 42px monospace',
+      wPx: 256,
+      hPx: 192,
+    });
+    body.material = [
+      PBR.icEpoxy(),
+      PBR.icEpoxy(),
+      new THREE.MeshStandardMaterial({ map: tex, roughness: 0.48 }),
+      PBR.icEpoxy(),
+      PBR.icEpoxy(),
+      PBR.icEpoxy(),
+    ];
+  }
+  // Exposed tinned drain tab at -Z and 3 gull-wing leads at +Z
+  addBox(sub, 5.4, 0.55, 1.7, PBR.tin(), 0, 0.28, -3.7);
+  for (const sx of [-2.28, 0, 2.28]) {
+    const isMid = sx === 0;
+    addBox(sub, 0.85, 0.5, isMid ? 1.1 : 2.6, PBR.tin(), sx, 0.25, isMid ? 3.5 : 4.2);
+  }
+}

@@ -664,3 +664,97 @@ export const TCS3200_GY31: ModuleGeom = {
 
 /** MQ-135 air quality sensor module sharing the 32 x 20 mm FC-22 geometry with `mq2_gas`. */
 export const MQ135_AIR_FC22: ModuleGeom = mqModuleGeom('mq135-air');
+
+/* ------------------------------------------------------------------ Batch 8 */
+
+/** Purple CJMCU-811 CCS811 VOC / eCO2 sensor breakout (15 x 21 mm PCB, 8-pin west upright header, 3.3 V only). */
+export const CCS811_CJMCU: ModuleGeom = {
+  key: 'ccs811-cjmcu',
+  wMm: 15.0,
+  dMm: 21.0,
+  boardBottomMm: 1.8,
+  mask: '#4b2078',
+  rows: [row(['VCC', 'GND', 'SCL', 'SDA', 'WAK', 'INT', 'RST', 'ADD'], 1.6, 1.61, 'y')],
+  holes: [
+    { x: 12.6, y: 2.8, d: 2.8 },
+    { x: 12.6, y: 18.2, d: 2.8 },
+  ],
+};
+
+/** Interlink FSR 402 thin round polymer force sensor (Ø18.28 mm head, 7.62 mm tail, 56.3 mm total length). */
+export const FSR402_FILM = {
+  headDMm: 18.28,
+  activeDMm: 12.7,
+  tailWMm: 7.62,
+  totalLenMm: 56.3,
+  thickMm: 0.55,
+} as const;
+
+/** Flat crimp prong `lead` tips at south end of FSR 402 tail (`i = 0`: `PIN1`, `i = 1`: `PIN2`). */
+export function fsr402PinTip(index: number): Vec3 {
+  const xMm = index === 0 ? -1.27 : 1.27;
+  return [xMm * MM, 0.04, 2.82];
+}
+
+function circleOutline(dMm: number, segs = 32): ReadonlyArray<readonly [number, number]> {
+  const r = dMm / 2;
+  const pts: [number, number][] = [];
+  for (let i = 0; i < segs; i += 1) {
+    const a = (i / segs) * Math.PI * 2;
+    pts.push([r + Math.cos(a) * r, r + Math.sin(a) * r]);
+  }
+  return pts;
+}
+
+/** Round INMP441 I2S MEMS microphone breakout (Ø14 mm black PCB, dual 3-pin upright headers, 3.3 V only). */
+export const INMP441_MIC: ModuleGeom = {
+  key: 'inmp441-mic',
+  wMm: 14.0,
+  dMm: 14.0,
+  boardBottomMm: 1.8,
+  mask: '#181b20',
+  outline: circleOutline(14.0, 32),
+  rows: [
+    row(['SCK', 'WS', 'SD'], 2.5, 4.46, 'y'),
+    row(['VDD', 'GND', 'L_R'], 11.5, 4.46, 'y'),
+  ],
+};
+
+/** Unbranded 3S 2200 mAh 11.1 V soft-case LiPo pack (105 x 34 x 24 mm) with XT60 power output. */
+export const BATTERY_3S_LIPO = {
+  wMm: 105.0,
+  dMm: 34.0,
+  hMm: 24.0,
+} as const;
+
+/** XT60 bullet socket `lead` positions south-east of 3S LiPo pack (`i = 0`: `BAT_POS`, `i = 1`: `GND`). */
+export function bat3sLipoPinTip(index: number): Vec3 {
+  const zMm = index === 0 ? 22.8 : 29.8;
+  return [2.25, 0.44, zMm * MM];
+}
+
+/** HX-3S-FL25A-A 3S 25 A Li-ion BMS PCB (56 x 45 mm green PCB, 6 heavy tinned `lead` pads). */
+export const BMS_3S_25A: ModuleGeom = {
+  key: 'bms-3s-25a',
+  wMm: 56.0,
+  dMm: 45.0,
+  boardBottomMm: 1.8,
+  mask: '#187a3b',
+  rows: [],
+};
+
+export const BMS_PAD_POS_MM = {
+  B2: [4.0, 5.5],
+  B_MINUS: [4.0, 39.5],
+  B_PLUS: [52.0, 5.5],
+  P_PLUS: [51.0, 16.5],
+  P_MINUS: [51.0, 28.5],
+  B1: [52.0, 39.5],
+} as const;
+
+/** Top-surface `lead` pad position for HX-3S-FL25A-A BMS terminals. */
+export function bms3sPadTip(id: keyof typeof BMS_PAD_POS_MM): Vec3 {
+  const [xMm, yMm] = BMS_PAD_POS_MM[id];
+  const yCm = (BMS_3S_25A.boardBottomMm + PCB_T_MM + 0.35) * MM;
+  return boardPointCm(BMS_3S_25A.wMm, BMS_3S_25A.dMm, xMm, yMm, yCm);
+}

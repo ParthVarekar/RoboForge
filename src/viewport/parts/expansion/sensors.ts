@@ -49,6 +49,13 @@ import {
   buildMq135Air,
   buildTcs3200Color,
 } from './sensors/batch7';
+import {
+  buildBattery3sLipo,
+  buildBms3s25a,
+  buildCcs811Voc,
+  buildFsr402,
+  buildInmp441Mic,
+} from './sensors/batch8';
 
 /**
  * Lane C of the parts expansion (sensors and power modules); see docs/PARTS_BUILD_PLAN.md. Only lane C edits this file.
@@ -97,4 +104,10 @@ export const SENSOR_BUILDERS: Record<SensorKind, PartBuilder> = {
   max6675_thermocouple: buildMax6675Thermocouple,
   tcs3200_color: buildTcs3200Color,
   mq135_air: buildMq135Air,
+  // Batch 8
+  ccs811_voc: buildCcs811Voc,
+  fsr402: buildFsr402,
+  inmp441_mic: buildInmp441Mic,
+  battery_3s_lipo: buildBattery3sLipo,
+  bms_2s_3s: buildBms3s25a,
 };

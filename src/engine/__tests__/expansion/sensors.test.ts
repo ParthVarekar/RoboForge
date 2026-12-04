@@ -351,4 +351,69 @@ describe('parts expansion, lane C: sensors and power modules', () => {
     expect(tcsBridge.diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
     expect(SENSOR_PARTS.mq135_air.idleCurrentMa).toBeGreaterThanOrEqual(150);
   });
+
+  it('enforces Batch 8 strict 3.3 V ratings (CCS811, INMP441) and 3S 11.1 V power pack/BMS metadata', () => {
+    expect(SENSOR_PARTS.battery_3s_lipo.category).toBe('Power');
+    expect(SENSOR_PARTS.battery_3s_lipo.idleCurrentMa).toBe(0);
+    expect(SENSOR_PARTS.battery_3s_lipo.peakCurrentMa).toBe(0);
+    expect(SENSOR_PARTS.bms_2s_3s.category).toBe('Power');
+    expect(SENSOR_PARTS.bms_2s_3s.pins.every((p) => p.contact === 'lead')).toBe(true);
+
+    const ccs5v = analyzeCircuit(
+      bench(
+        [
+          ['uno', 'arduino_uno'],
+          ['voc', 'ccs811_voc'],
+        ],
+        [
+          [['uno', '5V'], ['voc', 'VCC']],
+          [['uno', 'GND'], ['voc', 'GND']],
+        ],
+      ),
+    );
+    expect(ccs5v.diagnostics.some((d) => d.id.startsWith('overvolt'))).toBe(true);
+
+    const mic5v = analyzeCircuit(
+      bench(
+        [
+          ['uno', 'arduino_uno'],
+          ['mic', 'inmp441_mic'],
+        ],
+        [
+          [['uno', '5V'], ['mic', 'VDD']],
+          [['uno', 'GND'], ['mic', 'GND']],
+        ],
+      ),
+    );
+    expect(mic5v.diagnostics.some((d) => d.id.startsWith('overvolt'))).toBe(true);
+
+    // 11.1 V 3S LiPo feeds BMS B+ cleanly and triggers overvolt if connected directly to 5 V sensor
+    const lipoDirect = analyzeCircuit(
+      bench(
+        [
+          ['bat', 'battery_3s_lipo'],
+          ['aht', 'aht20'],
+        ],
+        [
+          [['bat', 'BAT_POS'], ['aht', 'VIN']],
+          [['bat', 'GND'], ['aht', 'GND']],
+        ],
+      ),
+    );
+    expect(lipoDirect.diagnostics.some((d) => d.id.startsWith('overvolt'))).toBe(true);
+
+    const lipoToBms = analyzeCircuit(
+      bench(
+        [
+          ['bat', 'battery_3s_lipo'],
+          ['bms', 'bms_2s_3s'],
+        ],
+        [
+          [['bat', 'BAT_POS'], ['bms', 'B_PLUS']],
+          [['bat', 'GND'], ['bms', 'B_MINUS']],
+        ],
+      ),
+    );
+    expect(lipoToBms.diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
+  });
 });

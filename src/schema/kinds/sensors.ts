@@ -46,6 +46,12 @@ export const SENSOR_KINDS = [
   'max6675_thermocouple',
   'tcs3200_color',
   'mq135_air',
+  // Batch 8
+  'ccs811_voc',
+  'fsr402',
+  'inmp441_mic',
+  'battery_3s_lipo',
+  'bms_2s_3s',
 ] as const;
 
 export type SensorKind = (typeof SENSOR_KINDS)[number];
