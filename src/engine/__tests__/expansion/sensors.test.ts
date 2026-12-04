@@ -181,4 +181,32 @@ describe('parts expansion, lane C: sensors and power modules', () => {
     expect(getPinSpec('ina219', 'BUS_PLUS')?.contact).toBe('lead');
     expect(getPinSpec('ina219', 'BUS_PLUS')?.maxVoltage).toBe(26);
   });
+
+  it('gives Batch 4 sensors and 1S 18650 holder accurate contacts and power rail voltage', () => {
+    expect(getPinSpec('acs712', 'IP_POS')?.contact).toBe('lead');
+    expect(getPinSpec('hall_a3144', 'OUT')?.dir).toEqual([-1, 0, 0]);
+    expect(getPinSpec('ky038_sound', 'DO')?.dir).toEqual([1, 0, 0]);
+    expect(getPinSpec('vs1838b_ir_rx', 'OUT')?.dir).toEqual([1, 0, 0]);
+
+    const bat = SENSOR_PARTS.battery_1s_18650;
+    expect(bat.category).toBe('Power');
+    expect(bat.idleCurrentMa).toBe(0);
+    expect(bat.peakCurrentMa).toBe(0);
+    expect(bat.pins.map((p) => p.id)).toEqual(['BAT_POS', 'GND']);
+
+    // 1S 18650 cell cleanly powers 3.3-5.5 V sensors (like VL53L1X) with zero overvoltage
+    const batTest = analyzeCircuit(
+      bench(
+        [
+          ['bat', 'battery_1s_18650'],
+          ['tof', 'vl53l1x'],
+        ],
+        [
+          [['bat', 'BAT_POS'], ['tof', 'VIN']],
+          [['bat', 'GND'], ['tof', 'GND']],
+        ],
+      ),
+    );
+    expect(batTest.diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
+  });
 });

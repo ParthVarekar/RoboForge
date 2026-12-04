@@ -21,6 +21,13 @@ import {
   buildRainWaterLevel,
   buildSoilMoistureCap,
 } from './sensors/batch3';
+import {
+  buildAcs712,
+  buildBattery1s18650,
+  buildHallA3144,
+  buildKy038Sound,
+  buildVs1838bIrRx,
+} from './sensors/batch4';
 
 /**
  * Lane C of the parts expansion (sensors and power modules); see docs/PARTS_BUILD_PLAN.md. Only lane C edits this file.
@@ -45,4 +52,10 @@ export const SENSOR_BUILDERS: Record<SensorKind, PartBuilder> = {
   rain_water_level: buildRainWaterLevel,
   hx711_loadcell: buildHx711Loadcell,
   ina219: buildIna219,
+  // Batch 4
+  acs712: buildAcs712,
+  hall_a3144: buildHallA3144,
+  ky038_sound: buildKy038Sound,
+  vs1838b_ir_rx: buildVs1838bIrRx,
+  battery_1s_18650: buildBattery1s18650,
 };

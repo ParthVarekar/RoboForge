@@ -505,3 +505,78 @@ export function mqSensorCan(g: THREE.Group, p: PlaceAt & { label: string }): voi
   cap.castShadow = true;
   sub.add(cap);
 }
+
+/** Horizontal TO-92S package on 3 bent silver leads (for A3144 Hall sensor / DS18B20 TO-92). */
+export function to92Horizontal(
+  g: THREE.Group,
+  o: { padMid: THREE.Vector3; boardBottom: number; overhangMm: number; marking?: readonly string[] },
+): void {
+  const sub = makeGroup(g, o.padMid, 0);
+  const h = 3.2;
+  const drop = (o.padMid.y - o.boardBottom) / MM + 1.0;
+  for (const sz of [-1.27, 0, 1.27]) {
+    addBox(sub, 0.45, h + drop, 0.45, PBR.tin(), 0, (h - drop) / 2, sz);
+    const fillet = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.4 * MM, 0.8 * MM, 0.6 * MM, 10, 1, true),
+      PBR.solder(),
+    );
+    fillet.position.set(0, -drop * MM + 0.65 * MM, sz * MM);
+    sub.add(fillet);
+    addBox(sub, o.overhangMm - 2.0, 0.45, 0.45, PBR.tin(), (o.overhangMm - 2.0) / 2, h, sz);
+  }
+  const ep = new THREE.MeshStandardMaterial({ color: 0x1a1b1f, roughness: 0.42 });
+  addBox(sub, 4.1, 1.5, 3.2, ep, o.overhangMm - 0.5, h, 0, 0.2);
+  if (o.marking) {
+    const tex = labelTexture(o.marking, { wPx: 128, hPx: 96, color: 'rgba(215,218,224,0.9)' });
+    const decal = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.6 * MM, 2.8 * MM),
+      new THREE.MeshStandardMaterial({ map: tex, transparent: true, depthWrite: false }),
+    );
+    decal.rotation.x = -Math.PI / 2;
+    decal.position.set((o.overhangMm - 0.5) * MM, (h + 0.77) * MM, 0);
+    sub.add(decal);
+  }
+}
+
+/** Cylindrical Ø9.7 x 6.7 mm electret condenser microphone with black acoustic felt disc on top. */
+export function electretMic(g: THREE.Group, p: PlaceAt): void {
+  const sub = makeGroup(g, p.at, p.rot);
+  const r = 4.85 * MM;
+  const h = 6.7 * MM;
+  const can = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 28), PBR.aluminiumBrushed());
+  can.position.y = h / 2;
+  can.castShadow = true;
+  sub.add(can);
+  const felt = new THREE.Mesh(
+    new THREE.CylinderGeometry(r * 0.86, r * 0.86, 0.25 * MM, 28),
+    new THREE.MeshStandardMaterial({ color: 0x151618, roughness: 0.92 }),
+  );
+  felt.position.y = h + 0.05 * MM;
+  sub.add(felt);
+}
+
+/** Silver-shielded VS1838B infrared receiver dome sitting upright on 3 bent silver pins. */
+export function vs1838bCage(g: THREE.Group, p: PlaceAt): void {
+  const sub = makeGroup(g, p.at, p.rot);
+  const epMat = new THREE.MeshPhysicalMaterial({ color: 0x110e18, roughness: 0.14, clearcoat: 1 });
+  // Plastic dark body standing slightly above board on 3 pins
+  for (const sz of [-2.54, 0, 2.54]) {
+    addBox(sub, 0.5, 2.6, 0.5, PBR.tin(), 0, 1.1, sz);
+  }
+  addBox(sub, 5.2, 6.8, 6.4, epMat, 0, 5.6, 0, 0.35);
+  // Dark hemispherical IR lens protruding from front (+X after rot = PI/2 or -X)
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(2.3 * MM, 24, 14), epMat);
+  dome.position.set(2.2 * MM, 6.0 * MM, 0);
+  sub.add(dome);
+  // Stamped silver metal shield cage (top, back, sides, and front X-ribs)
+  const sh = PBR.aluminiumBrushed();
+  addBox(sub, 5.5, 0.45, 6.7, sh, 0, 9.1, 0);
+  addBox(sub, 5.5, 7.0, 0.45, sh, 0, 5.6, -3.2);
+  addBox(sub, 5.5, 7.0, 0.45, sh, 0, 5.6, 3.2);
+  addBox(sub, 0.45, 7.0, 6.7, sh, -2.6, 5.6, 0);
+  // Front X-brace bars
+  for (const ang of [Math.PI / 4, -Math.PI / 4]) {
+    const bar = addBox(sub, 0.35, 0.65, 5.6, sh, 2.7, 5.9, 0);
+    bar.rotation.x = ang;
+  }
+}

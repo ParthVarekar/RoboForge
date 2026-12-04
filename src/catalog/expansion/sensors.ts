@@ -2,16 +2,24 @@ import type { SensorKind } from '../../schema/kinds/sensors';
 import type { PartSpec } from '../partsCatalog';
 import { boardSize, GND, lead, modulePins, P, spec } from './helpers';
 import {
+  ACS712_MODULE,
+  acs712TerminalTip,
+  BATTERY_1S_18650,
+  bat18650PinTip,
   BH1750_GY302,
   BMP280_GY_3V3,
   BNO055_ADAFRUIT,
   ds18b20PinTip,
   FC51_IR_OBSTACLE,
   fc51PinTip,
+  HALL_A3144_KY003,
+  hallPinTip,
   HX711_PCB_GEOM,
   hx711PinTip,
   INA219_GY219,
   ina219BusLeadTip,
+  KY038_SOUND_GEOM,
+  ky038PinTip,
   LDR_PHOTORESISTOR,
   ldrPinTip,
   MPU9250_GY9250,
@@ -24,6 +32,8 @@ import {
   SOIL_MOISTURE_CAP,
   soilCapPinTip,
   VL53L1X_POLOLU,
+  VS1838B_KY022,
+  vs1838bPinTip,
 } from './sensorsGeometry';
 
 /**
@@ -418,6 +428,126 @@ export const SENSOR_PARTS: Record<SensorKind, PartSpec> = {
     [
       ['VIN-', 'BUS_MINUS'],
       ['VIN+', 'BUS_PLUS'],
+    ],
+  ),
+
+  /* ------------------------------------------------------------------ Batch 4 */
+  acs712: spec(
+    'acs712',
+    {
+      name: 'ACS712 Hall Current Sensor Module (5 A)',
+      shortName: 'ACS712 5A',
+      category: 'Sensors',
+      description:
+        'Isolated Hall-effect bidirectional current sensor (5 A variant, 185 mV/A, 5 V logic header and 5.08 mm IP+/IP- screw terminals).',
+      massGrams: 3.0,
+      unitPriceUsd: 2.2,
+      idleCurrentMa: 10,
+      peakCurrentMa: 13,
+      sizeCm: boardSize(ACS712_MODULE, 1.3),
+      defaultColor: ACS712_MODULE.mask,
+      simulated: false,
+    },
+    [
+      ...modulePins(ACS712_MODULE, {
+        GND,
+        OUT: P('gpio', 5.5, 'OUT (analog)'),
+        VCC: P('power_in', 5.5, 'VCC (5 V)', 5),
+      }),
+      lead('IP_POS', 'IP+ (load in)', 'passive', acs712TerminalTip(0), [-1, 0, 0], 30),
+      lead('IP_NEG', 'IP- (load out)', 'passive', acs712TerminalTip(1), [-1, 0, 0], 30),
+    ],
+  ),
+
+  hall_a3144: spec(
+    'hall_a3144',
+    {
+      name: 'A3144 Hall Magnetic Switch Module (KY-003)',
+      shortName: 'A3144 Hall',
+      category: 'Sensors',
+      description:
+        'Unipolar digital Hall-effect magnetic field switch with indicator LED and pull-up resistor (4.5-5.5 V module rating).',
+      massGrams: 2.0,
+      unitPriceUsd: 1.2,
+      idleCurrentMa: 4,
+      peakCurrentMa: 9,
+      sizeCm: [2.6, 0.9, 1.5],
+      defaultColor: HALL_A3144_KY003.mask,
+      simulated: false,
+    },
+    [
+      { ...lead('GND', 'GND (-)', 'gnd', hallPinTip(0), [-1, 0, 0], undefined, 0), contact: 'header' as const },
+      { ...lead('VCC', 'VCC (+)', 'power_in', hallPinTip(1), [-1, 0, 0], 5.5, 5), contact: 'header' as const },
+      { ...lead('OUT', 'OUT (S)', 'gpio', hallPinTip(2), [-1, 0, 0], 5.5), contact: 'header' as const },
+    ],
+  ),
+
+  ky038_sound: spec(
+    'ky038_sound',
+    {
+      name: 'KY-038 Microphone Sound Sensor Module',
+      shortName: 'KY-038 Sound',
+      category: 'Sensors',
+      description:
+        'Electret microphone module with LM393 comparator, multi-turn 3296W threshold trimmer, analog AO and digital DO outputs (3.3-5 V).',
+      massGrams: 5.0,
+      unitPriceUsd: 1.5,
+      idleCurrentMa: 4,
+      peakCurrentMa: 5,
+      sizeCm: boardSize(KY038_SOUND_GEOM, 1.3),
+      defaultColor: KY038_SOUND_GEOM.mask,
+      simulated: false,
+    },
+    [
+      { ...lead('AO', 'AO (analog out)', 'gpio', ky038PinTip(0), [1, 0, 0], 5.5), contact: 'header' as const },
+      { ...lead('GND', 'GND (G)', 'gnd', ky038PinTip(1), [1, 0, 0], undefined, 0), contact: 'header' as const },
+      { ...lead('VCC', 'VCC (+)', 'power_in', ky038PinTip(2), [1, 0, 0], 5.5, 5), contact: 'header' as const },
+      { ...lead('DO', 'DO (digital out)', 'gpio', ky038PinTip(3), [1, 0, 0], 5.5), contact: 'header' as const },
+    ],
+  ),
+
+  vs1838b_ir_rx: spec(
+    'vs1838b_ir_rx',
+    {
+      name: 'VS1838B 38 kHz IR Receiver Module (KY-022)',
+      shortName: 'VS1838B IR RX',
+      category: 'Sensors',
+      description:
+        '38 kHz modulated infrared remote receiver with shielded dome, status LED and active-LOW demodulated output (2.7-5.5 V).',
+      massGrams: 2.5,
+      unitPriceUsd: 1.3,
+      idleCurrentMa: 0.4,
+      peakCurrentMa: 1.5,
+      sizeCm: boardSize(VS1838B_KY022, 1.25),
+      defaultColor: VS1838B_KY022.mask,
+      simulated: false,
+    },
+    [
+      { ...lead('GND', 'GND (-)', 'gnd', vs1838bPinTip(0), [1, 0, 0], undefined, 0), contact: 'header' as const },
+      { ...lead('VCC', 'VCC (+)', 'power_in', vs1838bPinTip(1), [1, 0, 0], 5.5, 5), contact: 'header' as const },
+      { ...lead('OUT', 'OUT (S)', 'gpio', vs1838bPinTip(2), [1, 0, 0], 5.5), contact: 'header' as const },
+    ],
+  ),
+
+  battery_1s_18650: spec(
+    'battery_1s_18650',
+    {
+      name: '1S 18650 Li-ion Cell in Holder (3.7 V)',
+      shortName: '1S 18650 Pack',
+      category: 'Power',
+      description:
+        'Single-cell 18650 lithium-ion cradle with unbranded cell (3.7 V nominal, 4.2 V charged) and red/black wire leads.',
+      massGrams: 55.0,
+      unitPriceUsd: 5.5,
+      idleCurrentMa: 0,
+      peakCurrentMa: 0,
+      sizeCm: [BATTERY_1S_18650.wMm * 0.1, BATTERY_1S_18650.hMm * 0.1, (BATTERY_1S_18650.dMm + 22) * 0.1],
+      defaultColor: '#197e96',
+      simulated: false,
+    },
+    [
+      lead('BAT_POS', 'BAT+ (3.7 V)', 'power_out', bat18650PinTip(true), [0, 0, 1], undefined, 3.7),
+      lead('GND', 'GND (-)', 'gnd', bat18650PinTip(false), [0, 0, 1], undefined, 0),
     ],
   ),
 };

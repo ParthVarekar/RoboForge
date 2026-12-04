@@ -309,3 +309,116 @@ export function ina219BusLeadTip(index: number): Vec3 {
   const yCm = (INA219_GY219.boardBottomMm + PCB_T_MM + 3.4) * MM;
   return boardPointCm(INA219_GY219.wMm, INA219_GY219.dMm, xMm, -0.3, yCm);
 }
+
+/* ------------------------------------------------------------------ Batch 4 */
+
+/** ACS712-05B 5 A Hall current sensor breakout (30 x 13 mm blue PCB, 3-pin east header + 5.08 mm west terminal). */
+export const ACS712_MODULE: ModuleGeom = {
+  key: 'acs712',
+  wMm: 30.0,
+  dMm: 13.0,
+  boardBottomMm: 1.8,
+  mask: '#164a9a',
+  rows: [row(['GND', 'OUT', 'VCC'], 28.2, 3.96, 'y')],
+  holes: [
+    { x: 11.4, y: 2.2, d: 2.8 },
+    { x: 11.4, y: 10.8, d: 2.8 },
+  ],
+};
+
+/** Screw-terminal `lead` positions along west edge of ACS712 (`i = 0`: `IP+`, `i = 1`: `IP-`). */
+export function acs712TerminalTip(index: number): Vec3 {
+  const yMm = index === 0 ? 3.96 : 9.04;
+  const yCm = (ACS712_MODULE.boardBottomMm + PCB_T_MM + 3.4) * MM;
+  return boardPointCm(ACS712_MODULE.wMm, ACS712_MODULE.dMm, -0.2, yMm, yCm);
+}
+
+/** KY-003 A3144 Hall switch module (18.5 x 15 mm black PCB, 3-pin west RA header, east TO-92S Hall IC). */
+export const HALL_A3144_KY003: ModuleGeom = {
+  key: 'hall-a3144',
+  wMm: 18.5,
+  dMm: 15.0,
+  boardBottomMm: 1.8,
+  mask: '#18191c',
+  rows: [],
+  holes: [
+    { x: 16.0, y: 2.6, d: 2.6 },
+    { x: 16.0, y: 12.4, d: 2.6 },
+  ],
+};
+
+export const HALL_PAD_X_MM = 1.8;
+export const HALL_PAD_Y_MM = [4.96, 7.5, 10.04] as const;
+
+export function hallPinTip(index: number): Vec3 {
+  const yMm = HALL_PAD_Y_MM[index]!;
+  const hCm = (1.8 + PCB_T_MM + 2.54) * MM;
+  return boardPointCm(18.5, 15.0, -8.2, yMm, hCm);
+}
+
+/** KY-038 sound module (34 x 16 mm U-notched black PCB, 4-pin east RA header). */
+export const KY038_SOUND_GEOM: ModuleGeom = {
+  key: 'ky038-sound',
+  wMm: 34.0,
+  dMm: 16.0,
+  boardBottomMm: 1.8,
+  mask: '#18191c',
+  outline: [
+    [0, 0],
+    [34.0, 0],
+    [34.0, 16.0],
+    [0, 16.0],
+    [0, 12.6],
+    [6.6, 12.6],
+    [6.6, 3.4],
+    [0, 3.4],
+  ],
+  rows: [],
+  holes: [{ x: 26.8, y: 8.0, d: 3.0 }],
+};
+
+export const KY038_PAD_X_MM = 32.2;
+export const KY038_PAD_Y_MM = [4.19, 6.73, 9.27, 11.81] as const;
+
+export function ky038PinTip(index: number): Vec3 {
+  const yMm = KY038_PAD_Y_MM[index]!;
+  const hCm = (1.8 + PCB_T_MM + 2.54) * MM;
+  return boardPointCm(34.0, 16.0, 42.2, yMm, hCm);
+}
+
+/** KY-022 VS1838B IR receiver module (18.5 x 15 mm black PCB, 3-pin east RA header). */
+export const VS1838B_KY022: ModuleGeom = {
+  key: 'vs1838b-ir-rx',
+  wMm: 18.5,
+  dMm: 15.0,
+  boardBottomMm: 1.8,
+  mask: '#18191c',
+  rows: [],
+  holes: [
+    { x: 2.6, y: 2.8, d: 2.6 },
+    { x: 2.6, y: 12.2, d: 2.6 },
+  ],
+};
+
+export const VS1838B_PAD_X_MM = 16.7;
+export const VS1838B_PAD_Y_MM = [4.96, 7.5, 10.04] as const;
+
+export function vs1838bPinTip(index: number): Vec3 {
+  const yMm = VS1838B_PAD_Y_MM[index]!;
+  const hCm = (1.8 + PCB_T_MM + 2.54) * MM;
+  return boardPointCm(18.5, 15.0, 26.7, yMm, hCm);
+}
+
+/** 1S 18650 holder (74.5 x 21.5 x 17.7 mm) + unbranded Li-ion cell (`BAT_POS`, `GND` south leads). */
+export const BATTERY_1S_18650 = {
+  wMm: 21.5,
+  dMm: 74.5,
+  hMm: 17.7,
+  leadPitchMm: 3.5,
+  leadYCm: 0.25,
+  leadTipZCm: 5.55,
+} as const;
+
+export function bat18650PinTip(isPos: boolean): Vec3 {
+  return [(isPos ? -1 : 1) * (BATTERY_1S_18650.leadPitchMm / 2) * MM, BATTERY_1S_18650.leadYCm, BATTERY_1S_18650.leadTipZCm];
+}

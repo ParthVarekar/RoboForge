@@ -22,6 +22,12 @@ export const SENSOR_KINDS = [
   'rain_water_level',
   'hx711_loadcell',
   'ina219',
+  // Batch 4
+  'acs712',
+  'hall_a3144',
+  'ky038_sound',
+  'vs1838b_ir_rx',
+  'battery_1s_18650',
 ] as const;
 
 export type SensorKind = (typeof SENSOR_KINDS)[number];
