@@ -515,4 +515,72 @@ describe('parts expansion, lane D: inputs, communication, logic and small driver
       }
     });
   });
+
+  describe('Batch 8: w5500_ethernet, i2c_expander_pcf8574, mux_cd74hc4067, optocoupler_pc817, screw_terminal_2p', () => {
+    it('defines pin counts, physical order, contacts, internal links and key pitches', () => {
+      const eth = INPUT_PARTS.w5500_ethernet;
+      expect(eth.pins.map((p) => p.id)).toEqual(['NC', 'INT', 'RST', 'GND', 'V5', 'SCLK', 'SCS', 'MOSI', 'MISO', 'V33']);
+      expect(distMm(eth.pins[0]!.localPos, eth.pins[1]!.localPos)).toBeCloseTo(2.54, 2);
+      expect(distMm(eth.pins[0]!.localPos, eth.pins[5]!.localPos)).toBeCloseTo(2.54, 2);
+
+      const pcf = INPUT_PARTS.i2c_expander_pcf8574;
+      expect(pcf.pins).toHaveLength(17);
+      expect(pcf.internal).toEqual([['VCC', 'VCC_OUT'], ['SDA', 'SDA_OUT'], ['SCL', 'SCL_OUT']]);
+
+      const mux = INPUT_PARTS.mux_cd74hc4067;
+      expect(mux.pins).toHaveLength(24);
+      expect(mux.pins.slice(0, 16).map((p) => p.id)).toEqual(Array.from({ length: 16 }, (_, i) => `C${i}`));
+      expect(mux.pins.slice(16).map((p) => p.id)).toEqual(['GND', 'VCC', 'EN', 'S0', 'S1', 'S2', 'S3', 'SIG']);
+      expect(distMm(mux.pins[0]!.localPos, mux.pins[1]!.localPos)).toBeCloseTo(2.54, 2);
+
+      const opto = INPUT_PARTS.optocoupler_pc817;
+      expect(opto.pins.map((p) => p.id)).toEqual(['IN', 'GND_IN', 'V1', 'OUT', 'GND_OUT']);
+      expect(opto.pins.every((p) => p.contact === 'lead')).toBe(true);
+      expect(opto.pins.find((p) => p.id === 'GND_IN')?.role).toBe('passive');
+      expect(distMm(opto.pins[0]!.localPos, opto.pins[1]!.localPos)).toBeCloseTo(5.08, 2);
+      expect(distMm(opto.pins[2]!.localPos, opto.pins[3]!.localPos)).toBeCloseTo(5.08, 2);
+
+      const term = INPUT_PARTS.screw_terminal_2p;
+      expect(term.pins.map((p) => p.id)).toEqual(['T1', 'T2']);
+      expect(term.pins.every((p) => p.contact === 'lead')).toBe(true);
+      expect(distMm(term.pins[0]!.localPos, term.pins[1]!.localPos)).toBeCloseTo(5.08, 2);
+    });
+
+    it('flags overvoltage and accepts rated supply on w5500_ethernet (V33 strict / V5 5 V), pcf8574, mux and pc817', () => {
+      // w5500_ethernet: 4.8 V on V33 flagged, 4.8 V on V5 accepted
+      const ethV33Over = bench(
+        [['bat', 'battery_4aa'], ['e', 'w5500_ethernet']],
+        [[['bat', 'BAT_POS'], ['e', 'V33']], [['bat', 'GND'], ['e', 'GND']]],
+      );
+      expect(analyzeCircuit(ethV33Over).diagnostics.some((d) => d.id === 'overvolt-e-V33' && d.severity === 'critical')).toBe(true);
+
+      const ethV5Ok = bench(
+        [['bat', 'battery_4aa'], ['e', 'w5500_ethernet']],
+        [[['bat', 'BAT_POS'], ['e', 'V5']], [['bat', 'GND'], ['e', 'GND']]],
+      );
+      expect(analyzeCircuit(ethV5Ok).diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
+
+      // pcf8574 & mux: 7.4 V flagged, 4.8 V accepted
+      for (const kind of ['i2c_expander_pcf8574', 'mux_cd74hc4067'] as const) {
+        const over = bench(
+          [['bat', 'battery_2s'], ['c', kind]],
+          [[['bat', 'BAT_POS'], ['c', 'VCC']], [['bat', 'BAT_NEG'], ['c', 'GND']]],
+        );
+        expect(analyzeCircuit(over).diagnostics.some((d) => d.id === 'overvolt-c-VCC' && d.severity === 'critical')).toBe(true);
+
+        const ok = bench(
+          [['bat', 'battery_4aa'], ['c', kind]],
+          [[['bat', 'BAT_POS'], ['c', 'VCC']], [['bat', 'GND'], ['c', 'GND']]],
+        );
+        expect(analyzeCircuit(ok).diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
+      }
+
+      // pc817 output stage accepts 7.4 V (rated up to 24 V)
+      const optoOk = bench(
+        [['bat', 'battery_2s'], ['o', 'optocoupler_pc817']],
+        [[['bat', 'BAT_POS'], ['o', 'V1']], [['bat', 'BAT_NEG'], ['o', 'GND_OUT']]],
+      );
+      expect(analyzeCircuit(optoOk).diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
+    });
+  });
 });

@@ -767,3 +767,110 @@ export function max485TerminalTip(id: string): Vec3 {
     round4((t[2] - g.dMm / 2) * MM),
   ];
 }
+
+
+/* ================================================================== Batch 8 */
+
+/** W5500 hardware TCP/IP Ethernet module (blue 55 x 28 mm, RJ45 MagJack west, 2 x 5 SPI/power header east). */
+export const W5500_ETHERNET: ModuleGeom = {
+  key: 'w5500-ethernet',
+  wMm: 55.0,
+  dMm: 28.0,
+  boardBottomMm: 1.8,
+  mask: '#1d55b0',
+  cornerMm: 1.0,
+  rows: [
+    row(['NC', 'INT', 'RST', 'GND', 'V5'], 49.46, 8.92, 'y', { silkSide: 'w' }),
+    row(['SCLK', 'SCS', 'MOSI', 'MISO', 'V33'], 52.0, 8.92, 'y', { silkSide: 'w' }),
+  ],
+  holes: corners(55.0, 28.0, 2.8, 3.0),
+};
+
+/** PCF8574 8-bit I2C I/O expander module (red 48 x 16 mm, west/east pass-through I2C headers, south P0-P7 + INT). */
+export const PCF8574_EXPANDER: ModuleGeom = {
+  key: 'i2c-expander-pcf8574',
+  wMm: 48.0,
+  dMm: 16.0,
+  boardBottomMm: 1.8,
+  mask: '#b3262a',
+  cornerMm: 0.7,
+  rows: [
+    row(['VCC', 'GND', 'SDA', 'SCL'], 2.4, 4.19, 'y', { silkSide: 'e' }),
+    row(['VCC_OUT', 'GND_OUT', 'SDA_OUT', 'SCL_OUT'], 45.6, 4.19, 'y', {
+      silk: ['VCC', 'GND', 'SDA', 'SCL'],
+      silkSide: 'w',
+    }),
+    row(['P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'INT'], 13.84, 13.8, 'x', { silkSide: 'n' }),
+  ],
+};
+
+/** CD74HC4067 16-channel analog/digital mux breakout (blue 41 x 18 mm, north C0-C15 + south 8-pin control header). */
+export const MUX_CD74HC4067: ModuleGeom = {
+  key: 'mux-cd74hc4067',
+  wMm: 41.0,
+  dMm: 18.0,
+  boardBottomMm: 1.8,
+  mask: '#1d55b0',
+  cornerMm: 0.8,
+  rows: [
+    row(
+      ['C0', 'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'C11', 'C12', 'C13', 'C14', 'C15'],
+      1.45,
+      1.8,
+      'x',
+      { silkSide: 's' },
+    ),
+    row(['GND', 'VCC', 'EN', 'S0', 'S1', 'S2', 'S3', 'SIG'], 11.61, 16.2, 'x', { silkSide: 'n' }),
+  ],
+};
+
+/** PC817 1-channel optocoupler isolation module (green 38 x 16.5 mm, west 2-pin input + east 3-pin output terminals). */
+export const OPTO_PC817: ModuleGeom = {
+  key: 'optocoupler-pc817',
+  wMm: 38.0,
+  dMm: 16.5,
+  boardBottomMm: 1.8,
+  mask: '#1a7a3a',
+  cornerMm: 0.8,
+  rows: [],
+};
+
+export const OPTO_PC817_TERM_X = { west: 4.2, east: 33.8 } as const;
+export const OPTO_PC817_TERMINALS: ReadonlyArray<readonly [string, string, 'west' | 'east', number, Vec3]> = [
+  ['IN', 'IN+ (Isolated Input 3.3-5 V)', 'west', 8.25 - 2.54, [-1, 0, 0]],
+  ['GND_IN', 'IN- (Isolated Input Return)', 'west', 8.25 + 2.54, [-1, 0, 0]],
+  ['V1', 'VCC / V1 (Output Supply 1.8-24 V)', 'east', 8.25 - 5.08, [1, 0, 0]],
+  ['OUT', 'OUT (Phototransistor Output)', 'east', 8.25, [1, 0, 0]],
+  ['GND_OUT', 'GND (Output Ground)', 'east', 8.25 + 5.08, [1, 0, 0]],
+];
+
+export function optoPc817TerminalTip(id: string): Vec3 {
+  const g = OPTO_PC817;
+  const t = OPTO_PC817_TERMINALS.find((x) => x[0] === id);
+  if (!t) throw new Error(`optocoupler_pc817: unknown terminal ${id}`);
+  const xMouthMm = t[2] === 'west' ? OPTO_PC817_TERM_X.west - 4.0 : OPTO_PC817_TERM_X.east + 4.0;
+  return [
+    round4((xMouthMm - g.wMm / 2) * MM),
+    round4((g.boardBottomMm + PCB_T_MM + 3.4) * MM),
+    round4((t[3] - g.dMm / 2) * MM),
+  ];
+}
+
+/** Standalone 2-pin 5.08 mm KF301 PCB screw terminal block (10.16 x 7.5 x 10.0 mm), wire mouths facing south (+Z). */
+export const SCREW_TERM_2P = {
+  wMm: 10.16,
+  dMm: 7.5,
+  hMm: 10.0,
+  pitchMm: 5.08,
+  entryYMm: 3.4,
+  entryZMm: 3.9,
+  pins: [
+    ['T1', 'Terminal 1 (West)'],
+    ['T2', 'Terminal 2 (East)'],
+  ] as const,
+} as const;
+
+export function screwTerm2pTip(index: number): Vec3 {
+  const xMm = (index === 0 ? -0.5 : 0.5) * SCREW_TERM_2P.pitchMm;
+  return [round4(xMm * MM), round4(SCREW_TERM_2P.entryYMm * MM), round4(SCREW_TERM_2P.entryZMm * MM)];
+}

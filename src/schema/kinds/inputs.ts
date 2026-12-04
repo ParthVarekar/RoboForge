@@ -46,6 +46,12 @@ export const INPUT_KINDS = [
   'pn532_nfc',
   'mcp2515_can',
   'max485_rs485',
+  // Batch 8 (P2)
+  'w5500_ethernet',
+  'i2c_expander_pcf8574',
+  'mux_cd74hc4067',
+  'optocoupler_pc817',
+  'screw_terminal_2p',
 ] as const;
 
 export type InputKind = (typeof INPUT_KINDS)[number];

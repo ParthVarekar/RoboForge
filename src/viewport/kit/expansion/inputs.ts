@@ -735,3 +735,31 @@ export function dipSwitch4Texture(): THREE.CanvasTexture {
   dip4TexCache = t;
   return t;
 }
+
+
+/* ------------------------------------------------------------------ shielded RJ45 MagJack (W5500 Ethernet) */
+
+/** Shielded RJ45 8P8C Ethernet MagJack (16.0 wide x 21.2 deep x 13.5 mm tall), opening facing `-z` before rotation. */
+export function rj45Jack(g: THREE.Group, p: Place): void {
+  const sub = placed(g, p);
+  const w = 16.0;
+  const d = 21.2;
+  const h = 13.5;
+  // brushed nickel outer EMI shield housing
+  sub.add(mesh(rbox(w, h, d, 0.35), PBR.nickel(), 0, (h / 2) * MM, 0));
+  // recessed dark RJ45 plug opening on the front (-z) face
+  const zFront = (-d / 2) * MM;
+  sub.add(mesh(new THREE.BoxGeometry(11.8 * MM, 6.8 * MM, 1.2 * MM), plastic(0x101114, 0.85), 0, 5.2 * MM, zFront + 0.52 * MM, false));
+  // upper latch-tab cutout notch above the plug mouth
+  sub.add(mesh(new THREE.BoxGeometry(5.6 * MM, 2.8 * MM, 1.2 * MM), plastic(0x101114, 0.85), 0, 9.4 * MM, zFront + 0.52 * MM, false));
+  // 8 angled gold contact fingers visible inside the mouth
+  for (let i = 0; i < 8; i += 1) {
+    const x = (i - 3.5) * 1.02 * MM;
+    const pin = mesh(new THREE.BoxGeometry(0.38 * MM, 3.6 * MM, 0.35 * MM), PBR.gold(), x, 3.8 * MM, zFront + 0.3 * MM, false);
+    pin.rotation.x = 0.25;
+    sub.add(pin);
+  }
+  // link (green, left) and activity (amber/yellow, right) LED light-pipe windows at upper front corners
+  sub.add(mesh(rbox(2.4, 1.6, 0.6, 0.1), plastic(0x28c958, 0.35), -5.6 * MM, 11.4 * MM, zFront + 0.15 * MM, false));
+  sub.add(mesh(rbox(2.4, 1.6, 0.6, 0.1), plastic(0xf2b52c, 0.35), 5.6 * MM, 11.4 * MM, zFront + 0.15 * MM, false));
+}
