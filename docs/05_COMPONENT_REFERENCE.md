@@ -204,6 +204,35 @@ Sources:
 | Arduino Pro Mini 5 V (`arduino_pro_mini`) | 33.02 x 17.78, blue copy of SparkFun's layout | FTDI header (north): BLK, GND, VCC, RXI, TXO, GRN; west: TXO, RXI, RST, GND, 2-9; east: RAW, GND, RST, VCC, A3-A0, 13-10; A4-A7 on four inner holes (`lead`) | the inner holes' positions; the FTDI pin order; part positions | |
 | SparkFun Pro Micro 5 V (`arduino_pro_micro`) | 33.02 x 17.78, red | west: TX, RX, GND, GND, 2-9; east: RAW, GND, RST, VCC, A3-A0, 15, 14, 16, 10 (micro-USB at the north end) | part positions; the regulator marking | |
 
+**Batch 3 (2026-12-04): Pico W, ESP-01S, ESP32-C6 DevKitC, a WS2812B strip piece, the pan-tilt bracket.** All wiring
+only; the boards again carry no `gpioNumber` (see batch 2).
+
+Sources:
+- Raspberry Pi Pico W: Raspberry Pi's datasheet (release 7): 51 x 21 x 1 mm, the Pico's 40-pin layout, four 2.1 mm holes,
+  antenna on the edge away from the USB with a 14 x 9 mm cut-out, GPIO23/24/25/29 used inside, the LED on WL_GPIO0,
+  VSYS 1.8-5.5 V, 3V3 load under 300 mA; picockpit.com and circuitbase.tech for the SWD holes sitting between the RP2040
+  and the shield can in the order SWCLK, GND, SWDIO.
+- ESP-01S: Ai-Thinker's specification V1.1 and the ESP-01/07/12 user manual (24.7 x 14.4 mm in the drawing, 24.6 in the
+  text; pin numbers and names; 3.0-3.6 V; EN, RST and IO0 pulled up on the S version), olerast.com (header at x
+  3.5-11.12 mm, rows y 20.66 and 23.2 mm, from the drawing; blue LED on GPIO2 lighting LOW; no front labels).
+- ESP32-C6-DevKitC-1 v1.2: Espressif's user guide (J1 and J3 tables, strapping pins, RGB LED on GPIO8), its PCB layout
+  plot (51.8 x 25.4 mm, rows 1.27 mm in from each edge, 22.86 mm apart), the Adom wiki part page built from Espressif's
+  drawing (pin 1 at the module end, the module overhanging the board edge by 6.35 mm); Conrad's 58.15 mm overall length
+  agrees (51.8 + 6.35).
+- WS2812B strip: the common 60 LEDs per metre, 10 mm wide strip (16.67 mm pitch, +5V / data / GND pads at every cut
+  line); the about 60 mA per LED at full white is the usual figure, as on the existing 8-LED stick.
+- Pan-tilt bracket: Adafruit's mini pan-tilt listing (base 37 x 33 x 3 mm, holes 30 x 26 mm, 67 mm tall at zero tilt,
+  38 x 36 mm top plate, 37 g with servos), Leobot's bracket (the same base), ProtoSupplies (60 x 40 x 73 mm assembled
+  for its kit). The bracket shape itself is drawn generically, not copied from one maker's parts.
+
+| Part | Size used (mm) | Pins / layout | Not checked against a source | Simplified |
+| --- | --- | --- | --- | --- |
+| Raspberry Pi Pico W (`rpi_pico_w`) | 51 x 21, green | the Pico's 40 pins at the Pico's positions (a test checks they match), plus SWCLK, GND, SWDIO as three soldered holes (`lead`) | the SWD holes' position (y 31.8 mm); the shield can's size and position; every other part position | the antenna is a plain meander: the real pattern is licensed and not published |
+| ESP-01S (`esp01s`) | 24.7 x 14.4, black | rows of four at the south end: GND, IO2, IO0, RX (inner row) and TX, EN, RST, 3V3 (outer row) | which row is inner and which end is GND (read from published top-view pinouts, not off Ai-Thinker's drawing); part positions; the flash marking | pins drawn pointing up so jumpers plug on from above (on the real module they point down from the underside), as on the existing nRF24L01 |
+| ESP32-C6-DevKitC-1 v1.2 (`esp32_c6_devkit`) | 51.8 x 25.4, black, module 6.35 past the north edge | J1 (west, from the module end): 3V3, RST, GPIO4-7, 0, 1, 8, 10, 11, 2, 3, 5V, GND, NC; J3 (east): GND, GPIO16 (TX), 17 (RX), 15, 23-18, 9, GND, 13, 12, GND, NC | pin 1 2.0 mm from the north edge; every part position (LDO, USB-UART bridge, RGB LED, J5, buttons); mass, price, idle current | the USB-UART bridge has no marking (the chip changed between revisions); J5 is drawn with its jumper but is not a wiring point |
+| WS2812B strip, 10 LEDs (`ws2812_strip`) | 166.7 x 10, white, 0.25 board on 0.15 tape | +5V, DIN, GND at the west end and +5V, DOUT, GND at the east end, 1.3 mm in from each cut, soldered pads (`lead`); the two +5V ends are joined, data in and out are not | the pad size and the 1.3 mm inset; the mass and price | a fixed 10-LED piece: a length per instance needs a component setting the schema does not have yet (changing `WS2812_STRIP.leds` changes everything at once) |
+| Pan-tilt bracket with two SG90s (`pan_tilt_bracket`) | base 37 x 33 x 3, 67 tall, top plate 38 x 36 | two servo plugs east of the base, PAN at z -6.5 mm and TILT at z +6.5 mm: GND, V+, signal at 2.54 mm | every bracket size other than the base, top plate and height; where the leads run | the servos do not move (wiring only); the bracket is plain blocks, not one maker's moulding |
+
 ## Expansion lane B: outputs
 
 Lane B of the parts expansion (outputs, motion and simulation; `docs/PARTS_BUILD_PLAN.md`). Only lane B edits this section. Code:

@@ -24,6 +24,20 @@ import {
   S3_J1,
   S3_J3,
   WEMOS_D1_MINI,
+  C6_J1,
+  C6_J3,
+  C6_MODULE_OVERHANG_MM,
+  ESP01S,
+  ESP32_C6_DEVKITC,
+  PAN_TILT,
+  PAN_TILT_PLUGS,
+  PICO_W,
+  PICO_W_SWD,
+  WS2812_STRIP,
+  panTiltPinTip,
+  ws2812StripLength,
+  ws2812StripPadTip,
+  ws2812StripPads,
   type BreadboardGeom,
 } from './platformsGeometry';
 
@@ -76,6 +90,44 @@ function esp8266Defs(): Record<string, PinDef> {
     RX: io('RX / GPIO3'),
     TX: io('TX / GPIO1'),
   };
+}
+
+/** The Pico W's 40 header pins (the same as the Pico's), 3.3 V GPIO with their usual jobs in the label. */
+function picoWDefs(): Record<string, PinDef> {
+  const notes: Record<number, string> = { 0: 'UART0 TX', 1: 'UART0 RX', 4: 'I2C0 SDA', 5: 'I2C0 SCL', 26: 'ADC0', 27: 'ADC1', 28: 'ADC2' };
+  const out: Record<string, PinDef> = {};
+  for (const n of [...Array.from({ length: 23 }, (_, i) => i), 26, 27, 28]) out[`GP${n}`] = P('passive', 3.6, notes[n] ? `GP${n} (${notes[n]})` : `GP${n}`);
+  for (const id of ['GND_3', 'GND_8', 'GND_13', 'GND_18', 'GND_23', 'GND_28', 'GND_38']) out[id] = { ...GND, label: 'GND' };
+  return {
+    ...out,
+    AGND: { ...GND, label: 'AGND (ground for the ADC pins)' },
+    VBUS: P('power_in', 5.5, 'VBUS (USB 5 V, in or out)'),
+    VSYS: P('power_in', 5.5, 'VSYS (1.8-5.5 V in)'),
+    '3V3_EN': P('passive', 5.5, '3V3_EN (low turns the 3.3 V off)'),
+    '3V3': P('power_out', 3.6, '3V3 (out, keep under 300 mA)', 3.3),
+    ADC_VREF: P('passive', 3.6, 'ADC_VREF'),
+    RUN: P('passive', 3.6, 'RUN (low resets)'),
+  };
+}
+
+/** One servo's three plug pins on the pan-tilt bracket. */
+function panTiltPins(): PinSpec[] {
+  const out: PinSpec[] = [];
+  for (const plug of PAN_TILT_PLUGS) {
+    const name = plug === 'PAN' ? 'pan' : 'tilt';
+    ['GND', 'VCC', 'SIG'].forEach((pin, i) => {
+      out.push({
+        id: `${plug}_${pin}`,
+        label: [`GND (${name} servo, brown)`, `V+ (${name} servo, red, 4.8-6 V)`, `Signal (${name} servo, orange, PWM)`][i]!,
+        role: pin === 'GND' ? 'gnd' : pin === 'VCC' ? 'power_in' : 'passive',
+        localPos: panTiltPinTip(plug, i),
+        dir: [1, 0, 0],
+        nominalVoltage: pin === 'GND' ? 0 : undefined,
+        maxVoltage: pin === 'VCC' ? 6.0 : pin === 'SIG' ? 5.5 : undefined,
+      });
+    });
+  }
+  return out;
 }
 
 /** 5 V AVR I/O pins with the PWM ones marked. */
@@ -369,5 +421,151 @@ export const PLATFORM_PARTS: Record<PlatformKind, PartSpec> = {
       VCC: P('power_out', 5.5, 'VCC (5 V out, or 5 V in)', 5.0),
       RAW: P('power_in', 12, 'RAW (up to 12 V in)'),
     }),
+  ),
+  rpi_pico_w: spec(
+    'rpi_pico_w',
+    {
+      name: 'Raspberry Pi Pico W (RP2040, CYW43439)',
+      shortName: 'Pi Pico W',
+      category: 'Controllers',
+      description:
+        'The Pico with 2.4 GHz Wi-Fi 4 and Bluetooth 5.2 (Infineon CYW43439 under the shield can; the PCB antenna is at the end away from the USB, so keep metal clear of it). Same 40-pin layout as the Pico: 26 GPIO at 3.3 V (not 5 V tolerant), 3 ADC inputs. The LED is on the wireless chip (WL_GPIO0), not GP25. VSYS 1.8-5.5 V. Three SWD holes in the middle. Wiring only: sketches run on the ESP32 DevKit V1 for now.',
+      massGrams: 4,
+      unitPriceUsd: 6,
+      idleCurrentMa: 25,
+      peakCurrentMa: 300,
+      sizeCm: [PICO_W.wMm * MM, 1.4, PICO_W.dMm * MM + 0.1],
+      defaultColor: PICO_W.mask,
+    },
+    modulePins(PICO_W, picoWDefs()).concat(
+      PICO_W_SWD.map((h) => ({
+        id: h.id,
+        label: { SWCLK: 'SWCLK (debug clock)', SWD_GND: 'GND (debug)', SWDIO: 'SWDIO (debug data)' }[h.id],
+        role: h.id === 'SWD_GND' ? ('gnd' as const) : ('passive' as const),
+        localPos: boardPadTip(PICO_W, h.x, h.y),
+        contact: 'lead' as const,
+        nominalVoltage: h.id === 'SWD_GND' ? 0 : undefined,
+        maxVoltage: h.id === 'SWD_GND' ? undefined : 3.6,
+      })),
+    ),
+  ),
+  esp01s: spec(
+    'esp01s',
+    {
+      name: 'ESP-01S Wi-Fi module (Ai-Thinker, ESP8266EX)',
+      shortName: 'ESP-01S',
+      category: 'Communication',
+      description:
+        'ESP8266 Wi-Fi on a 24.7 x 14.4 mm board with a 2 x 4 header: a Wi-Fi add-on driven with AT commands over serial, or a tiny ESP8266 of its own. 3.3 V only for the supply and the signals, and it draws up to about 300 mA when sending (more than an Uno\'s 3.3 V pin gives). EN and RST are pulled up on the S version; IO0 low at reset starts the flash loader. Blue LED on GPIO2. Pins drawn pointing up (they point down on the real module). Wiring only.',
+      massGrams: 2,
+      unitPriceUsd: 2,
+      idleCurrentMa: 70,
+      peakCurrentMa: 300,
+      sizeCm: [ESP01S.wMm * MM, 1.3, ESP01S.dMm * MM],
+      defaultColor: ESP01S.mask,
+    },
+    modulePins(ESP01S, {
+      GND,
+      IO2: P('passive', 3.6, 'IO2 / GPIO2 (strapping pin, high at boot; blue LED lights LOW)'),
+      IO0: P('passive', 3.6, 'IO0 / GPIO0 (strapping pin: LOW at reset = flash mode)'),
+      RX: P('passive', 3.6, 'RX / GPIO3 (UART0 in, 3.3 V)'),
+      TX: P('passive', 3.6, 'TX / GPIO1 (UART0 out)'),
+      EN: P('passive', 3.6, 'EN / CH_PD (high to run, pulled up)'),
+      RST: P('passive', 3.6, 'RST (low resets, pulled up)'),
+      '3V3': P('power_in', 3.6, '3V3 / VCC (3.0-3.6 V only)'),
+    }),
+  ),
+  esp32_c6_devkit: spec(
+    'esp32_c6_devkit',
+    {
+      name: 'ESP32-C6-DevKitC-1 v1.2 (ESP32-C6-WROOM-1)',
+      shortName: 'ESP32-C6 DevKitC',
+      category: 'Controllers',
+      description:
+        'Espressif board: RISC-V 160 MHz ESP32-C6 with Wi-Fi 6, Bluetooth LE and 802.15.4 (Zigbee, Thread), 3.3 V I/O (not 5 V tolerant). Power from either USB-C, 5 V on 5V, or 3.3 V on 3V3. Strapping pins GPIO4, 5, 8, 9 and 15; the RGB LED is on GPIO8; GPIO12 and 13 are the chip\'s own USB. The module\'s antenna end hangs past the board edge. Wiring only: sketches run on the ESP32 DevKit V1 for now.',
+      massGrams: 9,
+      unitPriceUsd: 9,
+      idleCurrentMa: 40,
+      peakCurrentMa: 350,
+      sizeCm: [ESP32_C6_DEVKITC.wMm * MM, 1.3, (ESP32_C6_DEVKITC.dMm + C6_MODULE_OVERHANG_MM + 1.0) * MM],
+      defaultColor: ESP32_C6_DEVKITC.mask,
+    },
+    modulePins(ESP32_C6_DEVKITC, {
+      ...gpioDefs([...C6_J1, ...C6_J3], {
+        4: 'strapping pin (MTMS), ADC1',
+        5: 'strapping pin (MTDI), ADC1',
+        8: 'strapping pin; RGB LED',
+        9: 'strapping pin: BOOT button',
+        15: 'strapping pin',
+        16: 'TX, UART0',
+        17: 'RX, UART0',
+        0: 'ADC1',
+        1: 'ADC1',
+        2: 'ADC1',
+        3: 'ADC1',
+        6: 'ADC1, LP I2C SDA',
+        7: 'LP I2C SCL',
+        12: 'USB D-',
+        13: 'USB D+',
+      }),
+      '3V3': P('power_out', 3.6, '3V3 (out, or 3.3 V in)', 3.3),
+      RST: P('passive', 3.6, 'RST / EN (low resets)'),
+      '5V': P('power_in', 5.5, '5V (in, or USB 5 V out)'),
+      NC: P('passive', 3.6, 'NC (not connected)'),
+      NC_2: P('passive', 3.6, 'NC (not connected)'),
+      GND,
+      GND_2: GND,
+      GND_3: GND,
+      GND_4: GND,
+    }),
+  ),
+  ws2812_strip: spec(
+    'ws2812_strip',
+    {
+      name: `WS2812B LED strip, ${WS2812_STRIP.leds} LEDs (60 per metre, 10 mm)`,
+      shortName: `WS2812B strip x${WS2812_STRIP.leds}`,
+      category: 'Displays',
+      description: `A ${WS2812_STRIP.leds}-LED piece (${Math.round(ws2812StripLength())} mm) cut from a 5 V addressable RGB strip: one data line in at DIN, out at DOUT to the next piece. Up to about 60 mA per LED at full white (${WS2812_STRIP.leds * 60} mA for this piece): feed 5 V and GND at the input pads, from a supply, not from a board pin, with a common GND. Solder wires to the end pads. The LED count is fixed for now. Wiring only.`,
+      massGrams: 4,
+      unitPriceUsd: 1.5,
+      idleCurrentMa: WS2812_STRIP.leds * 1,
+      peakCurrentMa: WS2812_STRIP.leds * 60,
+      sizeCm: [ws2812StripLength() * MM, 0.2, WS2812_STRIP.dMm * MM],
+      defaultColor: WS2812_STRIP.mask,
+    },
+    ws2812StripPads().map((pad) => ({
+      id: pad.id,
+      label: {
+        '5V': '+5V (input end)',
+        DIN: 'DIN (data in)',
+        GND: 'GND (input end)',
+        '5V_OUT': '+5V (output end)',
+        DOUT: 'DOUT (data out, to the next strip)',
+        GND_OUT: 'GND (output end)',
+      }[pad.id]!,
+      role: pad.id.startsWith('GND') ? ('gnd' as const) : pad.id.startsWith('5V') ? ('power_in' as const) : ('passive' as const),
+      localPos: ws2812StripPadTip(pad.x, pad.y),
+      contact: 'lead' as const,
+      nominalVoltage: pad.id.startsWith('GND') ? 0 : undefined,
+      maxVoltage: pad.id.startsWith('GND') ? undefined : 5.5,
+    })),
+    [['5V', '5V_OUT']],
+  ),
+  pan_tilt_bracket: spec(
+    'pan_tilt_bracket',
+    {
+      name: 'Pan-tilt bracket with two SG90 servos',
+      shortName: 'Pan-tilt (2 x SG90)',
+      category: 'Actuators',
+      description:
+        'Black nylon two-axis bracket with both SG90 micro servos fitted: about 180 degrees of pan and 150 of tilt, and a 38 x 36 mm top plate for a camera (an ESP32-CAM fits) or an ultrasonic sensor. Each servo keeps its own 3-pin plug (brown GND, red V+, orange signal): power both from 5 V, not from a board 3V3, with a common GND. Wiring only for now: the servos do not move in the simulator.',
+      massGrams: 37,
+      unitPriceUsd: 6,
+      idleCurrentMa: 20,
+      peakCurrentMa: 1300,
+      sizeCm: [8.0, PAN_TILT.heightMm * MM, 3.8],
+      defaultColor: '#1c1c1e',
+    },
+    panTiltPins(),
   ),
 };

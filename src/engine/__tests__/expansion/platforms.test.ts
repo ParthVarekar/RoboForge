@@ -223,3 +223,89 @@ describe('controller boards (batch 2)', () => {
     for (const kind of ['esp32_s3_devkit', 'esp32_c3_supermini', 'wemos_d1_mini'] as const) expect(over(kind, 'battery_2s', '5V'), kind).toBe(true);
   });
 });
+
+/** Whether wiring a battery's + and GND to two pins of a part raises an over-voltage on the + pin. */
+function overvolt(kind: ComponentKind, battery: ComponentKind, pin: string, gnd: string): boolean {
+  return analyzeCircuit(
+    bench(
+      [
+        ['bat', battery],
+        ['part', kind],
+      ],
+      [
+        [['bat', 'BAT_POS'], ['part', pin]],
+        [['bat', 'GND'], ['part', gnd]],
+      ],
+    ),
+  ).diagnostics.some((d) => d.id === `overvolt-part-${pin}`);
+}
+
+describe('batch 3: Pico W, ESP-01S, ESP32-C6, LED strip, pan-tilt bracket', () => {
+  it('gives the Pico W the Pico\'s 40 header pins in the same places, plus three SWD holes', () => {
+    const pico = PARTS_CATALOG.rpi_pico.pins;
+    const picoW = PARTS_CATALOG.rpi_pico_w.pins;
+    expect(picoW.length).toBe(43);
+    expect(picoW.slice(0, 40).map((p) => [p.id, p.localPos])).toEqual(pico.map((p) => [p.id, p.localPos]));
+    expect(picoW.slice(40).map((p) => [p.id, p.contact])).toEqual([
+      ['SWCLK', 'lead'],
+      ['SWD_GND', 'lead'],
+      ['SWDIO', 'lead'],
+    ]);
+    const a = analyzeCircuit(bench([['pw', 'rpi_pico_w']]));
+    expect(netOf(a, 'pw', 'SWD_GND')).toBe(netOf(a, 'pw', 'GND_3'));
+    expect(PARTS_CATALOG.rpi_pico_w.pins.some((p) => p.gpioNumber !== undefined)).toBe(false);
+  });
+
+  it('lays out the ESP-01S and ESP32-C6 headers as on the real boards', () => {
+    const ids = (kind: ComponentKind) => PARTS_CATALOG[kind].pins.map((p) => p.id);
+    expect(ids('esp01s')).toEqual(['GND', 'IO2', 'IO0', 'RX', 'TX', 'EN', 'RST', '3V3']);
+    const mm = (kind: ComponentKind, id: string) => {
+      const [x, y, z] = getPinSpec(kind, id)!.localPos;
+      return [x * 10, y * 10, z * 10] as const;
+    };
+    // 2 x 4 at 2.54 mm: the rows 2.54 mm apart, the four columns 7.62 mm end to end
+    expect(mm('esp01s', 'TX')[2] - mm('esp01s', 'GND')[2]).toBeCloseTo(2.54, 3);
+    expect(mm('esp01s', 'RX')[0] - mm('esp01s', 'GND')[0]).toBeCloseTo(7.62, 3);
+    const c6 = PARTS_CATALOG.esp32_c6_devkit.pins;
+    expect(c6.length).toBe(32);
+    expect(ids('esp32_c6_devkit').slice(0, 3)).toEqual(['3V3', 'RST', 'GPIO4']);
+    expect(ids('esp32_c6_devkit').slice(16, 19)).toEqual(['GND_2', 'GPIO16', 'GPIO17']);
+    expect(mm('esp32_c6_devkit', 'GND_2')[0] - mm('esp32_c6_devkit', '3V3')[0]).toBeCloseTo(22.86, 3);
+    expect(getPinSpec('esp32_c6_devkit', 'GPIO16')?.label).toMatch(/TX/);
+    expect(getPinSpec('esp32_c6_devkit', 'GPIO9')?.label).toMatch(/strapping/);
+    expect(c6.some((p) => p.gpioNumber !== undefined || p.bootStrapping)).toBe(false);
+  });
+
+  it('flags 5 V and up on the 3.3 V-only ESP-01S and a 2S pack on the 5 V pins', () => {
+    expect(overvolt('esp01s', 'battery_4aa', '3V3', 'GND')).toBe(true);
+    expect(overvolt('esp32_c6_devkit', 'battery_2s', '5V', 'GND')).toBe(true);
+    expect(overvolt('rpi_pico_w', 'battery_4aa', 'VSYS', 'GND_38')).toBe(false);
+    expect(overvolt('rpi_pico_w', 'battery_2s', 'VSYS', 'GND_38')).toBe(true);
+  });
+
+  it('joins the LED strip\'s 5 V ends, keeps data in and out apart, and puts the pads at the two cut ends', () => {
+    const pins = PARTS_CATALOG.ws2812_strip.pins;
+    expect(pins.map((p) => p.id)).toEqual(['5V', 'DIN', 'GND', '5V_OUT', 'DOUT', 'GND_OUT']);
+    expect(pins.every((p) => p.contact === 'lead')).toBe(true);
+    const a = analyzeCircuit(bench([['strip', 'ws2812_strip']]));
+    expect(netOf(a, 'strip', '5V')).toBe(netOf(a, 'strip', '5V_OUT'));
+    expect(netOf(a, 'strip', 'GND')).toBe(netOf(a, 'strip', 'GND_OUT'));
+    expect(netOf(a, 'strip', 'DIN')).not.toBe(netOf(a, 'strip', 'DOUT'));
+    // the pads sit just inside the two ends of the 10-LED piece (60 LEDs per metre)
+    const x = (id: string) => getPinSpec('ws2812_strip', id)!.localPos[0] * 10;
+    expect(x('DOUT') - x('DIN')).toBeCloseTo((10 * 1000) / 60 - 2 * 1.3, 2);
+    expect(overvolt('ws2812_strip', 'battery_4aa', '5V', 'GND')).toBe(false);
+    expect(overvolt('ws2812_strip', 'battery_2s', '5V', 'GND')).toBe(true);
+  });
+
+  it('gives the pan-tilt bracket two servo plugs, 2.54 mm pitch, rated like the SG90', () => {
+    const pins = PARTS_CATALOG.pan_tilt_bracket.pins;
+    expect(pins.map((p) => p.id)).toEqual(['PAN_GND', 'PAN_VCC', 'PAN_SIG', 'TILT_GND', 'TILT_VCC', 'TILT_SIG']);
+    const z = (id: string) => getPinSpec('pan_tilt_bracket', id)!.localPos[2] * 10;
+    expect(z('PAN_SIG') - z('PAN_GND')).toBeCloseTo(5.08, 3);
+    expect(z('TILT_GND') - z('PAN_SIG')).toBeGreaterThan(2.54);
+    expect(pinCapacity('pan_tilt_bracket', 'TILT_SIG')).toBe(1);
+    expect(overvolt('pan_tilt_bracket', 'battery_4aa', 'PAN_VCC', 'PAN_GND')).toBe(false);
+    expect(overvolt('pan_tilt_bracket', 'battery_2s', 'TILT_VCC', 'TILT_GND')).toBe(true);
+  });
+});

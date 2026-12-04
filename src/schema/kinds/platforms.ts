@@ -13,6 +13,11 @@ export const PLATFORM_KINDS = [
   'wemos_d1_mini',
   'arduino_pro_mini',
   'arduino_pro_micro',
+  'rpi_pico_w',
+  'esp01s',
+  'esp32_c6_devkit',
+  'ws2812_strip',
+  'pan_tilt_bracket',
 ] as const;
 
 export type PlatformKind = (typeof PLATFORM_KINDS)[number];

@@ -1,5 +1,17 @@
-import { HEADER_TIP_ABOVE_BOARD_MM } from '../../../catalog/boardGeometry';
+import * as THREE from 'three';
+import { HEADER_PITCH_MM, HEADER_TIP_ABOVE_BOARD_MM } from '../../../catalog/boardGeometry';
+import { SG90 } from '../../../catalog/moduleGeometry';
 import {
+  C6_MODULE_OVERHANG_MM,
+  ESP01S,
+  ESP32_C6_DEVKITC,
+  PAN_TILT,
+  PICO_W,
+  PICO_W_LAYOUT,
+  PICO_W_SWD,
+  WS2812_STRIP,
+  ws2812StripLength,
+  ws2812StripPads,
   BREADBOARD_400,
   BREADBOARD_830,
   BREADBOARD_CHANNEL_MM,
@@ -17,10 +29,13 @@ import {
 import type { PlatformKind } from '../../../schema/kinds/platforms';
 import { addHeaderPins } from '../../kit/headers';
 import { boardTopPlane, breadboardAbs, breadboardTopMaterial, chipAntenna, espModule, jumperCap, latchSwitch8, pinsDown, usbA } from '../../kit/expansion/platforms';
-import { chipPassive, crystalSmd3225, diodeSma, electrolyticSmd, ledSmd, lqfp, mesh, microUsb, qfn, rbox, soic, sot223, sot23, tactSmd, usbC } from '../../kit/packages';
-import { MM } from '../../kit/pcb';
-import { barrelJack } from '../../kit/thruhole';
+import { leadTube, v3 } from '../../kit/leads';
+import { chipPassive, crystalSmd3225, diodeSma, electrolyticSmd, inductorShielded, ledSmd, lqfp, mesh, microUsb, qfn, rbox, soic, sot223, sot23, tactSmd, usbC } from '../../kit/packages';
+import { PBR, plastic, siliconeJacket } from '../../kit/pbr';
+import { MM, buildPcb } from '../../kit/pcb';
+import { barrelJack, ws2812 } from '../../kit/thruhole';
 import { moduleBoard } from '../moduleKit';
+import { box, cyl, cylAlong, sideLabel } from '../shapes';
 import type { PartBuilder } from '../types';
 
 /**
@@ -269,6 +284,323 @@ export const buildArduinoProMicro: PartBuilder = ({ group }) => {
   ledSmd(group, { at: at(12.8, 29.6), code: '0603', color: 0xffb020, glow: 0.03 });
 };
 
+/* ================================================================== batch 3 */
+
+/**
+ * Raspberry Pi Pico W: the Pico's green board and castellated edges, micro-USB, BOOTSEL, LED, RP2040 and its flash, the
+ * buck converter, the three SWD holes, the CYW43439 under its shield can and the antenna at the south end. The antenna
+ * is drawn as a plain meander: the real (licensed) pattern is not copied. GPIO names are on the underside, as on the Pico.
+ */
+export const buildRpiPicoW: PartBuilder = ({ group }) => {
+  const g = PICO_W;
+  const L = PICO_W_LAYOUT;
+  const board = moduleBoard(group, g, {
+    silk: false,
+    draw: (p) => {
+      for (let i = 0; i < 20; i += 1) {
+        const y = 1.37 + i * 2.54;
+        p.pad(0.45, y, 0.9, 1.5, { finish: 'gold' });
+        p.pad(g.wMm - 0.45, y, 0.9, 1.5, { finish: 'gold' });
+      }
+      p.pour(4.0, 5.0, 13.0, 25.0);
+      p.silkText('1', 3.1, 1.37, 0.7, { align: 'left' });
+      p.silkText('20', 3.1, 49.63, 0.7, { align: 'left' });
+      p.silkText('40', g.wMm - 3.1, 1.37, 0.7, { align: 'right' });
+      p.silkText('21', g.wMm - 3.1, 49.63, 0.7, { align: 'right' });
+      p.silkText('LED', 5.4, 7.7, 0.6);
+      p.silkText('BOOTSEL', 7.6, 14.6, 0.6);
+      for (const h of PICO_W_SWD) p.ring(h.x, h.y, 1.7, 1.0, { finish: 'gold', square: h.id === 'SWCLK' });
+      p.silkText('DEBUG', 10.5, 30.3, 0.55);
+      const a = L.antenna;
+      const pts: Array<[number, number]> = [[a.x0 + 0.8, a.y0 + 5.2]];
+      for (let i = 0; i < 6; i += 1) {
+        const x = a.x0 + 0.8 + i * 2.15;
+        pts.push([x, a.y0 + 1.0], [x + 1.07, a.y0 + 1.0], [x + 1.07, a.y0 + 5.2], [x + 2.15, a.y0 + 5.2]);
+      }
+      p.trace(pts, 0.45, 0.25);
+      p.silkText('Pico W', 10.5, 49.0, 0.9);
+      for (const [x, y] of [[6.0, 20.5], [15.0, 20.5], [5.2, 33.0], [15.8, 33.0]] as const) p.via(x, y);
+    },
+  });
+  const at = board.at;
+  microUsb(group, { at: at(10.5, 2.6), overhangMm: 1.3 });
+  ledSmd(group, { at: at(5.4, 6.2), code: '0603', color: 0x2ed060, glow: 0.05 });
+  tactSmd(group, { at: at(7.6, 11.8), size: 3.6 });
+  crystalSmd3225(group, { at: at(14.4, 13.4) });
+  qfn(group, { at: at(10.5, 20.5), size: 7, pins: 56, marking: ['RP2040', 'RP2-B2'] });
+  soic(group, { at: at(10.5, 27.6), pins: 8, marking: ['W25Q16JV'], rot: Math.PI / 2 });
+  inductorShielded(group, { at: at(4.6, 27.6), size: 2.6, h: 1.2 });
+  qfn(group, { at: at(16.6, 27.6), size: 2.0, sizeD: 3.0, pins: 10, height: 0.75 });
+  const c = at(L.can.x, L.can.y);
+  group.add(mesh(rbox(L.can.w, L.can.h, L.can.d, 0.25, 3), PBR.nickel(), c.x, board.top + (L.can.h / 2) * MM, c.z));
+  for (const [x, y, r] of [[6.0, 22.6, true], [15.0, 22.6, true], [10.5, 16.0, false], [10.5, 24.6, false], [3.6, 36.0, true], [17.4, 36.0, true]] as const) {
+    chipPassive(group, { at: at(x, y), code: '0402', kind: 'C', rot: r ? Math.PI / 2 : 0 });
+  }
+};
+
+/** ESP-01S: black board, the printed antenna at the north end, ESP8266EX, its flash and crystal, the blue LED, the 2 x 4 header. */
+export const buildEsp01s: PartBuilder = ({ group }) => {
+  const g = ESP01S;
+  const board = moduleBoard(group, g, {
+    silk: false,
+    draw: (p) => {
+      const pts: Array<[number, number]> = [[1.3, 7.2]];
+      for (let i = 0; i < 6; i += 1) {
+        const x = 1.3 + i * 2.0;
+        pts.push([x, 1.2], [x + 1.0, 1.2], [x + 1.0, 6.2], [x + 2.0, 6.2]);
+      }
+      p.trace(pts, 0.5, 0.25);
+      p.pour(1.0, 8.6, 12.4, 9.4);
+      p.via(3.0, 9.4);
+      p.via(12.6, 9.4);
+    },
+  });
+  const at = board.at;
+  qfn(group, { at: at(5.0, 12.4), size: 5, pins: 32, marking: ['ESP8266EX'] });
+  soic(group, { at: at(10.8, 13.0), pins: 8, rot: Math.PI / 2, marking: ['25Q80'] });
+  crystalSmd3225(group, { at: at(5.0, 16.9) });
+  ledSmd(group, { at: at(10.8, 17.6), code: '0603', color: 0x3a7bff, glow: 0.03 });
+  chipPassive(group, { at: at(1.7, 12.4), code: '0402', kind: 'C', rot: Math.PI / 2 });
+  chipPassive(group, { at: at(13.1, 17.6), code: '0402', kind: 'R', rot: Math.PI / 2 });
+};
+
+/** ESP32-C6-DevKitC-1: black board, the WROOM-1 overhanging the north edge, J5 jumper, LDO, RGB LED, USB-UART bridge, BOOT and RESET, two USB-C south. */
+export const buildEsp32C6Devkit: PartBuilder = ({ group }) => {
+  const g = ESP32_C6_DEVKITC;
+  const board = moduleBoard(group, g, {
+    labelMm: 0.7,
+    draw: (p) => {
+      p.silkText('ESP32-C6-DevKitC-1', 12.7, 29.4, 1.0);
+      p.silkText('BOOT', 9.0, 42.6, 0.6);
+      p.silkText('RST', 16.6, 42.6, 0.6);
+      p.silkText('J5', 5.4, 20.6, 0.6);
+      p.silkText('RGB', 17.4, 37.2, 0.55);
+      p.pour(7.0, 24.0, 11.4, 3.6);
+      for (const [x, y] of [[6.0, 27.0], [19.4, 27.0], [12.7, 38.5]] as const) p.via(x, y);
+      p.trace([[8.6, 37.0], [8.6, 40.0], [7.3, 43.5]], 0.3);
+    },
+  });
+  const at = board.at;
+  espModule(group, { at: at(12.7, 25.5 / 2 - C6_MODULE_OVERHANG_MM), w: 18, d: 25.5, canW: 15.8, canD: 17.6, canH: 2.3, antD: 6.0, pcb: 0x1a1b1e, lines: ['ESP32-C6-WROOM-1', 'N8'], padsPerSide: 14 });
+  // J5: the current-measurement header, shipped with its jumper on (not a wiring point here)
+  const tipY = board.top + HEADER_TIP_ABOVE_BOARD_MM * MM;
+  addHeaderPins(group, { tips: [22.4, 24.94].map((y) => [at(5.4, y).x, tipY, at(5.4, y).z] as const), boardTop: board.top, boardBottom: board.bottom });
+  jumperCap(group, { at: at(5.4, 23.67) });
+  sot23(group, { at: at(12.7, 22.2), leads: 5 });
+  ledSmd(group, { at: at(18.0, 22.2), code: '0603', color: 0xff3a2a, glow: 0.12 });
+  qfn(group, { at: at(8.6, 35.0), size: 4, pins: 24 });
+  ledSmd(group, { at: at(17.4, 35.0), code: '1206', color: 0xf2f2f2, glow: 0 });
+  tactSmd(group, { at: at(4.8, 42.6), size: 3.6 });
+  tactSmd(group, { at: at(20.6, 42.6), size: 3.6 });
+  usbC(group, { at: at(7.3, 48.4), rot: south, overhangMm: 0.8 });
+  usbC(group, { at: at(18.1, 48.4), rot: south, overhangMm: 0.8 });
+  for (const [x, y, r] of [[10.2, 22.2, true], [15.2, 22.2, true], [12.7, 25.8, false], [11.6, 35.0, true], [14.6, 32.4, false]] as const) {
+    chipPassive(group, { at: at(x, y), code: '0603', kind: r ? 'C' : 'R', rot: r ? Math.PI / 2 : 0, marking: r ? undefined : '103' });
+  }
+};
+
+/**
+ * WS2812B strip piece: the white flexible board on its adhesive tape, a 5050 LED and a 100 nF capacitor per LED, the two
+ * power rails along the edges, copper pads either side of every cut line with the cut mark between them, the data hops
+ * and direction arrows, and solder on the six end pads.
+ */
+export const buildWs2812Strip: PartBuilder = ({ group }) => {
+  const g = WS2812_STRIP;
+  const w = ws2812StripLength(g);
+  group.add(box(w * MM, g.tapeMm * MM, g.dMm * MM, plastic(0xd8d2c2, 0.85), 0, (g.tapeMm / 2) * MM, 0));
+  const board = buildPcb({
+    key: `ws2812-strip-${g.leds}`,
+    wMm: w,
+    dMm: g.dMm,
+    thicknessMm: g.thicknessMm,
+    cornerMm: 0.1,
+    mask: g.mask,
+    yBottom: g.tapeMm * MM,
+    draw: (p) => {
+      p.trace([[0.5, g.padY.v], [w - 0.5, g.padY.v]], 1.4, 0.2);
+      p.trace([[0.5, g.padY.g], [w - 0.5, g.padY.g]], 1.4, 0.2);
+      for (let cut = 0; cut <= g.leds; cut += 1) {
+        const x = cut * g.pitchMm;
+        for (const side of [-1, 1]) {
+          const px = x + side * g.padInsetMm;
+          if (px < 0 || px > w) continue;
+          for (const y of [g.padY.v, g.padY.d, g.padY.g]) p.pad(px, y, 1.8, 2.3, { finish: 'tin', radiusMm: 0.3 });
+        }
+        if (cut > 0 && cut < g.leds) p.silkLine([[x, 0.4], [x, g.dMm - 0.4]], 0.1);
+      }
+      for (let i = 0; i < g.leds; i += 1) {
+        const cx = (i + 0.5) * g.pitchMm;
+        p.silkRect(cx - 3.0, g.padY.d - 3.0, 6.0, 6.0, 0.1);
+        p.trace([[cx - g.pitchMm / 2 + g.padInsetMm + 0.9, g.padY.d], [cx - 2.6, g.padY.d]], 0.35, 0.2);
+        p.trace([[cx + 2.6, g.padY.d], [cx + g.pitchMm / 2 - g.padInsetMm - 0.9, g.padY.d]], 0.35, 0.2);
+        p.silkLine([[cx + 3.8, 3.5], [cx + 5.4, 3.5]], 0.12);
+        p.silkLine([[cx + 4.9, 3.1], [cx + 5.4, 3.5], [cx + 4.9, 3.9]], 0.12);
+      }
+      for (const pad of ws2812StripPads(g)) {
+        const west = pad.x < w / 2;
+        p.silkText(pad.silk, west ? pad.x + 1.3 : pad.x - 1.3, pad.y, 0.6, { align: west ? 'left' : 'right' });
+      }
+    },
+  });
+  group.add(board.mesh);
+  const at = board.at;
+  for (let i = 0; i < g.leds; i += 1) {
+    const cx = (i + 0.5) * g.pitchMm;
+    ws2812(group, { at: at(cx, g.padY.d) });
+    chipPassive(group, { at: at(cx + 4.6, 6.7), code: '0603', kind: 'C' });
+  }
+  const blob = new THREE.SphereGeometry(0.75 * MM, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2);
+  for (const pad of ws2812StripPads(g)) {
+    const m = new THREE.Mesh(blob, PBR.solder());
+    m.scale.set(1.0, 0.35, 1.25);
+    const a = at(pad.x, pad.y);
+    m.position.set(a.x, board.top, a.z);
+    group.add(m);
+  }
+};
+
+/**
+ * An SG90's body for assemblies: case in three shells, mounting tabs with their holes, output boss, spline, a round horn
+ * and the sticker, standing on its base with the shaft up at the -x end, in its own group (place and turn the group).
+ * Same sizes as the `servo_sg90` part; the assembly draws the lead.
+ */
+function sg90Body(parent: THREE.Object3D): THREE.Group {
+  const s = SG90;
+  const sub = new THREE.Group();
+  parent.add(sub);
+  const shell = plastic(s.color, 0.35, 0.35);
+  const L = s.bodyL * MM;
+  const W = s.bodyW * MM;
+  const H = s.caseH * MM;
+  const cuts = [0, 0.18, 0.82, 1];
+  for (let i = 0; i < 3; i += 1) {
+    const y0 = cuts[i]! * H;
+    const y1 = cuts[i + 1]! * H;
+    sub.add(box(L, y1 - y0 - 0.15 * MM, W, shell, 0, (y0 + y1) / 2, 0, 0.6 * MM));
+  }
+  const tabY = s.tabTop * MM - (s.tabT * MM) / 2;
+  const tabLen = ((s.tabSpan - s.bodyL) / 2) * MM;
+  for (const sx of [-1, 1]) {
+    sub.add(box(tabLen + 0.6 * MM, s.tabT * MM, W, shell, sx * (L / 2 + tabLen / 2 - 0.3 * MM), tabY, 0, 0.4 * MM));
+    sub.add(cyl(1.0 * MM, s.tabT * MM + 0.02, plastic(0x0a0a0b, 0.9), sx * (L / 2 + tabLen * 0.55), tabY, 0, 20));
+  }
+  const shaftX = -L / 2 + s.shaftFromEnd * MM;
+  sub.add(cyl((s.bossD / 2) * MM, s.bossH * MM, shell, shaftX, H + (s.bossH / 2) * MM, 0, 48));
+  const white = plastic(0xf5f5f0, 0.45);
+  sub.add(cyl(2.4 * MM, 1.6 * MM, white, shaftX, H + (s.bossH + 0.8) * MM, 0, 24));
+  sub.add(cyl(8.0 * MM, 1.6 * MM, white, shaftX, H + (s.bossH + 2.4) * MM, 0, 40));
+  sideLabel(sub, ['SG90  9g', 'MICRO SERVO'], s.bodyL * 0.8, s.caseH * 0.36, 0, H * 0.48, -W / 2 - 0.0015, -1, { bg: 'rgba(244,244,240,0.96)' });
+  return sub;
+}
+
+/** A servo lead's 3-pin plug with its header adapter, pins ending at x `tipX` and centred on z `zc` (cm), as on the servo_sg90 part. Returns the x where the wires go in. */
+function servoPlug(group: THREE.Group, tipX: number, zc: number): number {
+  const housingL = 14 * MM;
+  const housingEnd = tipX - 6.3 * MM;
+  const housingStart = housingEnd - 2.5 * MM - housingL;
+  group.add(box(housingL, 2.6 * MM, 7.8 * MM, PBR.headerPlastic(), housingStart + housingL / 2, 1.3 * MM, zc, 0.25 * MM));
+  group.add(box(2.5 * MM, 2.5 * MM, 7.62 * MM, PBR.headerPlastic(), housingEnd - 1.25 * MM, 1.4 * MM, zc, 0.2 * MM));
+  for (let i = 0; i < 3; i += 1) {
+    const z = zc + (i - 1) * HEADER_PITCH_MM * MM;
+    group.add(box(8.8 * MM, 0.64 * MM, 0.64 * MM, PBR.gold(), housingEnd - 2.5 * MM + 4.4 * MM, 1.4 * MM, z));
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.46 * MM, 0.6 * MM, 4), PBR.gold());
+    tip.rotation.z = -Math.PI / 2;
+    tip.rotation.x = Math.PI / 4;
+    tip.position.set(tipX - 0.3 * MM, 1.4 * MM, z);
+    group.add(tip);
+  }
+  return housingStart;
+}
+
+/**
+ * Pan-tilt bracket with two SG90s: the base plate and its four holes, two split posts under the pan servo's tabs, the
+ * pan servo standing in the base, the cradle on its horn carrying the tilt servo on its side between two end posts, the
+ * U-shaped top bracket on the tilt horn (a pivot screw on the far side) with the 38 x 36 mm top plate, and both leads
+ * running to their plugs east of the base.
+ */
+export const buildPanTiltBracket: PartBuilder = ({ group }) => {
+  const T = PAN_TILT;
+  const s = SG90;
+  const b = T.base;
+  const mm = (v: number) => v * MM;
+  const nylon = plastic(0x1c1c1e, 0.78);
+  const dark = plastic(0x070708, 0.9);
+  const steel = PBR.steelDark();
+  const hole = (x: number, y: number, z: number, d: number) => {
+    const m = new THREE.Mesh(new THREE.CircleGeometry(mm(d / 2), 18), dark);
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(mm(x), mm(y) + 0.002, mm(z));
+    group.add(m);
+  };
+  // base plate and its four holes
+  group.add(box(mm(b.w), mm(b.t), mm(b.d), nylon, 0, mm(b.t / 2), 0, mm(0.8)));
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) hole((sx * b.holeDx) / 2, b.t, (sz * b.holeDz) / 2, b.holeD);
+  // the pan servo standing on the base, its tabs on split posts (the lead runs out between the halves)
+  const pan = sg90Body(group);
+  pan.position.set(0, mm(b.t), 0);
+  const postH = s.tabTop - s.tabT;
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) group.add(box(mm(4.6), mm(postH), mm(2.8), nylon, mm(sx * 13.9), mm(b.t + postH / 2), mm(sz * 4.5), mm(0.4)));
+  // the cradle on the pan horn
+  const tc = T.tilt;
+  const panTop = b.t + T.hornTop;
+  const cx0 = tc.caseX - 0.9;
+  const cx1 = tc.caseX + s.caseH + 0.9;
+  const cz0 = tc.caseZ - s.tabSpan / 2 - 0.8;
+  const cz1 = tc.caseZ + s.tabSpan / 2 + 0.8;
+  group.add(box(mm(cx1 - cx0), mm(T.plateT), mm(cz1 - cz0), nylon, mm((cx0 + cx1) / 2), mm(panTop + T.plateT / 2), mm((cz0 + cz1) / 2), mm(0.6)));
+  const cradleTop = panTop + T.plateT;
+  // the tilt servo on its side: its shaft (local +y) along +x, its length (local +x) along +z, local +z up
+  const tilt = sg90Body(group);
+  tilt.setRotationFromMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0)));
+  tilt.position.set(mm(tc.caseX), mm(tc.axisY), mm(tc.caseZ));
+  for (const sz of [-1, 1]) group.add(box(mm(2.5), mm(s.bodyW), mm(4.6), nylon, mm(tc.caseX + postH - 1.25), mm(cradleTop + s.bodyW / 2), mm(tc.caseZ + sz * 13.9), mm(0.4)));
+  // the U-shaped top bracket: one arm on the tilt horn, a pivot screw through the other into the case's far end
+  const hornX = tc.caseX + T.hornTop;
+  const armBottom = tc.axisY - 5.5;
+  const armH = T.top.y - armBottom;
+  const armA = hornX + T.plateT / 2;
+  const armB = tc.caseX - 0.9 - T.plateT / 2 - 0.5;
+  for (const x of [armA, armB]) group.add(box(mm(T.plateT), mm(armH), mm(16), nylon, mm(x), mm(armBottom + armH / 2), 0, mm(0.6)));
+  group.add(cylAlong('x', mm(1.0), mm(armB - tc.caseX), steel, mm((armB + tc.caseX) / 2), mm(tc.axisY), 0, 16));
+  for (const x of [armA + T.plateT / 2 + 0.5, armB - T.plateT / 2 - 0.5]) group.add(cylAlong('x', mm(2.0), mm(1.0), steel, mm(x), mm(tc.axisY), 0, 20));
+  const topX = (armA + armB) / 2;
+  group.add(box(mm(T.top.w), mm(T.plateT), mm(T.top.d), nylon, mm(topX), mm(T.top.y + T.plateT / 2), 0, mm(0.8)));
+  for (const [dx, dz] of [[-12, -12], [12, -12], [-12, 12], [12, 12]] as const) hole(topX + dx, T.top.y + T.plateT, dz, 2.2);
+  // the two leads and their plugs
+  const colors = [0x6b3f22, 0xc62d2d, 0xe8892a];
+  const tipX = mm(T.plugTipX);
+  const panIn = servoPlug(group, tipX, mm(T.plugZ.PAN));
+  const tiltIn = servoPlug(group, tipX, mm(T.plugZ.TILT));
+  const leadEnd = s.bodyL / 2 - 0.5;
+  colors.forEach((col, i) => {
+    const o = (i - 1) * 0.95;
+    const jacket = siliconeJacket(col);
+    const panPts = [
+      v3(mm(leadEnd), mm(b.t + 3.5), mm(o)),
+      v3(mm(15.0), mm(b.t + 3.0), mm(o)),
+      v3(mm(19.8), mm(4.0), mm(o - 1.5)),
+      v3(mm(21.0), mm(0.6), mm(o - 2.5)),
+      v3(panIn - mm(1.5), mm(0.6), mm(T.plugZ.PAN + o * 1.6)),
+      v3(panIn + mm(0.5), mm(1.25), mm(T.plugZ.PAN + (i - 1) * HEADER_PITCH_MM)),
+    ];
+    group.add(leadTube(panPts, mm(0.48), jacket, mm(2.2), 10));
+    const x0 = tc.caseX + 3.5;
+    const z0 = tc.caseZ + leadEnd;
+    const tiltPts = [
+      v3(mm(x0), mm(tc.axisY + o), mm(z0)),
+      v3(mm(x0), mm(tc.axisY + o), mm(20.0)),
+      v3(mm(x0 + o), mm(tc.axisY - 4), mm(24.0)),
+      v3(mm(x0 + 1 + o), mm(20.0), mm(24.0)),
+      v3(mm(-8 + o), mm(4.0), mm(22.0)),
+      v3(mm(-3.0), mm(0.6), mm(20.0 + o)),
+      v3(mm(21.0), mm(0.6), mm(17.0 + o)),
+      v3(tiltIn - mm(1.5), mm(0.6), mm(T.plugZ.TILT + 2.5 + o * 1.6)),
+      v3(tiltIn + mm(0.5), mm(1.25), mm(T.plugZ.TILT + (i - 1) * HEADER_PITCH_MM)),
+    ];
+    group.add(leadTube(tiltPts, mm(0.48), jacket, mm(2.2), 10));
+  });
+};
+
 export const PLATFORM_BUILDERS: Record<PlatformKind, PartBuilder> = {
   breadboard_830: buildBreadboard(BREADBOARD_830),
   breadboard_400: buildBreadboard(BREADBOARD_400),
@@ -279,4 +611,9 @@ export const PLATFORM_BUILDERS: Record<PlatformKind, PartBuilder> = {
   wemos_d1_mini: buildWemosD1Mini,
   arduino_pro_mini: buildArduinoProMini,
   arduino_pro_micro: buildArduinoProMicro,
+  rpi_pico_w: buildRpiPicoW,
+  esp01s: buildEsp01s,
+  esp32_c6_devkit: buildEsp32C6Devkit,
+  ws2812_strip: buildWs2812Strip,
+  pan_tilt_bracket: buildPanTiltBracket,
 };

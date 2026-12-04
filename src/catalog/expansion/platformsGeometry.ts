@@ -1,5 +1,5 @@
 import { HEADER_PITCH_MM, MM, PCB_T_MM } from '../boardGeometry';
-import { row, type ModuleGeom } from '../moduleGeometry';
+import { RPI_PICO, SG90, row, type ModuleGeom } from '../moduleGeometry';
 
 /**
  * Lane A of the parts expansion (platforms and new infrastructure); see docs/PARTS_BUILD_PLAN.md. Only lane A edits this file.
@@ -310,3 +310,135 @@ export const ARDUINO_PRO_MICRO: ModuleGeom = {
     row(PRO_MICRO_RIGHT, 16.51, 3.81, 'y', { silk: ['RAW', 'GND', 'RST', 'VCC', 'A3', 'A2', 'A1', 'A0', '15', '14', '16', '10'], silkSide: 'w' }),
   ],
 };
+
+/* ================================================================== batch 3: Pico W, ESP-01S, ESP32-C6, LED strip, pan-tilt */
+
+/**
+ * Raspberry Pi Pico W (Rev3): the Pico's 21 x 51 x 1 mm board, 40 pins and four 2.1 mm holes (Raspberry Pi's
+ * datasheet says the same pinout), with the CYW43439 under a shield can and the PCB antenna at the south end.
+ */
+export const PICO_W: ModuleGeom = { ...RPI_PICO, key: 'rpi-pico-w' };
+/** The three SWD holes between the RP2040 and the shield can, SWCLK, GND, SWDIO from west to east (USB north); position not checked against a source. */
+export const PICO_W_SWD = [
+  { id: 'SWCLK', x: 7.96, y: 31.8 },
+  { id: 'SWD_GND', x: 10.5, y: 31.8 },
+  { id: 'SWDIO', x: 13.04, y: 31.8 },
+] as const;
+/** The shield can over the CYW43439 and the antenna area (the datasheet's 14 x 9 mm cut-out), board mm; can size and position not checked against a source. */
+export const PICO_W_LAYOUT = {
+  can: { x: 10.5, y: 37.8, w: 11.0, d: 9.2, h: 1.4 },
+  antenna: { x0: 3.5, y0: 42.0, w: 14.0, d: 9.0 },
+} as const;
+
+/**
+ * ESP-01S (Ai-Thinker): 24.7 x 14.4 mm (the drawing; the text says 24.6), PCB antenna at the north end, 2 x 4 header
+ * at the south end at x 3.5-11.12 mm, rows y 20.66 and 23.2 mm. Pin names are printed only on the underside.
+ */
+export const ESP01S_INNER = ['GND', 'IO2', 'IO0', 'RX'] as const;
+export const ESP01S_OUTER = ['TX', 'EN', 'RST', '3V3'] as const;
+export const ESP01S: ModuleGeom = {
+  key: 'esp01s',
+  wMm: 14.4,
+  dMm: 24.7,
+  boardBottomMm: 1.8,
+  mask: '#141518',
+  cornerMm: 0.5,
+  rows: [row(ESP01S_INNER, 3.5, 20.66, 'x'), row(ESP01S_OUTER, 3.5, 23.2, 'x')],
+};
+
+/**
+ * ESP32-C6-DevKitC-1 v1.2 (Espressif): 51.8 x 25.4 mm, 2 x 16 pins 22.86 mm apart (1.27 mm in from each long edge), pin
+ * 1 of each header at the module end; the WROOM-1 module's antenna end overhangs the north edge by 6.35 mm. Two USB-C
+ * at the south end.
+ */
+export const C6_J1 = ['3V3', 'RST', 'GPIO4', 'GPIO5', 'GPIO6', 'GPIO7', 'GPIO0', 'GPIO1', 'GPIO8', 'GPIO10', 'GPIO11', 'GPIO2', 'GPIO3', '5V', 'GND', 'NC'] as const;
+export const C6_J3 = ['GND_2', 'GPIO16', 'GPIO17', 'GPIO15', 'GPIO23', 'GPIO22', 'GPIO21', 'GPIO20', 'GPIO19', 'GPIO18', 'GPIO9', 'GND_3', 'GPIO13', 'GPIO12', 'GND_4', 'NC_2'] as const;
+const c6silk = (ids: readonly string[]) => ids.map((id) => (id === 'GPIO16' ? 'TX' : id === 'GPIO17' ? 'RX' : id.startsWith('GPIO') ? id.slice(4) : id.startsWith('GND') ? 'G' : id.replace(/_\d$/, '')));
+export const ESP32_C6_DEVKITC: ModuleGeom = {
+  key: 'esp32-c6-devkitc',
+  wMm: 25.4,
+  dMm: 51.8,
+  boardBottomMm: 1.8,
+  mask: '#141518',
+  rows: [
+    // pin 1 2.0 mm from the north edge: not checked against a source
+    row(C6_J1, 1.27, 2.0, 'y', { silk: c6silk(C6_J1), silkSide: 'e' }),
+    row(C6_J3, 24.13, 2.0, 'y', { silk: c6silk(C6_J3), silkSide: 'w' }),
+  ],
+};
+/** How far the module's antenna end reaches past the north edge, mm. */
+export const C6_MODULE_OVERHANG_MM = 6.35;
+
+/**
+ * WS2812B LED strip, 60 LEDs per metre on a 10 mm white flexible board with adhesive tape underneath: a fixed segment
+ * of `leds` LEDs cut at the copper pads. Every number of the strip and its six end pads comes from this one constant,
+ * so a different fixed length is a change to `leds` only.
+ */
+export const WS2812_STRIP = {
+  key: 'ws2812-strip',
+  leds: 10,
+  pitchMm: 1000 / 60,
+  dMm: 10,
+  thicknessMm: 0.25,
+  tapeMm: 0.15,
+  mask: '#f1f0ea',
+  /** Pad rows across the strip, mm from the north edge: +5V, data, GND. */
+  padY: { v: 1.9, d: 5.0, g: 8.1 },
+  /** Pad centres measured in from each cut line, mm. */
+  padInsetMm: 1.3,
+} as const;
+export const ws2812StripLength = (g = WS2812_STRIP): number => g.leds * g.pitchMm;
+/** The six end pads: +5V, DIN, GND at the input (west) end, +5V, DOUT, GND at the output (east) end. */
+export function ws2812StripPads(g = WS2812_STRIP): Array<{ id: string; x: number; y: number; silk: string }> {
+  const xo = ws2812StripLength(g) - g.padInsetMm;
+  const xi = g.padInsetMm;
+  return [
+    { id: '5V', x: xi, y: g.padY.v, silk: '+5V' },
+    { id: 'DIN', x: xi, y: g.padY.d, silk: 'Din' },
+    { id: 'GND', x: xi, y: g.padY.g, silk: 'GND' },
+    { id: '5V_OUT', x: xo, y: g.padY.v, silk: '+5V' },
+    { id: 'DOUT', x: xo, y: g.padY.d, silk: 'Do' },
+    { id: 'GND_OUT', x: xo, y: g.padY.g, silk: 'GND' },
+  ];
+}
+/** Top of a strip pad where a soldered wire's joint sits (cm, part frame). */
+export function ws2812StripPadTip(x: number, y: number, g = WS2812_STRIP): [number, number, number] {
+  return [r4((x - ws2812StripLength(g) / 2) * MM), r4((g.tapeMm + g.thicknessMm + 0.3) * MM), r4((y - g.dMm / 2) * MM)];
+}
+
+/**
+ * Two-axis pan-tilt bracket (the common black nylon kit for SG90 servos) with both servos fitted. Base 37 x 33 x 3 mm
+ * with four holes 30 x 26 mm apart, top plate 38 x 36 mm and 67 mm tall at zero tilt (Adafruit's listing for its kit;
+ * Leobot's gives the same base); the other sizes are estimates. The pan servo stands in the base, shaft up; the tilt
+ * servo lies on the pan servo's cradle with its shaft along +x; the top plate faces up. Each lead ends in a 3-pin plug
+ * with a header adapter pointing east, like the `servo_sg90` part. All mm, y up from the bench, origin at the base centre.
+ */
+const PT_BASE_T = 3;
+const PT_PLATE_T = 2.5;
+/** Top of the round servo horn above the servo's case bottom. */
+const PT_HORN_TOP = SG90.caseH + SG90.bossH + 3.2;
+export const PAN_TILT = {
+  base: { w: 37, d: 33, t: PT_BASE_T, holeDx: 30, holeDz: 26, holeD: 2.2 },
+  hornTop: PT_HORN_TOP,
+  plateT: PT_PLATE_T,
+  /**
+   * The tilt servo, lying on its side on the cradle screwed to the pan horn: case bottom at x `caseX`, the middle of
+   * its width (the tilt axis) at height `axisY`, the case centre at z `caseZ` so its shaft is on z 0. The pan servo is
+   * centred on the base, so the pan axis is at x -5.3.
+   */
+  tilt: {
+    caseX: -16.65,
+    axisY: PT_BASE_T + PT_HORN_TOP + PT_PLATE_T + SG90.bodyW / 2,
+    caseZ: SG90.bodyL / 2 - SG90.shaftFromEnd,
+  },
+  top: { w: 38, d: 36, y: 64.5 },
+  heightMm: 67,
+  /** x where each plug's pins end, and each plug's centre z. */
+  plugTipX: 48,
+  plugZ: { PAN: -6.5, TILT: 6.5 },
+} as const;
+export const PAN_TILT_PLUGS = ['PAN', 'TILT'] as const;
+/** Tip of pin `index` (0 GND, 1 V+, 2 signal) of a servo plug (cm, part frame). */
+export function panTiltPinTip(plug: (typeof PAN_TILT_PLUGS)[number], index: number): [number, number, number] {
+  return [r4(PAN_TILT.plugTipX * MM), r4(1.4 * MM), r4((PAN_TILT.plugZ[plug] + (index - 1) * HEADER_PITCH_MM) * MM)];
+}
