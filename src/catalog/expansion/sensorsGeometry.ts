@@ -96,3 +96,90 @@ export const QMC5883L_GY271: ModuleGeom = {
     { x: 11.0, y: 2.5, d: 2.8 },
   ],
 };
+
+/* ------------------------------------------------------------------ Batch 2 */
+
+/** Waterproof DS18B20 stainless-steel probe on a compact bench cable with 3 south tinned wire ends (`VCC, DQ, GND`). */
+export const DS18B20_PROBE = {
+  probeD: 6.0,
+  probeLen: 50.0,
+  leadPitchMm: 2.54,
+  leadYCm: 0.25,
+  leadTipZCm: 3.6,
+} as const;
+
+/** Pin tip of DS18B20 cable (`i = 0..2`: `VCC (red), DQ (yellow), GND (black)`). */
+export function ds18b20PinTip(index: number): Vec3 {
+  return [(index - 1) * DS18B20_PROBE.leadPitchMm * MM, DS18B20_PROBE.leadYCm, DS18B20_PROBE.leadTipZCm];
+}
+
+/** GY-BMP280-3.3 6-pin purple pressure/temperature breakout (11.5 x 15.0 mm, strictly 3.3 V). */
+export const BMP280_GY_3V3: ModuleGeom = {
+  key: 'bmp280',
+  wMm: 11.5,
+  dMm: 15.0,
+  boardBottomMm: 1.8,
+  mask: '#5b2d91',
+  rows: [row(['VCC', 'GND', 'SCL', 'SDA', 'CSB', 'SDO'], 1.27, 1.15, 'y')],
+  holes: [
+    { x: 9.0, y: 2.6, d: 3.0 },
+    { x: 9.0, y: 12.4, d: 3.0 },
+  ],
+};
+
+/** LDR GL5528 + LM393 light module (14 x 32 mm blue PCB, 4-pin south right-angle header). */
+export const LDR_PHOTORESISTOR: ModuleGeom = {
+  key: 'ldr-photoresistor',
+  wMm: 14.0,
+  dMm: 32.0,
+  boardBottomMm: 1.8,
+  mask: '#1d55b0',
+  rows: [],
+  holes: [{ x: 7.0, y: 24.4, d: 3.0 }],
+};
+
+export const LDR_PAD_X_MM = [3.19, 5.73, 8.27, 10.81] as const;
+export const LDR_PAD_Y_MM = 30.2;
+export const LDR_TIP_Y_MM = 40.2;
+
+/** Pin tip of LDR module right-angle south header (`i = 0..3`: `AO, DO, GND, VCC`). */
+export function ldrPinTip(index: number): Vec3 {
+  const xMm = LDR_PAD_X_MM[index]!;
+  const hCm = (LDR_PHOTORESISTOR.boardBottomMm + PCB_T_MM + 2.54) * MM;
+  return boardPointCm(LDR_PHOTORESISTOR.wMm, LDR_PHOTORESISTOR.dMm, xMm, LDR_TIP_Y_MM, hCm);
+}
+
+/** GY-302 BH1750 ambient light sensor breakout (13.5 x 18.5 mm blue PCB, 5-pin south row). */
+export const BH1750_GY302: ModuleGeom = {
+  key: 'bh1750',
+  wMm: 13.5,
+  dMm: 18.5,
+  boardBottomMm: 1.8,
+  mask: '#1654b0',
+  rows: [row(['ADDR', 'SDA', 'SCL', 'GND', 'VCC'], 1.67, 17.0, 'x')],
+  holes: [
+    { x: 2.6, y: 2.6, d: 3.0 },
+    { x: 10.9, y: 2.6, d: 3.0 },
+  ],
+};
+
+/** Sharp GP2Y0A21YK0F infrared proximity sensor with mounting ears and rear 3-wire JST-PH pigtail. */
+export const SHARP_GP2Y0A21 = {
+  bodyW: 29.5,
+  bodyH: 13.5,
+  bodyD: 13.0,
+  earSpanW: 44.5,
+  holePitchW: 37.0,
+  holeD: 3.2,
+  lensPitchW: 20.0,
+  tabW: 14.0,
+  tabExtendD: 5.9,
+  leadPitchMm: 2.54,
+  leadYCm: 0.28,
+  leadTipZCm: 2.65,
+} as const;
+
+/** Pin tip of Sharp GP2Y0A21 rear JST-PH pigtail (`i = 0..2`: `VO (yellow), GND (black), VCC (red)`). */
+export function sharpGp2yPinTip(index: number): Vec3 {
+  return [(index - 1) * SHARP_GP2Y0A21.leadPitchMm * MM, SHARP_GP2Y0A21.leadYCm, SHARP_GP2Y0A21.leadTipZCm];
+}

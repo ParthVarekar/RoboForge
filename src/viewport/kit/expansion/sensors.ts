@@ -278,3 +278,129 @@ export function tantalumCap(
     sub.add(decal);
   }
 }
+
+/** 2.0 mm pitch white JST-PH shrouded connector with internal silver pin blades. */
+export function jstPhSocket(g: THREE.Group, p: PlaceAt & { pins: number }): void {
+  const sub = makeGroup(g, p.at, p.rot);
+  const w = p.pins * 2.0 + 1.9;
+  const d = 4.5;
+  const h = 6.0;
+  const shellMat = new THREE.MeshStandardMaterial({ color: 0xf4f1e8, roughness: 0.48 });
+  const cavityMat = new THREE.MeshStandardMaterial({ color: 0x35373d, roughness: 0.75 });
+  addBox(sub, w, h, d, shellMat, 0, h / 2, 0, 0.25);
+  addBox(sub, w - 1.4, h - 1.6, 1.4, cavityMat, 0, h / 2 + 0.3, d / 2 - 0.65);
+  for (let i = 0; i < p.pins; i += 1) {
+    const px = (i - (p.pins - 1) / 2) * 2.0;
+    addBox(sub, 0.5, 0.5, 3.2, PBR.tin(), px, h / 2 + 0.2, 0.4);
+  }
+}
+
+/**
+ * Multi-conductor wire pigtail routing smoothly from `starts` (cm) to `tips` (cm), ending each in a 3 mm
+ * bare tinned conductor pointing along `tipDir` (default +Z).
+ */
+export function wirePigtailLeads(
+  g: THREE.Group,
+  o: {
+    wires: ReadonlyArray<{
+      pts: ReadonlyArray<readonly [number, number, number]>;
+      tip: readonly [number, number, number];
+      color: number;
+    }>;
+    radiusCm?: number;
+    bareMm?: number;
+    tipDir?: readonly [number, number, number];
+  },
+): void {
+  const r = o.radiusCm ?? 0.055;
+  const bareCm = (o.bareMm ?? 3.0) * MM;
+  const [dx, dy, dz] = o.tipDir ?? [0, 0, 1];
+  for (const w of o.wires) {
+    const [tx, ty, tz] = w.tip;
+    const collar: [number, number, number] = [tx - dx * bareCm, ty - dy * bareCm, tz - dz * bareCm];
+    const curvePts = [...w.pts, collar].map(([x, y, z]) => new THREE.Vector3(x, y, z));
+    const curve = new THREE.CatmullRomCurve3(curvePts, false, 'centripetal', 0.25);
+    const tube = new THREE.Mesh(
+      new THREE.TubeGeometry(curve, 24, r, 10, false),
+      new THREE.MeshStandardMaterial({ color: w.color, roughness: 0.46 }),
+    );
+    tube.castShadow = true;
+    g.add(tube);
+
+    // Stripped tinned conductor tip
+    const mid: [number, number, number] = [tx - (dx * bareCm) / 2, ty - (dy * bareCm) / 2, tz - (dz * bareCm) / 2];
+    const bare = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.56, r * 0.56, bareCm, 10), PBR.tin());
+    bare.position.set(mid[0], mid[1], mid[2]);
+    if (Math.abs(dz) > 0.5) bare.rotation.x = Math.PI / 2;
+    else if (Math.abs(dx) > 0.5) bare.rotation.z = Math.PI / 2;
+    bare.castShadow = true;
+    g.add(bare);
+  }
+}
+
+/** 5 mm GL5528 CdS photoresistor (LDR) protruding horizontally north with serpentine red-brown track. */
+export function ldrGl5528(
+  g: THREE.Group,
+  o: { padMid: THREE.Vector3; boardBottom: number; overhangMm: number },
+): void {
+  const sub = makeGroup(g, o.padMid, 0);
+  const centerH = 3.2;
+  const dropMm = (o.padMid.y - o.boardBottom) / MM + 1.0;
+  for (const sx of [-1.27, 1.27]) {
+    addBox(sub, 0.5, centerH + dropMm, 0.5, PBR.tin(), sx, (centerH - dropMm) / 2, 0);
+    const fillet = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.42 * MM, 0.9 * MM, 0.6 * MM, 10, 1, true),
+      PBR.solder(),
+    );
+    fillet.position.set(sx * MM, -dropMm * MM + 0.65 * MM, 0);
+    sub.add(fillet);
+    const run = Math.max(2.0, o.overhangMm - 4.4);
+    addBox(sub, 0.5, 0.5, run, PBR.tin(), sx, centerH, -(run / 2));
+  }
+
+  // Painted GL5528 CdS zigzag texture on top of flat oval ceramic wafer
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 192;
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = '#e7dac2';
+    ctx.fillRect(0, 0, 256, 192);
+    ctx.strokeStyle = '#a44b24';
+    ctx.lineWidth = 10;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let i = 0; i < 6; i += 1) {
+      const y = 34 + i * 24;
+      const xA = i % 2 === 0 ? 44 : 212;
+      const xB = i % 2 === 0 ? 212 : 44;
+      if (i === 0) ctx.moveTo(xA, y);
+      else ctx.lineTo(xA, y);
+      ctx.lineTo(xB, y);
+    }
+    ctx.stroke();
+    ctx.fillStyle = '#c8cace';
+    ctx.fillRect(8, 72, 24, 48);
+    ctx.fillRect(224, 72, 24, 48);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const waferZ = -(o.overhangMm - 2.2);
+  const body = new THREE.Mesh(
+    new THREE.CylinderGeometry(2.55 * MM, 2.55 * MM, 1.8 * MM, 28),
+    new THREE.MeshStandardMaterial({ color: 0xe2d4ba, roughness: 0.5 }),
+  );
+  body.scale.set(1.0, 1.0, 0.84);
+  body.position.set(0, centerH * MM, waferZ * MM);
+  body.castShadow = true;
+  sub.add(body);
+
+  const topDisc = new THREE.Mesh(
+    new THREE.CircleGeometry(2.45 * MM, 28),
+    new THREE.MeshStandardMaterial({ map: tex, roughness: 0.42 }),
+  );
+  topDisc.scale.set(1.0, 0.84, 1.0);
+  topDisc.rotation.x = -Math.PI / 2;
+  topDisc.position.set(0, (centerH + 0.92) * MM, waferZ * MM);
+  sub.add(topDisc);
+}

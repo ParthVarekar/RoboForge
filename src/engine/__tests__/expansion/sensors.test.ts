@@ -119,4 +119,49 @@ describe('parts expansion, lane C: sensors and power modules', () => {
     );
     expect(bnoClean.diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
   });
+
+  it('gives Batch 2 parts accurate leads, RA headers, and strict 3.3 V BMP280 rating', () => {
+    const ds = SENSOR_PARTS.ds18b20;
+    expect(ds.pins.map((p) => p.id)).toEqual(['VCC', 'DQ', 'GND']);
+    expect(ds.pins.every((p) => p.contact === 'lead')).toBe(true);
+
+    const ldr = SENSOR_PARTS.ldr_photoresistor;
+    expect(ldr.pins.map((p) => p.id)).toEqual(['AO', 'DO', 'GND', 'VCC']);
+    expect(ldr.pins.every((p) => p.contact === 'header')).toBe(true);
+    expect(ldr.pins[0]?.dir).toEqual([0, 0, 1]);
+    expect((ldr.pins[1]!.localPos[0] - ldr.pins[0]!.localPos[0]) * 10).toBeCloseTo(2.54, 3);
+
+    const sharp = SENSOR_PARTS.sharp_gp2y0a21;
+    expect(sharp.pins.map((p) => p.id)).toEqual(['VO', 'GND', 'VCC']);
+    expect(sharp.pins.every((p) => p.contact === 'lead')).toBe(true);
+
+    // BMP280 (3.3 V only, no LDO): wiring VCC to 5 V Uno triggers overvoltage vs clean on ESP32 3V3
+    const bmp5v = analyzeCircuit(
+      bench(
+        [
+          ['uno', 'arduino_uno'],
+          ['baro', 'bmp280'],
+        ],
+        [
+          [['uno', '5V'], ['baro', 'VCC']],
+          [['uno', 'GND'], ['baro', 'GND']],
+        ],
+      ),
+    );
+    expect(bmp5v.diagnostics.some((d) => d.id.startsWith('overvolt'))).toBe(true);
+
+    const bmp3v = analyzeCircuit(
+      bench(
+        [
+          ['esp', 'esp32_devkit'],
+          ['baro', 'bmp280'],
+        ],
+        [
+          [['esp', '3V3'], ['baro', 'VCC']],
+          [['esp', 'GND'], ['baro', 'GND']],
+        ],
+      ),
+    );
+    expect(bmp3v.diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
+  });
 });

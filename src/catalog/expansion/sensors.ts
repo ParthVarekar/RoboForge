@@ -2,11 +2,18 @@ import type { SensorKind } from '../../schema/kinds/sensors';
 import type { PartSpec } from '../partsCatalog';
 import { boardSize, GND, lead, modulePins, P, spec } from './helpers';
 import {
+  BH1750_GY302,
+  BMP280_GY_3V3,
   BNO055_ADAFRUIT,
+  ds18b20PinTip,
   FC51_IR_OBSTACLE,
   fc51PinTip,
+  LDR_PHOTORESISTOR,
+  ldrPinTip,
   MPU9250_GY9250,
   QMC5883L_GY271,
+  SHARP_GP2Y0A21,
+  sharpGp2yPinTip,
   VL53L1X_POLOLU,
 } from './sensorsGeometry';
 
@@ -151,5 +158,127 @@ export const SENSOR_PARTS: Record<SensorKind, PartSpec> = {
       SDA: P('i2c_sda', 3.6),
       DRDY: P('gpio', 3.6, 'DRDY'),
     }),
+  ),
+
+  /* ------------------------------------------------------------------ Batch 2 */
+  ds18b20: spec(
+    'ds18b20',
+    {
+      name: 'DS18B20 Waterproof Temperature Probe',
+      shortName: 'DS18B20 Probe',
+      category: 'Sensors',
+      description:
+        'Stainless-steel 1-Wire digital temperature sensor probe (3.0-5.5 V; requires external 4.7 kOhm pull-up on DQ).',
+      massGrams: 22.0,
+      unitPriceUsd: 3.5,
+      idleCurrentMa: 0.001,
+      peakCurrentMa: 1.5,
+      sizeCm: [2.4, 0.8, 7.6],
+      defaultColor: '#9aa0a6',
+      simulated: false,
+    },
+    [
+      lead('VCC', 'VCC (red, 3-5.5 V)', 'power_in', ds18b20PinTip(0), [0, 0, 1], 5.5, 5),
+      lead('DQ', 'DQ (yellow, 1-Wire)', 'gpio', ds18b20PinTip(1), [0, 0, 1], 5.5),
+      lead('GND', 'GND (black)', 'gnd', ds18b20PinTip(2), [0, 0, 1], undefined, 0),
+    ],
+  ),
+
+  bmp280: spec(
+    'bmp280',
+    {
+      name: 'BMP280 Barometric Pressure Sensor (3.3 V)',
+      shortName: 'BMP280 3.3V',
+      category: 'Sensors',
+      description:
+        'GY-BMP280-3.3 barometric pressure and temperature breakout without onboard regulator (strictly 1.71-3.6 V on all pins).',
+      massGrams: 1.2,
+      unitPriceUsd: 2.5,
+      idleCurrentMa: 0.001,
+      peakCurrentMa: 1.12,
+      sizeCm: boardSize(BMP280_GY_3V3, 1.15),
+      defaultColor: BMP280_GY_3V3.mask,
+      simulated: false,
+    },
+    modulePins(BMP280_GY_3V3, {
+      VCC: P('power_in', 3.6, 'VCC (3.3 V ONLY)', 3.3),
+      GND,
+      SCL: P('i2c_scl', 3.6),
+      SDA: P('i2c_sda', 3.6),
+      CSB: P('gpio', 3.6, 'CSB'),
+      SDO: P('gpio', 3.6, 'SDO'),
+    }),
+  ),
+
+  ldr_photoresistor: spec(
+    'ldr_photoresistor',
+    {
+      name: 'LDR Photoresistor Light Module (LM393)',
+      shortName: 'LDR Module',
+      category: 'Sensors',
+      description:
+        'GL5528 CdS photoresistor module with LM393 comparator, threshold trimmer, analog AO and digital DO outputs (3.3-5 V).',
+      massGrams: 4.0,
+      unitPriceUsd: 1.4,
+      idleCurrentMa: 5,
+      peakCurrentMa: 15,
+      sizeCm: [LDR_PHOTORESISTOR.wMm * 0.1, 1.0, 4.2],
+      defaultColor: LDR_PHOTORESISTOR.mask,
+      simulated: false,
+    },
+    [
+      { ...lead('AO', 'AO (analog out)', 'gpio', ldrPinTip(0), [0, 0, 1], 5.5), contact: 'header' as const },
+      { ...lead('DO', 'DO (digital out)', 'gpio', ldrPinTip(1), [0, 0, 1], 5.5), contact: 'header' as const },
+      { ...lead('GND', 'GND', 'gnd', ldrPinTip(2), [0, 0, 1], undefined, 0), contact: 'header' as const },
+      { ...lead('VCC', 'VCC (3.3-5 V)', 'power_in', ldrPinTip(3), [0, 0, 1], 5.5, 5), contact: 'header' as const },
+    ],
+  ),
+
+  bh1750: spec(
+    'bh1750',
+    {
+      name: 'BH1750 Ambient Light Sensor (GY-302)',
+      shortName: 'BH1750 Lux',
+      category: 'Sensors',
+      description:
+        'GY-302 digital lux sensor with onboard 3.3 V LDO on VCC (I2C 0x23/0x5C; SCL/SDA/ADDR are 3.3 V unshifted).',
+      massGrams: 1.5,
+      unitPriceUsd: 2.4,
+      idleCurrentMa: 0.001,
+      peakCurrentMa: 0.19,
+      sizeCm: boardSize(BH1750_GY302, 1.15),
+      defaultColor: BH1750_GY302.mask,
+      simulated: false,
+    },
+    modulePins(BH1750_GY302, {
+      ADDR: P('gpio', 3.6, 'ADDR'),
+      SDA: P('i2c_sda', 3.6),
+      SCL: P('i2c_scl', 3.6),
+      GND,
+      VCC: P('power_in', 5.5, 'VCC (3.3-5 V)', 5),
+    }),
+  ),
+
+  sharp_gp2y0a21: spec(
+    'sharp_gp2y0a21',
+    {
+      name: 'Sharp GP2Y0A21YK0F IR Distance (10-80 cm)',
+      shortName: 'GP2Y0A21 IR',
+      category: 'Sensors',
+      description:
+        'Sharp analog triangulation infrared proximity sensor (10-80 cm range, 4.5-5.5 V supply, rear 3-pin JST-PH pigtail).',
+      massGrams: 3.6,
+      unitPriceUsd: 8.5,
+      idleCurrentMa: 30,
+      peakCurrentMa: 40,
+      sizeCm: [SHARP_GP2Y0A21.earSpanW * 0.1, SHARP_GP2Y0A21.bodyH * 0.1, 2.8],
+      defaultColor: '#1b1c20',
+      simulated: false,
+    },
+    [
+      lead('VO', 'VO (yellow, analog out)', 'gpio', sharpGp2yPinTip(0), [0, 0, 1], 5.5),
+      lead('GND', 'GND (black)', 'gnd', sharpGp2yPinTip(1), [0, 0, 1], undefined, 0),
+      lead('VCC', 'VCC (red, 4.5-5.5 V)', 'power_in', sharpGp2yPinTip(2), [0, 0, 1], 5.5, 5),
+    ],
   ),
 };

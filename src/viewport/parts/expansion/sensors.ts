@@ -7,6 +7,13 @@ import {
   buildQmc5883l,
   buildVl53l1x,
 } from './sensors/batch1';
+import {
+  buildBh1750,
+  buildBmp280,
+  buildDs18b20,
+  buildLdrPhotoresistor,
+  buildSharpGp2y0a21,
+} from './sensors/batch2';
 
 /**
  * Lane C of the parts expansion (sensors and power modules); see docs/PARTS_BUILD_PLAN.md. Only lane C edits this file.
@@ -19,4 +26,10 @@ export const SENSOR_BUILDERS: Record<SensorKind, PartBuilder> = {
   bno055: buildBno055,
   mpu9250: buildMpu9250,
   qmc5883l: buildQmc5883l,
+  // Batch 2
+  ds18b20: buildDs18b20,
+  bmp280: buildBmp280,
+  ldr_photoresistor: buildLdrPhotoresistor,
+  bh1750: buildBh1750,
+  sharp_gp2y0a21: buildSharpGp2y0a21,
 };

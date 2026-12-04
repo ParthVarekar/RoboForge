@@ -10,6 +10,12 @@ export const SENSOR_KINDS = [
   'bno055',
   'mpu9250',
   'qmc5883l',
+  // Batch 2
+  'ds18b20',
+  'bmp280',
+  'ldr_photoresistor',
+  'bh1750',
+  'sharp_gp2y0a21',
 ] as const;
 
 export type SensorKind = (typeof SENSOR_KINDS)[number];
