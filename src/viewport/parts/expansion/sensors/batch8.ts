@@ -8,10 +8,13 @@ import {
   INMP441_MIC,
 } from '../../../../catalog/expansion/sensorsGeometry';
 import { labelTexture } from '../../../kit/boardArt';
-import { PBR } from '../../../kit/pbr';
+import { PBR, plastic } from '../../../kit/pbr';
 import { MM } from '../../../kit/pcb';
 import {
   chipPassive,
+  decal,
+  mesh,
+  rbox,
   sot23,
 } from '../../../kit/packages';
 import {
@@ -199,38 +202,27 @@ export const buildInmp441Mic: PartBuilder = ({ group }) => {
 
 export const buildBattery3sLipo: PartBuilder = ({ group }) => {
   const { wMm, dMm, hMm } = BATTERY_3S_LIPO;
-  const wrapMat = new THREE.MeshPhysicalMaterial({ color: 0x22262e, roughness: 0.42, clearcoat: 0.28 });
-  const endCapMat = new THREE.MeshStandardMaterial({ color: 0x171a20, roughness: 0.65 });
-
-  // Soft-case 3S LiPo rectangular pouch body lying flat along X
-  const body = new THREE.Mesh(new THREE.BoxGeometry(wMm * MM, hMm * MM, dMm * MM), wrapMat);
-  body.position.set(0, (hMm / 2) * MM, 0);
-  body.castShadow = true;
-  body.receiveShadow = true;
-  group.add(body);
-
-  // Subtle folded shrink-wrap end seams
+  // Soft-case 3S LiPo pouch lying flat along X: rounded cells under glossy shrink wrap, the wrap folded over both
+  // ends, a light rating label (owner review 2026-12-05: was a sharp box with a dark-on-dark label)
+  group.add(mesh(rbox(wMm, hMm, dMm, 3.2, 4), plastic(0x1d2d57, 0.3, 0.55), 0, (hMm / 2) * MM, 0));
   for (const sx of [-1, 1]) {
-    const seam = new THREE.Mesh(new THREE.BoxGeometry(1.4 * MM, (hMm - 2.4) * MM, (dMm - 2.4) * MM), endCapMat);
-    seam.position.set(sx * (wMm / 2 + 0.4) * MM, (hMm / 2) * MM, 0);
-    group.add(seam);
+    group.add(mesh(rbox(1.6, hMm - 3.0, dMm - 3.0, 0.7), plastic(0x15203f, 0.5, 0.3), sx * (wMm / 2 + 0.3) * MM, (hMm / 2) * MM, 0));
   }
 
-  // Unbranded plain technical rating decal plate on top face (zero brand artwork)
-  const decalTex = labelTexture(['3S LiPo  11.1V', '2200mAh  24.4Wh'], {
-    bg: '#2c313b',
-    color: '#f2b824',
-    font: 'bold 54px monospace',
-    wPx: 640,
-    hPx: 192,
-  });
-  const decal = new THREE.Mesh(
-    new THREE.PlaneGeometry(74.0 * MM, 20.0 * MM),
-    new THREE.MeshStandardMaterial({ map: decalTex, roughness: 0.42 }),
+  // the rating label on top (plain text, no brand artwork) with a red "3S" badge, and the print on the south side
+  const top = hMm * MM + 0.012;
+  const label = decal(labelTexture(['3S LiPo  11.1 V', '2200 mAh  25C  24.4 Wh'], { bg: '#e8ebef', color: '#1b1e24', weight: 800, wPx: 1024, hPx: 288, sizes: [96, 64] }), 78, 22, top);
+  label.position.x = -6.0 * MM;
+  group.add(label);
+  const badge = decal(labelTexture(['3S'], { bg: '#d6332a', color: '#ffffff', weight: 900, wPx: 256, hPx: 288, sizes: [150] }), 14, 22, top);
+  badge.position.x = 41.0 * MM;
+  group.add(badge);
+  const side = new THREE.Mesh(
+    new THREE.PlaneGeometry(64.0 * MM, 7.0 * MM),
+    new THREE.MeshStandardMaterial({ map: labelTexture(['11.1 V  2200 mAh  3S1P  LIPO'], { color: 'rgba(232,236,240,0.92)', weight: 700, wPx: 1024, hPx: 112 }), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }),
   );
-  decal.rotation.x = -Math.PI / 2;
-  decal.position.set(0, hMm * MM + 0.015, 0);
-  group.add(decal);
+  side.position.set(0, (hMm / 2) * MM, (dMm / 2) * MM + 0.004);
+  group.add(side);
 
   // Yellow XT60 connector south-east of pouch (open face pointing +X, matching bat3sLipoPinTip)
   xt60Connector(group, { at: new THREE.Vector3(1.48, 0.035, 2.63), rot: 0 });

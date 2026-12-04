@@ -7,13 +7,17 @@ import {
   MP1584_BUCK,
   RCWL0516_RADAR,
 } from '../../../../catalog/expansion/sensorsGeometry';
+import { labelTexture } from '../../../kit/boardArt';
 import { leadTube, v3 } from '../../../kit/leads';
-import { PBR } from '../../../kit/pbr';
+import { PBR, plastic } from '../../../kit/pbr';
 import { MM } from '../../../kit/pcb';
 import {
   chipPassive,
+  decal,
   diodeSma,
   inductorShielded,
+  mesh,
+  rbox,
   soic,
   sot23,
 } from '../../../kit/packages';
@@ -26,46 +30,40 @@ import type { PartBuilder } from '../../types';
 
 export const buildBattery9vSnap: PartBuilder = ({ group }) => {
   const { wMm, hMm } = BATTERY_9V_SNAP;
-  const darkWrap = new THREE.MeshPhysicalMaterial({ color: 0x22252b, roughness: 0.42, clearcoat: 0.25 });
-  const warmWrap = new THREE.MeshPhysicalMaterial({ color: 0x9b7028, roughness: 0.32, metalness: 0.48, clearcoat: 0.4 });
-  const capMat = new THREE.MeshStandardMaterial({ color: 0x16171a, roughness: 0.62 });
-
-  // Rectangular PP3 battery body lying flat along Z (north = base, south = snap end), unbranded two-tone wrap
-  const lowerBody = new THREE.Mesh(new THREE.BoxGeometry(wMm * MM, hMm * MM, 31.0 * MM), darkWrap);
-  lowerBody.position.set(0, (hMm / 2) * MM, -12.5 * MM);
-  lowerBody.castShadow = true;
-  lowerBody.receiveShadow = true;
-  group.add(lowerBody);
-
-  const upperBody = new THREE.Mesh(new THREE.BoxGeometry(wMm * MM, hMm * MM, 14.0 * MM), warmWrap);
-  upperBody.position.set(0, (hMm / 2) * MM, 10.0 * MM);
-  upperBody.castShadow = true;
-  group.add(upperBody);
-
-  // Riveted south terminal crimp plate + black vinyl snap clip + red/black wires
-  const crimp = new THREE.Mesh(new THREE.BoxGeometry((wMm - 1.4) * MM, (hMm - 1.4) * MM, 1.2 * MM), capMat);
-  crimp.position.set(0, (hMm / 2) * MM, 17.5 * MM);
-  group.add(crimp);
-
-  const snapCap = new THREE.Mesh(new THREE.BoxGeometry(24.0 * MM, 13.0 * MM, 6.2 * MM), capMat);
-  snapCap.position.set(0, (hMm / 2) * MM, 20.6 * MM);
-  snapCap.castShadow = true;
-  group.add(snapCap);
-
-  for (const sx of [-6.4, 6.4]) {
-    const rivet = new THREE.Mesh(new THREE.CylinderGeometry(3.2 * MM, 3.2 * MM, 1.4 * MM, 18), PBR.nickel());
-    rivet.rotation.x = Math.PI / 2;
-    rivet.position.set(sx * MM, (hMm / 2) * MM, 23.8 * MM);
-    group.add(rivet);
-  }
+  const midY = (hMm / 2) * MM;
+  // PP3 cell lying flat along Z (north = base, south = terminal end): rounded can in an unbranded two-tone wrap
+  // (owner review 2026-12-05: was two sharp boxes and a flat clip)
+  const can = 44.5;
+  const canZ0 = -24.25;
+  group.add(mesh(rbox(wMm, hMm, can, 2.4, 3), plastic(0x1f2126, 0.4, 0.35), 0, midY, (canZ0 + can / 2) * MM));
+  group.add(mesh(rbox(wMm + 0.25, hMm + 0.25, 13.0, 2.5, 3), plastic(0xb8862e, 0.3, 0.45), 0, midY, (canZ0 + can - 6.5 - 1.2) * MM));
+  // the steel base plate and the crimped steel top around the terminals
+  group.add(mesh(rbox(wMm - 2.0, hMm - 2.0, 0.6, 1.2), PBR.steel(), 0, midY, (canZ0 - 0.2) * MM));
+  group.add(mesh(rbox(wMm - 0.6, hMm - 0.6, 1.4, 2.0), PBR.steel(), 0, midY, (canZ0 + can + 0.5) * MM));
+  // the print on the wrap: the voltage on the dark part, the cell type on the band (plain text, no brand)
+  const print = decal(labelTexture(['9V', 'PP3 · 6LR61'], { wPx: 512, hPx: 320, color: '#e7c46a', weight: 800, sizes: [150, 46] }), 20, 18, hMm * MM + 0.004);
+  print.position.z = -12.0 * MM;
+  print.rotation.z = Math.PI / 2;
+  group.add(print);
+  const band = decal(labelTexture(['ALKALINE'], { wPx: 512, hPx: 96, color: 'rgba(32,24,10,0.85)', weight: 800 }), 20, 4, (hMm + 0.125) * MM + 0.004);
+  band.position.z = 9.3 * MM;
+  group.add(band);
+  // the moulded snap clip over the terminals, with the strain-relief boot the leads leave from
+  const clip = plastic(0x141416, 0.72);
+  group.add(mesh(rbox(24.6, 15.2, 7.0, 3.0, 3), clip, 0, midY, (canZ0 + can + 1.2 + 3.5) * MM));
+  const boot = new THREE.Mesh(new THREE.CylinderGeometry(2.4 * MM, 3.0 * MM, 3.2 * MM, 20), clip);
+  boot.rotation.x = Math.PI / 2;
+  boot.position.set(0, midY, (canZ0 + can + 1.2 + 7.0 + 1.5) * MM);
+  boot.castShadow = true;
+  group.add(boot);
 
   wirePigtailLeads(group, {
     radiusCm: 0.06,
     bareMm: 3.5,
     tipDir: [0, 0, 1],
     wires: [
-      { pts: [[-0.22, 0.72, 2.35], [-0.2, 0.42, 3.15]], tip: bat9vPinTip(true), color: 0xd82828 },
-      { pts: [[0.22, 0.72, 2.35], [0.2, 0.42, 3.15]], tip: bat9vPinTip(false), color: 0x1a1b1f },
+      { pts: [[-0.07, midY, 3.0], [-0.1, midY - 0.05, 3.3], [-0.16, 0.55, 3.62]], tip: bat9vPinTip(true), color: 0xd82828 },
+      { pts: [[0.07, midY, 3.0], [0.1, midY - 0.05, 3.3], [0.16, 0.55, 3.62]], tip: bat9vPinTip(false), color: 0x1a1b1f },
     ],
   });
 };

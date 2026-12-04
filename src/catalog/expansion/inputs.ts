@@ -700,7 +700,9 @@ export const INPUT_PARTS: Record<InputKind, PartSpec> = {
       ...ULN2003_JST.pins.map(([id, label], i) => ({
         id,
         label,
-        role: (id === 'COM' ? 'power_out' : 'motor_out') as 'power_out' | 'motor_out',
+        // COM is VCC passed through to the motor (joined below), not a source of its own: a rated power_in, like
+        // the MAX7219's VCC_OUT (owner review 2026-12-05)
+        role: (id === 'COM' ? 'power_in' : 'motor_out') as 'power_in' | 'motor_out',
         localPos: uln2003JstTip(i),
         maxVoltage: 12,
       })),
@@ -1010,7 +1012,8 @@ export const INPUT_PARTS: Record<InputKind, PartSpec> = {
       GND,
       SDA: P('i2c_sda', 6.0, 'SDA (I2C Data)'),
       SCL: P('i2c_scl', 6.0, 'SCL (I2C Clock)'),
-      VCC_OUT: P('power_out', 6.0, 'VCC Out (Pass-Through)'),
+      // VCC passed through for the next module (joined below), not a source of its own (owner review 2026-12-05)
+      VCC_OUT: P('power_in', 6.0, 'VCC Out (Pass-Through)'),
       GND_OUT: { ...GND, label: 'GND Out (Pass-Through)' },
       SDA_OUT: P('i2c_sda', 6.0, 'SDA Out (Pass-Through)'),
       SCL_OUT: P('i2c_scl', 6.0, 'SCL Out (Pass-Through)'),

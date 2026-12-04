@@ -56,6 +56,17 @@ describe('extended parts library', () => {
     }
   });
 
+  it('gives every power output its voltage and every power input its rating', () => {
+    // a pass-through pin (VCC carried on to the next board) is a rated power_in joined to VCC, not a power_out
+    // without a voltage, which the circuit check would treat as a source on a ground short
+    for (const [kind, spec] of Object.entries(PARTS_CATALOG)) {
+      for (const pin of spec.pins) {
+        if (pin.role === 'power_out') expect(typeof pin.nominalVoltage, `${kind}.${pin.id} nominal voltage`).toBe('number');
+        if (pin.role === 'power_in') expect(pin.maxVoltage, `${kind}.${pin.id} rating`).toBeTypeOf('number');
+      }
+    }
+  });
+
   it('treats module header pins as one-jumper pins and soldered pads and leads as multi-wire points', () => {
     expect(pinCapacity('arduino_nano', 'D13')).toBe(1);
     expect(pinCapacity('l298n', 'IN1')).toBe(1);
