@@ -3,6 +3,13 @@
  * Add each new part kind id here, in the order you build them. `ComponentKindSchema` (schema/projectSchema.ts) spreads
  * this list in, so no lane edits the shared schema.
  */
-export const INPUT_KINDS = [] as const;
+export const INPUT_KINDS = [
+  // Batch 1 (P1)
+  'resistor_220_330',
+  'diode_1n5819',
+  'level_shifter_4ch',
+  'shift_reg_74hc595',
+  'adc_ads1115',
+] as const;
 
 export type InputKind = (typeof INPUT_KINDS)[number];
