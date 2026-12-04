@@ -133,4 +133,98 @@ describe('parts expansion, lane D: inputs, communication, logic and small driver
       expect(analyzeCircuit(adcOk).diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
     });
   });
+
+  describe('Batch 2: drv8825, tmc2209, l9110s, mosfet_driver_pwm, rotary_encoder_ky040', () => {
+    it('defines pin counts, physical order, contacts and key pitches', () => {
+      const drv = INPUT_PARTS.drv8825;
+      expect(drv.pins.map((p) => p.id)).toEqual([
+        'EN', 'M0', 'M1', 'M2', 'RST', 'SLP', 'STEP', 'DIR',
+        'VMOT', 'GND', 'B2', 'B1', 'A1', 'A2', 'FAULT', 'GND_2',
+      ]);
+      expect(drv.pins.every((p) => p.contact === undefined)).toBe(true);
+      expect(distMm(drv.pins[0]!.localPos, drv.pins[1]!.localPos)).toBeCloseTo(2.54, 2);
+      expect(distMm(drv.pins[0]!.localPos, drv.pins[8]!.localPos)).toBeCloseTo(12.7, 2);
+
+      const tmc = INPUT_PARTS.tmc2209;
+      expect(tmc.pins.map((p) => p.id)).toEqual([
+        'EN', 'MS1', 'MS2', 'CLK', 'UART', 'PDN', 'STEP', 'DIR',
+        'VM', 'GND', '2B', '2A', '1A', '1B', 'VIO', 'GND_2',
+      ]);
+      expect(tmc.pins.every((p) => p.contact === undefined)).toBe(true);
+      expect(distMm(tmc.pins[0]!.localPos, tmc.pins[8]!.localPos)).toBeCloseTo(12.7, 2);
+
+      const l9110 = INPUT_PARTS.l9110s;
+      expect(l9110.pins.map((p) => p.id)).toEqual(['B_1A', 'B_1B', 'GND', 'VCC', 'A_1A', 'A_1B', 'OB1', 'OB2', 'OA1', 'OA2']);
+      expect(l9110.pins.slice(0, 6).every((p) => p.contact === undefined)).toBe(true);
+      expect(l9110.pins.slice(6).every((p) => p.contact === 'lead')).toBe(true);
+      expect(distMm(l9110.pins[0]!.localPos, l9110.pins[1]!.localPos)).toBeCloseTo(2.54, 2);
+      expect(distMm(l9110.pins[6]!.localPos, l9110.pins[7]!.localPos)).toBeCloseTo(5.08, 2);
+
+      const m = INPUT_PARTS.mosfet_driver_pwm;
+      expect(m.pins.map((p) => p.id)).toEqual(['TRIG', 'GND', 'VIN_POS', 'VIN_NEG', 'OUT_POS', 'OUT_NEG']);
+      expect(m.pins.slice(0, 2).every((p) => p.contact === undefined)).toBe(true);
+      expect(m.pins.slice(2).every((p) => p.contact === 'lead')).toBe(true);
+      expect(distMm(m.pins[2]!.localPos, m.pins[3]!.localPos)).toBeCloseTo(5.08, 2);
+
+      const enc = INPUT_PARTS.rotary_encoder_ky040;
+      expect(enc.pins.map((p) => p.id)).toEqual(['CLK', 'DT', 'SW', 'VCC', 'GND']);
+      expect(enc.pins.every((p) => p.contact === undefined)).toBe(true);
+      expect(distMm(enc.pins[0]!.localPos, enc.pins[1]!.localPos)).toBeCloseTo(2.54, 2);
+    });
+
+    it('flags overvoltage and accepts rated supply on Batch 2 power inputs', () => {
+      // drv8825 VMOT accepts 22.2 V (6S LiPo, within 45 V max)
+      const drvOk = bench(
+        [['bat', 'battery_6s_lipo'], ['d', 'drv8825']],
+        [[['bat', 'BAT_POS'], ['d', 'VMOT']], [['bat', 'BAT_NEG'], ['d', 'GND']]],
+      );
+      expect(analyzeCircuit(drvOk).diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
+
+      // tmc2209 VIO: 7.4 V flagged, 4.8 V accepted; VM accepts 22.2 V
+      const tmcVioOver = bench(
+        [['bat', 'battery_2s'], ['t', 'tmc2209']],
+        [[['bat', 'BAT_POS'], ['t', 'VIO']], [['bat', 'BAT_NEG'], ['t', 'GND_2']]],
+      );
+      expect(analyzeCircuit(tmcVioOver).diagnostics.some((d) => d.id === 'overvolt-t-VIO' && d.severity === 'critical')).toBe(true);
+
+      const tmcVioOk = bench(
+        [['bat', 'battery_4aa'], ['t', 'tmc2209']],
+        [[['bat', 'BAT_POS'], ['t', 'VIO']], [['bat', 'GND'], ['t', 'GND_2']]],
+      );
+      expect(analyzeCircuit(tmcVioOk).diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
+
+      // l9110s VCC: 22.2 V flagged, 7.4 V accepted
+      const l9110Over = bench(
+        [['bat', 'battery_6s_lipo'], ['d', 'l9110s']],
+        [[['bat', 'BAT_POS'], ['d', 'VCC']], [['bat', 'BAT_NEG'], ['d', 'GND']]],
+      );
+      expect(analyzeCircuit(l9110Over).diagnostics.some((d) => d.id === 'overvolt-d-VCC' && d.severity === 'critical')).toBe(true);
+
+      const l9110Ok = bench(
+        [['bat', 'battery_2s'], ['d', 'l9110s']],
+        [[['bat', 'BAT_POS'], ['d', 'VCC']], [['bat', 'BAT_NEG'], ['d', 'GND']]],
+      );
+      expect(analyzeCircuit(l9110Ok).diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
+
+      // mosfet_driver_pwm VIN_POS accepts 22.2 V (within 36 V max)
+      const mosOk = bench(
+        [['bat', 'battery_6s_lipo'], ['m', 'mosfet_driver_pwm']],
+        [[['bat', 'BAT_POS'], ['m', 'VIN_POS']], [['bat', 'BAT_NEG'], ['m', 'VIN_NEG']]],
+      );
+      expect(analyzeCircuit(mosOk).diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
+
+      // rotary_encoder_ky040 VCC: 7.4 V flagged, 4.8 V accepted
+      const encOver = bench(
+        [['bat', 'battery_2s'], ['e', 'rotary_encoder_ky040']],
+        [[['bat', 'BAT_POS'], ['e', 'VCC']], [['bat', 'BAT_NEG'], ['e', 'GND']]],
+      );
+      expect(analyzeCircuit(encOver).diagnostics.some((d) => d.id === 'overvolt-e-VCC' && d.severity === 'critical')).toBe(true);
+
+      const encOk = bench(
+        [['bat', 'battery_4aa'], ['e', 'rotary_encoder_ky040']],
+        [[['bat', 'BAT_POS'], ['e', 'VCC']], [['bat', 'GND'], ['e', 'GND']]],
+      );
+      expect(analyzeCircuit(encOk).diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
+    });
+  });
 });

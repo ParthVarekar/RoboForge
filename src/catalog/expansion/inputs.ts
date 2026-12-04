@@ -3,9 +3,18 @@ import type { PartSpec } from '../partsCatalog';
 import { GND, P, boardSize, lead, modulePins, spec } from './helpers';
 import {
   ADC_ADS1115,
+  DRV8825_MODULE,
+  L9110S_MODULE,
+  L9110S_TERMINALS,
   LEVEL_SHIFTER_4CH,
+  MOSFET_PWM_MODULE,
+  MOSFET_PWM_TERMINALS,
+  ROTARY_KY040,
   SHIFT_REG_74HC595,
+  TMC2209_MODULE,
   diode1n5819Tip,
+  l9110sTerminalTip,
+  mosfetPwmTerminalTip,
   resistor220Tip,
   shiftReg595Tip,
 } from './inputsGeometry';
@@ -141,6 +150,158 @@ export const INPUT_PARTS: Record<InputKind, PartSpec> = {
       A1: P('passive', 5.5, 'A1 (Analog In 1)'),
       A2: P('passive', 5.5, 'A2 (Analog In 2)'),
       A3: P('passive', 5.5, 'A3 (Analog In 3)'),
+    }),
+  ),
+
+  /* ================================================================ Batch 2 (P1) */
+  drv8825: spec(
+    'drv8825',
+    {
+      name: 'DRV8825 Stepper Motor Driver Carrier',
+      shortName: 'DRV8825',
+      category: 'Drivers',
+      description: 'Pololu-footprint bipolar stepper driver carrier (8.2-45 V motor supply, up to 1/32 microstepping, 2.2 A peak). Pin names sit under the real board and appear on hover.',
+      massGrams: 1.6,
+      unitPriceUsd: 2.0,
+      idleCurrentMa: 5,
+      peakCurrentMa: 2200,
+      sizeCm: boardSize(DRV8825_MODULE, 1.3),
+      defaultColor: '#5b2d91',
+    },
+    modulePins(DRV8825_MODULE, {
+      EN: P('passive', 5.5, 'ENABLE (Active Low)'),
+      M0: P('passive', 5.5, 'M0 (Microstep Bit 0)'),
+      M1: P('passive', 5.5, 'M1 (Microstep Bit 1)'),
+      M2: P('passive', 5.5, 'M2 (Microstep Bit 2)'),
+      RST: P('passive', 5.5, 'RESET (Active Low)'),
+      SLP: P('passive', 5.5, 'SLEEP (Active Low)'),
+      STEP: P('passive', 5.5, 'STEP (Step Pulse In)'),
+      DIR: P('passive', 5.5, 'DIR (Direction In)'),
+      VMOT: P('power_in', 45, 'VMOT (Motor Power 8.2-45 V)'),
+      GND: { ...GND, label: 'GND (Motor)' },
+      B2: P('motor_out', 45, 'B2 (Coil B2)'),
+      B1: P('motor_out', 45, 'B1 (Coil B1)'),
+      A1: P('motor_out', 45, 'A1 (Coil A1)'),
+      A2: P('motor_out', 45, 'A2 (Coil A2)'),
+      FAULT: P('passive', 5.5, 'FAULT (Active Low Fault Out)'),
+      GND_2: { ...GND, label: 'GND (Logic)' },
+    }),
+  ),
+
+  tmc2209: spec(
+    'tmc2209',
+    {
+      name: 'TMC2209 SilentStepStick Stepper Driver',
+      shortName: 'TMC2209',
+      category: 'Drivers',
+      description: 'Ultra-quiet StealthChop2 / UART bipolar stepper driver on the standard 16-pin StepStick footprint (4.75-28 V motor rail, 3.3-5 V VIO logic).',
+      massGrams: 1.8,
+      unitPriceUsd: 4.5,
+      idleCurrentMa: 10,
+      peakCurrentMa: 2000,
+      sizeCm: boardSize(TMC2209_MODULE, 1.3),
+      defaultColor: '#18191c',
+    },
+    modulePins(TMC2209_MODULE, {
+      EN: P('passive', 5.5, 'EN (Enable, Active Low)'),
+      MS1: P('passive', 5.5, 'MS1 (Microstep / UART Addr 0)'),
+      MS2: P('passive', 5.5, 'MS2 (Microstep / UART Addr 1)'),
+      CLK: P('passive', 5.5, 'CLK / SPREAD (Tie GND for internal osc)'),
+      UART: P('passive', 5.5, 'UART (Single-Wire Config)'),
+      PDN: P('passive', 5.5, 'PDN_UART (Power Down / UART)'),
+      STEP: P('passive', 5.5, 'STEP (Step Pulse In)'),
+      DIR: P('passive', 5.5, 'DIR (Direction In)'),
+      VM: P('power_in', 28, 'VM (Motor Power 4.75-28 V)'),
+      GND: { ...GND, label: 'GND (Motor)' },
+      '2B': P('motor_out', 28, '2B (Coil 2B)'),
+      '2A': P('motor_out', 28, '2A (Coil 2A)'),
+      '1A': P('motor_out', 28, '1A (Coil 1A)'),
+      '1B': P('motor_out', 28, '1B (Coil 1B)'),
+      VIO: P('power_in', 5.5, 'VIO (Logic Supply 3.3-5 V)'),
+      GND_2: { ...GND, label: 'GND (Logic)' },
+    }),
+  ),
+
+  l9110s: spec(
+    'l9110s',
+    {
+      name: 'L9110S Dual H-Bridge Motor Driver',
+      shortName: 'L9110S',
+      category: 'Drivers',
+      description: 'Compact dual-channel DC motor / 4-wire stepper driver module (2.5-12 V, 800 mA per channel) with 6-pin control header and dual screw terminals.',
+      massGrams: 5.5,
+      unitPriceUsd: 1.5,
+      idleCurrentMa: 5,
+      peakCurrentMa: 1600,
+      sizeCm: boardSize(L9110S_MODULE, 1.4),
+      defaultColor: '#1d55b0',
+    },
+    [
+      ...modulePins(L9110S_MODULE, {
+        B_1A: P('motor_in', 5.5, 'B-1A (Motor B Input A)'),
+        B_1B: P('motor_in', 5.5, 'B-1B (Motor B Input B)'),
+        GND,
+        VCC: P('power_in', 12, 'VCC (Power 2.5-12 V)'),
+        A_1A: P('motor_in', 5.5, 'A-1A (Motor A Input A)'),
+        A_1B: P('motor_in', 5.5, 'A-1B (Motor A Input B)'),
+      }),
+      ...L9110S_TERMINALS.map(([id, label]) => lead(id, label, 'motor_out', l9110sTerminalTip(id), [0, 0, -1], 12)),
+    ],
+  ),
+
+  mosfet_driver_pwm: spec(
+    'mosfet_driver_pwm',
+    {
+      name: 'Dual MOSFET PWM Trigger Module (AOD4184)',
+      shortName: 'MOSFET PWM',
+      category: 'Drivers',
+      description: 'Dual parallel N-channel AOD4184 low-side PWM switch module (5-36 V load, up to 15 A continuous, 3.3-20 V trigger). VIN+ is tied to OUT+; GND is tied to VIN-.',
+      massGrams: 6.0,
+      unitPriceUsd: 1.2,
+      idleCurrentMa: 2,
+      peakCurrentMa: 15000,
+      sizeCm: [MOSFET_PWM_MODULE.wMm * 0.1 + 0.3, 1.4, MOSFET_PWM_MODULE.dMm * 0.1],
+      defaultColor: '#1d55b0',
+    },
+    [
+      ...modulePins(MOSFET_PWM_MODULE, {
+        TRIG: P('passive', 20, 'TRIG / PWM (3.3-20 V Input)'),
+        GND: { ...GND, label: 'GND (Trigger Ground)' },
+      }),
+      ...MOSFET_PWM_TERMINALS.map(([id, label, , , dir]) =>
+        id === 'VIN_POS'
+          ? lead(id, label, 'power_in', mosfetPwmTerminalTip(id), dir, 36)
+          : id === 'VIN_NEG'
+            ? lead(id, label, 'gnd', mosfetPwmTerminalTip(id), dir, undefined, 0)
+            : lead(id, label, 'passive', mosfetPwmTerminalTip(id), dir, 36),
+      ),
+    ],
+    [
+      ['VIN_POS', 'OUT_POS'],
+      ['VIN_NEG', 'GND'],
+    ],
+  ),
+
+  rotary_encoder_ky040: spec(
+    'rotary_encoder_ky040',
+    {
+      name: 'KY-040 Rotary Encoder Module (EC11)',
+      shortName: 'KY-040 Enc',
+      category: 'Input',
+      description: '20-detent incremental rotary encoder module (EC11) with integrated push switch and onboard 10 kOhm pull-ups (3.3-5 V).',
+      massGrams: 10,
+      unitPriceUsd: 1.5,
+      idleCurrentMa: 1,
+      peakCurrentMa: 5,
+      sizeCm: boardSize(ROTARY_KY040, 3.0),
+      defaultColor: '#18191c',
+    },
+    modulePins(ROTARY_KY040, {
+      CLK: P('passive', 5.5, 'CLK (Encoder Phase A)'),
+      DT: P('passive', 5.5, 'DT (Encoder Phase B)'),
+      SW: P('passive', 5.5, 'SW (Push Button, Active Low)'),
+      VCC: P('power_in', 5.5, '+ (VCC 3.3-5 V)'),
+      GND,
     }),
   ),
 };

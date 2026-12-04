@@ -1,5 +1,5 @@
-import { HEADER_PITCH_MM, MM } from '../boardGeometry';
-import { AXIAL_LEAD_END, row, type ModuleGeom } from '../moduleGeometry';
+import { HEADER_PITCH_MM, MM, PCB_T_MM } from '../boardGeometry';
+import { A4988_MODULE, AXIAL_LEAD_END, row, type ModuleGeom } from '../moduleGeometry';
 import type { Vec3 } from '../../schema/projectSchema';
 
 /**
@@ -128,5 +128,134 @@ export const ADC_ADS1115: ModuleGeom = {
   holes: [
     { x: 3.0, y: 3.0, d: 2.5 },
     { x: 25.0, y: 3.0, d: 2.5 },
+  ],
+};
+
+
+/* ================================================================== Batch 2 */
+
+/** Pololu DRV8825 stepper carrier (purple): shares A4988_MODULE's 15.24 x 20.32 mm footprint and 12.7 mm row spacing. */
+export const DRV8825_MODULE: ModuleGeom = {
+  key: 'drv8825',
+  wMm: A4988_MODULE.wMm,
+  dMm: A4988_MODULE.dMm,
+  boardBottomMm: A4988_MODULE.boardBottomMm,
+  mask: '#5b2d91',
+  rows: [
+    row(['EN', 'M0', 'M1', 'M2', 'RST', 'SLP', 'STEP', 'DIR'], 1.27, 1.27, 'y', { silkSide: 'e' }),
+    row(['VMOT', 'GND', 'B2', 'B1', 'A1', 'A2', 'FAULT', 'GND_2'], 13.97, 1.27, 'y', {
+      silk: ['VMOT', 'GND', 'B2', 'B1', 'A1', 'A2', 'FLT', 'GND'],
+      silkSide: 'w',
+    }),
+  ],
+};
+
+/** TMC2209 SilentStepStick (black): shares A4988_MODULE's 15.24 x 20.32 mm footprint and 12.7 mm row spacing. */
+export const TMC2209_MODULE: ModuleGeom = {
+  key: 'tmc2209',
+  wMm: A4988_MODULE.wMm,
+  dMm: A4988_MODULE.dMm,
+  boardBottomMm: A4988_MODULE.boardBottomMm,
+  mask: '#18191c',
+  rows: [
+    row(['EN', 'MS1', 'MS2', 'CLK', 'UART', 'PDN', 'STEP', 'DIR'], 1.27, 1.27, 'y', { silkSide: 'e' }),
+    row(['VM', 'GND', '2B', '2A', '1A', '1B', 'VIO', 'GND_2'], 13.97, 1.27, 'y', {
+      silk: ['VM', 'GND', '2B', '2A', '1A', '1B', 'VIO', 'GND'],
+      silkSide: 'w',
+    }),
+  ],
+};
+
+/** L9110S dual H-bridge motor driver module (blue): 29 x 23 mm, south 6-pin header, north dual 2-pin screw terminals. */
+export const L9110S_MODULE: ModuleGeom = {
+  key: 'l9110s',
+  wMm: 29.0,
+  dMm: 23.0,
+  boardBottomMm: 1.8,
+  mask: '#1d55b0',
+  rows: [
+    row(['B_1A', 'B_1B', 'GND', 'VCC', 'A_1A', 'A_1B'], 8.15, 20.5, 'x', {
+      silk: ['B-1A', 'B-1B', 'GND', 'VCC', 'A-1A', 'A-1B'],
+      silkSide: 'n',
+    }),
+  ],
+  holes: [
+    { x: 2.4, y: 11.2, d: 2.8 },
+    { x: 26.6, y: 11.2, d: 2.8 },
+    { x: 2.4, y: 20.6, d: 2.8 },
+    { x: 26.6, y: 20.6, d: 2.8 },
+  ],
+};
+
+/** North screw-terminal entries of L9110S: two 2-way 5.08 mm blocks centred at x = 9.35 and 19.65, y = 4.2 mm. */
+export const L9110S_TERM_CENTERS = [9.35, 19.65] as const;
+export const L9110S_TERM_Y_MM = 4.2;
+export const L9110S_TERMINALS: ReadonlyArray<readonly [string, string, number]> = [
+  ['OB1', 'Motor B Out 1 (OB1)', 9.35 - 2.54],
+  ['OB2', 'Motor B Out 2 (OB2)', 9.35 + 2.54],
+  ['OA1', 'Motor A Out 1 (OA1)', 19.65 - 2.54],
+  ['OA2', 'Motor A Out 2 (OA2)', 19.65 + 2.54],
+];
+
+export function l9110sTerminalTip(id: string): Vec3 {
+  const g = L9110S_MODULE;
+  const t = L9110S_TERMINALS.find((x) => x[0] === id);
+  if (!t) throw new Error(`l9110s: unknown terminal ${id}`);
+  // screwTerminal is 7.5 mm deep, wire entry at -3.62 mm -> mouth at y = 4.2 - 3.75 = 0.45 mm, protrude 0.5 mm north
+  const yMouthMm = L9110S_TERM_Y_MM - 4.0;
+  return [
+    round4((t[2] - g.wMm / 2) * MM),
+    round4((g.boardBottomMm + PCB_T_MM + 3.4) * MM),
+    round4((yMouthMm - g.dMm / 2) * MM),
+  ];
+}
+
+/** Dual AOD4184 / D4184 MOSFET PWM trigger switch module (blue): 34 x 17 mm, west/east 2-way screw terminals, south PWM/GND header. */
+export const MOSFET_PWM_MODULE: ModuleGeom = {
+  key: 'mosfet-driver-pwm',
+  wMm: 34.0,
+  dMm: 17.0,
+  boardBottomMm: 1.8,
+  mask: '#1d55b0',
+  rows: [row(['TRIG', 'GND'], 15.73, 14.8, 'x', { silk: ['PWM', 'GND'], silkSide: 'n' })],
+};
+
+export const MOSFET_PWM_TERM_X = { west: 4.0, east: 30.0 } as const;
+export const MOSFET_PWM_TERMINALS: ReadonlyArray<readonly [string, string, 'west' | 'east', number, Vec3]> = [
+  ['VIN_POS', 'VIN+ (DC+ 5-36 V)', 'west', 8.5 - 2.54, [-1, 0, 0]],
+  ['VIN_NEG', 'VIN- (DC- / GND)', 'west', 8.5 + 2.54, [-1, 0, 0]],
+  ['OUT_POS', 'OUT+ (Load+, tied to VIN+)', 'east', 8.5 - 2.54, [1, 0, 0]],
+  ['OUT_NEG', 'OUT- (Switched Low-Side)', 'east', 8.5 + 2.54, [1, 0, 0]],
+];
+
+export function mosfetPwmTerminalTip(id: string): Vec3 {
+  const g = MOSFET_PWM_MODULE;
+  const t = MOSFET_PWM_TERMINALS.find((x) => x[0] === id);
+  if (!t) throw new Error(`mosfet_driver_pwm: unknown terminal ${id}`);
+  const xMouthMm = t[2] === 'west' ? MOSFET_PWM_TERM_X.west - 4.0 : MOSFET_PWM_TERM_X.east + 4.0;
+  return [
+    round4((xMouthMm - g.wMm / 2) * MM),
+    round4((g.boardBottomMm + PCB_T_MM + 3.4) * MM),
+    round4((t[3] - g.dMm / 2) * MM),
+  ];
+}
+
+/** KY-040 EC11 rotary encoder module (black): 31 x 19 mm, 5-pin west header, EC11 encoder on east half. */
+export const ROTARY_KY040: ModuleGeom = {
+  key: 'rotary-ky040',
+  wMm: 31.0,
+  dMm: 19.0,
+  boardBottomMm: 1.8,
+  mask: '#18191c',
+  cornerMm: 1.0,
+  rows: [
+    row(['CLK', 'DT', 'SW', 'VCC', 'GND'], 2.4, 4.42, 'y', {
+      silk: ['CLK', 'DT', 'SW', '+', 'GND'],
+      silkSide: 'e',
+    }),
+  ],
+  holes: [
+    { x: 28.0, y: 3.0, d: 3.0 },
+    { x: 28.0, y: 16.0, d: 3.0 },
   ],
 };

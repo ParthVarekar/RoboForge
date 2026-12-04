@@ -288,3 +288,66 @@ export function msop(g: THREE.Group, p: IcOptions & { pins: number; bodyWMm?: nu
   if (p.marking) sub.add(markingTop(p.marking, bodyW, bodyL, topCm));
   sub.add(pin1Dot(-bodyW / 2 + 0.45, -bodyL / 2 + 0.45, topCm, 0.2));
 }
+
+
+/* ------------------------------------------------------------------ SMD trimmer pot (3 mm) */
+
+/** 3 x 3 mm SMD open-frame rotary current-limit trimmer (Pololu DRV8825 / SilentStepStick style). */
+export function smdTrimpot(g: THREE.Group, p: { at: THREE.Vector3; rot?: number }): void {
+  const sub = placed(g, p);
+  sub.add(mesh(rbox(3.2, 0.9, 3.2, 0.15), plastic(0xddd8cc, 0.55), 0, 0.45 * MM, 0));
+  sub.add(mesh(new THREE.CylinderGeometry(1.15 * MM, 1.15 * MM, 0.5 * MM, 24), PBR.steel(), 0, 1.15 * MM, 0));
+  for (const r of [0, Math.PI / 2]) {
+    const slot = mesh(new THREE.BoxGeometry(1.7 * MM, 0.18 * MM, 0.32 * MM), plastic(0x2a2c30, 0.7), 0, 1.42 * MM, 0, false);
+    slot.rotation.y = r;
+    sub.add(slot);
+  }
+}
+
+/* ------------------------------------------------------------------ TO-252 (DPAK) power MOSFET */
+
+/** TO-252 (DPAK) surface-mount power MOSFET (AOD4184 style: 6.5 x 6.1 x 2.3 mm epoxy + drain tab + 2 gull-wing leads). */
+export function dpak(g: THREE.Group, p: IcOptions): void {
+  const sub = placed(g, p);
+  // metal drain tab extending north (-Z)
+  sub.add(mesh(rbox(5.3, 0.5, 2.2, 0.08), PBR.tin(), 0, 0.25 * MM, -3.5 * MM));
+  // moulded epoxy body
+  sub.add(mesh(rbox(6.5, 2.3, 6.1, 0.18), PBR.icEpoxy(), 0, 1.15 * MM, 0));
+  // gate & source bent leads extending south (+Z) plus clipped centre drain stub
+  sub.add(mesh(new THREE.BoxGeometry(0.8 * MM, 0.45 * MM, 0.9 * MM), PBR.tin(), 0, 0.55 * MM, 3.35 * MM, false));
+  for (const sx of [-1, 1]) {
+    const x = sx * 2.28 * MM;
+    sub.add(mesh(new THREE.BoxGeometry(0.76 * MM, 0.45 * MM, 1.4 * MM), PBR.tin(), x, 0.55 * MM, 3.6 * MM, false));
+    sub.add(mesh(new THREE.BoxGeometry(0.76 * MM, 0.45 * MM, 1.5 * MM), PBR.tin(), x, 0.22 * MM, 4.7 * MM, false));
+  }
+  if (p.marking) sub.add(markingTop(p.marking, 6.2, 5.6, 2.3 * MM));
+}
+
+/* ------------------------------------------------------------------ EC11 rotary encoder */
+
+/** EC11 mechanical rotary encoder with push switch: 12 x 12 mm body, steel shell, M7 threaded collar, 6 mm D-shaft. */
+export function ec11Encoder(g: THREE.Group, p: { at: THREE.Vector3; rot?: number }): void {
+  const sub = placed(g, p);
+  // lower blue/dark plastic base (12 x 12 x 4.4 mm)
+  sub.add(mesh(rbox(12.0, 4.4, 12.0, 0.35), plastic(0x28548c, 0.52), 0, 2.2 * MM, 0));
+  // stamped steel top bracket (12.4 x 2.0 x 12.4 mm) + side mounting tabs
+  sub.add(mesh(rbox(12.4, 2.0, 12.4, 0.25), PBR.steel(), 0, 5.4 * MM, 0));
+  for (const sz of [-1, 1]) {
+    sub.add(mesh(new THREE.BoxGeometry(2.6 * MM, 5.2 * MM, 0.4 * MM), PBR.steel(), 0, 2.6 * MM, sz * 6.35 * MM));
+  }
+  // M7 threaded collar + hex mounting nut
+  sub.add(mesh(new THREE.CylinderGeometry(3.5 * MM, 3.5 * MM, 5.5 * MM, 32), PBR.nickel(), 0, 9.15 * MM, 0));
+  sub.add(mesh(new THREE.CylinderGeometry(5.2 * MM, 5.2 * MM, 1.6 * MM, 6), PBR.nickel(), 0, 7.3 * MM, 0));
+  // 6 mm diameter D-flat knurled aluminium shaft (14 mm tall)
+  sub.add(mesh(new THREE.CylinderGeometry(3.0 * MM, 3.0 * MM, 4.5 * MM, 32), PBR.aluminium(), 0, 14.15 * MM, 0));
+  const dShape = new THREE.Shape();
+  const r = 3.0;
+  const flat = 1.6;
+  const a0 = Math.acos(flat / r);
+  dShape.absarc(0, 0, r, a0, Math.PI * 2 - a0, false);
+  dShape.closePath();
+  const dGeo = new THREE.ExtrudeGeometry(dShape, { depth: 9.5, bevelEnabled: true, bevelSize: 0.18, bevelThickness: 0.18, curveSegments: 32 });
+  dGeo.scale(MM, MM, MM);
+  dGeo.rotateX(-Math.PI / 2);
+  sub.add(mesh(dGeo, PBR.aluminium(), 0, 16.4 * MM, 0));
+}

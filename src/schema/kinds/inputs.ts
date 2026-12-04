@@ -10,6 +10,12 @@ export const INPUT_KINDS = [
   'level_shifter_4ch',
   'shift_reg_74hc595',
   'adc_ads1115',
+  // Batch 2 (P1)
+  'drv8825',
+  'tmc2209',
+  'l9110s',
+  'mosfet_driver_pwm',
+  'rotary_encoder_ky040',
 ] as const;
 
 export type InputKind = (typeof INPUT_KINDS)[number];
