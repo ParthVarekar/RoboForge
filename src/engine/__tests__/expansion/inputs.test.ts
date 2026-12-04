@@ -333,4 +333,75 @@ describe('parts expansion, lane D: inputs, communication, logic and small driver
       expect(analyzeCircuit(hmOk).diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
     });
   });
+
+  describe('Batch 5: lora_sx1278, rf433_tx_rx, ft232rl_usb_ttl, ball_caster, uln2003_array', () => {
+    it('defines pin counts, physical order, contacts, internal links and key pitches', () => {
+      const lora = INPUT_PARTS.lora_sx1278;
+      expect(lora.pins.map((p) => p.id)).toEqual([
+        'GND', 'VCC_3V3', 'RST', 'DIO0', 'DIO1', 'DIO2', 'DIO3', 'GND_2',
+        'NSS', 'MOSI', 'MISO', 'SCK', 'DIO5', 'DIO4', 'GND_3', 'ANT',
+      ]);
+      expect(distMm(lora.pins[0]!.localPos, lora.pins[1]!.localPos)).toBeCloseTo(2.54, 2);
+      expect(distMm(lora.pins[0]!.localPos, lora.pins[8]!.localPos)).toBeCloseTo(27.94, 2);
+
+      const rf = INPUT_PARTS.rf433_tx_rx;
+      expect(rf.pins.map((p) => p.id)).toEqual(['TX_DATA', 'TX_VCC', 'TX_GND', 'RX_VCC', 'RX_DATA1', 'RX_DATA2', 'RX_GND']);
+      expect(rf.internal).toEqual([['RX_DATA1', 'RX_DATA2']]);
+      expect(distMm(rf.pins[0]!.localPos, rf.pins[1]!.localPos)).toBeCloseTo(2.54, 2);
+      expect(distMm(rf.pins[3]!.localPos, rf.pins[4]!.localPos)).toBeCloseTo(2.54, 2);
+
+      const ft = INPUT_PARTS.ft232rl_usb_ttl;
+      expect(ft.pins.map((p) => p.id)).toEqual(['DTR', 'RX', 'TX', 'VCC', 'CTS', 'GND']);
+      expect(ft.pins.find((p) => p.id === 'VCC')?.nominalVoltage).toBe(3.3);
+      expect(distMm(ft.pins[0]!.localPos, ft.pins[1]!.localPos)).toBeCloseTo(2.54, 2);
+
+      const caster = INPUT_PARTS.ball_caster;
+      expect(caster.pins).toEqual([]);
+
+      const uln = INPUT_PARTS.uln2003_array;
+      expect(uln.pins.map((p) => p.id)).toEqual(['IN1', 'IN2', 'IN3', 'IN4', 'GND', 'VCC', 'OUT1', 'OUT2', 'OUT3', 'OUT4', 'COM']);
+      expect(uln.internal).toEqual([['VCC', 'COM']]);
+      expect(distMm(uln.pins[6]!.localPos, uln.pins[7]!.localPos)).toBeCloseTo(2.5, 2);
+    });
+
+    it('flags overvoltage and accepts rated supply on lora_sx1278 (3.3 V strict), rf433_tx_rx and uln2003_array', () => {
+      // lora_sx1278: 4.8 V flagged, 3.3 V accepted
+      const loraOver = bench(
+        [['bat', 'battery_4aa'], ['l', 'lora_sx1278']],
+        [[['bat', 'BAT_POS'], ['l', 'VCC_3V3']], [['bat', 'GND'], ['l', 'GND']]],
+      );
+      expect(analyzeCircuit(loraOver).diagnostics.some((d) => d.id === 'overvolt-l-VCC_3V3' && d.severity === 'critical')).toBe(true);
+
+      const loraOk = bench(
+        [['bat', 'battery_4aa'], ['reg', 'ams1117_3v3'], ['l', 'lora_sx1278']],
+        [
+          [['bat', 'BAT_POS'], ['reg', 'VIN']],
+          [['bat', 'GND'], ['reg', 'GND']],
+          [['reg', 'VOUT'], ['l', 'VCC_3V3']],
+          [['reg', 'GND'], ['l', 'GND']],
+        ],
+      );
+      expect(analyzeCircuit(loraOk).diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
+
+      // rf433_tx_rx: TX accepts 7.4 V (up to 12 V), RX flags 7.4 V (max 5.5 V)
+      const rxOver = bench(
+        [['bat', 'battery_2s'], ['r', 'rf433_tx_rx']],
+        [[['bat', 'BAT_POS'], ['r', 'RX_VCC']], [['bat', 'BAT_NEG'], ['r', 'RX_GND']]],
+      );
+      expect(analyzeCircuit(rxOver).diagnostics.some((d) => d.id === 'overvolt-r-RX_VCC' && d.severity === 'critical')).toBe(true);
+
+      const txOk = bench(
+        [['bat', 'battery_2s'], ['r', 'rf433_tx_rx']],
+        [[['bat', 'BAT_POS'], ['r', 'TX_VCC']], [['bat', 'BAT_NEG'], ['r', 'TX_GND']]],
+      );
+      expect(analyzeCircuit(txOk).diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
+
+      // uln2003_array: accepts 7.4 V (up to 12 V)
+      const ulnOk = bench(
+        [['bat', 'battery_2s'], ['u', 'uln2003_array']],
+        [[['bat', 'BAT_POS'], ['u', 'VCC']], [['bat', 'BAT_NEG'], ['u', 'GND']]],
+      );
+      expect(analyzeCircuit(ulnOk).diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
+    });
+  });
 });

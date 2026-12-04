@@ -1,5 +1,5 @@
 import { HEADER_PITCH_MM, MM, PCB_T_MM } from '../boardGeometry';
-import { A4988_MODULE, AXIAL_LEAD_END, row, type ModuleGeom } from '../moduleGeometry';
+import { A4988_MODULE, AXIAL_LEAD_END, corners, row, type ModuleGeom } from '../moduleGeometry';
 import type { Vec3 } from '../../schema/projectSchema';
 
 /**
@@ -442,3 +442,116 @@ export const HM10_BLE: ModuleGeom = {
     }),
   ],
 };
+
+
+/* ================================================================== Batch 5 */
+
+/** Ai-Thinker Ra-02 (SX1278) 433 MHz LoRa module on a 32 x 24 mm 2.54 mm breadboard adapter, rows 27.94 mm apart. */
+export const LORA_SX1278: ModuleGeom = {
+  key: 'lora-sx1278',
+  wMm: 32.0,
+  dMm: 24.0,
+  boardBottomMm: 1.8,
+  mask: '#1d55b0',
+  cornerMm: 0.8,
+  rows: [
+    row(['GND', 'VCC_3V3', 'RST', 'DIO0', 'DIO1', 'DIO2', 'DIO3', 'GND_2'], 2.03, 3.11, 'y', {
+      silk: ['GND', '3.3V', 'RST', 'DIO0', 'DIO1', 'DIO2', 'DIO3', 'GND'],
+      silkSide: 'e',
+    }),
+    row(['NSS', 'MOSI', 'MISO', 'SCK', 'DIO5', 'DIO4', 'GND_3', 'ANT'], 29.97, 3.11, 'y', {
+      silk: ['NSS', 'MOSI', 'MISO', 'SCK', 'DIO5', 'DIO4', 'GND', 'ANT'],
+      silkSide: 'w',
+    }),
+  ],
+};
+
+/**
+ * 433 MHz ASK RF TX/RX pair (FS1000A 19 x 19 mm west + XY-MK-5V 30 x 14 mm east, 12 mm gap between boards).
+ * Total footprint: 61.0 x 19.0 mm centred at the part origin.
+ */
+export const RF433_PAIR = {
+  boardBottomMm: 1.8,
+  gapMm: 12.0,
+  tx: { wMm: 19.0, dMm: 19.0, cxMm: -21.0, pinZMm: 7.3, pins: ['TX_DATA', 'TX_VCC', 'TX_GND'] as const },
+  rx: { wMm: 30.0, dMm: 14.0, cxMm: 15.5, pinZMm: 4.8, pins: ['RX_VCC', 'RX_DATA1', 'RX_DATA2', 'RX_GND'] as const },
+} as const;
+
+export function rf433Tip(id: string): Vec3 {
+  const yTip = round4((RF433_PAIR.boardBottomMm + PCB_T_MM + 8.5) * MM);
+  const ti = (RF433_PAIR.tx.pins as readonly string[]).indexOf(id);
+  if (ti >= 0) {
+    const xMm = RF433_PAIR.tx.cxMm + (ti - 1) * HEADER_PITCH_MM;
+    return [round4(xMm * MM), yTip, round4(RF433_PAIR.tx.pinZMm * MM)];
+  }
+  const ri = (RF433_PAIR.rx.pins as readonly string[]).indexOf(id);
+  if (ri >= 0) {
+    const xMm = RF433_PAIR.rx.cxMm + (ri - 1.5) * HEADER_PITCH_MM;
+    return [round4(xMm * MM), yTip, round4(RF433_PAIR.rx.pinZMm * MM)];
+  }
+  throw new Error(`rf433_tx_rx: unknown pin ${id}`);
+}
+
+/** Red FT232RL Mini-USB to TTL serial adapter (36 x 18 mm, Mini-USB west, 6-pin header east, jumper set to 3.3 V). */
+export const FT232RL_USB_TTL: ModuleGeom = {
+  key: 'ft232rl-usb-ttl',
+  wMm: 36.0,
+  dMm: 18.0,
+  boardBottomMm: 1.8,
+  mask: '#b3262a',
+  cornerMm: 0.8,
+  rows: [
+    row(['DTR', 'RX', 'TX', 'VCC', 'CTS', 'GND'], 33.8, 2.65, 'y', {
+      silk: ['DTR', 'RXD', 'TXD', 'VCC', 'CTS', 'GND'],
+      silkSide: 'w',
+    }),
+  ],
+};
+
+/** Pololu 1/2" metal ball caster (#953): 22 x 16 mm mounting flange, 12.7 mm chrome ball, 13.5 mm total height. */
+export const BALL_CASTER = {
+  wMm: 22.0,
+  dMm: 16.0,
+  hMm: 13.5,
+  ballDiaMm: 12.7,
+  holeSpacingMm: 14.7,
+  holeDiaMm: 2.2,
+} as const;
+
+/** Standalone ULN2003 Darlington array breakout board (blue 35 x 32 mm, shares ULN2003_BOARD outline + north 5-pin JST XH). */
+export const ULN2003_ARRAY: ModuleGeom = {
+  key: 'uln2003-array',
+  wMm: 35.0,
+  dMm: 32.0,
+  boardBottomMm: 1.8,
+  mask: '#1d55b0',
+  cornerMm: 1.0,
+  rows: [
+    row(['IN1', 'IN2', 'IN3', 'IN4'], 2.6, 11.19, 'y', { silkSide: 'e' }),
+    row(['GND', 'VCC'], 22.0, 29.6, 'x', { silk: ['-', '+'], silkSide: 'n' }),
+  ],
+  holes: corners(35, 32, 2.6, 3.1),
+};
+
+export const ULN2003_JST = {
+  xCenterMm: 17.5,
+  yMm: 3.6,
+  pitchMm: 2.5,
+  pins: [
+    ['OUT1', 'OUT1 (Coil A / Pin 16)'],
+    ['OUT2', 'OUT2 (Coil B / Pin 15)'],
+    ['OUT3', 'OUT3 (Coil C / Pin 14)'],
+    ['OUT4', 'OUT4 (Coil D / Pin 13)'],
+    ['COM', 'COM (Common Diode / +V)'],
+  ] as const,
+} as const;
+
+export function uln2003JstTip(index: number): Vec3 {
+  const g = ULN2003_ARRAY;
+  const xMm = ULN2003_JST.xCenterMm + (index - 2) * ULN2003_JST.pitchMm;
+  return [
+    round4((xMm - g.wMm / 2) * MM),
+    round4((g.boardBottomMm + PCB_T_MM + 8.5) * MM),
+    round4((ULN2003_JST.yMm - g.dMm / 2) * MM),
+  ];
+}

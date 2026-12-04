@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { leadTube, v3 } from '../leads';
-import { markingTop, mesh, pin1Dot, placed, rbox, type IcOptions } from '../packages';
+import { markingTop, mesh, pin1Dot, placed, rbox, type IcOptions, type Place } from '../packages';
 import { PBR, markShared, plastic } from '../pbr';
 import { MM } from '../pcb';
 import { cylAlong } from '../../parts/shapes';
@@ -556,4 +556,136 @@ export function sevenSeg1Texture(): THREE.CanvasTexture {
   markShared(t);
   seg7SingleCache = t;
   return t;
+}
+
+
+/* ------------------------------------------------------------------ helical spring antenna (433 MHz / GSM) */
+
+/** Helical brass/copper coiled spring antenna (used on Ra-02 LoRa, HC-12, SIM800L). Coils rise along +Y or tilt along axis. */
+export function springAntenna(
+  g: THREE.Group,
+  p: Place & { turns?: number; coilDiaMm?: number; lengthMm?: number; wireDiaMm?: number; tiltX?: number; tiltZ?: number; copper?: boolean },
+): void {
+  const sub = placed(g, p);
+  const turns = p.turns ?? 10;
+  const radius = ((p.coilDiaMm ?? 4.2) / 2) * MM;
+  const len = (p.lengthMm ?? 18.0) * MM;
+  const wireR = ((p.wireDiaMm ?? 0.55) / 2) * MM;
+  const stem = 2.6 * MM;
+  const pts: THREE.Vector3[] = [new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, stem, 0)];
+  const steps = turns * 14;
+  for (let i = 0; i <= steps; i += 1) {
+    const t = i / steps;
+    const angle = t * turns * Math.PI * 2;
+    const r = i === 0 ? radius * 0.35 : radius;
+    pts.push(new THREE.Vector3(Math.cos(angle) * r, stem + t * len, Math.sin(angle) * r));
+  }
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const geo = new THREE.TubeGeometry(curve, steps, wireR, 8, false);
+  const coil = mesh(geo, p.copper ? PBR.copper() : PBR.brass(), 0, 0, 0);
+  if (p.tiltX) coil.rotation.x = p.tiltX;
+  if (p.tiltZ) coil.rotation.z = p.tiltZ;
+  sub.add(coil);
+}
+
+
+/* ------------------------------------------------------------------ Mini-USB B receptacle (FT232RL) */
+
+/** Mini-USB B receptacle (7.7 x 3.9 x 9.0 mm stepped nickel shell, mouth facing `-z` before rotation). */
+export function miniUsb(g: THREE.Group, p: Place & { overhangMm?: number }): void {
+  const sub = placed(g, p);
+  const w = 7.7;
+  const h = 3.9;
+  const d = 9.0;
+  const oh = p.overhangMm ?? 1.5;
+  const outer = new THREE.Shape();
+  outer.moveTo(-w / 2, h);
+  outer.lineTo(w / 2, h);
+  outer.lineTo(w / 2, 1.9);
+  outer.lineTo(w / 2 - 0.65, 1.5);
+  outer.lineTo(w / 2 - 0.65, 0.15);
+  outer.lineTo(-w / 2 + 0.65, 0.15);
+  outer.lineTo(-w / 2 + 0.65, 1.5);
+  outer.lineTo(-w / 2, 1.9);
+  outer.closePath();
+
+  const inner = new THREE.Path();
+  const iw = 6.9;
+  inner.moveTo(-iw / 2, h - 0.35);
+  inner.lineTo(-iw / 2, 2.05);
+  inner.lineTo(-iw / 2 + 0.6, 1.65);
+  inner.lineTo(-iw / 2 + 0.6, 0.5);
+  inner.lineTo(iw / 2 - 0.6, 0.5);
+  inner.lineTo(iw / 2 - 0.6, 1.65);
+  inner.lineTo(iw / 2, 2.05);
+  inner.lineTo(iw / 2, h - 0.35);
+  inner.closePath();
+  outer.holes.push(inner);
+
+  const shell = new THREE.ExtrudeGeometry(outer, { depth: d, bevelEnabled: false });
+  shell.scale(MM, MM, MM);
+  shell.translate(0, 0, (-d / 2 - oh) * MM);
+  sub.add(mesh(shell, PBR.nickel(), 0, 0, 0));
+  sub.add(mesh(new THREE.BoxGeometry(w * MM, (h - 0.15) * MM, 0.2 * MM), PBR.nickel(), 0, ((h + 0.15) / 2) * MM, (d / 2 - oh) * MM));
+  // black contact tongue + 5 gold contacts
+  sub.add(mesh(new THREE.BoxGeometry(4.6 * MM, 1.0 * MM, 5.5 * MM), plastic(0x18181a, 0.6), 0, 1.85 * MM, (-0.8 - oh) * MM, false));
+  for (let i = 0; i < 5; i += 1) {
+    sub.add(mesh(new THREE.BoxGeometry(0.32 * MM, 0.05 * MM, 3.8 * MM), PBR.gold(), (i - 2) * 0.8 * MM, 2.38 * MM, (-1.2 - oh) * MM, false));
+  }
+  // side solder tabs flush against the nickel shell
+  for (const sx of [-1, 1]) {
+    sub.add(mesh(new THREE.BoxGeometry(0.6 * MM, 0.8 * MM, 2.2 * MM), PBR.nickel(), sx * (w / 2 + 0.05) * MM, 0.4 * MM, (1.2 - oh) * MM, false));
+  }
+}
+
+
+/* ------------------------------------------------------------------ horizontal air-core copper inductor coil */
+
+/** Horizontal air-core enamelled-copper coil (used on 433 MHz FS1000A TX and XY-MK-5V RX). */
+export function airCoreCoil(
+  g: THREE.Group,
+  p: Place & { turns?: number; diaMm?: number; lenMm?: number; wireMm?: number },
+): void {
+  const sub = placed(g, p);
+  const turns = p.turns ?? 5;
+  const r = ((p.diaMm ?? 3.0) / 2) * MM;
+  const len = (p.lenMm ?? 4.5) * MM;
+  const wr = ((p.wireMm ?? 0.45) / 2) * MM;
+  const steps = turns * 12;
+  const pts: THREE.Vector3[] = [new THREE.Vector3(-len / 2, 0, 0)];
+  for (let i = 0; i <= steps; i += 1) {
+    const t = i / steps;
+    const a = t * turns * Math.PI * 2;
+    pts.push(new THREE.Vector3(-len / 2 + t * len, r + 0.4 * MM + Math.sin(a) * r, Math.cos(a) * r));
+  }
+  pts.push(new THREE.Vector3(len / 2, 0, 0));
+  const curve = new THREE.CatmullRomCurve3(pts);
+  sub.add(mesh(new THREE.TubeGeometry(curve, steps + 8, wr, 7, false), PBR.copper(), 0, 0, 0));
+}
+
+
+/* ------------------------------------------------------------------ open-top white JST XH shrouded header */
+
+/** Open-top white JST XH 2.5 mm shrouded header housing (walls only — pins drawn with addHeaderPins so jumpers mate inside). */
+export function jstXhShroud(g: THREE.Group, p: Place & { pins: number; wallHMm?: number }): void {
+  const sub = placed(g, p);
+  const w = p.pins * 2.5 + 2.4;
+  const d = 5.75;
+  const h = p.wallHMm ?? 5.6;
+  const t = 0.85;
+  const mat = plastic(0xf2efe6, 0.55);
+  // floor slab
+  sub.add(mesh(rbox(w, 1.4, d, 0.15), mat, 0, 0.7 * MM, 0));
+  // south back wall (solid)
+  sub.add(mesh(rbox(w, h, t, 0.12), mat, 0, (h / 2) * MM, (d / 2 - t / 2) * MM));
+  // west and east side walls
+  for (const sx of [-1, 1]) {
+    sub.add(mesh(rbox(t, h, d, 0.12), mat, sx * (w / 2 - t / 2) * MM, (h / 2) * MM, 0));
+  }
+  // north keying wall with central latch slot
+  const sideW = (w - 4.2) / 2;
+  for (const sx of [-1, 1]) {
+    sub.add(mesh(rbox(sideW, h, t, 0.12), mat, sx * (w / 2 - sideW / 2) * MM, (h / 2) * MM, (-d / 2 + t / 2) * MM));
+  }
+  sub.add(mesh(rbox(4.2, 2.2, t, 0.1), mat, 0, 1.1 * MM, (-d / 2 + t / 2) * MM));
 }

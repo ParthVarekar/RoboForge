@@ -28,6 +28,12 @@ export const INPUT_KINDS = [
   'seg7_1digit',
   'rc522_rfid',
   'hm10_ble',
+  // Batch 5 (P1 + P2)
+  'lora_sx1278',
+  'rf433_tx_rx',
+  'ft232rl_usb_ttl',
+  'ball_caster',
+  'uln2003_array',
 ] as const;
 
 export type InputKind = (typeof INPUT_KINDS)[number];

@@ -2,8 +2,10 @@ import * as THREE from 'three';
 import type { InputKind } from '../../../schema/kinds/inputs';
 import {
   ADC_ADS1115,
+  BALL_CASTER,
   DIODE_1N5819,
   DRV8825_MODULE,
+  FT232RL_USB_TTL,
   HM10_BLE,
   IR_REMOTE_NEC,
   KEYPAD_4X4,
@@ -12,10 +14,12 @@ import {
   L9110S_TERM_Y_MM,
   LEVEL_SHIFTER_4CH,
   LIMIT_KW11,
+  LORA_SX1278,
   MOSFET_PWM_MODULE,
   MOSFET_PWM_TERM_X,
   RC522_RFID,
   RESISTOR_220,
+  RF433_PAIR,
   RGB_LED_5MM,
   ROTARY_KY040,
   SEG7_5161AS,
@@ -24,27 +28,35 @@ import {
   TMC2209_MODULE,
   TOUCH_TTP223,
   TRIMPOT_10K,
+  ULN2003_ARRAY,
+  ULN2003_JST,
   keypad4x4Tip,
+  rf433Tip,
+  uln2003JstTip,
 } from '../../../catalog/expansion/inputsGeometry';
 import {
+  airCoreCoil,
   axialDiode,
   axialResistor,
   dipLoose,
   dpak,
   ec11Encoder,
   irRemote21Texture,
+  jstXhShroud,
   keypad4x4Texture,
+  miniUsb,
   msop,
   sevenSeg1Texture,
   smdTrimpot,
+  springAntenna,
 } from '../../kit/expansion/inputs';
 import { labelTexture } from '../../kit/boardArt';
-import { addFemaleHeaders } from '../../kit/headers';
+import { addFemaleHeaders, addHeaderPins } from '../../kit/headers';
 import { leadTube, v3 } from '../../kit/leads';
-import { chipPassive, crystalHc49s, crystalSmd3225, decal, ledSmd, mesh, qfn, rbox, soic, sot23, tssop } from '../../kit/packages';
+import { chipPassive, crystalHc49s, crystalSmd3225, decal, ledSmd, mesh, qfn, rbox, shieldCan, soic, sot23, tssop } from '../../kit/packages';
 import { PBR, plastic } from '../../kit/pbr';
 import { MM, buildPcb } from '../../kit/pcb';
-import { screwTerminal, trimpot3362 } from '../../kit/thruhole';
+import { dip, screwTerminal, trimpot3362 } from '../../kit/thruhole';
 import { moduleBoard } from '../moduleKit';
 import { box, cyl, cylAlong } from '../shapes';
 import type { PartBuilder } from '../types';
@@ -719,6 +731,314 @@ const buildHm10Ble: PartBuilder = ({ group }) => {
   ledSmd(group, { at: at(3.2, 29.2), code: '0603', color: 0x2f7bd2, glow: 0.05 });
 };
 
+/* ================================================================== Batch 5: lora_sx1278 */
+
+const buildLoraSx1278: PartBuilder = ({ group }) => {
+  const g = LORA_SX1278;
+  const leftLabels = ['GND', '3.3V', 'RST', 'DIO0', 'DIO1', 'DIO2', 'DIO3', 'GND'];
+  const rightLabels = ['NSS', 'MOSI', 'MISO', 'SCK', 'DIO5', 'DIO4', 'GND', 'ANT'];
+  const board = moduleBoard(group, g, {
+    silk: false,
+    draw: (p) => {
+      p.silkText('LoRa Ra-02', 16.0, 2.0, 0.9, { weight: 700 });
+      p.silkText('SX1278 433MHz', 16.0, 22.1, 0.78, { weight: 700 });
+      for (let i = 0; i < 8; i += 1) {
+        const yPin = 3.11 + i * 2.54;
+        const yCast = 5.0 + i * 2.0;
+        p.trace([[2.03, yPin], [4.5, yPin], [7.5, yCast]], 0.22);
+        p.trace([[29.97, yPin], [27.5, yPin], [24.5, yCast]], 0.22);
+        p.silkText(leftLabels[i]!, 5.1, yPin - 0.55, 0.62, { weight: 700 });
+        p.silkText(rightLabels[i]!, 26.8, yPin - 0.55, 0.62, { weight: 700 });
+      }
+    },
+  });
+  const at = board.at;
+  // Ai-Thinker Ra-02 core PCB (17.0 x 16.0 x 0.8 mm green castellated daughterboard)
+  const core = buildPcb({
+    key: 'lora-ra02-core',
+    wMm: 17.0,
+    dMm: 16.0,
+    thicknessMm: 0.8,
+    cornerMm: 0.4,
+    mask: '#1a7a3a',
+    yBottom: board.top + 0.05 * MM,
+    draw: (p) => {
+      for (let i = 0; i < 8; i += 1) {
+        const y = 1.0 + i * 2.0;
+        p.pad(0.4, y, 0.8, 1.0, { finish: 'gold' });
+        p.pad(16.6, y, 0.8, 1.0, { finish: 'gold' });
+      }
+    },
+  });
+  group.add(core.mesh);
+  // solder fillets on the 16 castellations
+  for (let i = 0; i < 8; i += 1) {
+    const yBoard = 5.0 + i * 2.0;
+    for (const sx of [-1, 1]) {
+      const pt = at(16.0 + sx * 8.65, yBoard);
+      group.add(box(0.55 * MM, 0.6 * MM, 0.95 * MM, PBR.solder(), pt.x, board.top + 0.3 * MM, pt.z));
+    }
+  }
+  const coreTop = board.top + 0.85 * MM;
+  // stamped nickel RF shield can on the Ra-02 module (shifted slightly west to clear IPEX + spring antenna)
+  shieldCan(group, {
+    at: new THREE.Vector3(at(14.1, 12.0).x, coreTop, at(14.1, 12.0).z),
+    w: 10.6,
+    d: 13.0,
+    h: 2.3,
+    lines: ['Ra-02', 'SX1278', '433MHz'],
+    sizes: [84, 62, 54],
+  });
+  // tiny IPEX / U.FL coax socket on the north-east corner of the core, clear of the spring antenna
+  const ipex = at(22.0, 7.2);
+  group.add(box(2.4 * MM, 0.55 * MM, 2.4 * MM, plastic(0xf0ece2, 0.5), ipex.x, coreTop + 0.275 * MM, ipex.z));
+  group.add(cyl(0.85 * MM, 0.8 * MM, PBR.gold(), ipex.x, coreTop + 0.85 * MM, ipex.z, 18));
+  group.add(cyl(0.32 * MM, 0.95 * MM, PBR.gold(), ipex.x, coreTop + 0.9 * MM, ipex.z, 12));
+  // soldered helical brass spring antenna rising from the south-east ANT corner, clear of shield can and IPEX
+  springAntenna(group, {
+    at: new THREE.Vector3(at(22.1, 17.4).x, coreTop + 0.2 * MM, at(22.1, 17.4).z),
+    turns: 9,
+    coilDiaMm: 3.1,
+    lengthMm: 16.0,
+    wireDiaMm: 0.52,
+  });
+};
+
+/* ================================================================== Batch 5: rf433_tx_rx */
+
+const buildRf433TxRx: PartBuilder = ({ group }) => {
+  const { tx, rx, boardBottomMm } = RF433_PAIR;
+  const yBot = boardBottomMm * MM;
+  const yTop = (boardBottomMm + 1.6) * MM;
+
+  // --- West board: FS1000A 433 MHz ASK transmitter (19 x 19 mm green PCB) ---
+  const txPcb = buildPcb({
+    key: 'rf433-fs1000a',
+    wMm: tx.wMm,
+    dMm: tx.dMm,
+    thicknessMm: 1.6,
+    cornerMm: 0.7,
+    mask: '#1a7a3a',
+    yBottom: yBot,
+    holes: [{ x: 2.4, y: 2.4, d: 1.4 }],
+    draw: (p) => {
+      p.pad(2.4, 2.4, 2.6, 2.6, { round: true, finish: 'gold' });
+      p.silkText('ANT', 5.6, 2.4, 0.8, { weight: 700 });
+      p.silkText('FS1000A', 12.2, 2.4, 0.85, { weight: 700 });
+      const pinSilk = ['DATA', 'VCC', 'GND'];
+      pinSilk.forEach((lbl, i) => {
+        const px = tx.wMm / 2 + (i - 1) * 2.54;
+        p.pad(px, 16.8, 1.7, 1.7, { round: true, finish: 'gold' });
+        p.silkText(lbl, px, 14.3, 0.62, { weight: 700 });
+      });
+    },
+  });
+  txPcb.mesh.position.x = tx.cxMm * MM;
+  group.add(txPcb.mesh);
+  const txAt = (xMm: number, yMm: number) => txPcb.at(xMm, yMm).add(new THREE.Vector3(tx.cxMm * MM, 0, 0));
+
+  // round silver SAW resonator (R433A, 9 mm diameter can, positioned clear of south header + transistors)
+  const saw = txAt(6.0, 7.6);
+  group.add(cyl(4.4 * MM, 0.6 * MM, PBR.nickel(), saw.x, yTop + 0.3 * MM, saw.z, 28));
+  group.add(cyl(4.0 * MM, 2.8 * MM, PBR.nickel(), saw.x, yTop + 1.9 * MM, saw.z, 28));
+  const sawLbl = labelTexture(['R433A'], { wPx: 192, hPx: 96, color: 'rgba(55,58,64,0.85)', weight: 700 });
+  const sawDecal = decal(sawLbl, 5.4, 2.7, yTop + 3.33 * MM);
+  sawDecal.position.x = saw.x;
+  sawDecal.position.z = saw.z;
+  group.add(sawDecal);
+
+  // small copper air-core coil + two SOT-23 RF transistors + passives (all clear of SAW can and labels)
+  airCoreCoil(group, { at: txAt(14.5, 6.8), turns: 4, diaMm: 3.0, lenMm: 4.0, rot: Math.PI / 2 });
+  sot23(group, { at: txAt(15.2, 11.4), marking: ['R25'] });
+  sot23(group, { at: txAt(11.4, 11.4), marking: ['J3Y'] });
+  chipPassive(group, { at: txAt(3.6, 13.6), code: '0805', kind: 'R', marking: '103' });
+  chipPassive(group, { at: txAt(15.6, 15.2), code: '0603', kind: 'C' });
+
+  // --- East board: XY-MK-5V 433 MHz super-regenerative receiver (30 x 14 mm green PCB) ---
+  const rxPcb = buildPcb({
+    key: 'rf433-xymk5v',
+    wMm: rx.wMm,
+    dMm: rx.dMm,
+    thicknessMm: 1.6,
+    cornerMm: 0.7,
+    mask: '#1a7a3a',
+    yBottom: yBot,
+    holes: [{ x: 2.2, y: 2.2, d: 1.4 }],
+    draw: (p) => {
+      p.pad(2.2, 2.2, 2.4, 2.4, { round: true, finish: 'gold' });
+      p.silkText('ANT', 5.2, 2.2, 0.78, { weight: 700 });
+      p.silkText('XY-MK-5V', 22.0, 2.2, 0.85, { weight: 700 });
+      const pinSilk = ['VCC', 'DATA', 'DATA', 'GND'];
+      pinSilk.forEach((lbl, i) => {
+        const px = rx.wMm / 2 + (i - 1.5) * 2.54;
+        p.pad(px, 11.8, 1.7, 1.7, { round: true, finish: 'gold' });
+        p.silkText(lbl, px, 9.6, 0.58, { weight: 700 });
+      });
+    },
+  });
+  rxPcb.mesh.position.x = rx.cxMm * MM;
+  group.add(rxPcb.mesh);
+  const rxAt = (xMm: number, yMm: number) => rxPcb.at(xMm, yMm).add(new THREE.Vector3(rx.cxMm * MM, 0, 0));
+
+  // LM358 SOIC-8 op-amp (rot: -PI/2 so marking reads upright in top view)
+  soic(group, { at: rxAt(22.8, 6.8), pins: 8, rot: -Math.PI / 2, marking: ['LM358'] });
+  // tunable coil slug (plastic housing + red copper coil + brass adjustment core)
+  const slug = rxAt(10.5, 5.2);
+  group.add(cyl(2.6 * MM, 4.2 * MM, PBR.copper(), slug.x, yTop + 2.1 * MM, slug.z, 22));
+  group.add(cyl(1.4 * MM, 4.5 * MM, PBR.brass(), slug.x, yTop + 2.25 * MM, slug.z, 18));
+  group.add(box(2.0 * MM, 0.25 * MM, 0.4 * MM, plastic(0x28282a, 0.7), slug.x, yTop + 4.55 * MM, slug.z));
+  // two air-core coils + passives
+  airCoreCoil(group, { at: rxAt(4.8, 7.6), turns: 5, diaMm: 2.8, lenMm: 4.5, rot: Math.PI / 2 });
+  airCoreCoil(group, { at: rxAt(15.6, 5.4), turns: 4, diaMm: 2.5, lenMm: 3.6 });
+  chipPassive(group, { at: rxAt(27.2, 6.8), code: '0805', kind: 'C', rot: Math.PI / 2 });
+  chipPassive(group, { at: rxAt(27.2, 10.6), code: '0805', kind: 'R', marking: '104' });
+  chipPassive(group, { at: rxAt(4.2, 11.4), code: '0805', kind: 'C' });
+
+  // male header pins on both boards directly from rf433Tip()
+  const allTips = [...tx.pins, ...rx.pins].map((id) => rf433Tip(id));
+  addHeaderPins(group, { tips: allTips, boardTop: yTop, boardBottom: yBot });
+};
+
+/* ================================================================== Batch 5: ft232rl_usb_ttl */
+
+const buildFt232rlUsbTtl: PartBuilder = ({ group }) => {
+  const g = FT232RL_USB_TTL;
+  const labels = ['DTR', 'RXD', 'TXD', 'VCC', 'CTS', 'GND'];
+  const board = moduleBoard(group, g, {
+    silk: false,
+    draw: (p) => {
+      p.silkText('FT232RL', 18.0, 2.2, 1.0, { weight: 700 });
+      p.silkText('USB-TTL', 18.0, 15.8, 0.85, { weight: 700 });
+      p.silkText('3V3', 23.4, 3.6, 0.72, { weight: 700 });
+      p.silkText('5V', 23.6, 8.6, 0.72, { weight: 700 });
+      p.silkText('TX', 11.2, 2.0, 0.65, { weight: 700 });
+      p.silkText('RX', 11.2, 15.8, 0.65, { weight: 700 });
+      labels.forEach((lbl, i) => {
+        const py = 2.65 + i * 2.54;
+        p.trace([[33.8, py], [29.4, py]], 0.22);
+        p.silkText(lbl, 30.8, py - 0.55, 0.68, { weight: 700 });
+      });
+    },
+  });
+  const at = board.at;
+  // Mini-USB B receptacle on the west edge (mouth facing -X -> rot: Math.PI / 2)
+  miniUsb(group, { at: at(4.4, 9.0), rot: Math.PI / 2, overhangMm: 1.4 });
+  // FT232RL SSOP-28 chip centred on board
+  tssop(group, { at: at(17.2, 9.0), pins: 28, rot: -Math.PI / 2, marking: ['FTDI', 'FT232RL'] });
+  // 3-pin 3.3 V / 5 V selector jumper with black shunt cap bridging north pair (3.3 V selected)
+  const jX = 26.4;
+  const jYs = [3.4, 5.94, 8.48];
+  for (const jy of jYs) {
+    const pt = at(jX, jy);
+    group.add(box(2.2 * MM, 2.2 * MM, 2.2 * MM, PBR.headerPlastic(), pt.x, board.top + 1.1 * MM, pt.z, 0.15 * MM));
+    group.add(box(0.64 * MM, 5.2 * MM, 0.64 * MM, PBR.gold(), pt.x, board.top + 3.4 * MM, pt.z));
+  }
+  // black jumper shunt cap over north two pins (3.3 V + centre VCC)
+  const shunt = at(jX, (jYs[0]! + jYs[1]!) / 2);
+  group.add(box(2.5 * MM, 4.8 * MM, 5.0 * MM, plastic(0x1b1b1e, 0.5), shunt.x, board.top + 4.4 * MM, shunt.z, 0.25 * MM));
+  // PWR / TX / RX SMD LEDs + polyfuse + decoupling caps
+  ledSmd(group, { at: at(11.2, 3.8), code: '0603', color: 0x35c852, glow: 0.05 });
+  ledSmd(group, { at: at(11.2, 14.2), code: '0603', color: 0xff2a2a, glow: 0.05 });
+  ledSmd(group, { at: at(26.2, 13.8), code: '0603', color: 0xff9a1f, glow: 0.05 });
+  chipPassive(group, { at: at(11.2, 6.2), code: '0603', kind: 'R', marking: '102' });
+  chipPassive(group, { at: at(11.2, 11.8), code: '0603', kind: 'R', marking: '102' });
+  chipPassive(group, { at: at(11.2, 9.0), code: '1206', kind: 'L' }); // 500 mA polyfuse
+  chipPassive(group, { at: at(22.8, 13.8), code: '0805', kind: 'C' });
+};
+
+/* ================================================================== Batch 5: ball_caster */
+
+const buildBallCaster: PartBuilder = ({ group }) => {
+  const { wMm, dMm, hMm, ballDiaMm, holeSpacingMm, holeDiaMm } = BALL_CASTER;
+  const housingMat = plastic(0x1b1d20, 0.48, 0.15);
+  // stadium mounting flange resting flat on bench at y = 0 (2.6 mm thick) with two true cut-out M2 holes
+  const rFlange = dMm / 2;
+  const straight = wMm / 2 - rFlange;
+  const flange = new THREE.Shape();
+  flange.moveTo(-straight, -rFlange);
+  flange.lineTo(straight, -rFlange);
+  flange.absarc(straight, 0, rFlange, -Math.PI / 2, Math.PI / 2, false);
+  flange.lineTo(-straight, rFlange);
+  flange.absarc(-straight, 0, rFlange, Math.PI / 2, (3 * Math.PI) / 2, false);
+  for (const sx of [-1, 1]) {
+    const hole = new THREE.Path();
+    hole.absarc(sx * (holeSpacingMm / 2), 0, holeDiaMm / 2, 0, Math.PI * 2, true);
+    flange.holes.push(hole);
+  }
+  const flangeGeo = new THREE.ExtrudeGeometry(flange, {
+    depth: 2.4,
+    bevelEnabled: true,
+    bevelThickness: 0.25,
+    bevelSize: 0.25,
+    bevelSegments: 2,
+    curveSegments: 28,
+  });
+  flangeGeo.scale(MM, MM, MM);
+  flangeGeo.rotateX(-Math.PI / 2);
+  group.add(mesh(flangeGeo, housingMat, 0, 0.25 * MM, 0));
+
+  // tapered ABS socket cup narrow at the flange base so both M2 mounting holes stay 100% open
+  const cupH = 6.2;
+  group.add(mesh(new THREE.CylinderGeometry(7.05 * MM, 5.7 * MM, cupH * MM, 36), housingMat, 0, (2.4 + cupH / 2) * MM, 0));
+  // three snap-retainer clip fingers rising slightly past the ball equator
+  for (let i = 0; i < 3; i += 1) {
+    const a = (i / 3) * Math.PI * 2 + Math.PI / 6;
+    const finger = mesh(rbox(3.4, 3.6, 1.3, 0.25), housingMat, Math.cos(a) * 6.45 * MM, 9.0 * MM, Math.sin(a) * 6.45 * MM);
+    finger.rotation.y = -a + Math.PI / 2;
+    group.add(finger);
+  }
+
+  // 12.7 mm (1/2") polished chrome steel ball seated cleanly inside the cup, top at hMm (13.5 mm)
+  const ballR = (ballDiaMm / 2) * MM;
+  const ballY = hMm * MM - ballR;
+  const chrome = new THREE.MeshStandardMaterial({ color: 0xe6eaf0, metalness: 0.96, roughness: 0.1 });
+  group.add(mesh(new THREE.SphereGeometry(ballR, 36, 28), chrome, 0, ballY, 0));
+};
+
+/* ================================================================== Batch 5: uln2003_array */
+
+const buildUln2003Array: PartBuilder = ({ group }) => {
+  const g = ULN2003_ARRAY;
+  const board = moduleBoard(group, g, {
+    silk: false,
+    draw: (p) => {
+      p.silkText('ULN2003', 28.0, 17.5, 1.15, { weight: 700 });
+      ['IN1', 'IN2', 'IN3', 'IN4'].forEach((lbl, i) => {
+        const py = 11.19 + i * 2.54;
+        p.trace([[2.6, py], [8.5, py]], 0.28);
+        p.silkText(lbl, 6.2, py - 0.55, 0.72, { weight: 700 });
+      });
+      p.silkText('-', 22.0, 26.8, 1.0, { weight: 700 });
+      p.silkText('+', 24.54, 26.8, 1.0, { weight: 700 });
+      p.silkText('5-12V', 23.3, 24.8, 0.72, { weight: 700 });
+      ['A', 'B', 'C', 'D'].forEach((n, i) => p.silkText(n, 25.8 + i * 2.2, 13.5, 0.85, { weight: 700 }));
+      p.silkText('JST 1-4,+', 28.0, 5.2, 0.62, { weight: 700 });
+      p.silkText('EN', 28.8, 21.0, 0.68, { weight: 700 });
+      for (let i = 0; i < 5; i += 1) {
+        const px = ULN2003_JST.xCenterMm + (i - 2) * ULN2003_JST.pitchMm;
+        p.pad(px, ULN2003_JST.yMm, 1.6, 1.6, { round: true, finish: 'gold' });
+      }
+    },
+  });
+  const at = board.at;
+  // DIP-16 ULN2003APG Darlington array (clear of north JST shroud and south edge)
+  dip(group, { at: at(15.5, 17.8), pins: 16, marking: ['ULN2003APG'] });
+  // four red phase indicator LEDs + 1 kOhm resistors
+  for (let i = 0; i < 4; i += 1) {
+    ledSmd(group, { at: at(25.8 + i * 2.2, 11.4), color: 0xff2a2a, glow: 0.05 });
+    chipPassive(group, { at: at(25.8 + i * 2.2, 8.2), code: '0805', kind: 'R', marking: '102', rot: Math.PI / 2 });
+  }
+  // open-top white 5-pin JST XH shroud on north edge + 5 tinned male pins inside matching uln2003JstTip()
+  jstXhShroud(group, { at: at(ULN2003_JST.xCenterMm, ULN2003_JST.yMm), pins: 5, wallHMm: 5.4 });
+  const jstTips = ULN2003_JST.pins.map((_, i) => uln2003JstTip(i));
+  addHeaderPins(group, { tips: jstTips, boardTop: board.top, boardBottom: board.bottom, finish: 'tin', spacer: false });
+
+  // 2-pin power enable jumper cap placed clear of south-east mounting hole
+  const jAt = at(28.8, 24.4);
+  group.add(box(2.4 * MM, 2.4 * MM, 5.08 * MM, PBR.headerPlastic(), jAt.x, board.top + 1.2 * MM, jAt.z, 0.2 * MM));
+  group.add(box(2.3 * MM, 5.6 * MM, 4.9 * MM, plastic(0x1b1b1d, 0.55), jAt.x, board.top + 5.0 * MM, jAt.z, 0.25 * MM));
+};
+
 export const INPUT_BUILDERS: Record<InputKind, PartBuilder> = {
   resistor_220_330: buildResistor220,
   diode_1n5819: buildDiode1n5819,
@@ -740,4 +1060,9 @@ export const INPUT_BUILDERS: Record<InputKind, PartBuilder> = {
   seg7_1digit: buildSeg7Single,
   rc522_rfid: buildRc522Rfid,
   hm10_ble: buildHm10Ble,
+  lora_sx1278: buildLoraSx1278,
+  rf433_tx_rx: buildRf433TxRx,
+  ft232rl_usb_ttl: buildFt232rlUsbTtl,
+  ball_caster: buildBallCaster,
+  uln2003_array: buildUln2003Array,
 };
