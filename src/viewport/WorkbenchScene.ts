@@ -1341,7 +1341,11 @@ export class WorkbenchScene {
         pinLabel: ud.label,
         voltageText,
         pwmValue,
-        fullNote: full ? 'Has its jumper (one per header pin)' : undefined,
+        fullNote: full
+          ? comp && getPinSpec(comp.kind, ud.pinId)?.contact === 'socket'
+            ? 'Has its jumper (one per socket)'
+            : 'Has its jumper (one per header pin)'
+          : undefined,
       });
 
       if (this.pendingPin) {

@@ -153,7 +153,134 @@ Lane A of the parts expansion (platforms and new infrastructure; `docs/PARTS_BUI
 `src/viewport/parts/expansion/platforms.ts`. One reference row per part, written before its code, with the source of each
 number and "not checked against a source" on every number that could not be confirmed.
 
-No parts in this lane yet.
+**Batch 1 (2026-12-04): breadboards and the MB102.** All wiring only (no behaviour beyond the joined strips and
+the voltage ratings in the circuit check).
+
+Sources:
+- BusBoard BB830 datasheet (Rev 7, busboard.com) and the BB830/BB830T sheet on octopart.com: 830 tie-points (63
+  columns of 2 x 5, four 50-hole rails), 165.1 x 54.6 x 8.5 mm, 2.54 mm pitch, square holes, rails in groups of five
+  with a space, white ABS, red and black rail lines, rated 36 V 2 A, rails "positioned an additional 0.05 inch further
+  outwards" than on BusBoard's solderable boards (which keep every hole on the 0.1 in grid).
+- BusBoard BB400 datasheet (Rev 7): 400 tie-points (30 columns, four 25-hole rails), 3.30 x 2.10 in, 54.3 mm wide,
+  8.5 mm thick.
+- blindmakers.net (BB830 layout described by touch): the rails run the whole length; reading across the board the
+  rails are +, -, (circuit area), +, -.
+- MB102: the Handson Technology MB102 datasheet (with the Addicore YwRobot schematic), petervis.com, fredscave.com,
+  the YwRobot MB-V2 sheet (sayal.com): 5.3 x 3.5 cm, 6.5-12 V in on a 5.5 x 2.1 mm jack, AMS1117-5.0 and -3.3
+  (SOT-223), 1N4007 on the input, about 700 mA, a latching push switch and a green LED, two voltage selectors (5 V /
+  OFF / 3.3 V), a 2 x 4 output header (one row of GND, one row of 3.3 V, 3.3 V, 5 V, 5 V), two sets of pins underneath
+  per end that plug into the rails, yellow jumpers, USB-A socket.
+
+| Part | Size used (mm) | Pins / layout | Not checked against a source | Simplified |
+| --- | --- | --- | --- | --- |
+| Breadboard 830 (`breadboard_830`, BB830 layout) | 165.1 x 54.6 x 8.5 | 830 sockets: A1-J63 (columns of A-E and F-J joined), rails TP1-TP50 (north +), TN (north -), BP (south +), BN (south -), each joined end to end. Rows across the board from the centre line: F/E at -3.81/+3.81 (7.62 apart), J/A at -13.97/+13.97, rails at -20.32/-22.86 and +20.32/+22.86. Rail holes line up with columns 3-7, 9-13, ... 57-61 | the rails sitting 6.35 mm out from rows J and A (derived from BusBoard's 0.05 in note, and it is what lets a 53 mm MB102 span both rail pairs); the rails lining up with columns 3-61; the 2 mm width of the channel's groove; which edge has + outside (taken from the blindmakers description); mass 60 g; price | holes drawn on the top texture, not cut; no dovetail tabs or slots; no adhesive backing or metal plate; parts cannot be pushed into it yet (jumpers only) |
+| Breadboard 400 (`breadboard_400`, BB400 layout) | 83.82 x 54.3 x 8.5 | 400 sockets: A1-J30 and four 25-hole rails, joined as above | the rail position across the board (as the 830); the 25-hole rails centred along the 30 columns (1.27 mm off the column grid); mass 30 g; price | as the 830 |
+| MB102 power supply (`mb102_breadboard_psu`, YwRobot MB V2) | board 53 x 35, standing 8.5 mm up on its pins | 2 x 4 output header on top (GND x 4; 3V3, 3V3, 5V, 5V), VIN and GND_IN as leads at the DC jack (a wire there stands for a barrel-plug lead); 8 pins underneath (drawn, not wiring points) | every position on the board (jack, USB-A, switch, LED, regulators, selectors, header, pins underneath); which end of the output header is pin 1; the red mask colour; the 8.5 mm the pins stand it up; mass, price and idle current | pins underneath only hold it up (wire the header to the rails instead); shown with both selectors on 5 V; the USB-A socket is not a wiring point |
+
+**Batch 2 (2026-12-04): six controller boards.** All wiring only. **No `gpioNumber` or `bootStrapping` on these
+boards' pins:** the circuit check reads `gpioNumber` as "driven by the simulated ESP32 sketch" (motor, OLED and HC-SR04
+wiring), so a number on a board that runs nothing would make its wiring look live. The GPIO number and any strapping
+note are in each pin's id and label instead. If one of these boards is simulated later, add the numbers then.
+
+Sources:
+- ESP32-S3-DevKitC-1 v1.1: Espressif's user guide (J1 and J3 header tables, pin functions, RGB LED on GPIO38) and the
+  PCB drawing (`PCB_ESP32-S3-DevKitC-1_V1.1_20220429.pdf`: 62.74 x 25.40 mm, 2.54 mm pitch, an 8.00 mm figure).
+- ESP32-C3 SuperMini: olerast.com (from the maker's datasheet and schematic: 18.00 x 22.52 mm, rows 15.24 mm apart,
+  pin nets, GPIO8 LED lighting LOW, BOOT on GPIO9, ME6211), the NuttX board page (V1601 silkscreen order), mokxi.com.
+- NodeMCU V2 (Amica): make-it.ca and etechnophiles.com (49 x 26 mm, rows 0.9 in apart, CP2102, VIN 4.5-10 V, D-pin to
+  GPIO table), speakcad.com (48.5 x 26 mm, rows 22.9 mm, four corner holes); the V3 (LoLin) rows are 1.1 in apart
+  (Fritzing forum), which is why the narrow V2 was chosen.
+- Wemos / LOLIN D1 mini: the LOLIN docs (34.2 x 25.6 mm, A0 3.2 V max), xemstudio.com (drawing 34.3 x 25.4 mm, rows
+  22.86 mm, two 2.0 mm holes on the top edge 20.4 mm apart), mokxi.com (pin order and GPIO numbers).
+- Pro Mini and Pro Micro: SparkFun's layouts as widely published (0.7 x 1.3 in boards, rows 0.6 in apart, pin order,
+  the Pro Mini's 6-pin FTDI header). Not re-read from SparkFun's own files in this round.
+
+| Part | Size used (mm) | Pins / layout | Not checked against a source | Simplified |
+| --- | --- | --- | --- | --- |
+| ESP32-S3-DevKitC-1 v1.1 (`esp32_s3_devkit`) | 62.74 x 25.40, black | J1 (west, from the antenna end): 3V3, 3V3, RST, GPIO4-7, 15-18, 8, 3, 46, 9-14, 5V, GND; J3 (east): GND, GPIO43 (TX), 44 (RX), 1, 2, 42-35, 0, 45, 48, 47, 21, 20, 19, GND, GND | rows 22.86 mm apart (from the 25.40 mm width); first pin 8.0 mm from the antenna end (read from the drawing's 8.00 mm figure); every part position (CP2102N, LDO, RGB LED, buttons, which USB-C is "UART"); mass, price, idle current | module drawn as a can and a printed antenna; the WROOM-1 module size 18 x 25.5 x 3.1 is the datasheet's but its can size is estimated |
+| ESP32-C3 SuperMini (`esp32_c3_supermini`) | 22.52 x 18.0, black | west: GPIO5, 6, 7, 8, 9, 10, 20, 21; east: 5V, GND, 3V3, GPIO4, 3, 2, 1, 0 (USB-C at the north end) | rows centred along the board; part positions; the mask colour (clones vary) | top silk shows only 5V, G, 3.3, 0 and 21, as on the board |
+| NodeMCU V2, Amica (`esp8266_nodemcu`) | 48.5 x 26.0, black | west: A0, RSV, RSV, SD3, SD2, SD1, CMD, SD0, CLK, GND, 3V3, EN, RST, GND, VIN; east: D0-D4, 3V3, GND, D5-D8, RX, TX, GND, 3V3 | rows centred along the board; corner hole positions and size (3.0 mm); part positions; the mask colour | ESP-12E drawn as a module with a can |
+| Wemos D1 mini v3 (`wemos_d1_mini`) | 34.2 x 25.6, blue | west: RST, A0, D0, D5-D8, 3V3; east: TX, RX, D1-D4, G, 5V | the first pin 13.97 mm from the antenna end; part positions; the 5V pin's 6.0 V rating (the ME6211 regulator's recommended limit) | the v3 board (ESP-12F, micro-USB, CH340G) rather than the current v4 |
+| Arduino Pro Mini 5 V (`arduino_pro_mini`) | 33.02 x 17.78, blue copy of SparkFun's layout | FTDI header (north): BLK, GND, VCC, RXI, TXO, GRN; west: TXO, RXI, RST, GND, 2-9; east: RAW, GND, RST, VCC, A3-A0, 13-10; A4-A7 on four inner holes (`lead`) | the inner holes' positions; the FTDI pin order; part positions | |
+| SparkFun Pro Micro 5 V (`arduino_pro_micro`) | 33.02 x 17.78, red | west: TX, RX, GND, GND, 2-9; east: RAW, GND, RST, VCC, A3-A0, 15, 14, 16, 10 (micro-USB at the north end) | part positions; the regulator marking | |
+
+**Batch 3 (2026-12-04): Pico W, ESP-01S, ESP32-C6 DevKitC, a WS2812B strip piece, the pan-tilt bracket.** All wiring
+only; the boards again carry no `gpioNumber` (see batch 2).
+
+Sources:
+- Raspberry Pi Pico W: Raspberry Pi's datasheet (release 7): 51 x 21 x 1 mm, the Pico's 40-pin layout, four 2.1 mm holes,
+  antenna on the edge away from the USB with a 14 x 9 mm cut-out, GPIO23/24/25/29 used inside, the LED on WL_GPIO0,
+  VSYS 1.8-5.5 V, 3V3 load under 300 mA; picockpit.com and circuitbase.tech for the SWD holes sitting between the RP2040
+  and the shield can in the order SWCLK, GND, SWDIO.
+- ESP-01S: Ai-Thinker's specification V1.1 and the ESP-01/07/12 user manual (24.7 x 14.4 mm in the drawing, 24.6 in the
+  text; pin numbers and names; 3.0-3.6 V; EN, RST and IO0 pulled up on the S version), olerast.com (header at x
+  3.5-11.12 mm, rows y 20.66 and 23.2 mm, from the drawing; blue LED on GPIO2 lighting LOW; no front labels).
+- ESP32-C6-DevKitC-1 v1.2: Espressif's user guide (J1 and J3 tables, strapping pins, RGB LED on GPIO8), its PCB layout
+  plot (51.8 x 25.4 mm, rows 1.27 mm in from each edge, 22.86 mm apart), the Adom wiki part page built from Espressif's
+  drawing (pin 1 at the module end, the module overhanging the board edge by 6.35 mm); Conrad's 58.15 mm overall length
+  agrees (51.8 + 6.35).
+- WS2812B strip: the common 60 LEDs per metre, 10 mm wide strip (16.67 mm pitch, +5V / data / GND pads at every cut
+  line); the about 60 mA per LED at full white is the usual figure, as on the existing 8-LED stick.
+- Pan-tilt bracket: Adafruit's mini pan-tilt listing (base 37 x 33 x 3 mm, holes 30 x 26 mm, 67 mm tall at zero tilt,
+  38 x 36 mm top plate, 37 g with servos), Leobot's bracket (the same base), ProtoSupplies (60 x 40 x 73 mm assembled
+  for its kit). The bracket shape itself is drawn generically, not copied from one maker's parts.
+
+| Part | Size used (mm) | Pins / layout | Not checked against a source | Simplified |
+| --- | --- | --- | --- | --- |
+| Raspberry Pi Pico W (`rpi_pico_w`) | 51 x 21, green | the Pico's 40 pins at the Pico's positions (a test checks they match), plus SWCLK, GND, SWDIO as three soldered holes (`lead`) | the SWD holes' position (y 31.8 mm); the shield can's size and position; every other part position | the antenna is a plain meander: the real pattern is licensed and not published |
+| ESP-01S (`esp01s`) | 24.7 x 14.4, black | rows of four at the south end: GND, IO2, IO0, RX (inner row) and TX, EN, RST, 3V3 (outer row) | which row is inner and which end is GND (read from published top-view pinouts, not off Ai-Thinker's drawing); part positions; the flash marking | pins drawn pointing up so jumpers plug on from above (on the real module they point down from the underside), as on the existing nRF24L01 |
+| ESP32-C6-DevKitC-1 v1.2 (`esp32_c6_devkit`) | 51.8 x 25.4, black, module 6.35 past the north edge | J1 (west, from the module end): 3V3, RST, GPIO4-7, 0, 1, 8, 10, 11, 2, 3, 5V, GND, NC; J3 (east): GND, GPIO16 (TX), 17 (RX), 15, 23-18, 9, GND, 13, 12, GND, NC | pin 1 2.0 mm from the north edge; every part position (LDO, USB-UART bridge, RGB LED, J5, buttons); mass, price, idle current | the USB-UART bridge has no marking (the chip changed between revisions); J5 is drawn with its jumper but is not a wiring point |
+| WS2812B strip, 10 LEDs (`ws2812_strip`) | 166.7 x 10, white, 0.25 board on 0.15 tape | +5V, DIN, GND at the west end and +5V, DOUT, GND at the east end, 1.3 mm in from each cut, soldered pads (`lead`); the two +5V ends are joined, data in and out are not | the pad size and the 1.3 mm inset; the mass and price | a fixed 10-LED piece: a length per instance needs a component setting the schema does not have yet (changing `WS2812_STRIP.leds` changes everything at once) |
+| Pan-tilt bracket with two SG90s (`pan_tilt_bracket`) | base 37 x 33 x 3, 67 tall, top plate 38 x 36 | two servo plugs east of the base, PAN at z -6.5 mm and TILT at z +6.5 mm: GND, V+, signal at 2.54 mm | every bracket size other than the base, top plate and height; where the leads run | the servos do not move (wiring only); the bracket is plain blocks, not one maker's moulding |
+
+**Batch 4 (2026-12-04): Uno R4 WiFi, Blue Pill, Black Pill, Digispark.** All wiring only, no `gpioNumber`. On the two
+STM32 boards each port pin's rating follows its 5 V tolerance: 5.5 V on a tolerant (FT) pin, 3.6 V on any other, so
+the circuit check flags 5 V on a pin that cannot take it (a test covers both).
+
+Sources:
+- Arduino Uno R4 WiFi: Arduino's datasheet ABX00087 (VIN 6-24 V, USB-C 5 V only, 8 mA per pin, the pin list with BOOT
+  as the power header's first pin, the OFF / VRTC header, the ESP header pins, the 12 x 8 red matrix, Qwiic on a second
+  3.3 V I2C bus), the store page and Waveshare's interface page. The outline, holes and header grid are the Uno R3's
+  (`ARDUINO_UNO`).
+- STM32F103C8T6 Blue Pill: stm32-base.org (23 x 53 mm, both 20-pin rows and the SWD header in order, 5V straight to
+  USB with no diode), mcauser's notes (53.0 x 22.5 mm), chiptron.eu and ST's datasheet table (the FT pins: PA8-PA15,
+  PB2-PB4, PB6-PB15).
+- WeAct Black Pill STM32F411CEU6 v3.1: stm32-base and mcauser (52.81 x 20.78 mm, SWD order GND, SWCLK, SWDIO, 3V3),
+  mokxi.com (both rows in order with the USB-C at the top), olerast.com (every header GPIO 5 V tolerant except PA0 and
+  PB5, KEY on PA0 without a pull-up, LED on PC13 lighting LOW).
+- Digispark: olerast.com from the Digistump Eagle file (26.5 x 19.0 mm with a 9.0 x 12.03 mm USB-A tab; P0-P5 and 5V,
+  GND, VIN; VIN 7-12 V recommended) and Digistump's product page as quoted by tinkered.ai (7-35 V into a 500 mA 78M05).
+
+| Part | Size used (mm) | Pins / layout | Not checked against a source | Simplified |
+| --- | --- | --- | --- | --- |
+| Arduino Uno R4 WiFi (`arduino_uno_r4_wifi`) | 68.58 x 53.34, teal | the Uno R3's 32 sockets at the R3's positions (BOOT where the R3 has NC; a test checks they match), plus VRTC, OFF, GND as three bare holes (`lead`) | the OFF holes' position and order; every part position (module, RA4M1, matrix, Qwiic, buck converter, LEDs); mass and idle current | the ICSP and ESP headers and the Qwiic socket are drawn but are not wiring points; the matrix is 96 tiny LEDs at a 2.0 mm pitch |
+| STM32 Blue Pill (`stm32_blue_pill`) | 53.0 x 22.5, blue | west (USB end first): PB12-PB15, PA8-PA12, PA15, PB3-PB9, 5V, GND, 3.3; east: GND, GND, 3.3, NRST, PB11, PB10, PB1, PB0, PA7-PA0, PC15-PC13, VBAT; SWD across the south end | the row spacing (15.24 mm) and the rows centred along the board; which end of the SWD header is 3.3 V; part positions | the BOOT jumpers are drawn on 0 and are not wiring points |
+| WeAct Black Pill v3.1 (`stm32_black_pill`) | 52.81 x 20.78, black | west: PB12-PB15, PA8-PA12, PA15, PB3-PB9, 5V, GND, 3V3; east: 5V, GND, 3V3, PB10, PB2, PB1, PB0, PA7-PA0, NRST, PC15-PC13, VBAT; SWD across the south end | as for the Blue Pill; the SWD order is drawn 3V3, SWDIO, SWCLK, GND from west to east | the optional SPI flash is an empty footprint, as shipped |
+| Digispark (`attiny85_digispark`) | 26.5 x 19.0 with the 9.0 x 12.03 USB tab, blue copy | P5-P0 down the east edge, 5V, GND, VIN along the south edge, bare holes (`lead`) | every hole position (not measured off the Eagle file); part positions | the ATtiny85 is drawn as a 3.9 mm SOIC-8 (the real one is the 5.3 mm wide SOIC); the zeners are drawn as small chips |
+
+**Batch 5 (2026-12-04): Teensy 4.0, Raspberry Pi 4, mecanum wheels, RPLIDAR A1.** All wiring only (the wheels have no
+wiring at all). Lane A is complete with this batch: 22 parts.
+
+Sources:
+- Teensy 4.0: PJRC's product page and pinout card (1.4 x 0.7 in, 24 edge I/O and 16 underside pads, 3.3 V and not 5 V
+  tolerant, 4 mA per pin, VIN joined to VUSB, 3.3V up to 250 mA, LED on pin 13), circuitlens.app (edge pin order,
+  VIN 3.6-5.5 V).
+- Raspberry Pi 4 Model B: Raspberry Pi's mechanical drawing as re-keyed by xemstudio.com and boxyourcircuit.com (85 x
+  56 mm, 3.0 mm corners, 2.7 mm holes on 58 x 49 mm, header centred 32.5 mm from the west edge on the hole line,
+  USB-C / micro-HDMI / A/V centres 11.2, 26.0, 39.5 and 54.0 mm, the east-edge stacks at 9, 27 and 45.75 mm from the
+  south edge, the two ribbon sockets, the SoC centre, the heights), the Pi 4 datasheet (5 V 3 A, the 40-pin pinout).
+- Mecanum wheels: Nexus Robot 14144, Seeed's kit and Mecawheel MM102, the same design (60 mm, 31 mm wide, 8 rollers 30
+  mm long, two aluminium plates, 86 g each).
+- RPLIDAR A1M8: Slamtec's spec page (96.8 x 70.3 x 55 mm, 170 g, 5.5 Hz, 0.15-12 m, 8 k samples a second, 5 V 100 mA),
+  the A1M8 datasheet and kit manual (core 4.9-5.5 V, motor 5-9 V, CTRL_MOTO up to VMOTO, 3.3 V UART at 115200, the
+  PH1.25 3-pin and 4-pin connectors), the kit drawing (pin order TX, RX, VCC_5V, GND, GND_MOTO, CTRL_MOTO, 5V_MOTO).
+
+| Part | Size used (mm) | Pins / layout | Not checked against a source | Simplified |
+| --- | --- | --- | --- | --- |
+| Teensy 4.0 (`teensy_40`) | 35.56 x 17.78, green | west (USB end first): GND, 0-12; east: VIN, GND, 3.3V, 23-13 | part positions (BGA, flash, bootloader chip, regulator, button); mass and price | the 16 underside pads are not drawn and are not wiring points; the BGA has no visible leads |
+| Raspberry Pi 4 Model B (`rpi_4_5`) | 85 x 56, green | the 40-pin header, odd pins on the inner row with pin 1 at the west end; labels "Pin n: GPIOk (job)" | the east stacks' overhang (2.9 mm); which stack is USB 3 (blue tongues drawn on the middle one); the PoE pins, RAM, USB chip, wireless can, power chip and LED positions | the microSD socket underneath is not drawn; ribbon sockets and the PoE pins are not wiring points; the Pi 5 is not drawn (the kind is named `rpi_4_5` as in the list) |
+| 60 mm mecanum pair (`mecanum_wheel_set`) | two wheels 60 x 31, 9 apart | no pins | the plate radius (22 mm), hub size, lug shape; which way the rollers lean on the wheel called left-hand | rollers are barrels whose outline keeps the 60 mm circle, drawn as one instanced mesh; no motor hub |
+| RPLIDAR A1 (`rplidar_a1`) | 96.8 x 70.3 x 55, black | one 7-pin plug east of the base: TX, RX, VCC_5V, GND, GND_MOTO, CTRL_MOTO, 5V_MOTO | the base's shape, the head's diameter (64 mm) and window, the motor and belt positions; the motor's current (350 mA peak used) | the two PH1.25 connectors are drawn as one cable to a 2.54 mm plug so jumpers fit; the head is its own group (it does not spin yet) |
 
 ## Expansion lane B: outputs
 
