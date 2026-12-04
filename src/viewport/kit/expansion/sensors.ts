@@ -595,3 +595,136 @@ export function miniRotaryTrimmer(g: THREE.Group, p: PlaceAt): void {
     addBox(sub, 0.5, 0.4, 0.9, PBR.tin(), sx, 0.2, -1.35);
   }
 }
+
+/** Mini translucent white Fresnel dome + shroud collar (AM312 PIR style). */
+export function fresnelDome(
+  g: THREE.Group,
+  p: PlaceAt & { radiusMm?: number; flangeMm?: number; collarH?: number },
+): void {
+  const sub = makeGroup(g, p.at, p.rot);
+  const r = p.radiusMm ?? 5.0;
+  const rFlange = p.flangeMm ?? 6.0;
+  const collarH = p.collarH ?? 3.8;
+  const polyMat = new THREE.MeshPhysicalMaterial({
+    color: 0xf4f5f2,
+    roughness: 0.42,
+    transmission: 0.24,
+    thickness: 0.08,
+    clearcoat: 0.15,
+  });
+
+  // Base cylindrical barrel + flared upper lip
+  const collar = new THREE.Mesh(
+    new THREE.CylinderGeometry(r * MM, r * MM, collarH * MM, 28, 1, false),
+    polyMat,
+  );
+  collar.position.y = (collarH / 2) * MM;
+  collar.castShadow = true;
+  collar.receiveShadow = true;
+  sub.add(collar);
+
+  const brim = new THREE.Mesh(
+    new THREE.CylinderGeometry(rFlange * MM, rFlange * MM, 0.9 * MM, 28),
+    polyMat,
+  );
+  brim.position.y = (collarH + 0.45) * MM;
+  brim.castShadow = true;
+  sub.add(brim);
+
+  // Faceted geodesic hemisphere mimicking Fresnel micro-lenses
+  const dome = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(r * MM, 1),
+    new THREE.MeshPhysicalMaterial({
+      color: 0xf8f9f6,
+      roughness: 0.36,
+      transmission: 0.3,
+      flatShading: true,
+    }),
+  );
+  dome.scale.set(1, 1.05, 1);
+  dome.position.y = (collarH + 0.9) * MM;
+  dome.castShadow = true;
+  sub.add(dome);
+}
+
+/** Shielded tunable IF transformer / coil can (10 x 10 x 11.5 mm silver steel can with dark ferrite slot). */
+export function ifTransformerCube(g: THREE.Group, p: PlaceAt & { wMm?: number; hMm?: number }): void {
+  const sub = makeGroup(g, p.at, p.rot);
+  const w = p.wMm ?? 10.0;
+  const h = p.hMm ?? 11.5;
+  addBox(sub, w, h, w, PBR.tin(), 0, h / 2, 0, 0.3);
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(2.6 * MM, 2.6 * MM, 0.6 * MM, 18), PBR.icEpoxy());
+  core.position.y = h * MM - 0.1 * MM;
+  sub.add(core);
+  addBox(sub, 3.6, 0.35, 0.85, new THREE.MeshStandardMaterial({ color: 0x101114, roughness: 0.8 }), 0, h + 0.15, 0);
+}
+
+/** HC-49S low-profile silver crystal resonator cylinder (11 x 4.5 x 3.6 mm). */
+export function hc49Crystal(g: THREE.Group, p: PlaceAt): void {
+  const sub = makeGroup(g, p.at, p.rot);
+  const nickel = PBR.nickel();
+  addBox(sub, 10.8, 0.65, 4.5, nickel, 0, 0.32, 0, 0.3);
+  const body = addBox(sub, 9.4, 3.0, 3.6, nickel, 0, 2.1, 0, 0.9);
+  const tex = labelTexture(['8.000'], { bg: '#c8ccd2', color: '#2b2f35', font: 'bold 58px monospace', wPx: 256, hPx: 96 });
+  body.material = [
+    nickel,
+    nickel,
+    new THREE.MeshStandardMaterial({ map: tex, roughness: 0.28, metalness: 0.6 }),
+    nickel,
+    nickel,
+    nickel,
+  ];
+}
+
+/** Radial aluminium electrolytic capacitor can (dark sleeve, light polarity stripe, scored silver top). */
+export function electrolyticCan(
+  g: THREE.Group,
+  p: PlaceAt & { dMm?: number; hMm?: number; color?: number },
+): void {
+  const sub = makeGroup(g, p.at, p.rot);
+  const r = ((p.dMm ?? 6.3) / 2) * MM;
+  const h = (p.hMm ?? 11.0) * MM;
+  const sleeve = new THREE.Mesh(
+    new THREE.CylinderGeometry(r, r, h - 0.3 * MM, 22, 1, false),
+    new THREE.MeshPhysicalMaterial({ color: p.color ?? 0x1e2b3e, roughness: 0.38, clearcoat: 0.25 }),
+  );
+  sleeve.position.y = h / 2;
+  sleeve.castShadow = true;
+  sub.add(sleeve);
+
+  const capTop = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.88, r * 0.88, 0.35 * MM, 20), PBR.aluminiumBrushed());
+  capTop.position.y = h - 0.12 * MM;
+  sub.add(capTop);
+
+  // Polarity minus stripe along -X side
+  const stripe = new THREE.Mesh(
+    new THREE.CylinderGeometry(r * 1.01, r * 1.01, h * 0.86, 16, 1, true, Math.PI * 0.86, Math.PI * 0.28),
+    new THREE.MeshStandardMaterial({ color: 0xcfd4dc, roughness: 0.55 }),
+  );
+  stripe.position.y = h / 2;
+  sub.add(stripe);
+}
+
+/** SW-420 sealed spring-ball vibration switch cylinder (`Ø3.6 x 10.2 mm` blue sleeve + axial leads). */
+export function sw420Switch(g: THREE.Group, p: PlaceAt & { leadSpanMm?: number }): void {
+  const sub = makeGroup(g, p.at, p.rot);
+  const span = p.leadSpanMm ?? 10.6;
+  const half = span / 2;
+  const matBlue = new THREE.MeshPhysicalMaterial({ color: 0x1c75bc, roughness: 0.34, clearcoat: 0.3 });
+  // Cylinder runs along Z in local coords (rot rotates in XZ)
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(1.85 * MM, 1.85 * MM, 8.2 * MM, 20), matBlue);
+  body.rotation.x = Math.PI / 2;
+  body.position.y = 2.0 * MM;
+  body.castShadow = true;
+  sub.add(body);
+
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(1.92 * MM, 1.92 * MM, 0.9 * MM, 20), PBR.brass());
+  rim.rotation.x = Math.PI / 2;
+  rim.position.set(0, 2.0 * MM, 4.1 * MM);
+  sub.add(rim);
+
+  for (const sz of [-1, 1]) {
+    addBox(sub, 0.55, 0.55, half - 3.6, PBR.tin(), 0, 2.0, sz * ((half + 3.6) / 2));
+    addBox(sub, 0.55, 2.9, 0.55, PBR.tin(), 0, 0.65, sz * half);
+  }
+}

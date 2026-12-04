@@ -251,4 +251,53 @@ describe('parts expansion, lane C: sensors and power modules', () => {
     );
     expect(viaBuck.diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
   });
+
+  it('enforces Batch 6 voltage ratings: 12 V AM312 VIN and 3.3 V signal limits on ADXL345 / TF-Luna', () => {
+    const am312On12v = analyzeCircuit(
+      bench(
+        [
+          ['src', 'dc_barrel_jack'],
+          ['bat9', 'battery_9v_snap'],
+          ['pir', 'am312_pir'],
+          ['vib', 'sw420_vibration'],
+        ],
+        [
+          [['bat9', 'BAT_POS'], ['pir', 'VCC']],
+          [['bat9', 'GND'], ['pir', 'GND']],
+        ],
+      ),
+    );
+    expect(am312On12v.diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
+
+    const adxl5vBus = analyzeCircuit(
+      bench(
+        [
+          ['uno', 'arduino_uno'],
+          ['acc', 'adxl345'],
+        ],
+        [
+          [['uno', '5V'], ['acc', 'VCC']],
+          [['uno', 'GND'], ['acc', 'GND']],
+          [['uno', '5V'], ['acc', 'CS']],
+        ],
+      ),
+    );
+    const overvolt = adxl5vBus.diagnostics.find((d) => d.id.startsWith('overvolt'));
+    expect(overvolt).toBeDefined();
+
+    const tfLuna5vRx = analyzeCircuit(
+      bench(
+        [
+          ['uno', 'arduino_uno'],
+          ['lidar', 'tfluna_lidar'],
+        ],
+        [
+          [['uno', '5V'], ['lidar', 'VCC_5V']],
+          [['uno', 'GND'], ['lidar', 'GND']],
+          [['uno', '5V'], ['lidar', 'RXD_SDA']],
+        ],
+      ),
+    );
+    expect(tfLuna5vRx.diagnostics.some((d) => d.id.startsWith('overvolt'))).toBe(true);
+  });
 });

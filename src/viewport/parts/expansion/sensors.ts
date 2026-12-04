@@ -35,6 +35,13 @@ import {
   buildMp1584Buck,
   buildRcwl0516Radar,
 } from './sensors/batch5';
+import {
+  buildAdxl345,
+  buildAm312Pir,
+  buildJsnSr04t,
+  buildSw420Vibration,
+  buildTfLunaLidar,
+} from './sensors/batch6';
 
 /**
  * Lane C of the parts expansion (sensors and power modules); see docs/PARTS_BUILD_PLAN.md. Only lane C edits this file.
@@ -71,4 +78,10 @@ export const SENSOR_BUILDERS: Record<SensorKind, PartBuilder> = {
   mp1584_buck: buildMp1584Buck,
   dc_barrel_jack: buildDcBarrelJack,
   rcwl0516_radar: buildRcwl0516Radar,
+  // Batch 6
+  am312_pir: buildAm312Pir,
+  jsn_sr04t: buildJsnSr04t,
+  tfluna_lidar: buildTfLunaLidar,
+  adxl345: buildAdxl345,
+  sw420_vibration: buildSw420Vibration,
 };

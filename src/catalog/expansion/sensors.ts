@@ -4,6 +4,9 @@ import { boardSize, GND, lead, modulePins, P, spec } from './helpers';
 import {
   ACS712_MODULE,
   acs712TerminalTip,
+  ADXL345_GY291,
+  AM312_PIR,
+  am312PinTip,
   barrelTerminalTip,
   BATTERY_1S_18650,
   BATTERY_9V_SNAP,
@@ -22,6 +25,7 @@ import {
   hx711PinTip,
   INA219_GY219,
   ina219BusLeadTip,
+  jsnSr04tPinTip,
   KY038_SOUND_GEOM,
   ky038PinTip,
   LDR_PHOTORESISTOR,
@@ -38,6 +42,10 @@ import {
   sharpGp2yPinTip,
   SOIL_MOISTURE_CAP,
   soilCapPinTip,
+  SW420_VIBRATION,
+  sw420PinTip,
+  TFLUNA_LIDAR,
+  tfLunaPinTip,
   VL53L1X_POLOLU,
   VS1838B_KY022,
   vs1838bPinTip,
@@ -675,5 +683,130 @@ export const SENSOR_PARTS: Record<SensorKind, PartSpec> = {
       VIN: P('power_in', 28, 'VIN (4-28 V)', 5),
       CDS: P('gpio', 3.6, 'CDS (LDR enable)'),
     }),
+  ),
+
+  /* ------------------------------------------------------------------ Batch 6 */
+  am312_pir: spec(
+    'am312_pir',
+    {
+      name: 'AM312 Mini PIR Motion Sensor',
+      shortName: 'AM312 PIR',
+      category: 'Sensors',
+      description:
+        'Compact passive infrared human motion detector with Fresnel lens dome and on-board 3.3 V regulator (2.7-12 V input, 3.3 V trigger out).',
+      massGrams: 2.0,
+      unitPriceUsd: 1.8,
+      idleCurrentMa: 0.1,
+      peakCurrentMa: 0.2,
+      sizeCm: [1.2, 1.55, 2.25],
+      defaultColor: AM312_PIR.mask,
+      simulated: false,
+    },
+    [
+      { ...lead('VCC', 'VCC (+, 2.7-12 V)', 'power_in', am312PinTip(0), [0, 0, 1], 12, 5), contact: 'header' as const },
+      { ...lead('OUT', 'OUT (3.3 V trigger)', 'gpio', am312PinTip(1), [0, 0, 1], 3.6), contact: 'header' as const },
+      { ...lead('GND', 'GND (-)', 'gnd', am312PinTip(2), [0, 0, 1], undefined, 0), contact: 'header' as const },
+    ],
+  ),
+
+  jsn_sr04t: spec(
+    'jsn_sr04t',
+    {
+      name: 'JSN-SR04T V3.0 Waterproof Ultrasonic Module',
+      shortName: 'JSN-SR04T',
+      category: 'Sensors',
+      description:
+        'Single-transducer sealed 23 mm waterproof ultrasonic ranging probe wired to the JSN-SR04T V3.0 driver PCB (3.0-5.5 V, TRIG/ECHO).',
+      massGrams: 45,
+      unitPriceUsd: 5.5,
+      idleCurrentMa: 6,
+      peakCurrentMa: 30,
+      sizeCm: [7.2, 2.4, 4.4],
+      defaultColor: '#1654b0',
+      simulated: false,
+    },
+    [
+      { ...lead('VCC', '5V (3.0-5.5 V)', 'power_in', jsnSr04tPinTip(0), [0, 0, 1], 5.5, 5), contact: 'header' as const },
+      { ...lead('TRIG', 'TRIG (RX)', 'gpio', jsnSr04tPinTip(1), [0, 0, 1], 5.5), contact: 'header' as const },
+      { ...lead('ECHO', 'ECHO (TX)', 'gpio', jsnSr04tPinTip(2), [0, 0, 1], 5.5), contact: 'header' as const },
+      { ...lead('GND', 'GND', 'gnd', jsnSr04tPinTip(3), [0, 0, 1], undefined, 0), contact: 'header' as const },
+    ],
+  ),
+
+  tfluna_lidar: spec(
+    'tfluna_lidar',
+    {
+      name: 'Benewake TF-Luna Single-Point LiDAR',
+      shortName: 'TF-Luna LiDAR',
+      category: 'Sensors',
+      description:
+        'Compact 0.2-8 m ToF LiDAR rangefinder with dual coated optical lenses and 6-wire UART/I2C harness (5 V supply, 3.3 V logic).',
+      massGrams: 5.0,
+      unitPriceUsd: 24.0,
+      idleCurrentMa: 70,
+      peakCurrentMa: 150,
+      sizeCm: [TFLUNA_LIDAR.wMm / 10, 1.45, 4.4],
+      defaultColor: '#222428',
+      simulated: false,
+    },
+    [
+      lead('VCC_5V', '+5V (3.7-5.2 V)', 'power_in', tfLunaPinTip(0), [0, 0, -1], 5.5, 5),
+      lead('RXD_SDA', 'RXD / SDA (3.3 V)', 'i2c_sda', tfLunaPinTip(1), [0, 0, -1], 3.6),
+      lead('TXD_SCL', 'TXD / SCL (3.3 V)', 'i2c_scl', tfLunaPinTip(2), [0, 0, -1], 3.6),
+      lead('GND', 'GND', 'gnd', tfLunaPinTip(3), [0, 0, -1], undefined, 0),
+      lead('CONFIG', 'CONFIG (I2C/UART)', 'gpio', tfLunaPinTip(4), [0, 0, -1], 3.6),
+      lead('OUT_IO', 'OUT (I/O detect)', 'gpio', tfLunaPinTip(5), [0, 0, -1], 3.6),
+    ],
+  ),
+
+  adxl345: spec(
+    'adxl345',
+    {
+      name: 'ADXL345 3-Axis Accelerometer Breakout (GY-291)',
+      shortName: 'ADXL345 GY-291',
+      category: 'Sensors',
+      description:
+        '3-axis digital MEMS accelerometer on GY-291 carrier with 3.3 V LDO on VCC and 3.3 V direct pull-ups on I2C/SPI signal pins.',
+      massGrams: 2.0,
+      unitPriceUsd: 2.4,
+      idleCurrentMa: 0.1,
+      peakCurrentMa: 0.2,
+      sizeCm: boardSize(ADXL345_GY291, 1.25),
+      defaultColor: ADXL345_GY291.mask,
+      simulated: false,
+    },
+    modulePins(ADXL345_GY291, {
+      GND,
+      VCC: P('power_in', 5.5, 'VCC (3.0-5.5 V)', 5),
+      CS: P('gpio', 3.6, 'CS (3.3 V)'),
+      INT1: P('gpio', 3.6, 'INT1 (3.3 V)'),
+      INT2: P('gpio', 3.6, 'INT2 (3.3 V)'),
+      SDO: P('gpio', 3.6, 'SDO / MISO (3.3 V)'),
+      SDA: P('i2c_sda', 3.6, 'SDA / MOSI (3.3 V)'),
+      SCL: P('i2c_scl', 3.6, 'SCL / SCK (3.3 V)'),
+    }),
+  ),
+
+  sw420_vibration: spec(
+    'sw420_vibration',
+    {
+      name: 'SW-420 Vibration Sensor Module (FC-01)',
+      shortName: 'SW-420 Vibr',
+      category: 'Sensors',
+      description:
+        'Normally-closed spring vibration switch with LM393 comparator and 3362 threshold trimmer producing a digital DO shock trigger (3.3-5 V).',
+      massGrams: 4.0,
+      unitPriceUsd: 1.4,
+      idleCurrentMa: 15,
+      peakCurrentMa: 20,
+      sizeCm: [4.25, 1.3, 1.45],
+      defaultColor: SW420_VIBRATION.mask,
+      simulated: false,
+    },
+    [
+      { ...lead('DO', 'DO (digital out)', 'gpio', sw420PinTip(0), [1, 0, 0], 5.5), contact: 'header' as const },
+      { ...lead('GND', 'GND', 'gnd', sw420PinTip(1), [1, 0, 0], undefined, 0), contact: 'header' as const },
+      { ...lead('VCC', 'VCC (3.3-5 V)', 'power_in', sw420PinTip(2), [1, 0, 0], 5.5, 5), contact: 'header' as const },
+    ],
   ),
 };

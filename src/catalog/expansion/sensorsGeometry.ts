@@ -489,3 +489,105 @@ export const RCWL0516_RADAR: ModuleGeom = {
   mask: '#187a3b',
   rows: [row(['3V3', 'GND', 'OUT', 'VIN', 'CDS'], 1.6, 3.57, 'y')],
 };
+
+/* ------------------------------------------------------------------ Batch 6 */
+
+/** AM312 mini PIR motion sensor module (10 x 14 mm green PCB, north Ø12 mm Fresnel dome, south 3-pin RA header). */
+export const AM312_PIR: ModuleGeom = {
+  key: 'am312-pir',
+  wMm: 10.0,
+  dMm: 14.0,
+  boardBottomMm: 2.0,
+  mask: '#187a3b',
+  rows: [],
+};
+
+export const AM312_PIN_X_MM = [2.46, 5.0, 7.54] as const;
+export const AM312_PAD_Y_MM = 12.4;
+
+/** Pin tip of AM312 south right-angle header (`i = 0..2`: `VCC, OUT, GND` W-to-E). */
+export function am312PinTip(index: number): Vec3 {
+  const xMm = AM312_PIN_X_MM[index]!;
+  const yCm = (AM312_PIR.boardBottomMm + PCB_T_MM + 2.54) * MM;
+  return boardPointCm(AM312_PIR.wMm, AM312_PIR.dMm, xMm, AM312_PAD_Y_MM + 10.0, yCm);
+}
+
+/** JSN-SR04T V3.0 driver PCB (41 x 28.5 mm blue PCB shifted east; paired with west Ø23 mm probe). */
+export const JSN_SR04T_BOARD: ModuleGeom = {
+  key: 'jsn-sr04t-board',
+  wMm: 41.0,
+  dMm: 28.5,
+  boardBottomMm: 1.8,
+  mask: '#1654b0',
+  rows: [],
+  holes: corners(41.0, 28.5, 3.0, 3.0),
+};
+
+export const JSN_BOARD_OFFSET_X_CM = 1.5;
+export const JSN_PROBE_OFFSET_X_CM = -2.4;
+export const JSN_PIN_X_MM = [16.69, 19.23, 21.77, 24.31] as const;
+export const JSN_PAD_Y_MM = 26.5;
+
+/** Pin tip of JSN-SR04T south right-angle header (`i = 0..3`: `5V, TRIG, ECHO, GND` W-to-E). */
+export function jsnSr04tPinTip(index: number): Vec3 {
+  const xMm = JSN_PIN_X_MM[index]!;
+  const yCm = (JSN_SR04T_BOARD.boardBottomMm + PCB_T_MM + 2.54) * MM;
+  const local = boardPointCm(
+    JSN_SR04T_BOARD.wMm,
+    JSN_SR04T_BOARD.dMm,
+    xMm,
+    JSN_PAD_Y_MM + 10.0,
+    yCm,
+  );
+  return [local[0] + JSN_BOARD_OFFSET_X_CM, local[1], local[2]];
+}
+
+/** Benewake TF-Luna LiDAR module (35 mm across ears, 26.5 x 21.25 x 13.5 mm black chassis). */
+export const TFLUNA_LIDAR = {
+  wMm: 35.0,
+  bodyWMm: 26.5,
+  dMm: 21.25,
+  hMm: 13.5,
+  earPitchMm: 30.5,
+} as const;
+
+/** Rear 6-pin pigtail wire-end positions (`i = 0..5`: `VCC_5V, RXD_SDA, TXD_SCL, GND, CONFIG, OUT_IO`). */
+export function tfLunaPinTip(index: number): Vec3 {
+  const xMm = (index - 2.5) * 4.2;
+  return [xMm * MM, 0.12, -2.15];
+}
+
+/** GY-291 ADXL345 3-axis accelerometer breakout (16 x 20 mm blue PCB, 8-pin west upright header). */
+export const ADXL345_GY291: ModuleGeom = {
+  key: 'adxl345-gy291',
+  wMm: 16.0,
+  dMm: 20.0,
+  boardBottomMm: 1.8,
+  mask: '#1654b0',
+  rows: [row(['GND', 'VCC', 'CS', 'INT1', 'INT2', 'SDO', 'SDA', 'SCL'], 1.6, 1.11, 'y')],
+  holes: [
+    { x: 13.4, y: 2.8, d: 3.0 },
+    { x: 13.4, y: 17.2, d: 3.0 },
+  ],
+};
+
+/** SW-420 / FC-01 vibration sensor module (32 x 14 mm blue PCB, west cylinder, east 3-pin RA header). */
+export const SW420_VIBRATION: ModuleGeom = {
+  key: 'sw420-vibration',
+  wMm: 32.0,
+  dMm: 14.0,
+  boardBottomMm: 1.8,
+  mask: '#1654b0',
+  rows: [],
+  holes: [{ x: 23.8, y: 7.0, d: 3.0 }],
+};
+
+export const SW420_PAD_X_MM = 30.2;
+export const SW420_PAD_Y_MM = [4.46, 7.0, 9.54] as const;
+
+/** Pin tip of SW-420 east right-angle header (`i = 0..2`: `DO, GND, VCC` N-to-S). */
+export function sw420PinTip(index: number): Vec3 {
+  const yMm = SW420_PAD_Y_MM[index]!;
+  const yCm = (SW420_VIBRATION.boardBottomMm + PCB_T_MM + 2.54) * MM;
+  return boardPointCm(SW420_VIBRATION.wMm, SW420_VIBRATION.dMm, SW420_PAD_X_MM + 10.0, yMm, yCm);
+}

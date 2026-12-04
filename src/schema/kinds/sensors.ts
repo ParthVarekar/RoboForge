@@ -34,6 +34,12 @@ export const SENSOR_KINDS = [
   'mp1584_buck',
   'dc_barrel_jack',
   'rcwl0516_radar',
+  // Batch 6
+  'am312_pir',
+  'jsn_sr04t',
+  'tfluna_lidar',
+  'adxl345',
+  'sw420_vibration',
 ] as const;
 
 export type SensorKind = (typeof SENSOR_KINDS)[number];
