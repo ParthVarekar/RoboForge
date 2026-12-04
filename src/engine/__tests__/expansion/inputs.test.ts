@@ -227,4 +227,46 @@ describe('parts expansion, lane D: inputs, communication, logic and small driver
       expect(analyzeCircuit(encOk).diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
     });
   });
+
+  describe('Batch 3: keypad_4x4, touch_ttp223, limit_switch_kw11, slide_switch_spdt, ir_remote_nec', () => {
+    it('defines pin counts, physical order, contacts and key pitches', () => {
+      const kp = INPUT_PARTS.keypad_4x4;
+      expect(kp.pins.map((p) => p.id)).toEqual(['R1', 'R2', 'R3', 'R4', 'C1', 'C2', 'C3', 'C4']);
+      expect(kp.pins.every((p) => p.contact === 'socket')).toBe(true);
+      expect(distMm(kp.pins[0]!.localPos, kp.pins[1]!.localPos)).toBeCloseTo(2.54, 2);
+
+      const ttp = INPUT_PARTS.touch_ttp223;
+      expect(ttp.pins.map((p) => p.id)).toEqual(['VCC', 'IO', 'GND']);
+      expect(ttp.pins.every((p) => p.contact === undefined)).toBe(true);
+      expect(distMm(ttp.pins[0]!.localPos, ttp.pins[1]!.localPos)).toBeCloseTo(2.54, 2);
+
+      const kw = INPUT_PARTS.limit_switch_kw11;
+      expect(kw.pins.map((p) => p.id)).toEqual(['COM', 'NO', 'NC']);
+      expect(kw.pins.every((p) => p.contact === 'lead')).toBe(true);
+      expect(kw.internal).toEqual([['COM', 'NC']]);
+
+      const sw = INPUT_PARTS.slide_switch_spdt;
+      expect(sw.pins.map((p) => p.id)).toEqual(['A', 'COM', 'B']);
+      expect(sw.pins.every((p) => p.contact === 'lead')).toBe(true);
+      expect(distMm(sw.pins[0]!.localPos, sw.pins[1]!.localPos)).toBeCloseTo(2.54, 2);
+      expect(sw.internal).toEqual([['A', 'COM']]);
+
+      const ir = INPUT_PARTS.ir_remote_nec;
+      expect(ir.pins).toEqual([]);
+    });
+
+    it('flags overvoltage and accepts rated supply on touch_ttp223', () => {
+      const over = bench(
+        [['bat', 'battery_2s'], ['t', 'touch_ttp223']],
+        [[['bat', 'BAT_POS'], ['t', 'VCC']], [['bat', 'BAT_NEG'], ['t', 'GND']]],
+      );
+      expect(analyzeCircuit(over).diagnostics.some((d) => d.id === 'overvolt-t-VCC' && d.severity === 'critical')).toBe(true);
+
+      const ok = bench(
+        [['bat', 'battery_4aa'], ['t', 'touch_ttp223']],
+        [[['bat', 'BAT_POS'], ['t', 'VCC']], [['bat', 'GND'], ['t', 'GND']]],
+      );
+      expect(analyzeCircuit(ok).diagnostics.filter((d) => d.id.startsWith('overvolt'))).toEqual([]);
+    });
+  });
 });

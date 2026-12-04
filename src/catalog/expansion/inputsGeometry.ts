@@ -259,3 +259,83 @@ export const ROTARY_KY040: ModuleGeom = {
     { x: 28.0, y: 16.0, d: 3.0 },
   ],
 };
+
+
+/* ================================================================== Batch 3 */
+
+/** 4 x 4 membrane matrix keypad (69 x 76 x 1.0 mm) with 26 mm south ribbon tail ending in an 8-way female connector. */
+export const KEYPAD_4X4 = {
+  padWMm: 69.0,
+  padDMm: 76.0,
+  padThickMm: 1.0,
+  padCenterZMm: -14.0,
+  ribbonWMm: 20.6,
+  ribbonLenMm: 26.0,
+  connectorZMm: 50.0,
+  socketTopMm: 8.5,
+  pitchMm: HEADER_PITCH_MM,
+  pins: ['R1', 'R2', 'R3', 'R4', 'C1', 'C2', 'C3', 'C4'] as const,
+} as const;
+
+export function keypad4x4Tip(index: number): Vec3 {
+  const xMm = (index - (KEYPAD_4X4.pins.length - 1) / 2) * KEYPAD_4X4.pitchMm;
+  return [round4(xMm * MM), round4(KEYPAD_4X4.socketTopMm * MM), round4(KEYPAD_4X4.connectorZMm * MM)];
+}
+
+/** TTP223 capacitive touch switch module (red mini 11 x 15 mm): touch pad north, 3-pin header south. */
+export const TOUCH_TTP223: ModuleGeom = {
+  key: 'touch-ttp223',
+  wMm: 11.0,
+  dMm: 15.0,
+  boardBottomMm: 1.8,
+  mask: '#b3262a',
+  cornerMm: 0.6,
+  rows: [row(['VCC', 'IO', 'GND'], 2.96, 13.0, 'x', { silk: ['VCC', 'I/O', 'GND'], silkSide: 'n' })],
+};
+
+/** KW11-3Z roller-lever micro limit switch lying flat on its 20.0 x 10.2 mm face (6.4 mm thick), tabs south. */
+export const LIMIT_KW11 = {
+  wMm: 20.0,
+  dMm: 10.2,
+  hMm: 6.4,
+  tabLenMm: 4.0,
+  tabs: [
+    ['COM', 'COM (Common)', -6.5],
+    ['NO', 'NO (Normally Open)', 0.8],
+    ['NC', 'NC (Normally Closed)', 6.5],
+  ] as const,
+} as const;
+
+export function limitKw11Tip(id: 'COM' | 'NO' | 'NC'): Vec3 {
+  const t = LIMIT_KW11.tabs.find((x) => x[0] === id)!;
+  return [round4(t[2] * MM), round4((LIMIT_KW11.hMm / 2) * MM), round4((LIMIT_KW11.dMm / 2 + LIMIT_KW11.tabLenMm) * MM)];
+}
+
+/** SS12D00G3 SPDT vertical miniature slide switch (8.5 x 3.7 x 7.2 mm body, 3 mm handle), 3 legs at 2.54 mm pitch. */
+export const SLIDE_SS12D00 = {
+  wMm: 8.5,
+  dMm: 3.7,
+  bodyHMm: 7.2,
+  liftMm: 1.8,
+  handleHMm: 3.0,
+  pitchMm: HEADER_PITCH_MM,
+  footZMm: 4.2,
+  footYMm: 0.35,
+  pins: [
+    ['A', 'Terminal A (Closed)'],
+    ['COM', 'Common (Centre)'],
+    ['B', 'Terminal B (Open)'],
+  ] as const,
+} as const;
+
+export function slideSpdtTip(index: number): Vec3 {
+  const xMm = (index - 1) * SLIDE_SS12D00.pitchMm;
+  return [round4(xMm * MM), round4(SLIDE_SS12D00.footYMm * MM), round4(SLIDE_SS12D00.footZMm * MM)];
+}
+
+/** 21-key NEC IR remote control (Arduino starter-kit style): 40 x 86 x 6.5 mm, no pins. */
+export const IR_REMOTE_NEC = {
+  wMm: 40.0,
+  dMm: 86.0,
+  hMm: 6.5,
+} as const;

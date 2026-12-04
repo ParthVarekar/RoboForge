@@ -351,3 +351,135 @@ export function ec11Encoder(g: THREE.Group, p: { at: THREE.Vector3; rot?: number
   dGeo.rotateX(-Math.PI / 2);
   sub.add(mesh(dGeo, PBR.aluminium(), 0, 16.4 * MM, 0));
 }
+
+
+/* ------------------------------------------------------------------ 4 x 4 membrane keypad texture */
+
+let keypadTexCache: THREE.CanvasTexture | null = null;
+
+/** Crisp 4 x 4 membrane keypad face texture (1-3 A / 4-6 B / 7-9 C / * 0 # D). */
+export function keypad4x4Texture(): THREE.CanvasTexture {
+  if (keypadTexCache) return keypadTexCache;
+  const c = document.createElement('canvas');
+  c.width = 690;
+  c.height = 760;
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = '#1b1c20';
+    ctx.fillRect(0, 0, 690, 760);
+    // outer silver-white border line
+    ctx.strokeStyle = '#d4d8df';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(24, 24, 642, 712);
+
+    const keys = [
+      ['1', '2', '3', 'A'],
+      ['4', '5', '6', 'B'],
+      ['7', '8', '9', 'C'],
+      ['*', '0', '#', 'D'],
+    ];
+    const cellW = 136;
+    const cellH = 148;
+    const gapX = 18;
+    const gapY = 22;
+    const startX = (690 - (4 * cellW + 3 * gapX)) / 2;
+    const startY = (760 - (4 * cellH + 3 * gapY)) / 2;
+
+    for (let r = 0; r < 4; r += 1) {
+      for (let col = 0; col < 4; col += 1) {
+        const ch = keys[r]![col]!;
+        const x = startX + col * (cellW + gapX);
+        const y = startY + r * (cellH + gapY);
+        const isRed = col === 3 || ch === '*' || ch === '#';
+        // outer key frame
+        ctx.fillStyle = '#e5e7eb';
+        ctx.beginPath();
+        ctx.roundRect(x, y, cellW, cellH, 16);
+        ctx.fill();
+        // inner coloured dome face
+        ctx.fillStyle = isRed ? '#b3322c' : '#255fa6';
+        ctx.beginPath();
+        ctx.roundRect(x + 8, y + 8, cellW - 16, cellH - 16, 12);
+        ctx.fill();
+        // key legend
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 64px Arial';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(ch, x + cellW / 2, y + cellH / 2 + 2);
+      }
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  markShared(t);
+  keypadTexCache = t;
+  return t;
+}
+
+/* ------------------------------------------------------------------ 21-key NEC IR remote texture */
+
+let irRemoteTexCache: THREE.CanvasTexture | null = null;
+
+/** Crisp 21-key NEC IR remote control keypad texture (7 rows x 3 columns). */
+export function irRemote21Texture(): THREE.CanvasTexture {
+  if (irRemoteTexCache) return irRemoteTexCache;
+  const c = document.createElement('canvas');
+  c.width = 400;
+  c.height = 860;
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = '#1d1e22';
+    ctx.fillRect(0, 0, 400, 860);
+    ctx.strokeStyle = '#3a3d45';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.roundRect(14, 18, 372, 824, 24);
+    ctx.stroke();
+
+    const rows: ReadonlyArray<ReadonlyArray<readonly [string, string]>> = [
+      [['CH-', '#9c2d28'], ['CH', '#9c2d28'], ['CH+', '#9c2d28']],
+      [['<<', '#2d5c9e'], ['>>', '#2d5c9e'], ['>||', '#2b7a4b']],
+      [['-', '#2d5c9e'], ['+', '#2d5c9e'], ['EQ', '#b56e24']],
+      [['0', '#2c2f36'], ['100+', '#2c2f36'], ['200+', '#2c2f36']],
+      [['1', '#2c2f36'], ['2', '#2c2f36'], ['3', '#2c2f36']],
+      [['4', '#2c2f36'], ['5', '#2c2f36'], ['6', '#2c2f36']],
+      [['7', '#2c2f36'], ['8', '#2c2f36'], ['9', '#2c2f36']],
+    ];
+    const colX = [88, 200, 312];
+    const startY = 104;
+    const stepY = 106;
+
+    for (let r = 0; r < rows.length; r += 1) {
+      for (let col = 0; col < 3; col += 1) {
+        const [label, fill] = rows[r]![col]!;
+        const cx = colX[col]!;
+        const cy = startY + r * stepY;
+        ctx.fillStyle = '#e2e5ea';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 40, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = fill;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 35, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = label.length > 2 ? 'bold 24px Arial' : 'bold 30px Arial';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, cx, cy + 1);
+      }
+    }
+    ctx.fillStyle = '#9ca3af';
+    ctx.font = 'bold 18px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('NEC 38kHz IR', 200, 818);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  markShared(t);
+  irRemoteTexCache = t;
+  return t;
+}

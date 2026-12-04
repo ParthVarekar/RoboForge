@@ -1,23 +1,45 @@
+import * as THREE from 'three';
 import type { InputKind } from '../../../schema/kinds/inputs';
 import {
   ADC_ADS1115,
   DIODE_1N5819,
   DRV8825_MODULE,
+  IR_REMOTE_NEC,
+  KEYPAD_4X4,
   L9110S_MODULE,
   L9110S_TERM_CENTERS,
   L9110S_TERM_Y_MM,
   LEVEL_SHIFTER_4CH,
+  LIMIT_KW11,
   MOSFET_PWM_MODULE,
   MOSFET_PWM_TERM_X,
   RESISTOR_220,
   ROTARY_KY040,
   SHIFT_REG_74HC595,
+  SLIDE_SS12D00,
   TMC2209_MODULE,
+  TOUCH_TTP223,
+  keypad4x4Tip,
 } from '../../../catalog/expansion/inputsGeometry';
-import { axialDiode, axialResistor, dipLoose, dpak, ec11Encoder, msop, smdTrimpot } from '../../kit/expansion/inputs';
-import { chipPassive, ledSmd, qfn, soic, sot23, tssop } from '../../kit/packages';
+import {
+  axialDiode,
+  axialResistor,
+  dipLoose,
+  dpak,
+  ec11Encoder,
+  irRemote21Texture,
+  keypad4x4Texture,
+  msop,
+  smdTrimpot,
+} from '../../kit/expansion/inputs';
+import { addFemaleHeaders } from '../../kit/headers';
+import { leadTube, v3 } from '../../kit/leads';
+import { chipPassive, decal, ledSmd, mesh, qfn, rbox, soic, sot23, tssop } from '../../kit/packages';
+import { PBR, plastic } from '../../kit/pbr';
+import { MM } from '../../kit/pcb';
 import { screwTerminal } from '../../kit/thruhole';
 import { moduleBoard } from '../moduleKit';
+import { cyl, cylAlong } from '../shapes';
 import type { PartBuilder } from '../types';
 
 /**
@@ -314,6 +336,131 @@ const buildRotaryEncoderKy040: PartBuilder = ({ group }) => {
   }
 };
 
+/* ================================================================== Batch 3 builders */
+
+const buildKeypad4x4: PartBuilder = ({ group }) => {
+  const g = KEYPAD_4X4;
+  // main flat 69 x 76 x 1.0 mm membrane pad
+  group.add(mesh(rbox(g.padWMm, g.padThickMm, g.padDMm, 0.4), plastic(0x1b1c20, 0.58), 0, (g.padThickMm / 2) * MM, g.padCenterZMm * MM));
+  const face = decal(keypad4x4Texture(), g.padWMm - 0.6, g.padDMm - 0.6, g.padThickMm * MM + 0.002);
+  face.position.z = g.padCenterZMm * MM;
+  group.add(face);
+
+  // translucent flex ribbon tail connecting the south edge of the keypad to the 8-pin female header
+  const padSouthMm = g.padCenterZMm + g.padDMm / 2;
+  const ribbonMidZ = (padSouthMm + g.connectorZMm) / 2;
+  const ribbonLen = g.connectorZMm - padSouthMm;
+  group.add(mesh(rbox(g.ribbonWMm, 0.35, ribbonLen, 0.08), plastic(0x3a3e46, 0.45, 0.15), 0, 0.22 * MM, ribbonMidZ * MM));
+  // 8 subtle printed silver tracks along the ribbon
+  for (let i = 0; i < 8; i += 1) {
+    const tx = (i - 3.5) * g.pitchMm;
+    group.add(mesh(new THREE.BoxGeometry(0.65 * MM, 0.06 * MM, (ribbonLen - 1.0) * MM), PBR.aluminium(), tx * MM, 0.42 * MM, ribbonMidZ * MM, false));
+  }
+  // 8-way 2.54 mm female housing (standing on bench y = 0..8.5 mm, sockets facing up)
+  const strip = g.pins.map((_, i) => keypad4x4Tip(i));
+  addFemaleHeaders(group, { strips: [strip], boardTop: 0.2 * MM, boardBottom: 0.2 * MM });
+};
+
+const buildTouchTtp223: PartBuilder = ({ group }) => {
+  const g = TOUCH_TTP223;
+  const labels = ['VCC', 'I/O', 'GND'] as const;
+  const board = moduleBoard(group, g, {
+    silk: false,
+    draw: (p) => {
+      // circular copper-under-mask touch pad on the north half
+      p.pour(1.5, 1.1, 8.0, 7.6);
+      p.silkCircle(5.5, 4.9, 3.6, 0.22);
+      p.silkCircle(5.5, 4.9, 2.3, 0.15);
+      p.silkText('TOUCH', 5.5, 4.9, 0.72, { weight: 700 });
+      // A & B jumper solder pads
+      p.pad(2.0, 9.6, 0.9, 0.7, { finish: 'tin' });
+      p.pad(3.1, 9.6, 0.9, 0.7, { finish: 'tin' });
+      p.silkText('A', 2.55, 8.5, 0.55);
+      p.pad(7.9, 9.6, 0.9, 0.7, { finish: 'tin' });
+      p.pad(9.0, 9.6, 0.9, 0.7, { finish: 'tin' });
+      p.silkText('B', 8.45, 8.5, 0.55);
+      // traces and labels for VCC, I/O, GND
+      labels.forEach((lbl, i) => {
+        const px = 2.96 + i * 2.54;
+        p.trace([[px, 13.0], [px, 10.6], [5.5, 9.8]], 0.24);
+        p.silkText(lbl, px, 11.2, 0.58, { weight: 700 });
+      });
+    },
+  });
+  const at = board.at;
+  // TTP223-BA6 in SOT-23-6 (rotated -PI/2 so "223" reads upright in Top view)
+  sot23(group, { at: at(5.5, 9.6), leads: 6, rot: -Math.PI / 2, marking: ['223'] });
+  // decoupling cap and status LED in north corners clear of pin labels
+  chipPassive(group, { at: at(1.6, 1.6), code: '0603', kind: 'C' });
+  ledSmd(group, { at: at(9.4, 1.6), code: '0603', color: 0xd93030, glow: 0.04 });
+};
+
+const buildLimitSwitchKw11: PartBuilder = ({ group }) => {
+  const g = LIMIT_KW11;
+  // black PBT body resting flat on its 20.0 x 10.2 mm face (y = 0..6.4 mm)
+  group.add(mesh(rbox(g.wMm, g.hMm, g.dMm, 0.4), plastic(0x191a1d, 0.56), 0, (g.hMm / 2) * MM, 0));
+  // two mounting-hole bushings through the flat face
+  for (const hx of [-4.75, 4.75]) {
+    group.add(cyl(1.35 * MM, (g.hMm + 0.08) * MM, plastic(0x0a0a0c, 0.85), hx * MM, (g.hMm / 2) * MM, 1.4 * MM, 20));
+  }
+  // small red snap-action plunger peeking out north edge
+  group.add(mesh(rbox(2.2, 2.4, 1.8, 0.2), plastic(0xb82e28, 0.48), -3.5 * MM, (g.hMm / 2) * MM, (-g.dMm / 2 - 0.6) * MM));
+  // stainless steel hinge lever pivoted near NW corner, angled outward across north edge to roller at NE
+  const lever = new THREE.Group();
+  lever.position.set(-8.6 * MM, (g.hMm / 2) * MM, (-g.dMm / 2 - 0.2) * MM);
+  lever.rotation.y = 0.16;
+  lever.add(mesh(rbox(19.0, 4.0, 0.45, 0.08), PBR.steel(), 9.5 * MM, 0, -0.6 * MM));
+  // roller fork + 5 mm white nylon roller wheel at lever tip
+  lever.add(cyl(2.5 * MM, 3.6 * MM, plastic(0xedeae2, 0.45), 18.8 * MM, 0, -2.5 * MM, 28));
+  lever.add(cyl(0.8 * MM, 4.2 * MM, PBR.steel(), 18.8 * MM, 0, -2.5 * MM, 16));
+  group.add(lever);
+  // three flat brass/tinned solder tabs extending south (+Z)
+  for (const [, , xMm] of g.tabs) {
+    group.add(mesh(rbox(0.55, 3.2, g.tabLenMm + 0.6, 0.06), PBR.brass(), xMm * MM, (g.hMm / 2) * MM, (g.dMm / 2 + g.tabLenMm / 2 - 0.3) * MM));
+  }
+};
+
+const buildSlideSwitchSpdt: PartBuilder = ({ group }) => {
+  const g = SLIDE_SS12D00;
+  // black phenolic base + stamped steel top cover standing at y = liftMm
+  group.add(mesh(rbox(g.wMm, 1.8, g.dMm, 0.15), plastic(0x1c1c20, 0.62), 0, (g.liftMm + 0.9) * MM, 0));
+  group.add(mesh(rbox(g.wMm + 0.2, g.bodyHMm - 1.8, g.dMm + 0.2, 0.2), PBR.steel(), 0, (g.liftMm + 1.8 + (g.bodyHMm - 1.8) / 2) * MM, 0));
+  // recessed dark slot on top + black actuator handle slid to the west (A-COM closed)
+  group.add(mesh(new THREE.BoxGeometry(5.6 * MM, 0.2 * MM, 1.8 * MM), plastic(0x0c0c0e, 0.8), 0, (g.liftMm + g.bodyHMm + 0.02) * MM, 0, false));
+  group.add(mesh(rbox(2.0, g.handleHMm, 1.8, 0.15), plastic(0x16171a, 0.48), -1.1 * MM, (g.liftMm + g.bodyHMm + g.handleHMm / 2) * MM, 0));
+  // three legs at 2.54 mm pitch dropping down and bending forward into south bench feet
+  for (let i = 0; i < 3; i += 1) {
+    const xMm = (i - 1) * g.pitchMm;
+    group.add(
+      leadTube(
+        [v3(xMm * MM, (g.liftMm + 0.4) * MM, 0), v3(xMm * MM, g.footYMm * MM, 0), v3(xMm * MM, g.footYMm * MM, g.footZMm * MM)],
+        0.26 * MM,
+        PBR.tin(),
+        0.5 * MM,
+        6,
+      ),
+    );
+  }
+};
+
+const buildIrRemoteNec: PartBuilder = ({ group }) => {
+  const g = IR_REMOTE_NEC;
+  // slim matte charcoal ABS body (40 x 86 x 6.5 mm)
+  group.add(mesh(rbox(g.wMm, g.hMm, g.dMm, 1.4), plastic(0x1c1d21, 0.54, 0.12), 0, (g.hMm / 2) * MM, 0));
+  // 21-key membrane top face decal
+  group.add(decal(irRemote21Texture(), g.wMm - 1.2, g.dMm - 1.2, g.hMm * MM + 0.002));
+  // subtle 5 mm clear IR emitter LED peeking out north end (-Z)
+  group.add(cylAlong('z', 2.2 * MM, 2.4 * MM, plastic(0x2e2b38, 0.15, 0.8), 0, (g.hMm / 2) * MM, (-g.dMm / 2 - 0.5) * MM, 24));
+  // subtle tactile bump discs under the 21 key centers
+  const colX = [-11.2, 0, 11.2];
+  for (let r = 0; r < 7; r += 1) {
+    const zMm = -32.6 + r * 10.6;
+    for (const xMm of colX) {
+      group.add(cyl(3.4 * MM, 0.25 * MM, plastic(0x2a2c32, 0.5), xMm * MM, g.hMm * MM - 0.04 * MM, zMm * MM, 16));
+    }
+  }
+};
+
 export const INPUT_BUILDERS: Record<InputKind, PartBuilder> = {
   resistor_220_330: buildResistor220,
   diode_1n5819: buildDiode1n5819,
@@ -325,4 +472,9 @@ export const INPUT_BUILDERS: Record<InputKind, PartBuilder> = {
   l9110s: buildL9110s,
   mosfet_driver_pwm: buildMosfetDriverPwm,
   rotary_encoder_ky040: buildRotaryEncoderKy040,
+  keypad_4x4: buildKeypad4x4,
+  touch_ttp223: buildTouchTtp223,
+  limit_switch_kw11: buildLimitSwitchKw11,
+  slide_switch_spdt: buildSlideSwitchSpdt,
+  ir_remote_nec: buildIrRemoteNec,
 };

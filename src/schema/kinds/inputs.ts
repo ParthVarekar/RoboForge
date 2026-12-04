@@ -16,6 +16,12 @@ export const INPUT_KINDS = [
   'l9110s',
   'mosfet_driver_pwm',
   'rotary_encoder_ky040',
+  // Batch 3 (P1)
+  'keypad_4x4',
+  'touch_ttp223',
+  'limit_switch_kw11',
+  'slide_switch_spdt',
+  'ir_remote_nec',
 ] as const;
 
 export type InputKind = (typeof INPUT_KINDS)[number];
