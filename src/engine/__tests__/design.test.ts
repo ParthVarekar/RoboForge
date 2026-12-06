@@ -121,6 +121,6 @@ describe('assembler', () => {
   it('exports the parts list as Markdown and CSV', () => {
     const build = assemble(planFor('a bench project with an oled and a button'));
     expect(bomMarkdown(build)).toContain('| Qty | Part |');
-    expect(bomCsv(build).split('\n')[0]).toBe('qty,part,unit_price_usd,mass_g,why');
+    expect(bomCsv(build).split('\n')[0]).toBe('qty,part,unit_price_inr,mass_g,why');
   });
 });

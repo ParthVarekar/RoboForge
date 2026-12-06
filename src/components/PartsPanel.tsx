@@ -6,6 +6,7 @@ import { getPartThumbnailSvg } from '../catalog/partThumbnails';
 import type { CircuitAnalysis } from '../engine/circuit';
 import type { ComponentKind } from '../schema/projectSchema';
 import { cancelPartThumbnail, requestPartThumbnail } from '../viewport/partPreview';
+import { formatInr } from '../engine/currency';
 
 /** Render of the part's real 3D model; the flat icon shows until it is ready, or stays if WebGL is unavailable. */
 function PartThumb({ kind, alt }: { kind: ComponentKind; alt: string }): React.ReactElement {
@@ -162,7 +163,7 @@ export function PartsPanel({ analysis, onAddPart }: PartsPanelProps): React.Reac
                   {part.simulated ? 'SIMULATED' : part.pins.length ? 'WIRING ONLY' : 'MECHANICAL'}
                 </span>
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 600 }}>
-                  ${part.unitPriceUsd.toFixed(2)} · {part.massGrams}g
+                  {formatInr(part.unitPriceUsd)} · {part.massGrams}g
                 </span>
               </div>
             </div>
@@ -181,7 +182,7 @@ export function PartsPanel({ analysis, onAddPart }: PartsPanelProps): React.Reac
               </div>
               <div className="metric-box">
                 <div className="metric-label">Est. Cost</div>
-                <div className="metric-val">${analysis.budget.totalCostUsd.toFixed(0)}</div>
+                <div className="metric-val">{formatInr(analysis.budget.totalCostUsd)}</div>
               </div>
               <div className="metric-box">
                 <div className="metric-label">Est. Runtime</div>

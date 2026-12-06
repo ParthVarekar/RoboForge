@@ -5,6 +5,7 @@ import { getPartSpec } from '../catalog/partsCatalog';
 import type { CircuitAnalysis } from '../engine/circuit';
 import { buildRoboForgeBridgeSpec } from '../engine/roboforgeExport';
 import { serializeStudioProject, type StudioProject } from '../schema/projectSchema';
+import { formatInr } from '../engine/currency';
 
 export interface ExportModalProps {
   project: StudioProject;
@@ -134,7 +135,7 @@ export function ExportModal({ project, analysis, onClose }: ExportModalProps): R
               </div>
               <div className="metric-box">
                 <div className="metric-label">Est. Parts Cost</div>
-                <div className="metric-val">${analysis.budget.totalCostUsd.toFixed(2)}</div>
+                <div className="metric-val">{formatInr(analysis.budget.totalCostUsd)}</div>
               </div>
               <div className="metric-box">
                 <div className="metric-label">Total Wire Cut</div>
@@ -169,8 +170,8 @@ export function ExportModal({ project, analysis, onClose }: ExportModalProps): R
                     <td>{row.name}</td>
                     <td>{row.qty}</td>
                     <td>{row.massG * row.qty} g</td>
-                    <td>${row.unitUsd.toFixed(2)}</td>
-                    <td style={{ fontWeight: 600 }}>${(row.unitUsd * row.qty).toFixed(2)}</td>
+                    <td>{formatInr(row.unitUsd)}</td>
+                    <td style={{ fontWeight: 600 }}>{formatInr(row.unitUsd * row.qty)}</td>
                   </tr>
                 ))}
               </tbody>

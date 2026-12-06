@@ -59,6 +59,7 @@ import {
 import type { ArenaEditTool } from './viewport/ArenaScene';
 import type { WorkbenchTool } from './viewport/WorkbenchScene';
 import { ActuatorSound } from './viewport/actuatorSound';
+import { formatInr } from './engine/currency';
 
 type RightTab = 'inspect' | 'design' | 'code' | 'serial' | 'scope' | 'map' | 'arena';
 
@@ -1203,7 +1204,7 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
 
         <div className="status-group">
           <span>Mass <strong>{analysis.budget.totalMassGrams} g</strong></span>
-          <span>Est. <strong>${analysis.budget.totalCostUsd.toFixed(0)}</strong></span>
+          <span>Est. <strong>{formatInr(analysis.budget.totalCostUsd)}</strong></span>
           {diagCount === 0 ? (
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: 'var(--green)', fontWeight: 700 }}>
               <CheckCircle2 size={12} /> No problems

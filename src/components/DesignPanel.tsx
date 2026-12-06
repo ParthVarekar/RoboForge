@@ -7,6 +7,7 @@ import { assemble, bomCsv, bomMarkdown, footprint, type AssembledBuild } from '.
 import { aiStatus, designTurn, type ChatMessage } from '../engine/design/designChat';
 import { partLabel } from '../engine/design/offline';
 import { PLATFORM_INFO, type BuildPlan } from '../engine/design/plan';
+import { formatInr } from '../engine/currency';
 
 /**
  * The Design tab: a short chat about what to build, the blueprint of the assembled result (top view, parts list,
@@ -273,7 +274,7 @@ export function DesignPanel({ playback, onBuild, onPause, onResume, onSkip }: De
                       <span className={`src src-${b.source}`}>{b.source === 'asked' ? 'asked for' : b.source === 'platform' ? 'platform' : 'needed'}</span> {b.why}
                     </div>
                   </td>
-                  <td className="num">${(b.unitPriceUsd * b.qty).toFixed(2)}</td>
+                  <td className="num">{formatInr(b.unitPriceUsd * b.qty)}</td>
                   <td>
                     {b.source === 'asked' && !playback && (
                       <button type="button" className="icon-x" title={`Remove the ${partLabel(b.kind)}`} onClick={() => removePart(b.kind)}>
@@ -287,7 +288,7 @@ export function DesignPanel({ playback, onBuild, onPause, onResume, onSkip }: De
           </table>
           <div className="design-totals">
             <span>
-              ≈ ${cost.toFixed(2)} · {mass} g
+              ≈ {formatInr(cost)} · {mass} g
             </span>
             {analysis?.budget.estimatedRuntimeMin !== null && analysis?.budget.estimatedRuntimeMin !== undefined && <span>~{analysis.budget.estimatedRuntimeMin} min on the battery</span>}
           </div>

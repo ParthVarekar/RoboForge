@@ -5,6 +5,7 @@ import { pinCapacity } from '../pinCapacity';
 import { partLabel } from './offline';
 import { PLATFORM_INFO, type BuildPlan, type PlanPart } from './plan';
 import { starterSketch, type SketchSpec } from './sketch';
+import { formatInr, INR_PER_USD, toInr } from '../currency';
 
 /**
  * The assembler: turns a build plan into a placed and wired project, the same way every time.
@@ -571,7 +572,7 @@ function assembleDrone(plan: BuildPlan): AssembledBuild {
 
 /** The parts list as Markdown (for "Export parts list"). */
 export function bomMarkdown(build: AssembledBuild): string {
-  const rows = build.bom.map((b) => `| ${b.qty} | ${b.name} | $${(b.unitPriceUsd * b.qty).toFixed(2)} | ${b.massGrams * b.qty} g | ${b.why} |`);
+  const rows = build.bom.map((b) => `| ${b.qty} | ${b.name} | ${formatInr(b.unitPriceUsd * b.qty)} | ${b.massGrams * b.qty} g | ${b.why} |`);
   const cost = build.bom.reduce((s, b) => s + b.unitPriceUsd * b.qty, 0);
   const mass = build.bom.reduce((s, b) => s + b.massGrams * b.qty, 0);
   return [
@@ -582,17 +583,17 @@ export function bomMarkdown(build: AssembledBuild): string {
     '| Qty | Part | Cost | Mass | Why |',
     '| --- | --- | --- | --- | --- |',
     ...rows,
-    `| | **Total** | **$${cost.toFixed(2)}** | **${mass} g** | |`,
+    `| | **Total** | **${formatInr(cost)}** | **${mass} g** | |`,
     '',
     '## Pins',
     '',
     ...build.pins.map((p) => `- ${p.what}: ${p.pin}`),
     '',
-    'Jumper wires and solder for the splices are not listed. Prices are typical single-unit prices.',
+    `Jumper wires and solder for the splices are not listed. Prices are typical single-unit prices, converted to rupees at Rs ${INR_PER_USD} per US dollar.`,
   ].join('\n');
 }
 
 export function bomCsv(build: AssembledBuild): string {
   const q = (s: string) => `"${s.replace(/"/g, '""')}"`;
-  return ['qty,part,unit_price_usd,mass_g,why', ...build.bom.map((b) => [b.qty, q(b.name), b.unitPriceUsd.toFixed(2), b.massGrams, q(b.why)].join(','))].join('\n');
+  return ['qty,part,unit_price_inr,mass_g,why', ...build.bom.map((b) => [b.qty, q(b.name), toInr(b.unitPriceUsd), b.massGrams, q(b.why)].join(','))].join('\n');
 }
