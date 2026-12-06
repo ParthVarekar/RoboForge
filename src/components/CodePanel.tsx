@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type React from 'react';
-import { AlertTriangle, Check, CheckCircle2, Maximize2, Minimize2, Play, Square, XCircle } from 'lucide-react';
+import { AlertTriangle, Check, CheckCircle2, Maximize2, Minimize2, Play, Square, WrapText, XCircle } from 'lucide-react';
 import * as monaco from 'monaco-editor';
 import editorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker';
 import { SKETCH_TEMPLATES } from '../catalog/presets';
@@ -37,6 +37,16 @@ export interface CodePanelProps {
 }
 
 const LINT_DELAY_MS = 450;
+/** Remembers whether long lines wrap in the editor (on unless the user turned it off). */
+const WRAP_KEY = 'roboforge.codeWordWrap';
+
+function readWrapSetting(): boolean {
+  try {
+    return window.localStorage.getItem(WRAP_KEY) !== 'off';
+  } catch {
+    return true;
+  }
+}
 const ESCAPE_CONTEXT = '!suggestWidgetVisible && !findWidgetVisible && !parameterHintsVisible && !inSnippetMode && !renameInputVisible';
 
 function markerSeverity(p: SketchProblem): monaco.MarkerSeverity {
@@ -60,6 +70,8 @@ export function CodePanel(props: CodePanelProps): React.ReactElement {
   const [cursor, setCursor] = useState({ line: 1, column: 1 });
   const [lineCount, setLineCount] = useState(1);
   const [runtimeVisible, setRuntimeVisible] = useState(false);
+  const [wrap, setWrap] = useState(readWrapSetting);
+  const wrapAtStart = useRef(wrap);
 
   // latest callbacks for editor commands registered once
   const cb = useRef(props);
@@ -99,7 +111,8 @@ export function CodePanel(props: CodePanelProps): React.ReactElement {
       insertSpaces: true,
       detectIndentation: false,
       scrollBeyondLastLine: false,
-      wordWrap: 'off',
+      wordWrap: wrapAtStart.current ? 'on' : 'off',
+      wrappingIndent: 'indent',
       padding: { top: 8, bottom: 8 },
       renderLineHighlight: 'all',
       bracketPairColorization: { enabled: true },
@@ -137,6 +150,8 @@ export function CodePanel(props: CodePanelProps): React.ReactElement {
       cb.current.onSave();
     });
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => cb.current.onRun());
+    // Alt+Z toggles word wrap, as in VS Code
+    editor.addCommand(monaco.KeyMod.Alt | monaco.KeyCode.KeyZ, () => setWrap((w) => !w));
     editor.addCommand(
       monaco.KeyCode.Escape,
       () => {
@@ -156,6 +171,16 @@ export function CodePanel(props: CodePanelProps): React.ReactElement {
     // created once; later changes reach it through the effects below and the callback ref
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // word wrap follows the toggle and is remembered
+  useEffect(() => {
+    editorRef.current?.updateOptions({ wordWrap: wrap ? 'on' : 'off' });
+    try {
+      window.localStorage.setItem(WRAP_KEY, wrap ? 'on' : 'off');
+    } catch {
+      /* storage blocked: the setting lasts for this visit only */
+    }
+  }, [wrap]);
 
   // code changed outside the editor (preset, import, app undo): apply it as an undoable edit, not setValue
   useEffect(() => {
@@ -299,6 +324,16 @@ export function CodePanel(props: CodePanelProps): React.ReactElement {
               </option>
             ))}
           </select>
+          <button
+            type="button"
+            className={`btn btn-sm btn-icon${wrap ? ' active' : ''}`}
+            title={wrap ? 'Word wrap is on (Alt+Z)' : 'Word wrap is off (Alt+Z)'}
+            aria-label="Word wrap"
+            aria-pressed={wrap}
+            onClick={() => setWrap((w) => !w)}
+          >
+            <WrapText size={12} />
+          </button>
           <button type="button" className="btn btn-sm btn-icon" title={wide ? 'Narrow the editor' : 'Widen the editor'} aria-label={wide ? 'Narrow the editor' : 'Widen the editor'} onClick={onToggleWide}>
             {wide ? <Minimize2 size={12} /> : <Maximize2 size={12} />}
           </button>

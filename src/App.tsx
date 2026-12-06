@@ -25,6 +25,7 @@ import { ExportModal } from './components/ExportModal';
 import { InspectorPanel } from './components/InspectorPanel';
 import { LogicPlotterPanel } from './components/LogicPlotterPanel';
 import { MapPanel } from './components/MapPanel';
+import { PanelResizer, readRightPanelWidth, saveRightPanelWidth } from './components/PanelResizer';
 import { PartsPanel } from './components/PartsPanel';
 import { SerialPanel } from './components/SerialPanel';
 import { Toolbar, type StudioViewMode } from './components/Toolbar';
@@ -63,6 +64,8 @@ type RightTab = 'inspect' | 'design' | 'code' | 'serial' | 'scope' | 'map' | 'ar
 
 /** The build and sketch are kept in this browser so a reload or a closed tab never loses work. */
 const SESSION_KEY = 'roboforge.studio.session.v1';
+/** From this side-panel width up, the code editor's widen button shows as 'narrow'. */
+const WIDE_PANEL_PX = 440;
 
 interface SavedSession {
   presetId: string;
@@ -148,7 +151,10 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
   const [exportOpen, setExportOpen] = useState(false);
   const [runtimeProblem, setRuntimeProblem] = useState<SketchProblem | null>(null);
   const [savedAt, setSavedAt] = useState<number | null>(restored?.savedAt ?? null);
-  const [codeWide, setCodeWide] = useState(false);
+  // the side panel's width when the user has dragged it (null: the layout's default width)
+  const [rightWidth, setRightWidth] = useState<number | null>(readRightPanelWidth);
+  useEffect(() => saveRightPanelWidth(rightWidth), [rightWidth]);
+  const codeWide = rightWidth !== null && rightWidth >= WIDE_PANEL_PX;
   const [verifyRequest, setVerifyRequest] = useState(0);
   const [confirmRequest, setConfirmRequest] = useState<ConfirmRequest | null>(null);
   const closeConfirm = useCallback(() => setConfirmRequest(null), []);
@@ -851,7 +857,7 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
         onOpenHome={onOpenHome}
       />
 
-      <main className={`workspace-body${codeWide && rightTab === 'code' ? ' code-wide' : ''}`}>
+      <main className="workspace-body" style={rightWidth !== null ? ({ '--right-w': `${rightWidth}px` } as React.CSSProperties) : undefined}>
         <PartsPanel analysis={analysis} onAddPart={(kind) => handleAddPart(kind)} />
 
         <div className="center-column">
@@ -979,6 +985,7 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
         </div>
 
         <section className="right-panel">
+          <PanelResizer onResize={setRightWidth} />
           <div className="tabs-bar">
             <button
               type="button"
@@ -1099,7 +1106,7 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
             onRun={handleRun}
             onStop={handleStop}
             onSave={() => saveSession(project, presetId)}
-            onToggleWide={() => setCodeWide((w) => !w)}
+            onToggleWide={() => setRightWidth((w) => (w !== null && w >= WIDE_PANEL_PX ? null : Math.round(Math.min(820, Math.max(WIDE_PANEL_PX, window.innerWidth * 0.46)))))}
             onConfirm={setConfirmRequest}
           />
           {rightTab === 'serial' && (
