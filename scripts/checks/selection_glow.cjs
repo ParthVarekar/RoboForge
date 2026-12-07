@@ -1,24 +1,20 @@
 // Selects parts on the Actuator Lab bench and photographs the selection glow at its dim and bright points, in the
-// light and dark themes. Writes part_shots/selection_glow/*.png. Needs the dev server on http://127.0.0.1:8070.
+// light and dark themes. Writes part_shots/selection_glow/*.png. Needs the dev server on the app dev URL.
 const path = require('path');
 const fs = require('fs');
-const { chromium } = require(path.join(process.env.APPDATA, 'npm/node_modules/@playwright/mcp/node_modules/playwright'));
+const { launchBrowser, STUDIO_URL } = require('./browser.cjs');
 
 const OUT = path.join('part_shots', 'selection_glow');
 const wait = (page, ms) => page.waitForTimeout(ms);
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const browser = await chromium.launch({
-    headless: true,
-    executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
-    args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'],
-  });
+  const browser = await launchBrowser();
   const page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 1.25 });
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(String(e)));
-  await page.goto('http://127.0.0.1:8070/#app', { waitUntil: 'networkidle' });
+  await page.goto(STUDIO_URL, { waitUntil: 'networkidle' });
   await page.evaluate(() => localStorage.clear());
   await page.reload({ waitUntil: 'networkidle' });
   await wait(page, 1500);

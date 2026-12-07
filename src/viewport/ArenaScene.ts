@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createWebGlRenderer } from './webGlRenderer';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
 import { getArenaElementSpec } from '../catalog/arenaPresets';
@@ -103,7 +104,7 @@ export class ArenaScene {
     this.fpvCamera.position.set(0, 0.135, -0.09);
     this.vehicleRoot.add(this.fpvCamera);
 
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    this.renderer = createWebGlRenderer({ antialias: true, powerPreference: 'high-performance' });
     this.renderer.setSize(w, h);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
@@ -332,6 +333,7 @@ export class ArenaScene {
     this.orbit.dispose();
     this.envTarget?.dispose();
     this.renderer.dispose();
+    this.renderer.forceContextLoss();
     if (this.renderer.domElement.parentNode === this.container) {
       this.container.removeChild(this.renderer.domElement);
     }
@@ -340,7 +342,9 @@ export class ArenaScene {
   private setupLighting(): void {
     // the same soft studio reflections as the bench, so metal, solder mask and plastics read the same here
     const pmrem = new THREE.PMREMGenerator(this.renderer);
-    this.envTarget = pmrem.fromScene(new RoomEnvironment(), 0.035);
+    const room = new RoomEnvironment();
+    this.envTarget = pmrem.fromScene(room, 0.035);
+    room.dispose();
     this.scene.environment = this.envTarget.texture;
     this.scene.environmentIntensity = 0.45;
     pmrem.dispose();

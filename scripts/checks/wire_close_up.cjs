@@ -1,13 +1,13 @@
 // Close-ups of the rover's densest wiring from a few angles.
 const path = require('path');
 const fs = require('fs');
-const { chromium } = require(path.join(process.env.APPDATA, 'npm/node_modules/@playwright/mcp/node_modules/playwright'));
+const { launchBrowser, STUDIO_URL } = require('./browser.cjs');
 const OUT = process.argv[2];
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const browser = await chromium.launch({ headless: true, executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+  const browser = await launchBrowser();
   const page = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1.5 });
-  await page.goto('http://127.0.0.1:8070/#app', { waitUntil: 'networkidle' });
+  await page.goto(STUDIO_URL, { waitUntil: 'networkidle' });
   await page.evaluate(() => localStorage.clear());
   await page.reload({ waitUntil: 'networkidle' });
   await page.waitForTimeout(2500);

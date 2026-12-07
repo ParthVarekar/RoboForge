@@ -1,0 +1,3 @@
+servo_fs90r                   5334 tris   21 meshes    3 pins  tex  512    28 ms
+buzzer_passive                 864 tris    5 meshes    2 pins  tex    0     1 ms
+console: clean

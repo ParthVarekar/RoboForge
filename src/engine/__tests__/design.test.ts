@@ -99,11 +99,14 @@ describe('assembler', () => {
     });
   }
 
-  it('keeps rover parts on the deck and says plainly what did not fit', () => {
+  it('keeps the automatic rover build on the deck and stages the display that does not fit', () => {
     const build = assemble(planFor('a rover with a 16x2 lcd'));
-    expect(build.dropped.map((d) => d.kind)).toEqual(['lcd1602_i2c']);
+    expect(build.dropped).toEqual([]);
+    const display = build.project.components.find((part) => part.kind === 'lcd1602_i2c')!;
+    expect(display.position[0]).toBeGreaterThan(7.2);
+    expect(build.project.wires.some(({ from, to }) => from.componentId === display.id || to.componentId === display.id)).toBe(false);
     for (const c of build.project.components) {
-      if (c.kind === 'chassis_2wd' || c.kind === 'dc_motor') continue;
+      if (c.kind === 'chassis_2wd' || c.kind === 'dc_motor' || c.id === display.id) continue;
       expect(Math.abs(c.position[0]), c.id).toBeLessThanOrEqual(7.2);
       expect(c.position[1]).toBeCloseTo(0.45);
     }

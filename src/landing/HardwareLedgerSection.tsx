@@ -23,14 +23,15 @@ export function HardwareLedgerSection({ onOpenStudio }: HardwareLedgerSectionPro
       <div className="lp-container">
         <h2 className="lp-h2">Go from browser wiring to a real shopping list</h2>
         <p className="lp-body">
-          Every component carries datasheet mass, unit cost, pin ratings, and physical routed cable lengths so your
-          simulation exports straight into a parts order and wire cut sheet.
+          Export a parts list with available mass and price estimates, plus a cut sheet based on the routed wires.
         </p>
 
         <div className="lp-ledger-grid">
           <div className="lp-macro-frame">
             <img
               src="/landing/rover-macro.webp"
+              loading="lazy"
+              decoding="async"
               alt="Illustration (generated image) of an ESP32 2WD carbon-fiber rover with colour-coded wiring on a millimetre cutting mat; not a photo of the RoboForge rover"
             />
             <span className="lp-illustration-tag">Illustration, generated image</span>

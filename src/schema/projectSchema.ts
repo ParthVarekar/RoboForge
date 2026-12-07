@@ -1,11 +1,28 @@
 import { z } from 'zod';
+import { getPinSpec } from '../catalog/partsCatalog';
+import { pinCapacity } from '../engine/pinCapacity';
+import { canEditResistance, nominalResistance } from '../catalog/resistance';
+import { CRCW_KINDS, getCrcwVariant } from '../catalog/vishayCrcw';
+import { AXIAL_KINDS, getAxialVariant } from '../catalog/vishayAxial';
+import { getTdkChip, TDK_CHIP_KINDS } from '../catalog/tdkChips';
+import { SOURCED_DISCRETE_KINDS } from '../catalog/sourcedDiscretes';
+import { PDIP8_KINDS } from '../catalog/pdip8';
+
+// Keep schema validation compatible with the production script policy in every browser.
+z.config({ jitless: true });
 import { PLATFORM_KINDS } from './kinds/platforms';
 import { OUTPUT_KINDS } from './kinds/outputs';
 import { SENSOR_KINDS } from './kinds/sensors';
 import { INPUT_KINDS } from './kinds/inputs';
 import { OUTPUT2_KINDS } from './kinds/outputs2';
 
-export const Vec3Schema = z.tuple([z.number(), z.number(), z.number()]);
+const coordinate = z.number().finite().min(-10_000).max(10_000);
+const dimension = z.number().finite().positive().max(1_000);
+const SizeSchema = z.tuple([dimension, dimension, dimension]);
+const idSchema = z.string().min(1).max(160);
+const labelSchema = z.string().min(1).max(250);
+export const Vec3Schema = z.tuple([coordinate, coordinate, coordinate]);
+export const MAX_PROJECT_FILE_BYTES = 4 * 1024 * 1024;
 
 export const ComponentKindSchema = z.enum([
   'esp32_devkit',
@@ -37,9 +54,12 @@ export const ComponentKindSchema = z.enum([
   // extended parts library (catalog/partsCatalogExtra.ts)
   'servo_sg90',
   'servo_mg996r',
+  'servo_fs90r',
   'dht22',
+  'dht11',
   'gps_neo6m',
   'buzzer_active',
+  'buzzer_passive',
   'relay_1ch',
   'line_tcrt5000',
   'ws2812_stick8',
@@ -80,34 +100,51 @@ export const ComponentKindSchema = z.enum([
   ...INPUT_KINDS,
   // lane B's second half, built by lane A in its own files (schema/kinds/outputs2.ts)
   ...OUTPUT2_KINDS,
+  ...PDIP8_KINDS,
+  'pca9685',
+  ...CRCW_KINDS,
+  ...AXIAL_KINDS,
+  ...TDK_CHIP_KINDS,
+  ...SOURCED_DISCRETE_KINDS,
 ]);
 
 export const ComponentInstanceSchema = z.object({
-  id: z.string().min(1),
+  id: idSchema,
   kind: ComponentKindSchema,
-  label: z.string().min(1),
+  label: labelSchema,
   position: Vec3Schema,
-  rotationY: z.number(),
+  rotationY: coordinate,
   side: z.enum(['left', 'right', 'center']).optional(),
-  color: z.string().optional(),
-  sizeOverride: Vec3Schema.optional(),
+  color: z.string().max(64).optional(),
+  sizeOverride: SizeSchema.optional(),
+  parameters: z.object({ resistanceOhms: z.number().finite().min(1).max(10_000_000).optional() }).strict().optional(),
+}).superRefine((part, context) => {
+  if (part.parameters?.resistanceOhms !== undefined && !canEditResistance(part.kind)) {
+    const message = nominalResistance(part.kind) === undefined
+      ? 'Resistance can only be set on resistor parts.'
+      : 'Choose the catalog variant with the required resistance.';
+    context.addIssue({ code: 'custom', path: ['parameters', 'resistanceOhms'], message });
+  }
+  if (part.sizeOverride && (getCrcwVariant(part.kind) || getAxialVariant(part.kind) || getTdkChip(part.kind) || SOURCED_DISCRETE_KINDS.some((kind) => kind === part.kind))) {
+    context.addIssue({ code: 'custom', path: ['sizeOverride'], message: 'Manufacturer package dimensions are fixed.' });
+  }
 });
 
 export const WirePinRefSchema = z.object({
-  componentId: z.string().min(1),
-  pinId: z.string().min(1),
+  componentId: idSchema,
+  pinId: idSchema,
 });
 
 export const WireStyleSchema = z.enum(['routed', 'direct', 'arched']);
 
 export const WireConnectionSchema = z.object({
-  id: z.string().min(1),
+  id: idSchema,
   from: WirePinRefSchema,
   to: WirePinRefSchema,
-  color: z.string().min(1),
+  color: z.string().min(1).max(64),
   style: WireStyleSchema.optional(),
   clearanceCm: z.number().min(0.1).max(6).optional(),
-  waypoints: z.array(Vec3Schema).optional(),
+  waypoints: z.array(Vec3Schema).max(96).optional(),
 });
 
 export const ArenaObstacleKindSchema = z.enum([
@@ -124,13 +161,13 @@ export const ArenaObstacleKindSchema = z.enum([
 ]);
 
 export const ArenaObstacleSchema = z.object({
-  id: z.string().min(1),
+  id: idSchema,
   kind: ArenaObstacleKindSchema,
-  label: z.string().min(1),
+  label: labelSchema,
   position: Vec3Schema,
-  size: Vec3Schema,
-  color: z.string().min(1),
-  rotationY: z.number().optional(),
+  size: SizeSchema,
+  color: z.string().min(1).max(64),
+  rotationY: coordinate.optional(),
 });
 
 export const ArenaEnvironmentSchema = z.enum([
@@ -160,12 +197,12 @@ export const TwinFaultConfigSchema = z.object({
 
 export const StudioProjectSchema = z.object({
   version: z.literal(1),
-  name: z.string().min(1),
-  description: z.string(),
-  components: z.array(ComponentInstanceSchema),
-  wires: z.array(WireConnectionSchema),
-  code: z.string(),
-  obstacles: z.array(ArenaObstacleSchema),
+  name: labelSchema,
+  description: z.string().max(8_192),
+  components: z.array(ComponentInstanceSchema).max(1_000),
+  wires: z.array(WireConnectionSchema).max(4_000),
+  code: z.string().max(256 * 1024),
+  obstacles: z.array(ArenaObstacleSchema).max(500),
   arena: ArenaConfigSchema.optional(),
   faults: TwinFaultConfigSchema,
   circuitProtection: z.boolean(),
@@ -203,13 +240,92 @@ export function resolveArenaConfig(project: Pick<StudioProject, 'arena'>): Arena
  * Validates and parses an unknown JSON payload into a typed StudioProject.
  */
 export function parseStudioProject(raw: unknown): StudioProject {
-  return StudioProjectSchema.parse(raw);
+  validateProjectInput(raw);
+  const result = StudioProjectSchema.safeParse(raw);
+  if (!result.success) {
+    const first = result.error.issues[0];
+    throw new Error(first ? `${first.path.join('.') || 'Project'}: ${first.message}` : 'Invalid project data.');
+  }
+  validateProjectGraph(result.data);
+  return result.data;
+}
+
+export function parseStudioProjectFile(text: string): StudioProject {
+  if (text.length > MAX_PROJECT_FILE_BYTES || new TextEncoder().encode(text).byteLength > MAX_PROJECT_FILE_BYTES) {
+    throw new Error('Project JSON exceeds the 4 MiB file limit.');
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new Error('Project file contains malformed JSON.');
+  }
+  return parseStudioProject(parsed);
+}
+
+function validateProjectInput(value: unknown): void {
+  const visit = (node: unknown, depth: number): void => {
+    if (!node || typeof node !== 'object') return;
+    if (depth > 16) throw new Error('Project data is nested too deeply.');
+    if (Array.isArray(node)) {
+      if (node.length > 4_000) throw new Error('A project collection exceeds 4,000 entries.');
+      for (const item of node) visit(item, depth + 1);
+      return;
+    }
+    for (const [key, item] of Object.entries(node)) {
+      if (key === '__proto__' || key === 'prototype' || key === 'constructor') {
+        throw new Error('Project data contains an invalid object key.');
+      }
+      visit(item, depth + 1);
+    }
+  };
+  visit(value, 0);
+}
+
+/** Check references and physical endpoint capacity independently of circuit fault diagnostics. */
+export function validateProjectGraph(project: StudioProject): void {
+  function indexRecords<T extends { id: string }>(records: readonly T[], type: string) {
+    const index = new Map<string, T>();
+    for (const record of records) {
+      if (index.has(record.id)) throw new Error(`Duplicate ${type} ID: ${record.id}`);
+      index.set(record.id, record);
+    }
+    return index;
+  }
+  const components = indexRecords(project.components, 'component');
+  indexRecords(project.obstacles, 'obstacle');
+  indexRecords(project.wires, 'wire');
+
+  const endpoints = new Map<string, number>();
+  const connections = new Set<string>();
+  for (const wire of project.wires) {
+    function registerEndpoint(ref: WirePinRef): string {
+      const part = components.get(ref.componentId);
+      if (!part) throw new Error(`Wire ${wire.id} references missing component ${ref.componentId}.`);
+      if (!getPinSpec(part.kind, ref.pinId)) throw new Error(`Wire ${wire.id} references unknown pin ${part.id}/${ref.pinId}.`);
+      const key = JSON.stringify([ref.componentId, ref.pinId]);
+      endpoints.set(key, (endpoints.get(key) ?? 0) + 1);
+      return key;
+    }
+    const from = registerEndpoint(wire.from);
+    const to = registerEndpoint(wire.to);
+    if (from === to) throw new Error(`Wire ${wire.id} connects a pin to itself.`);
+    const edge = JSON.stringify(from < to ? [from, to] : [to, from]);
+    if (connections.has(edge)) throw new Error(`Wire ${wire.id} duplicates another connection.`);
+    connections.add(edge);
+    for (const [key, ref] of [[from, wire.from], [to, wire.to]] as const) {
+      const part = components.get(ref.componentId);
+      if (part && (endpoints.get(key) ?? 0) > pinCapacity(part.kind, ref.pinId)) {
+        throw new Error(`Wire ${wire.id} exceeds the jumper capacity of ${ref.componentId}/${ref.pinId}.`);
+      }
+    }
+  }
 }
 
 /**
  * Serializes a StudioProject to formatted JSON after schema verification.
  */
 export function serializeStudioProject(project: StudioProject): string {
-  const validated = StudioProjectSchema.parse(project);
+  const validated = parseStudioProject(project);
   return JSON.stringify(validated, null, 2);
 }

@@ -1,0 +1,20 @@
+
+Running 9 tests using 1 worker
+
+(node:1404) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [chromium] › e2e\workflows.spec.ts:57:1 › @e2e the no-key design assistant verifies and builds an offline request (12.1s)
+  ok 2 [chromium] › e2e\workflows.spec.ts:85:3 › @visual FS90R V1.0 renders a catalog thumbnail or reports unavailable graphics (11.7s)
+  ok 3 [chromium] › e2e\workflows.spec.ts:85:3 › @visual Murata PKM13EPYH4000-A0 renders a catalog thumbnail or reports unavailable graphics (10.6s)
+(node:37844) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 4 [firefox] › e2e\workflows.spec.ts:57:1 › @e2e the no-key design assistant verifies and builds an offline request (9.3s)
+  ok 5 [firefox] › e2e\workflows.spec.ts:85:3 › @visual FS90R V1.0 renders a catalog thumbnail or reports unavailable graphics (6.4s)
+  ok 6 [firefox] › e2e\workflows.spec.ts:85:3 › @visual Murata PKM13EPYH4000-A0 renders a catalog thumbnail or reports unavailable graphics (8.3s)
+(node:27508) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 7 [webkit] › e2e\workflows.spec.ts:57:1 › @e2e the no-key design assistant verifies and builds an offline request (14.9s)
+  ok 8 [webkit] › e2e\workflows.spec.ts:85:3 › @visual FS90R V1.0 renders a catalog thumbnail or reports unavailable graphics (12.8s)
+  ok 9 [webkit] › e2e\workflows.spec.ts:85:3 › @visual Murata PKM13EPYH4000-A0 renders a catalog thumbnail or reports unavailable graphics (13.0s)
+
+  9 passed (1.8m)

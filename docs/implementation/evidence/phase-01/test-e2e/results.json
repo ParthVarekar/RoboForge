@@ -1,0 +1,600 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--grep",
+      "@e2e"
+    ],
+    "configFile": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\playwright.config.ts",
+    "rootDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/docs/implementation/evidence/phase-01/test-e2e",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      },
+      {
+        "outputDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/docs/implementation/evidence/phase-01/test-e2e",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "firefox",
+        "name": "firefox",
+        "testDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      },
+      {
+        "outputDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/docs/implementation/evidence/phase-01/test-e2e",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "webkit",
+        "name": "webkit",
+        "testDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-01\\test-e2e",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium",
+        "testDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "snapshotDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 90000,
+        "use": {
+          "baseURL": "http://127.0.0.1:8070/",
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "browserName": "chromium",
+          "launchOptions": {
+            "args": [
+              "--use-angle=swiftshader",
+              "--enable-unsafe-swiftshader"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-01\\test-e2e",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "firefox",
+        "testDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "snapshotDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 90000,
+        "use": {
+          "baseURL": "http://127.0.0.1:8070/",
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "browserName": "firefox"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "firefox"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-01\\test-e2e",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "webkit",
+        "testDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "snapshotDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 90000,
+        "use": {
+          "baseURL": "http://127.0.0.1:8070/",
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "browserName": "webkit"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "webkit"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "docs\\implementation\\evidence\\phase-01\\test-e2e/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": {
+      "command": "bun run dev --port 8070",
+      "url": "http://127.0.0.1:8070/",
+      "timeout": 90000,
+      "reuseExistingServer": false
+    }
+  },
+  "suites": [
+    {
+      "title": "studio.spec.ts",
+      "file": "studio.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "@e2e landing can launch the bench and the emergency stop remains available",
+          "ok": false,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 56710,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeInViewport\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('button', { name: 'E-STOP', exact: true })\nExpected: in viewport\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeInViewport\" getByRole('button', { name: 'E-STOP', exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'E-STOP', exact: true })\u001b[22m\n\u001b[2m    - waiting for navigation to finish...\u001b[22m\n\u001b[2m    - navigated to \"http://127.0.0.1:8070/#app?preset=roboforge_rover&mode=workbench\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeInViewport\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('button', { name: 'E-STOP', exact: true })\nExpected: in viewport\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeInViewport\" getByRole('button', { name: 'E-STOP', exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'E-STOP', exact: true })\u001b[22m\n\u001b[2m    - waiting for navigation to finish...\u001b[22m\n\u001b[2m    - navigated to \"http://127.0.0.1:8070/#app?preset=roboforge_rover&mode=workbench\"\u001b[22m\n\n    at C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts:29:75",
+                    "location": {
+                      "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts",
+                      "column": 75,
+                      "line": 29
+                    },
+                    "snippet": "  27 |   await page.keyboard.press('Enter');\n  28 |   await expect(page.getByLabel('Starter Preset')).toBeVisible();\n> 29 |   await expect(page.getByRole('button', { name: 'E-STOP', exact: true })).toBeInViewport();\n     |                                                                           ^\n  30 |   await info.attach('browser', { body: browser.version(), contentType: 'text/plain' });\n  31 |   expect(issues).toEqual([]);\n  32 | });"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts",
+                        "column": 75,
+                        "line": 29
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeInViewport\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('button', { name: 'E-STOP', exact: true })\nExpected: in viewport\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeInViewport\" getByRole('button', { name: 'E-STOP', exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'E-STOP', exact: true })\u001b[22m\n\u001b[2m    - waiting for navigation to finish...\u001b[22m\n\u001b[2m    - navigated to \"http://127.0.0.1:8070/#app?preset=roboforge_rover&mode=workbench\"\u001b[22m\n\n\n  27 |   await page.keyboard.press('Enter');\n  28 |   await expect(page.getByLabel('Starter Preset')).toBeVisible();\n> 29 |   await expect(page.getByRole('button', { name: 'E-STOP', exact: true })).toBeInViewport();\n     |                                                                           ^\n  30 |   await info.attach('browser', { body: browser.version(), contentType: 'text/plain' });\n  31 |   expect(issues).toEqual([]);\n  32 | });\n    at C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts:29:75"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T20:38:35.277Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-01\\test-e2e\\studio--e2e-landing-can-la-f33a6-ency-stop-remains-available-chromium\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-01\\test-e2e\\studio--e2e-landing-can-la-f33a6-ency-stop-remains-available-chromium\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts",
+                    "column": 75,
+                    "line": 29
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-4013ee97ea7c24c94f7f",
+          "file": "studio.spec.ts",
+          "line": 21,
+          "column": 1
+        },
+        {
+          "title": "@e2e every preset can be opened and fitted",
+          "ok": false,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "timedOut",
+                  "duration": 243192,
+                  "error": {
+                    "message": "\u001b[31mTest timeout of 240000ms exceeded.\u001b[39m",
+                    "stack": "\u001b[31mTest timeout of 240000ms exceeded.\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "\u001b[31mTest timeout of 240000ms exceeded.\u001b[39m"
+                    },
+                    {
+                      "location": {
+                        "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts",
+                        "column": 21,
+                        "line": 44
+                      },
+                      "message": "Error: locator.click: Test timeout of 240000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Replace my build' })\u001b[22m\n\n\n  42 |     if (await preset.inputValue() !== id) {\n  43 |       await preset.selectOption(id);\n> 44 |       await expect.poll(async () => (await preset.inputValue()) === id || (await confirm.isVisible())).toBe(true);\n     |                     ^\n  45 |       if (await confirm.isVisible()) await confirm.click();\n  46 |     }\n  47 |     await expect(preset).toHaveValue(id);\n    at C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts:44:21"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T20:39:36.340Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-01\\test-e2e\\studio--e2e-every-preset-can-be-opened-and-fitted-chromium\\test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-01\\test-e2e\\studio--e2e-every-preset-can-be-opened-and-fitted-chromium\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-01\\test-e2e\\studio--e2e-every-preset-can-be-opened-and-fitted-chromium\\trace.zip"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-873494780a94bbe065e8",
+          "file": "studio.spec.ts",
+          "line": 34,
+          "column": 1
+        },
+        {
+          "title": "@e2e landing can launch the bench and the emergency stop remains available",
+          "ok": false,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox",
+              "projectName": "firefox",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 46668,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByLabel('Starter Preset')\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByLabel('Starter Preset') with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByLabel('Starter Preset')\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByLabel('Starter Preset')\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByLabel('Starter Preset') with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByLabel('Starter Preset')\u001b[22m\n\n    at C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts:28:51",
+                    "location": {
+                      "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts",
+                      "column": 51,
+                      "line": 28
+                    },
+                    "snippet": "  26 |   await launch.focus();\n  27 |   await page.keyboard.press('Enter');\n> 28 |   await expect(page.getByLabel('Starter Preset')).toBeVisible();\n     |                                                   ^\n  29 |   await expect(page.getByRole('button', { name: 'E-STOP', exact: true })).toBeInViewport();\n  30 |   await info.attach('browser', { body: browser.version(), contentType: 'text/plain' });\n  31 |   expect(issues).toEqual([]);"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts",
+                        "column": 51,
+                        "line": 28
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByLabel('Starter Preset')\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByLabel('Starter Preset') with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByLabel('Starter Preset')\u001b[22m\n\n\n  26 |   await launch.focus();\n  27 |   await page.keyboard.press('Enter');\n> 28 |   await expect(page.getByLabel('Starter Preset')).toBeVisible();\n     |                                                   ^\n  29 |   await expect(page.getByRole('button', { name: 'E-STOP', exact: true })).toBeInViewport();\n  30 |   await info.attach('browser', { body: browser.version(), contentType: 'text/plain' });\n  31 |   expect(issues).toEqual([]);\n    at C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts:28:51"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T20:43:41.790Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-01\\test-e2e\\studio--e2e-landing-can-la-f33a6-ency-stop-remains-available-firefox\\test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-01\\test-e2e\\studio--e2e-landing-can-la-f33a6-ency-stop-remains-available-firefox\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-01\\test-e2e\\studio--e2e-landing-can-la-f33a6-ency-stop-remains-available-firefox\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts",
+                    "column": 51,
+                    "line": 28
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-72f23f092791ac7d9661",
+          "file": "studio.spec.ts",
+          "line": 21,
+          "column": 1
+        },
+        {
+          "title": "@e2e every preset can be opened and fitted",
+          "ok": false,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox",
+              "projectName": "firefox",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "timedOut",
+                  "duration": 248164,
+                  "error": {
+                    "message": "\u001b[31mTest timeout of 240000ms exceeded.\u001b[39m",
+                    "stack": "\u001b[31mTest timeout of 240000ms exceeded.\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "\u001b[31mTest timeout of 240000ms exceeded.\u001b[39m"
+                    },
+                    {
+                      "location": {
+                        "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts",
+                        "column": 21,
+                        "line": 44
+                      },
+                      "message": "Error: locator.click: Test timeout of 240000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Replace my build' })\u001b[22m\n\n\n  42 |     if (await preset.inputValue() !== id) {\n  43 |       await preset.selectOption(id);\n> 44 |       await expect.poll(async () => (await preset.inputValue()) === id || (await confirm.isVisible())).toBe(true);\n     |                     ^\n  45 |       if (await confirm.isVisible()) await confirm.click();\n  46 |     }\n  47 |     await expect(preset).toHaveValue(id);\n    at C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts:44:21"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T20:44:32.197Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-01\\test-e2e\\studio--e2e-every-preset-can-be-opened-and-fitted-firefox\\test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-01\\test-e2e\\studio--e2e-every-preset-can-be-opened-and-fitted-firefox\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-01\\test-e2e\\studio--e2e-every-preset-can-be-opened-and-fitted-firefox\\trace.zip"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-94971d188cc84851cdd7",
+          "file": "studio.spec.ts",
+          "line": 34,
+          "column": 1
+        },
+        {
+          "title": "@e2e landing can launch the bench and the emergency stop remains available",
+          "ok": true,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit",
+              "projectName": "webkit",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 28155,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T20:48:50.739Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "browser",
+                      "contentType": "text/plain",
+                      "body": "MjcuMg=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-1294938f53ea06182321",
+          "file": "studio.spec.ts",
+          "line": 21,
+          "column": 1
+        },
+        {
+          "title": "@e2e every preset can be opened and fitted",
+          "ok": false,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit",
+              "projectName": "webkit",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "timedOut",
+                  "duration": 246752,
+                  "error": {
+                    "message": "\u001b[31mTest timeout of 240000ms exceeded.\u001b[39m",
+                    "stack": "\u001b[31mTest timeout of 240000ms exceeded.\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "\u001b[31mTest timeout of 240000ms exceeded.\u001b[39m"
+                    },
+                    {
+                      "location": {
+                        "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts",
+                        "column": 21,
+                        "line": 44
+                      },
+                      "message": "Error: locator.click: Test timeout of 240000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Replace my build' })\u001b[22m\n\u001b[2m    - waiting for navigation to finish...\u001b[22m\n\u001b[2m    - navigated to \"http://127.0.0.1:8070/#app\"\u001b[22m\n\n\n  42 |     if (await preset.inputValue() !== id) {\n  43 |       await preset.selectOption(id);\n> 44 |       await expect.poll(async () => (await preset.inputValue()) === id || (await confirm.isVisible())).toBe(true);\n     |                     ^\n  45 |       if (await confirm.isVisible()) await confirm.click();\n  46 |     }\n  47 |     await expect(preset).toHaveValue(id);\n    at C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts:44:21"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T20:49:19.727Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-01\\test-e2e\\studio--e2e-every-preset-can-be-opened-and-fitted-webkit\\test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-01\\test-e2e\\studio--e2e-every-preset-can-be-opened-and-fitted-webkit\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-01\\test-e2e\\studio--e2e-every-preset-can-be-opened-and-fitted-webkit\\trace.zip"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-30c54c4288ba8615d655",
+          "file": "studio.spec.ts",
+          "line": 34,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-06T20:38:32.635Z",
+    "duration": 898143.4670000001,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 5,
+    "flaky": 0
+  }
+}

@@ -1,0 +1,11 @@
+locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('group', { name: 'Project panels' }).getByRole('button', { name: 'Serial', exact: true })
+
+    at importBenchFixture (C:\Users\tawde\OneDrive\Desktop\RoboForge\scripts\checks\browser.cjs:27:69)
+    at async C:\Users\tawde\OneDrive\Desktop\RoboForge\scripts\checks\part_sheet.cjs:30:5 {
+  log: [
+    "  - waiting for getByRole('group', { name: 'Project panels' }).getByRole('button', { name: 'Serial', exact: true })"
+  ],
+  name: 'TimeoutError'
+}

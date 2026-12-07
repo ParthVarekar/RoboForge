@@ -1,0 +1,1244 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--grep",
+      "@e2e"
+    ],
+    "configFile": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\playwright.config.ts",
+    "rootDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/docs/implementation/evidence/phase-12/supervised/test-e2e",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      },
+      {
+        "outputDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/docs/implementation/evidence/phase-12/supervised/test-e2e",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "firefox",
+        "name": "firefox",
+        "testDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      },
+      {
+        "outputDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/docs/implementation/evidence/phase-12/supervised/test-e2e",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "webkit",
+        "name": "webkit",
+        "testDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-12\\supervised\\test-e2e",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium",
+        "testDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "snapshotDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 90000,
+        "use": {
+          "baseURL": "http://127.0.0.1:8082/",
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "browserName": "chromium",
+          "launchOptions": {
+            "args": [
+              "--use-angle=swiftshader",
+              "--enable-unsafe-swiftshader"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-12\\supervised\\test-e2e",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "firefox",
+        "testDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "snapshotDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 90000,
+        "use": {
+          "baseURL": "http://127.0.0.1:8082/",
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "browserName": "firefox"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "firefox"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-12\\supervised\\test-e2e",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "webkit",
+        "testDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "snapshotDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 90000,
+        "use": {
+          "baseURL": "http://127.0.0.1:8082/",
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "browserName": "webkit"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "webkit"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "docs\\implementation\\evidence\\phase-12\\supervised\\test-e2e/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "compact.spec.ts",
+      "file": "compact.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "@e2e compact touch workspace can add a part and open the sketch editor",
+          "ok": true,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11446,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:29:51.609Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f701f705758d39c20745-f0b1c6caa1177f9d1641",
+          "file": "compact.spec.ts",
+          "line": 5,
+          "column": 1
+        },
+        {
+          "title": "@e2e no WebGL offers a fallback with project controls",
+          "ok": true,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 831,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:30:03.296Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f701f705758d39c20745-d0b8cfc609a8cf53e717",
+          "file": "compact.spec.ts",
+          "line": 18,
+          "column": 1
+        },
+        {
+          "title": "@e2e compact touch workspace can add a part and open the sketch editor",
+          "ok": true,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox",
+              "projectName": "firefox",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12333,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:32:08.794Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f701f705758d39c20745-5d9f4e71d6f514170f62",
+          "file": "compact.spec.ts",
+          "line": 5,
+          "column": 1
+        },
+        {
+          "title": "@e2e no WebGL offers a fallback with project controls",
+          "ok": true,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox",
+              "projectName": "firefox",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1383,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:32:22.769Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f701f705758d39c20745-61b544ead4abb7f8c631",
+          "file": "compact.spec.ts",
+          "line": 18,
+          "column": 1
+        },
+        {
+          "title": "@e2e compact touch workspace can add a part and open the sketch editor",
+          "ok": true,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit",
+              "projectName": "webkit",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14766,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:33:43.827Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f701f705758d39c20745-7c9ccfe9f311c6fe6386",
+          "file": "compact.spec.ts",
+          "line": 5,
+          "column": 1
+        },
+        {
+          "title": "@e2e no WebGL offers a fallback with project controls",
+          "ok": true,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit",
+              "projectName": "webkit",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1334,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:33:58.850Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f701f705758d39c20745-f603498cd9650d794773",
+          "file": "compact.spec.ts",
+          "line": 18,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "production.spec.ts",
+      "file": "production.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "@e2e production sketch runs in WASM and stops under the app CSP",
+          "ok": true,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3140,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:30:04.171Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-be93136d70ce8987d7a1",
+          "file": "production.spec.ts",
+          "line": 15,
+          "column": 1
+        },
+        {
+          "title": "@e2e IndexedDB saves a local project and reload restores the part",
+          "ok": true,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2722,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:30:07.338Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-7c3db007f98dc598e579",
+          "file": "production.spec.ts",
+          "line": 32,
+          "column": 1
+        },
+        {
+          "title": "@e2e an idle second tab leaves the active revision alone and a stale edit is rejected",
+          "ok": true,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3076,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:30:10.087Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-859a28d403217ce9b075",
+          "file": "production.spec.ts",
+          "line": 48,
+          "column": 1
+        },
+        {
+          "title": "@e2e production sketch runs in WASM and stops under the app CSP",
+          "ok": true,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox",
+              "projectName": "firefox",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3315,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:32:24.203Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-121010c1dbd5a0b5a738",
+          "file": "production.spec.ts",
+          "line": 15,
+          "column": 1
+        },
+        {
+          "title": "@e2e IndexedDB saves a local project and reload restores the part",
+          "ok": true,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox",
+              "projectName": "firefox",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1902,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:32:27.542Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-eab26ab7909ff175bfcd",
+          "file": "production.spec.ts",
+          "line": 32,
+          "column": 1
+        },
+        {
+          "title": "@e2e an idle second tab leaves the active revision alone and a stale edit is rejected",
+          "ok": true,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox",
+              "projectName": "firefox",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4304,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:32:29.466Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-dcff7e4d66b4b2804420",
+          "file": "production.spec.ts",
+          "line": 48,
+          "column": 1
+        },
+        {
+          "title": "@e2e production sketch runs in WASM and stops under the app CSP",
+          "ok": true,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit",
+              "projectName": "webkit",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4332,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:34:00.216Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-ef2311b9574bf480d261",
+          "file": "production.spec.ts",
+          "line": 15,
+          "column": 1
+        },
+        {
+          "title": "@e2e IndexedDB saves a local project and reload restores the part",
+          "ok": true,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit",
+              "projectName": "webkit",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2613,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:34:04.576Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-82d329d384ac8f55912f",
+          "file": "production.spec.ts",
+          "line": 32,
+          "column": 1
+        },
+        {
+          "title": "@e2e an idle second tab leaves the active revision alone and a stale edit is rejected",
+          "ok": true,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit",
+              "projectName": "webkit",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5521,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:34:07.206Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-00cc6b39de95a9b84a8d",
+          "file": "production.spec.ts",
+          "line": 48,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "studio.spec.ts",
+      "file": "studio.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "@e2e landing can launch the bench and the emergency stop remains available",
+          "ok": true,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 10241,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:30:13.415Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "browser",
+                      "contentType": "text/plain",
+                      "body": "MTU2LjAuODA3OC40"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-4013ee97ea7c24c94f7f",
+          "file": "studio.spec.ts",
+          "line": 21,
+          "column": 1
+        },
+        {
+          "title": "@e2e every preset can be opened and fitted",
+          "ok": true,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 71074,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:30:23.683Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "preset-renderers",
+                      "contentType": "application/json",
+                      "body": "WwogIHsKICAgICJwcmVzZXQiOiAicm9ib2ZvcmdlX3JvdmVyIiwKICAgICJyZW5kZXJlciI6ICJ3ZWJnbCIKICB9LAogIHsKICAgICJwcmVzZXQiOiAicm9vbV9tYXBwZXIiLAogICAgInJlbmRlcmVyIjogIndlYmdsIgogIH0sCiAgewogICAgInByZXNldCI6ICJxdWFkXzVpbiIsCiAgICAicmVuZGVyZXIiOiAid2ViZ2wiCiAgfSwKICB7CiAgICAicHJlc2V0IjogImZhdWx0X2xhYiIsCiAgICAicmVuZGVyZXIiOiAid2ViZ2wiCiAgfSwKICB7CiAgICAicHJlc2V0IjogImRpc3BsYXlfbGFiIiwKICAgICJyZW5kZXJlciI6ICJ3ZWJnbCIKICB9LAogIHsKICAgICJwcmVzZXQiOiAiYWN0dWF0b3JfbGFiIiwKICAgICJyZW5kZXJlciI6ICJ3ZWJnbCIKICB9LAogIHsKICAgICJwcmVzZXQiOiAiYmxhbmtfYmVuY2giLAogICAgInJlbmRlcmVyIjogIndlYmdsIgogIH0KXQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-873494780a94bbe065e8",
+          "file": "studio.spec.ts",
+          "line": 34,
+          "column": 1
+        },
+        {
+          "title": "@e2e landing can launch the bench and the emergency stop remains available",
+          "ok": true,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox",
+              "projectName": "firefox",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 10820,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:32:34.178Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "browser",
+                      "contentType": "text/plain",
+                      "body": "MTU3LjA="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-72f23f092791ac7d9661",
+          "file": "studio.spec.ts",
+          "line": 21,
+          "column": 1
+        },
+        {
+          "title": "@e2e every preset can be opened and fitted",
+          "ok": true,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox",
+              "projectName": "firefox",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 31072,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:32:45.028Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "preset-renderers",
+                      "contentType": "application/json",
+                      "body": "WwogIHsKICAgICJwcmVzZXQiOiAicm9ib2ZvcmdlX3JvdmVyIiwKICAgICJyZW5kZXJlciI6ICJ3ZWJnbCIKICB9LAogIHsKICAgICJwcmVzZXQiOiAicm9vbV9tYXBwZXIiLAogICAgInJlbmRlcmVyIjogIndlYmdsIgogIH0sCiAgewogICAgInByZXNldCI6ICJxdWFkXzVpbiIsCiAgICAicmVuZGVyZXIiOiAid2ViZ2wiCiAgfSwKICB7CiAgICAicHJlc2V0IjogImZhdWx0X2xhYiIsCiAgICAicmVuZGVyZXIiOiAid2ViZ2wiCiAgfSwKICB7CiAgICAicHJlc2V0IjogImRpc3BsYXlfbGFiIiwKICAgICJyZW5kZXJlciI6ICJ3ZWJnbCIKICB9LAogIHsKICAgICJwcmVzZXQiOiAiYWN0dWF0b3JfbGFiIiwKICAgICJyZW5kZXJlciI6ICJ3ZWJnbCIKICB9LAogIHsKICAgICJwcmVzZXQiOiAiYmxhbmtfYmVuY2giLAogICAgInJlbmRlcmVyIjogIndlYmdsIgogIH0KXQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-94971d188cc84851cdd7",
+          "file": "studio.spec.ts",
+          "line": 34,
+          "column": 1
+        },
+        {
+          "title": "@e2e landing can launch the bench and the emergency stop remains available",
+          "ok": true,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit",
+              "projectName": "webkit",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 16300,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:34:13.030Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "browser",
+                      "contentType": "text/plain",
+                      "body": "MjcuMg=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-1294938f53ea06182321",
+          "file": "studio.spec.ts",
+          "line": 21,
+          "column": 1
+        },
+        {
+          "title": "@e2e every preset can be opened and fitted",
+          "ok": true,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit",
+              "projectName": "webkit",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 44551,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:34:29.353Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "preset-renderers",
+                      "contentType": "application/json",
+                      "body": "WwogIHsKICAgICJwcmVzZXQiOiAicm9ib2ZvcmdlX3JvdmVyIiwKICAgICJyZW5kZXJlciI6ICJ3ZWJnbCIKICB9LAogIHsKICAgICJwcmVzZXQiOiAicm9vbV9tYXBwZXIiLAogICAgInJlbmRlcmVyIjogIndlYmdsIgogIH0sCiAgewogICAgInByZXNldCI6ICJxdWFkXzVpbiIsCiAgICAicmVuZGVyZXIiOiAid2ViZ2wiCiAgfSwKICB7CiAgICAicHJlc2V0IjogImZhdWx0X2xhYiIsCiAgICAicmVuZGVyZXIiOiAid2ViZ2wiCiAgfSwKICB7CiAgICAicHJlc2V0IjogImRpc3BsYXlfbGFiIiwKICAgICJyZW5kZXJlciI6ICJ3ZWJnbCIKICB9LAogIHsKICAgICJwcmVzZXQiOiAiYWN0dWF0b3JfbGFiIiwKICAgICJyZW5kZXJlciI6ICJ3ZWJnbCIKICB9LAogIHsKICAgICJwcmVzZXQiOiAiYmxhbmtfYmVuY2giLAogICAgInJlbmRlcmVyIjogIndlYmdsIgogIH0KXQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-30c54c4288ba8615d655",
+          "file": "studio.spec.ts",
+          "line": 34,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "workflows.spec.ts",
+      "file": "workflows.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "@e2e the no-key design assistant verifies and builds an offline request",
+          "ok": true,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 10986,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:31:52.977Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "26aa48cee8983222f549-b892e0d3adbfc056db42",
+          "file": "workflows.spec.ts",
+          "line": 57,
+          "column": 1
+        },
+        {
+          "title": "@e2e the no-key design assistant verifies and builds an offline request",
+          "ok": true,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox",
+              "projectName": "firefox",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11463,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:33:30.714Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "26aa48cee8983222f549-103fd868b9a81cb0f86a",
+          "file": "workflows.spec.ts",
+          "line": 57,
+          "column": 1
+        },
+        {
+          "title": "@e2e the no-key design assistant verifies and builds an offline request",
+          "ok": true,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit",
+              "projectName": "webkit",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 15398,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:35:31.384Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "26aa48cee8983222f549-558bcc96c88ca614cdb6",
+          "file": "workflows.spec.ts",
+          "line": 57,
+          "column": 1
+        }
+      ],
+      "suites": [
+        {
+          "title": "compact touch workflow",
+          "file": "workflows.spec.ts",
+          "line": 4,
+          "column": 6,
+          "specs": [
+            {
+              "title": "@e2e add, wire, edit, run, stop and export on a compact viewport",
+              "ok": true,
+              "tags": [
+                "e2e"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 18164,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T07:31:34.799Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "26aa48cee8983222f549-a7b845507c9755791eed",
+              "file": "workflows.spec.ts",
+              "line": 7,
+              "column": 3
+            },
+            {
+              "title": "@e2e add, wire, edit, run, stop and export on a compact viewport",
+              "ok": true,
+              "tags": [
+                "e2e"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "firefox",
+                  "projectName": "firefox",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 14559,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T07:33:16.141Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "26aa48cee8983222f549-4dddfca8b5fe214d35c0",
+              "file": "workflows.spec.ts",
+              "line": 7,
+              "column": 3
+            },
+            {
+              "title": "@e2e add, wire, edit, run, stop and export on a compact viewport",
+              "ok": true,
+              "tags": [
+                "e2e"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "webkit",
+                  "projectName": "webkit",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 17423,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T07:35:13.946Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "26aa48cee8983222f549-7704d573ed6bb534b34a",
+              "file": "workflows.spec.ts",
+              "line": 7,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-07T07:29:50.414Z",
+    "duration": 357038.608,
+    "expected": 27,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

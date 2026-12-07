@@ -27,7 +27,7 @@ function overvolt(kind: ComponentKind, battery: ComponentKind, pin: string, gnd:
 describe('parts expansion, lane B second half (built by lane A)', () => {
   it('registers every kind once, in the catalog and with a 3D builder, all wiring only', () => {
     expect(Object.keys(OUTPUT2_PARTS).sort()).toEqual([...OUTPUT2_KINDS].sort());
-    for (const kind of OUTPUT2_KINDS as readonly ComponentKind[]) {
+    for (const kind of OUTPUT2_KINDS) {
       expect(PARTS_CATALOG[kind], kind).toBeDefined();
       expect(typeof PART_BUILDERS[kind], kind).toBe('function');
       expect(PARTS_CATALOG[kind].simulated, kind).toBe(false);

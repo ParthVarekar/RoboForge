@@ -1,7 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { SKETCH_TEMPLATES, STUDIO_PRESETS, createPresetProject } from '../../catalog/presets';
-import { VirtualEsp32Runtime, type SerialEntry } from '../runtime';
+import { preloadSketchRuntime, VirtualEsp32Runtime, type SerialEntry } from '../runtime';
 import { transpileArduinoSketch, type TranspileError } from '../sketchTranspiler';
+
+beforeAll(async () => { await preloadSketchRuntime(); });
 
 interface Run {
   logs: string[];
@@ -113,7 +115,7 @@ describe('compile errors point at the right line and column', () => {
   });
 
   it('explains calls the simulator does not model', () => {
-    expect(problemsOf('void setup() {\n  int v = analogRead(34);\n}').problems[0]?.message).toContain("'analogRead' is not available in the simulator");
+    expect(problemsOf('void setup() {\n  analogSetWidth(10);\n}').problems[0]?.message).toContain("'analogSetWidth' is not available in the simulator");
   });
 
   it('flags unsupported C++ plainly', () => {

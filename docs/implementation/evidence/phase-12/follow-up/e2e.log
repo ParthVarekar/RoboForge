@@ -1,0 +1,123 @@
+
+Running 9 tests using 1 worker
+
+(node:67312) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [chromium] › e2e\production.spec.ts:48:1 › @e2e an idle second tab leaves the active revision alone and a stale edit is rejected (5.4s)
+  x  2 [chromium] › e2e\workflows.spec.ts:7:3 › compact touch workflow › @e2e add, wire, edit, run, stop and export on a compact viewport (2.2m)
+(node:5528) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 3 [chromium] › e2e\workflows.spec.ts:58:1 › @e2e the no-key design assistant verifies and builds an offline request (41.4s)
+(node:43776) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 4 [firefox] › e2e\production.spec.ts:48:1 › @e2e an idle second tab leaves the active revision alone and a stale edit is rejected (14.8s)
+  x  5 [firefox] › e2e\workflows.spec.ts:7:3 › compact touch workflow › @e2e add, wire, edit, run, stop and export on a compact viewport (1.5m)
+(node:13356) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 6 [firefox] › e2e\workflows.spec.ts:58:1 › @e2e the no-key design assistant verifies and builds an offline request (10.4s)
+(node:93624) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 7 [webkit] › e2e\production.spec.ts:48:1 › @e2e an idle second tab leaves the active revision alone and a stale edit is rejected (5.5s)
+  x  8 [webkit] › e2e\workflows.spec.ts:7:3 › compact touch workflow › @e2e add, wire, edit, run, stop and export on a compact viewport (1.5m)
+(node:70780) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 9 [webkit] › e2e\workflows.spec.ts:58:1 › @e2e the no-key design assistant verifies and builds an offline request (9.7s)
+
+
+  1) [chromium] › e2e\workflows.spec.ts:7:3 › compact touch workflow › @e2e add, wire, edit, run, stop and export on a compact viewport 
+
+    Test timeout of 90000ms exceeded.
+
+    Error: locator.selectOption: Test timeout of 90000ms exceeded.
+    Call log:
+      - waiting for getByRole('group', { name: 'From', exact: true }).getByLabel('Part', { exact: true })
+
+
+      16 |     const from = page.getByRole('group', { name: 'From', exact: true });
+      17 |     const to = page.getByRole('group', { name: 'To', exact: true });
+    > 18 |     await from.getByLabel('Part', { exact: true }).selectOption({ label: 'Splice GND' });
+         |                                                    ^
+      19 |     await from.getByLabel('Pin', { exact: true }).selectOption('J');
+      20 |     await to.getByLabel('Part', { exact: true }).selectOption({ label: 'Pot 10k 1' });
+      21 |     await to.getByLabel('Pin', { exact: true }).selectOption('A');
+        at C:\Users\tawde\OneDrive\Desktop\RoboForge\e2e\workflows.spec.ts:18:52
+
+    Error Context: docs\implementation\evidence\phase-12\follow-up\workflows\workflows-compact-touch-wo-5659f-xport-on-a-compact-viewport-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-12\follow-up\workflows\workflows-compact-touch-wo-5659f-xport-on-a-compact-viewport-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace docs\implementation\evidence\phase-12\follow-up\workflows\workflows-compact-touch-wo-5659f-xport-on-a-compact-viewport-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [firefox] › e2e\workflows.spec.ts:7:3 › compact touch workflow › @e2e add, wire, edit, run, stop and export on a compact viewport 
+
+    Test timeout of 90000ms exceeded.
+
+    Error: locator.selectOption: Test timeout of 90000ms exceeded.
+    Call log:
+      - waiting for getByRole('group', { name: 'From', exact: true }).getByLabel('Part', { exact: true })
+
+
+      16 |     await page.getByRole('combobox', { name: 'From part' }).selectOption({ label: 'Splice GND' });
+      17 |     await page.getByRole('combobox', { name: 'From pin' }).selectOption('J');
+    > 18 |     await page.getByRole('combobox', { name: 'To part' }).selectOption({ label: 'Pot 10k 1' });
+         |                                                    ^
+      19 |     await page.getByRole('combobox', { name: 'To pin' }).selectOption('A');
+      20 |     await page.getByRole('button', { name: 'Connect pins' }).tap();
+      21 |     await expect(page.getByText('Wire added.', { exact: true })).toBeVisible();
+        at C:\Users\tawde\OneDrive\Desktop\RoboForge\e2e\workflows.spec.ts:18:52
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-12\follow-up\workflows\workflows-compact-touch-wo-5659f-xport-on-a-compact-viewport-firefox\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: docs\implementation\evidence\phase-12\follow-up\workflows\workflows-compact-touch-wo-5659f-xport-on-a-compact-viewport-firefox\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-12\follow-up\workflows\workflows-compact-touch-wo-5659f-xport-on-a-compact-viewport-firefox\trace.zip
+    Usage:
+
+        npx playwright show-trace docs\implementation\evidence\phase-12\follow-up\workflows\workflows-compact-touch-wo-5659f-xport-on-a-compact-viewport-firefox\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [webkit] › e2e\workflows.spec.ts:7:3 › compact touch workflow › @e2e add, wire, edit, run, stop and export on a compact viewport 
+
+    Test timeout of 90000ms exceeded.
+
+    Error: locator.selectOption: Test timeout of 90000ms exceeded.
+    Call log:
+      - waiting for getByRole('group', { name: 'From', exact: true }).getByLabel('Part', { exact: true })
+
+
+      16 |     await page.getByRole('combobox', { name: 'From part' }).selectOption({ label: 'Splice GND' });
+      17 |     await page.getByRole('combobox', { name: 'From pin' }).selectOption('J');
+    > 18 |     await page.getByRole('combobox', { name: 'To part' }).selectOption({ label: 'Pot 10k 1' });
+         |                                                    ^
+      19 |     await page.getByRole('combobox', { name: 'To pin' }).selectOption('A');
+      20 |     await page.getByRole('button', { name: 'Connect pins' }).tap();
+      21 |     await expect(page.getByText('Wire added.', { exact: true })).toBeVisible();
+        at C:\Users\tawde\OneDrive\Desktop\RoboForge\e2e\workflows.spec.ts:18:52
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-12\follow-up\workflows\workflows-compact-touch-wo-5659f-xport-on-a-compact-viewport-webkit\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: docs\implementation\evidence\phase-12\follow-up\workflows\workflows-compact-touch-wo-5659f-xport-on-a-compact-viewport-webkit\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-12\follow-up\workflows\workflows-compact-touch-wo-5659f-xport-on-a-compact-viewport-webkit\trace.zip
+    Usage:
+
+        npx playwright show-trace docs\implementation\evidence\phase-12\follow-up\workflows\workflows-compact-touch-wo-5659f-xport-on-a-compact-viewport-webkit\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    [chromium] › e2e\workflows.spec.ts:7:3 › compact touch workflow › @e2e add, wire, edit, run, stop and export on a compact viewport 
+    [firefox] › e2e\workflows.spec.ts:7:3 › compact touch workflow › @e2e add, wire, edit, run, stop and export on a compact viewport 
+    [webkit] › e2e\workflows.spec.ts:7:3 › compact touch workflow › @e2e add, wire, edit, run, stop and export on a compact viewport 
+  6 passed (8.1m)

@@ -469,7 +469,7 @@ void loop() {
 `;
 
 export const ACTUATOR_LAB_SKETCH = `// Actuator Lab: SG90 servo, active buzzer, relay with an LED, DHT22.
-// Move the DHT22 AIR sliders on the bench: the servo shows the temperature
+// Move the BENCH AIR sliders: the servo shows the temperature
 // like a gauge (0-40 C over 0-180 degrees), the buzzer beeps above 30 C, and
 // the relay turns the LED on while the humidity is above 60 %.
 #include <ESP32Servo.h>

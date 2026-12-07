@@ -1,0 +1,635 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--grep",
+      "add, wire, edit|no-key design|idle second tab"
+    ],
+    "configFile": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\playwright.config.ts",
+    "rootDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/docs/implementation/evidence/phase-12/follow-up/workflows",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      },
+      {
+        "outputDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/docs/implementation/evidence/phase-12/follow-up/workflows",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "firefox",
+        "name": "firefox",
+        "testDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      },
+      {
+        "outputDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/docs/implementation/evidence/phase-12/follow-up/workflows",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "webkit",
+        "name": "webkit",
+        "testDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-12\\follow-up\\workflows",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium",
+        "testDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "snapshotDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 90000,
+        "use": {
+          "baseURL": "http://127.0.0.1:8079/",
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "browserName": "chromium",
+          "launchOptions": {
+            "args": [
+              "--use-angle=swiftshader",
+              "--enable-unsafe-swiftshader"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-12\\follow-up\\workflows",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "firefox",
+        "testDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "snapshotDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 90000,
+        "use": {
+          "baseURL": "http://127.0.0.1:8079/",
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "browserName": "firefox"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "firefox"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-12\\follow-up\\workflows",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "webkit",
+        "testDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "snapshotDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 90000,
+        "use": {
+          "baseURL": "http://127.0.0.1:8079/",
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "browserName": "webkit"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "webkit"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "docs/implementation/evidence/phase-12/follow-up/workflows/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "production.spec.ts",
+      "file": "production.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "@e2e an idle second tab leaves the active revision alone and a stale edit is rejected",
+          "ok": true,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5377,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T06:43:31.828Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-859a28d403217ce9b075",
+          "file": "production.spec.ts",
+          "line": 48,
+          "column": 1
+        },
+        {
+          "title": "@e2e an idle second tab leaves the active revision alone and a stale edit is rejected",
+          "ok": true,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox",
+              "projectName": "firefox",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14783,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T06:47:45.169Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-dcff7e4d66b4b2804420",
+          "file": "production.spec.ts",
+          "line": 48,
+          "column": 1
+        },
+        {
+          "title": "@e2e an idle second tab leaves the active revision alone and a stale edit is rejected",
+          "ok": true,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit",
+              "projectName": "webkit",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5500,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T06:49:49.356Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-00cc6b39de95a9b84a8d",
+          "file": "production.spec.ts",
+          "line": 48,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "workflows.spec.ts",
+      "file": "workflows.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "@e2e the no-key design assistant verifies and builds an offline request",
+          "ok": true,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 41395,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T06:46:52.729Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "26aa48cee8983222f549-b892e0d3adbfc056db42",
+          "file": "workflows.spec.ts",
+          "line": 58,
+          "column": 1
+        },
+        {
+          "title": "@e2e the no-key design assistant verifies and builds an offline request",
+          "ok": true,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox",
+              "projectName": "firefox",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 10409,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T06:49:36.527Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "26aa48cee8983222f549-103fd868b9a81cb0f86a",
+          "file": "workflows.spec.ts",
+          "line": 58,
+          "column": 1
+        },
+        {
+          "title": "@e2e the no-key design assistant verifies and builds an offline request",
+          "ok": true,
+          "tags": [
+            "e2e"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit",
+              "projectName": "webkit",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9650,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T06:51:26.840Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "26aa48cee8983222f549-558bcc96c88ca614cdb6",
+          "file": "workflows.spec.ts",
+          "line": 58,
+          "column": 1
+        }
+      ],
+      "suites": [
+        {
+          "title": "compact touch workflow",
+          "file": "workflows.spec.ts",
+          "line": 4,
+          "column": 6,
+          "specs": [
+            {
+              "title": "@e2e add, wire, edit, run, stop and export on a compact viewport",
+              "ok": false,
+              "tags": [
+                "e2e"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "timedOut",
+                      "duration": 130986,
+                      "error": {
+                        "message": "\u001b[31mTest timeout of 90000ms exceeded.\u001b[39m",
+                        "stack": "\u001b[31mTest timeout of 90000ms exceeded.\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "message": "\u001b[31mTest timeout of 90000ms exceeded.\u001b[39m"
+                        },
+                        {
+                          "location": {
+                            "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\workflows.spec.ts",
+                            "column": 52,
+                            "line": 18
+                          },
+                          "message": "Error: locator.selectOption: Test timeout of 90000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('group', { name: 'From', exact: true }).getByLabel('Part', { exact: true })\u001b[22m\n\n\n  16 |     const from = page.getByRole('group', { name: 'From', exact: true });\n  17 |     const to = page.getByRole('group', { name: 'To', exact: true });\n> 18 |     await from.getByLabel('Part', { exact: true }).selectOption({ label: 'Splice GND' });\n     |                                                    ^\n  19 |     await from.getByLabel('Pin', { exact: true }).selectOption('J');\n  20 |     await to.getByLabel('Part', { exact: true }).selectOption({ label: 'Pot 10k 1' });\n  21 |     await to.getByLabel('Pin', { exact: true }).selectOption('A');\n    at C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\workflows.spec.ts:18:52"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T06:43:37.414Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-12\\follow-up\\workflows\\workflows-compact-touch-wo-5659f-xport-on-a-compact-viewport-chromium\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-12\\follow-up\\workflows\\workflows-compact-touch-wo-5659f-xport-on-a-compact-viewport-chromium\\trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "26aa48cee8983222f549-a7b845507c9755791eed",
+              "file": "workflows.spec.ts",
+              "line": 7,
+              "column": 3
+            },
+            {
+              "title": "@e2e add, wire, edit, run, stop and export on a compact viewport",
+              "ok": false,
+              "tags": [
+                "e2e"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "firefox",
+                  "projectName": "firefox",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "timedOut",
+                      "duration": 91913,
+                      "error": {
+                        "message": "\u001b[31mTest timeout of 90000ms exceeded.\u001b[39m",
+                        "stack": "\u001b[31mTest timeout of 90000ms exceeded.\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "message": "\u001b[31mTest timeout of 90000ms exceeded.\u001b[39m"
+                        },
+                        {
+                          "location": {
+                            "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\workflows.spec.ts",
+                            "column": 52,
+                            "line": 18
+                          },
+                          "message": "Error: locator.selectOption: Test timeout of 90000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('group', { name: 'From', exact: true }).getByLabel('Part', { exact: true })\u001b[22m\n\n\n  16 |     await page.getByRole('combobox', { name: 'From part' }).selectOption({ label: 'Splice GND' });\n  17 |     await page.getByRole('combobox', { name: 'From pin' }).selectOption('J');\n> 18 |     await page.getByRole('combobox', { name: 'To part' }).selectOption({ label: 'Pot 10k 1' });\n     |                                                    ^\n  19 |     await page.getByRole('combobox', { name: 'To pin' }).selectOption('A');\n  20 |     await page.getByRole('button', { name: 'Connect pins' }).tap();\n  21 |     await expect(page.getByText('Wire added.', { exact: true })).toBeVisible();\n    at C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\workflows.spec.ts:18:52"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T06:48:01.822Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-12\\follow-up\\workflows\\workflows-compact-touch-wo-5659f-xport-on-a-compact-viewport-firefox\\test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-12\\follow-up\\workflows\\workflows-compact-touch-wo-5659f-xport-on-a-compact-viewport-firefox\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-12\\follow-up\\workflows\\workflows-compact-touch-wo-5659f-xport-on-a-compact-viewport-firefox\\trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "26aa48cee8983222f549-4dddfca8b5fe214d35c0",
+              "file": "workflows.spec.ts",
+              "line": 7,
+              "column": 3
+            },
+            {
+              "title": "@e2e add, wire, edit, run, stop and export on a compact viewport",
+              "ok": false,
+              "tags": [
+                "e2e"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "webkit",
+                  "projectName": "webkit",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "timedOut",
+                      "duration": 90371,
+                      "error": {
+                        "message": "\u001b[31mTest timeout of 90000ms exceeded.\u001b[39m",
+                        "stack": "\u001b[31mTest timeout of 90000ms exceeded.\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "message": "\u001b[31mTest timeout of 90000ms exceeded.\u001b[39m"
+                        },
+                        {
+                          "location": {
+                            "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\workflows.spec.ts",
+                            "column": 52,
+                            "line": 18
+                          },
+                          "message": "Error: locator.selectOption: Test timeout of 90000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('group', { name: 'From', exact: true }).getByLabel('Part', { exact: true })\u001b[22m\n\n\n  16 |     await page.getByRole('combobox', { name: 'From part' }).selectOption({ label: 'Splice GND' });\n  17 |     await page.getByRole('combobox', { name: 'From pin' }).selectOption('J');\n> 18 |     await page.getByRole('combobox', { name: 'To part' }).selectOption({ label: 'Pot 10k 1' });\n     |                                                    ^\n  19 |     await page.getByRole('combobox', { name: 'To pin' }).selectOption('A');\n  20 |     await page.getByRole('button', { name: 'Connect pins' }).tap();\n  21 |     await expect(page.getByText('Wire added.', { exact: true })).toBeVisible();\n    at C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\workflows.spec.ts:18:52"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T06:49:54.996Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-12\\follow-up\\workflows\\workflows-compact-touch-wo-5659f-xport-on-a-compact-viewport-webkit\\test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-12\\follow-up\\workflows\\workflows-compact-touch-wo-5659f-xport-on-a-compact-viewport-webkit\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-12\\follow-up\\workflows\\workflows-compact-touch-wo-5659f-xport-on-a-compact-viewport-webkit\\trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "26aa48cee8983222f549-7704d573ed6bb534b34a",
+              "file": "workflows.spec.ts",
+              "line": 7,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-07T06:43:29.765Z",
+    "duration": 487155.367,
+    "expected": 6,
+    "skipped": 0,
+    "unexpected": 3,
+    "flaky": 0
+  }
+}

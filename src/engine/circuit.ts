@@ -1,4 +1,6 @@
 import { getPartSpec, getPinSpec, type PinSpec } from '../catalog/partsCatalog';
+import { DHT11, FS90R } from '../catalog/moduleGeometry';
+import { resistanceOhms } from '../catalog/resistance';
 import { DEFAULT_I2C_ADDRESS, type I2cDeviceWiring } from './displays/panels';
 import { overloadedPins } from './pinCapacity';
 import { SOCKET_RISE_CM, wireLengthCm } from './wireLength';
@@ -26,8 +28,10 @@ export interface NetInfo {
 export interface PowerBudget {
   totalMassGrams: number;
   totalCostUsd: number;
-  idleCurrentMa: number;
-  peakCurrentMa: number;
+  unknownMassCount?: number;
+  unknownCostCount?: number;
+  idleCurrentMa: number | null;
+  peakCurrentMa: number | null;
   batteryCapacityMah: number;
   estimatedRuntimeMin: number | null;
   comCm: Vec3;
@@ -55,14 +59,14 @@ export interface SensorWiringStatus {
    */
   ledPins: Array<{ componentId: string; gpio: number | null; hasSeriesResistor: boolean; relay?: { componentId: string; closedWhenOn: boolean } }>;
   buttonPins: Array<{ componentId: string; gpio: number | null }>;
-  /** Hobby servos: SIG on `gpio`; `powered` means enough voltage to move (4 V or more, within the rating). */
-  servos: Array<{ componentId: string; kind: ComponentKind; gpio: number | null; powered: boolean }>;
-  /** Active buzzers: sound while SIG is HIGH (or carries a tone()). */
-  buzzers: Array<{ componentId: string; gpio: number | null; powered: boolean }>;
+  /** Hobby servos: validated supply voltage is retained for the FS90R speed model. */
+  servos: Array<{ componentId: string; kind: ComponentKind; gpio: number | null; powered: boolean; voltage?: number }>;
+  /** Active buzzers accept a HIGH or tone; external-drive piezos require a tone. */
+  buzzers: Array<{ componentId: string; gpio: number | null; powered: boolean; passive?: true }>;
   /** 5 V relay modules: on while IN is HIGH; `powered` means the coil gets enough voltage to pull in. */
   relays: Array<{ componentId: string; gpio: number | null; powered: boolean }>;
-  /** DHT22 sensors: DATA on `gpio`; `pullUp` when a resistor ties DATA to a powered rail. */
-  dhts: Array<{ componentId: string; gpio: number | null; powered: boolean; pullUp: boolean }>;
+  /** DHT sensors with DATA mapped to the connected controller GPIO. */
+  dhts: Array<{ componentId: string; type: 11 | 22; gpio: number | null; powered: boolean; pullUp: boolean; ready: boolean }>;
 }
 
 export interface MotorChannelMapping {
@@ -73,12 +77,27 @@ export interface MotorChannelMapping {
   inNegGpio: number | null;
   polaritySign: 1 | -1;
   driverPowered: boolean;
+  enable?: { gpio: number | null; high: boolean };
+  standby?: { gpio: number | null; high: boolean };
 }
 
 export interface WireMetric {
   wireId: string;
   routedMm: number;
   cutMm: number;
+  basis: 'rendered' | 'estimate';
+}
+
+export interface MeasuredWireRoutes {
+  components: StudioProject['components'];
+  wires: StudioProject['wires'];
+  lengthsMm: ReadonlyMap<string, number>;
+}
+
+export function makeWireMetric(wireId: string, lengthMm: number, basis: WireMetric['basis']): WireMetric {
+  const routedMm = Math.max(1, Math.ceil(lengthMm));
+  const cutMm = Math.ceil((routedMm + 30) / 5) * 5;
+  return { wireId, routedMm, cutMm, basis };
 }
 
 export interface ChecklistTask {
@@ -147,7 +166,7 @@ export function computeWireMetric(
   const cB = compById.get(wire.to.componentId);
   const pA = cA ? getPinWorldPositionCm(cA, wire.from.pinId) : null;
   const pB = cB ? getPinWorldPositionCm(cB, wire.to.pinId) : null;
-  if (!pA || !pB) return { wireId: wire.id, routedMm: 0, cutMm: 0 };
+  if (!pA || !pB) return { wireId: wire.id, routedMm: 0, cutMm: 0, basis: 'estimate' };
 
   // the same rule the 3D wire is laid with: straight span (through any tie points) plus the socket rise at each end
   // and the style's slack
@@ -160,9 +179,7 @@ export function computeWireMetric(
   }
   const lengthCm = wireLengthCm(span, wire.style ?? 'routed', wire.clearanceCm ?? 0.45) + 2 * SOCKET_RISE_CM;
 
-  const routedMm = Math.max(12, Math.round(lengthCm * 10));
-  const cutMm = Math.ceil((routedMm + 30) / 5) * 5; // +30 mm stripping & solder slack, rounded to 5 mm
-  return { wireId: wire.id, routedMm, cutMm };
+  return makeWireMetric(wire.id, Math.max(12, lengthCm * 10), 'estimate');
 }
 
 class UnionFind {
@@ -259,17 +276,18 @@ function getResistorNeighborNets(
   project: StudioProject,
   pinToNet: Map<string, NetInfo>,
   startNetId: string,
-): Array<{ resistorId: string; otherNet: NetInfo }> {
-  const results: Array<{ resistorId: string; otherNet: NetInfo }> = [];
+): Array<{ resistorId: string; ohms: number; otherNet: NetInfo }> {
+  const results: Array<{ resistorId: string; ohms: number; otherNet: NetInfo }> = [];
   for (const comp of project.components) {
-    if (comp.kind !== 'resistor_10k') continue;
+    const ohms = resistanceOhms(comp);
+    if (ohms === undefined) continue;
     const netA = pinToNet.get(pinKey({ componentId: comp.id, pinId: 'A' }));
     const netB = pinToNet.get(pinKey({ componentId: comp.id, pinId: 'B' }));
     if (!netA || !netB) continue;
     if (netA.id === startNetId && netB.id !== startNetId) {
-      results.push({ resistorId: comp.id, otherNet: netB });
+      results.push({ resistorId: comp.id, ohms, otherNet: netB });
     } else if (netB.id === startNetId && netA.id !== startNetId) {
-      results.push({ resistorId: comp.id, otherNet: netA });
+      results.push({ resistorId: comp.id, ohms, otherNet: netA });
     }
   }
   return results;
@@ -286,7 +304,9 @@ function isPoweredByNet(
   const pNet = pinToNet.get(pinKey({ componentId: comp.id, pinId: powerPinId }));
   const gNet = pinToNet.get(pinKey({ componentId: comp.id, pinId: gndPinId }));
   if (!pNet || !gNet || !gNet.isGround || pNet.voltage === null) return false;
-  return pNet.voltage >= minV && pNet.voltage <= maxV && !pNet.isGround;
+  if (pNet.voltage < minV || pNet.voltage > maxV || pNet.isGround) return false;
+  return pNet.pins.some((pin) => pin.spec.role === 'power_out' && pin.componentId !== comp.id
+    && gNet.pins.some((ground) => ground.componentId === pin.componentId && ground.spec.role === 'gnd'));
 }
 
 /** Drivers and converters pass their load's current through; counting them as well would count it twice. */
@@ -305,8 +325,12 @@ const PASS_THROUGH_KINDS: ReadonlySet<string> = new Set([
 function computeBudget(project: StudioProject): PowerBudget {
   let totalMassGrams = 0;
   let totalCostUsd = 0;
+  let unknownMassCount = 0;
+  let unknownCostCount = 0;
   let idleCurrentMa = 0;
+  let idleCurrentKnown = true;
   let peakCurrentMa = 0;
+  let peakCurrentKnown = true;
   let batteryCapacityMah = 0;
   let sumX = 0;
   let sumY = 0;
@@ -314,12 +338,17 @@ function computeBudget(project: StudioProject): PowerBudget {
 
   for (const comp of project.components) {
     const spec = getPartSpec(comp.kind);
-    totalMassGrams += spec.massGrams;
-    totalCostUsd += spec.unitPriceUsd;
-    sumX += comp.position[0] * spec.massGrams;
-    sumY += (comp.position[1] + spec.sizeCm[1] * 0.5) * spec.massGrams;
-    sumZ += comp.position[2] * spec.massGrams;
-    idleCurrentMa += spec.idleCurrentMa;
+    if (spec.massGrams === null) unknownMassCount += 1;
+    else {
+      totalMassGrams += spec.massGrams;
+      sumX += comp.position[0] * spec.massGrams;
+      sumY += (comp.position[1] + spec.sizeCm[1] * 0.5) * spec.massGrams;
+      sumZ += comp.position[2] * spec.massGrams;
+    }
+    if (spec.unitPriceUsd === null) unknownCostCount += 1;
+    else totalCostUsd += spec.unitPriceUsd;
+    if (spec.idleCurrentMa === null) idleCurrentKnown = false;
+    else idleCurrentMa += spec.idleCurrentMa;
     if (comp.kind === 'battery_2s') {
       batteryCapacityMah += 2200;
     } else if (comp.kind === 'battery_6s_lipo') {
@@ -327,14 +356,15 @@ function computeBudget(project: StudioProject): PowerBudget {
     } else if (comp.kind === 'battery_4aa') {
       batteryCapacityMah += 2000;
     } else if (!PASS_THROUGH_KINDS.has(comp.kind)) {
-      peakCurrentMa += spec.peakCurrentMa;
+      if (spec.peakCurrentMa === null) peakCurrentKnown = false;
+      else peakCurrentMa += spec.peakCurrentMa;
     }
   }
 
   const cruiseFactor = project.components.some((c) => c.kind === 'brushless_2207') ? 0.14 : 0.45;
   const cruiseCurrentMa = idleCurrentMa + (peakCurrentMa - idleCurrentMa) * cruiseFactor;
   const estimatedRuntimeMin =
-    batteryCapacityMah > 0 && cruiseCurrentMa > 0
+    idleCurrentKnown && peakCurrentKnown && batteryCapacityMah > 0 && cruiseCurrentMa > 0
       ? Math.round(((batteryCapacityMah * 0.85) / cruiseCurrentMa) * 60)
       : null;
 
@@ -350,23 +380,46 @@ function computeBudget(project: StudioProject): PowerBudget {
   return {
     totalMassGrams: Math.round(totalMassGrams),
     totalCostUsd: Number(totalCostUsd.toFixed(2)),
-    idleCurrentMa: Math.round(idleCurrentMa),
-    peakCurrentMa: Math.round(peakCurrentMa),
+    ...(unknownMassCount ? { unknownMassCount } : {}),
+    ...(unknownCostCount ? { unknownCostCount } : {}),
+    idleCurrentMa: idleCurrentKnown ? Math.round(idleCurrentMa) : null,
+    peakCurrentMa: peakCurrentKnown ? Math.round(peakCurrentMa) : null,
     batteryCapacityMah,
     estimatedRuntimeMin,
     comCm,
   };
 }
 
+const brushedDrivers = {
+  drv8833: [
+    { outA: 'OUT1', outB: 'OUT2', inA: 'IN1', inB: 'IN2', enable: null },
+    { outA: 'OUT3', outB: 'OUT4', inA: 'IN3', inB: 'IN4', enable: null },
+  ],
+  tb6612fng: [
+    { outA: 'AO1', outB: 'AO2', inA: 'AIN1', inB: 'AIN2', enable: 'PWMA' },
+    { outA: 'BO1', outB: 'BO2', inA: 'BIN1', inB: 'BIN2', enable: 'PWMB' },
+  ],
+};
+
+function isBrushedDriver(part: ComponentInstance): part is ComponentInstance & { kind: keyof typeof brushedDrivers } {
+  return part.kind === 'drv8833' || part.kind === 'tb6612fng';
+}
+
+function isBrushedDriverPowered(part: ComponentInstance, nets: Map<string, NetInfo>): boolean {
+  if (part.kind === 'drv8833') return isPoweredByNet(part, 'VM', 'GND', nets, 2.7, 10.8);
+  return isPoweredByNet(part, 'VM', 'GND', nets, 4.5, 13.5)
+    && isPoweredByNet(part, 'VCC', 'GND', nets, 2.7, 5.5);
+}
+
 function resolveMotors(
   project: StudioProject,
   pinToNet: Map<string, NetInfo>,
 ): MotorChannelMapping[] {
-  const drivers = project.components.filter((c) => c.kind === 'drv8833');
+  const drivers = project.components.filter(isBrushedDriver);
   const fcStacks = project.components.filter((c) => c.kind === 'fc_esc_stack');
   const mappings: MotorChannelMapping[] = [];
 
-  // Brushed DC motors via DRV8833
+  // Brushed DC motors through a supported H-bridge.
   for (const motor of project.components.filter((c) => c.kind === 'dc_motor')) {
     const mPosNet = pinToNet.get(pinKey({ componentId: motor.id, pinId: 'M_POS' }));
     const mNegNet = pinToNet.get(pinKey({ componentId: motor.id, pinId: 'M_NEG' }));
@@ -381,11 +434,17 @@ function resolveMotors(
     };
 
     for (const drv of drivers) {
-      const powered = isPoweredByNet(drv, 'VM', 'GND', pinToNet, 2.7, 10.8);
-      const channels = [
-        { outA: 'OUT1', outB: 'OUT2', inA: 'IN1', inB: 'IN2' },
-        { outA: 'OUT3', outB: 'OUT4', inA: 'IN3', inB: 'IN4' },
-      ];
+      const powered = isBrushedDriverPowered(drv, pinToNet);
+      const channels = brushedDrivers[drv.kind];
+      const control = (pinId: string) => {
+        const input = pinToNet.get(pinKey({ componentId: drv.id, pinId }));
+        const logic = pinToNet.get(pinKey({ componentId: drv.id, pinId: 'VCC' }))?.voltage ?? 0;
+        const highThreshold = logic * 0.7;
+        return {
+          gpio: highThreshold <= 3.3 ? input?.gpioNumbers[0] ?? null : null,
+          high: Boolean(input && !input.isGround && input.voltage !== null && input.voltage >= highThreshold),
+        };
+      };
       for (const ch of channels) {
         const netOutA = pinToNet.get(pinKey({ componentId: drv.id, pinId: ch.outA }));
         const netOutB = pinToNet.get(pinKey({ componentId: drv.id, pinId: ch.outB }));
@@ -404,6 +463,7 @@ function resolveMotors(
             inNegGpio: netInB?.gpioNumbers[0] ?? null,
             polaritySign: direct ? 1 : -1,
             driverPowered: powered,
+            ...(ch.enable ? { enable: control(ch.enable), standby: control('STBY') } : {}),
           };
         }
       }
@@ -580,8 +640,7 @@ function resolveSensorsAndCheck(
   const fc = project.components.find((c) => c.kind === 'fc_esc_stack');
   const fcPowered = fc ? isPoweredByNet(fc, 'BAT_POS', 'GND', pinToNet, 10.5, 26.0) : false;
 
-  const drv = project.components.find((c) => c.kind === 'drv8833');
-  const driverPowered = drv ? isPoweredByNet(drv, 'VM', 'GND', pinToNet, 2.7, 10.8) : fcPowered;
+  const driverPowered = fcPowered || project.components.some((part) => isBrushedDriver(part) && isBrushedDriverPowered(part, pinToNet));
 
   // MPU6050 (note: F7 FC has an internal gyro so mpu6050Ready is also true when FC is powered!)
   let mpu6050Ready = fcPowered;
@@ -714,7 +773,23 @@ function resolveSensorsAndCheck(
           if (hop.otherNet.gpioNumbers.length > 0) {
             hcsr04EchoGpio = hop.otherNet.gpioNumbers[0] ?? null;
             const secondHops = getResistorNeighborNets(project, pinToNet, hop.otherNet.id);
-            hcsr04HasDivider = secondHops.some((h) => h.resistorId !== hop.resistorId && h.otherNet.isGround);
+            const groundLegs = secondHops.filter((h) => h.resistorId !== hop.resistorId && h.otherNet.isGround);
+            hcsr04HasDivider = groundLegs.length > 0;
+            // Treat recognized ground legs as parallel resistances. Other loads are outside this check.
+            if (hcsr04HasDivider) {
+              const groundOhms = 1 / groundLegs.reduce((conductance, leg) => conductance + 1 / leg.ohms, 0);
+              const inputHighVolts = (vccNet?.voltage ?? 5.0) * groundOhms / (hop.ohms + groundOhms);
+              if (inputHighVolts > 3.6) {
+                diagnostics.push({
+                  id: `us-divider-high-${us.id}`,
+                  severity: 'warning',
+                  title: 'Estimated HC-SR04 divider output exceeds 3.6 V',
+                  detail: `The modeled resistor ratio puts ECHO at about ${inputHighVolts.toFixed(2)} V on GPIO${hcsr04EchoGpio}.`,
+                  fix: 'Check the series and ground resistor values against the controller input limits.',
+                  componentIds: [us.id, hop.resistorId, ...groundLegs.map((leg) => leg.resistorId)],
+                });
+              }
+            }
             if (!hcsr04HasDivider && (vccNet?.voltage ?? 5.0) > 3.6) {
               diagnostics.push({
                 id: `us-echo-half-divider-${us.id}`,
@@ -833,9 +908,29 @@ function resolveSensorsAndCheck(
     const net = pinToNet.get(pinKey({ componentId: comp.id, pinId }));
     return net && !net.isGround ? net.voltage : null;
   };
+  const groundReference = esp32 && pinToNet.get(pinKey({ componentId: esp32.id, pinId: 'GND_L' }));
+  const hasControllerGround = (comp: ComponentInstance, pinId: string): boolean =>
+    groundReference !== undefined && pinToNet.get(pinKey({ componentId: comp.id, pinId }))?.id === groundReference.id;
 
   // servos: they need about 4.8-6 V to move; 3.3 V makes them twitch or not move at all
   const servos: SensorWiringStatus['servos'] = [];
+  for (const sv of project.components.filter((c) => c.kind === 'servo_fs90r')) {
+    const gpio = outputGpio(sv, 'SIG', 'FS90R servo');
+    const v = supplyV(sv, 'VCC');
+    const inRange = v !== null && v >= FS90R.minVoltage && v <= FS90R.maxVoltage;
+    const powered = inRange && hasControllerGround(sv, 'GND');
+    if (gpio !== null && !powered) {
+      diagnostics.push({
+        id: `fs90r-supply-${sv.id}`,
+        severity: 'warning',
+        title: `FS90R (${sv.label}) needs a 4.8–6 V supply and common ground`,
+        detail: 'The bench speed model uses the voltage at VCC and a ground shared with the ESP32.',
+        fix: 'Connect VCC to a 4.8–6 V rail and join the servo and ESP32 grounds.',
+        componentIds: [sv.id],
+      });
+    }
+    servos.push({ componentId: sv.id, kind: sv.kind, gpio, powered, ...(powered && v !== null ? { voltage: v } : {}) });
+  }
   for (const sv of project.components.filter((c) => c.kind === 'servo_sg90' || c.kind === 'servo_mg996r')) {
     const name = sv.kind === 'servo_mg996r' ? 'MG996R servo' : 'SG90 servo';
     const gpio = outputGpio(sv, 'SIG', name);
@@ -858,6 +953,21 @@ function resolveSensorsAndCheck(
   for (const bz of project.components.filter((c) => c.kind === 'buzzer_active')) {
     buzzers.push({ componentId: bz.id, gpio: outputGpio(bz, 'SIG', 'Buzzer'), powered: isPoweredByNet(bz, 'VCC', 'GND', pinToNet, 3.0, 5.5) });
   }
+  for (const bz of project.components.filter((c) => c.kind === 'buzzer_passive')) {
+    const gpio = outputGpio(bz, 'DRIVE', 'Passive piezo');
+    const powered = hasControllerGround(bz, 'RETURN');
+    if (gpio !== null && !powered) {
+      diagnostics.push({
+        id: `piezo-return-${bz.id}`,
+        severity: 'warning',
+        title: `Passive piezo (${bz.label}) needs a ground return`,
+        detail: 'The bench tone model drives the piezo relative to ESP32 ground.',
+        fix: 'Connect RETURN to ESP32 GND.',
+        componentIds: [bz.id],
+      });
+    }
+    buzzers.push({ componentId: bz.id, gpio, powered, passive: true });
+  }
 
   // relays: the SRD-05VDC coil pulls in at about 3.75 V, so the module needs its 5 V
   const relays: SensorWiringStatus['relays'] = [];
@@ -878,24 +988,56 @@ function resolveSensorsAndCheck(
     relays.push({ componentId: rl.id, gpio, powered: inRange && v !== null && v >= 4.5 });
   }
 
-  // DHT22: one data line with a pull-up to VCC (the library also turns on the ESP32's weak internal pull-up)
   const dhts: SensorWiringStatus['dhts'] = [];
-  for (const dh of project.components.filter((c) => c.kind === 'dht22')) {
+  for (const dh of project.components.filter((c) => c.kind === 'dht11' || c.kind === 'dht22')) {
+    const isDht11 = dh.kind === 'dht11';
+    const type = isDht11 ? 11 : 22;
     const dataNet = pinToNet.get(pinKey({ componentId: dh.id, pinId: 'DATA' }));
     const gpio = dataNet?.gpioNumbers[0] ?? null;
-    const powered = isPoweredByNet(dh, 'VCC', 'GND', pinToNet, 3.0, 6.0);
-    const pullUp = dataNet ? getResistorNeighborNets(project, pinToNet, dataNet.id).some((h) => !h.otherNet.isGround && (h.otherNet.voltage ?? 0) >= 3.0) : false;
+    const minVoltage = isDht11 ? DHT11.minVoltage : 3.0;
+    const powered = isPoweredByNet(dh, 'VCC', 'GND', pinToNet, minVoltage, isDht11 ? DHT11.maxVoltage : 6.0);
+    const vccNet = pinToNet.get(pinKey({ componentId: dh.id, pinId: 'VCC' }));
+    const loadNets = dataNet ? getResistorNeighborNets(project, pinToNet, dataNet.id) : [];
+    const pullUp = loadNets.some(({ otherNet }) => isDht11
+      ? otherNet.id === vccNet?.id
+      : !otherNet.isGround && (otherNet.voltage ?? 0) >= minVoltage);
     if (powered && gpio !== null && !pullUp) {
       diagnostics.push({
         id: `dht-no-pullup-${dh.id}`,
-        severity: 'info',
-        title: `DHT22 (${dh.label}) DATA has no pull-up resistor`,
-        detail: "The DHT library turns on the ESP32's internal pull-up, which is weak (about 45 kOhm): it works with short wires but readings can fail with long ones.",
-        fix: 'Add a 10 kOhm resistor from DATA to VCC, as the DHT22 datasheet shows.',
+        severity: isDht11 ? 'warning' : 'info',
+        title: `DHT${type} (${dh.label}) DATA has no pull-up resistor`,
+        detail: isDht11 ? 'The modeled DHT11 bus requires an external pull-up to its supply.' : "The DHT library turns on the ESP32's internal pull-up, which is weak (about 45 kOhm): it works with short wires but readings can fail with long ones.",
+        fix: `Add a ${isDht11 ? '4.7' : '10'} kΩ resistor from DATA to VCC.`,
         componentIds: [dh.id],
       });
     }
-    dhts.push({ componentId: dh.id, gpio, powered, pullUp });
+    const espDataPin = esp32 && dataNet?.pins.find(({ componentId, spec }) => componentId === esp32.id && spec.gpioNumber !== undefined)?.spec;
+    const commonReturn = hasControllerGround(dh, 'GND');
+    const highDataVoltage = isDht11 && powered && pullUp && espDataPin?.maxVoltage !== undefined &&
+      (vccNet?.voltage ?? 0) > espDataPin.maxVoltage;
+    if (highDataVoltage) {
+      diagnostics.push({
+        id: `dht-high-data-voltage-${dh.id}`,
+        severity: 'error',
+        title: `DHT11 (${dh.label}) pull-up exceeds the ESP32 GPIO voltage limit`,
+        detail: 'The DATA line is pulled to the sensor supply voltage when idle.',
+        fix: 'Power the DHT11 and its pull-up from the 3.3 V rail or use a compatible level translator.',
+        componentIds: [dh.id],
+      });
+    }
+    if (isDht11 && espDataPin && powered && (!commonReturn || espDataPin.role === 'gpio_input_only')) {
+      diagnostics.push({
+        id: `dht-data-path-${dh.id}`,
+        severity: 'error',
+        title: `DHT11 (${dh.label}) cannot exchange data with this GPIO`,
+        detail: 'The sensor and controller need a shared ground and the controller must drive the start pulse.',
+        fix: 'Join the sensor return to controller ground and use an output-capable GPIO.',
+        componentIds: [dh.id],
+      });
+    }
+    const ready = powered && (!isDht11 || (esp32Powered && commonReturn && pullUp && !!espDataPin &&
+      espDataPin.role !== 'gpio_input_only' && !highDataVoltage));
+    dhts.push({ componentId: dh.id, type, gpio, powered, pullUp, ready });
   }
 
   return {
@@ -1006,7 +1148,7 @@ export function analyzeCircuit(project: StudioProject): CircuitAnalysis {
 }
 
 /**
- * Converts virtual MCU GPIO PWM values (0..255) through the wired DRV8833 H-bridge
+ * Converts virtual MCU GPIO PWM values (0..255) through a modeled wired H-bridge
  * or 4-in-1 ESC channels into normalized motor drive outputs (-1..+1).
  */
 export function resolveMotorDrives(
@@ -1032,7 +1174,12 @@ export function resolveMotorDrives(
     }
     const posPwm = Math.max(0, Math.min(255, pinPwm.get(m.inPosGpio) ?? 0));
     const negPwm = Math.max(0, Math.min(255, pinPwm.get(m.inNegGpio) ?? 0));
-    const netPwm = (posPwm - negPwm) * m.polaritySign;
+    const controlPwm = (control?: MotorChannelMapping['enable']) => {
+      if (!control || control.high) return 255;
+      return control.gpio === null ? 0 : Math.max(0, Math.min(255, pinPwm.get(control.gpio) ?? 0));
+    };
+    const duty = controlPwm(m.standby) >= 128 ? controlPwm(m.enable) / 255 : 0;
+    const netPwm = (posPwm - negPwm) * m.polaritySign * duty;
     return {
       motorComponentId: m.motorComponentId,
       kind: 'dc',

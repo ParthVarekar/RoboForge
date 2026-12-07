@@ -1,0 +1,960 @@
+{
+  "schema": "roboforge-netlist/v1",
+  "projectName": "Actuator Lab (servo, buzzer, relay, DHT22)",
+  "components": [
+    {
+      "id": "esp32_1",
+      "kind": "esp32_devkit",
+      "label": "ESP32 Main"
+    },
+    {
+      "id": "servo_1",
+      "kind": "servo_sg90",
+      "label": "SG90 Servo"
+    },
+    {
+      "id": "buzzer_1",
+      "kind": "buzzer_active",
+      "label": "Buzzer"
+    },
+    {
+      "id": "relay_1",
+      "kind": "relay_1ch",
+      "label": "Relay 5V"
+    },
+    {
+      "id": "r_led",
+      "kind": "resistor_10k",
+      "label": "R LED"
+    },
+    {
+      "id": "led_1",
+      "kind": "led_5mm",
+      "label": "Relay LED"
+    },
+    {
+      "id": "dht_1",
+      "kind": "dht22",
+      "label": "DHT22"
+    },
+    {
+      "id": "r_pu",
+      "kind": "resistor_10k",
+      "label": "R pull-up"
+    },
+    {
+      "id": "sp_3v3",
+      "kind": "wire_splice",
+      "label": "Splice 3V3"
+    },
+    {
+      "id": "sp_5v",
+      "kind": "wire_splice",
+      "label": "Splice 5V"
+    },
+    {
+      "id": "sp_gnd",
+      "kind": "wire_splice",
+      "label": "Splice GND"
+    },
+    {
+      "id": "buck_1",
+      "kind": "lm2596_buck",
+      "label": "LM2596 5.2V"
+    },
+    {
+      "id": "bat_1",
+      "kind": "battery_2s",
+      "label": "2S Li-Ion 7.4V"
+    },
+    {
+      "id": "pot_10k_6bd09bbb-4c94-4465-9b42-ee7aaf5a47f4",
+      "kind": "pot_10k",
+      "label": "Pot 10k 1"
+    }
+  ],
+  "nets": [
+    {
+      "id": "N1",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "EN"
+        }
+      ]
+    },
+    {
+      "id": "N2",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO36"
+        }
+      ]
+    },
+    {
+      "id": "N3",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO39"
+        }
+      ]
+    },
+    {
+      "id": "N4",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO34"
+        }
+      ]
+    },
+    {
+      "id": "N5",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO35"
+        }
+      ]
+    },
+    {
+      "id": "N6",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO32"
+        }
+      ]
+    },
+    {
+      "id": "N7",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO33"
+        }
+      ]
+    },
+    {
+      "id": "N8",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO25"
+        }
+      ]
+    },
+    {
+      "id": "N9",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO26"
+        }
+      ]
+    },
+    {
+      "id": "N10",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO27"
+        }
+      ]
+    },
+    {
+      "id": "N11",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO14"
+        }
+      ]
+    },
+    {
+      "id": "N12",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO12"
+        }
+      ]
+    },
+    {
+      "id": "N13",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO13"
+        }
+      ]
+    },
+    {
+      "id": "N14",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GND_L"
+        },
+        {
+          "componentId": "esp32_1",
+          "pinId": "GND_R"
+        },
+        {
+          "componentId": "servo_1",
+          "pinId": "GND"
+        },
+        {
+          "componentId": "buzzer_1",
+          "pinId": "GND"
+        },
+        {
+          "componentId": "relay_1",
+          "pinId": "GND"
+        },
+        {
+          "componentId": "led_1",
+          "pinId": "CATHODE"
+        },
+        {
+          "componentId": "dht_1",
+          "pinId": "GND"
+        },
+        {
+          "componentId": "sp_gnd",
+          "pinId": "J"
+        },
+        {
+          "componentId": "buck_1",
+          "pinId": "IN_NEG"
+        },
+        {
+          "componentId": "buck_1",
+          "pinId": "OUT_NEG"
+        },
+        {
+          "componentId": "bat_1",
+          "pinId": "GND"
+        },
+        {
+          "componentId": "pot_10k_6bd09bbb-4c94-4465-9b42-ee7aaf5a47f4",
+          "pinId": "A"
+        }
+      ]
+    },
+    {
+      "id": "N15",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "VIN"
+        },
+        {
+          "componentId": "servo_1",
+          "pinId": "VCC"
+        },
+        {
+          "componentId": "buzzer_1",
+          "pinId": "VCC"
+        },
+        {
+          "componentId": "relay_1",
+          "pinId": "VCC"
+        },
+        {
+          "componentId": "relay_1",
+          "pinId": "COM"
+        },
+        {
+          "componentId": "sp_5v",
+          "pinId": "J"
+        },
+        {
+          "componentId": "buck_1",
+          "pinId": "OUT_POS"
+        }
+      ]
+    },
+    {
+      "id": "N16",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO23"
+        },
+        {
+          "componentId": "relay_1",
+          "pinId": "IN"
+        }
+      ]
+    },
+    {
+      "id": "N17",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO22"
+        }
+      ]
+    },
+    {
+      "id": "N18",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO1"
+        }
+      ]
+    },
+    {
+      "id": "N19",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO3"
+        }
+      ]
+    },
+    {
+      "id": "N20",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO21"
+        }
+      ]
+    },
+    {
+      "id": "N21",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO19"
+        },
+        {
+          "componentId": "buzzer_1",
+          "pinId": "SIG"
+        }
+      ]
+    },
+    {
+      "id": "N22",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO18"
+        },
+        {
+          "componentId": "servo_1",
+          "pinId": "SIG"
+        }
+      ]
+    },
+    {
+      "id": "N23",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO5"
+        }
+      ]
+    },
+    {
+      "id": "N24",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO17"
+        }
+      ]
+    },
+    {
+      "id": "N25",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO16"
+        }
+      ]
+    },
+    {
+      "id": "N26",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO4"
+        },
+        {
+          "componentId": "dht_1",
+          "pinId": "DATA"
+        },
+        {
+          "componentId": "r_pu",
+          "pinId": "B"
+        }
+      ]
+    },
+    {
+      "id": "N27",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO2"
+        }
+      ]
+    },
+    {
+      "id": "N28",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO15"
+        }
+      ]
+    },
+    {
+      "id": "N29",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "3V3"
+        },
+        {
+          "componentId": "dht_1",
+          "pinId": "VCC"
+        },
+        {
+          "componentId": "r_pu",
+          "pinId": "A"
+        },
+        {
+          "componentId": "sp_3v3",
+          "pinId": "J"
+        }
+      ]
+    },
+    {
+      "id": "N30",
+      "endpoints": [
+        {
+          "componentId": "relay_1",
+          "pinId": "NO"
+        },
+        {
+          "componentId": "r_led",
+          "pinId": "A"
+        }
+      ]
+    },
+    {
+      "id": "N31",
+      "endpoints": [
+        {
+          "componentId": "relay_1",
+          "pinId": "NC"
+        }
+      ]
+    },
+    {
+      "id": "N32",
+      "endpoints": [
+        {
+          "componentId": "r_led",
+          "pinId": "B"
+        },
+        {
+          "componentId": "led_1",
+          "pinId": "ANODE"
+        }
+      ]
+    },
+    {
+      "id": "N33",
+      "endpoints": [
+        {
+          "componentId": "dht_1",
+          "pinId": "NC"
+        }
+      ]
+    },
+    {
+      "id": "N34",
+      "endpoints": [
+        {
+          "componentId": "buck_1",
+          "pinId": "IN_POS"
+        },
+        {
+          "componentId": "bat_1",
+          "pinId": "BAT_POS"
+        }
+      ]
+    },
+    {
+      "id": "N35",
+      "endpoints": [
+        {
+          "componentId": "pot_10k_6bd09bbb-4c94-4465-9b42-ee7aaf5a47f4",
+          "pinId": "W"
+        }
+      ]
+    },
+    {
+      "id": "N36",
+      "endpoints": [
+        {
+          "componentId": "pot_10k_6bd09bbb-4c94-4465-9b42-ee7aaf5a47f4",
+          "pinId": "B"
+        }
+      ]
+    }
+  ],
+  "wires": [
+    {
+      "id": "a1",
+      "from": {
+        "componentId": "bat_1",
+        "pinId": "BAT_POS"
+      },
+      "to": {
+        "componentId": "buck_1",
+        "pinId": "IN_POS"
+      },
+      "measurement": {
+        "wireId": "a1",
+        "routedMm": 209,
+        "cutMm": 240,
+        "basis": "rendered"
+      }
+    },
+    {
+      "id": "a2",
+      "from": {
+        "componentId": "bat_1",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "buck_1",
+        "pinId": "IN_NEG"
+      },
+      "measurement": {
+        "wireId": "a2",
+        "routedMm": 174,
+        "cutMm": 205,
+        "basis": "rendered"
+      }
+    },
+    {
+      "id": "a3",
+      "from": {
+        "componentId": "buck_1",
+        "pinId": "OUT_POS"
+      },
+      "to": {
+        "componentId": "esp32_1",
+        "pinId": "VIN"
+      },
+      "measurement": {
+        "wireId": "a3",
+        "routedMm": 287,
+        "cutMm": 320,
+        "basis": "rendered"
+      }
+    },
+    {
+      "id": "a4",
+      "from": {
+        "componentId": "buck_1",
+        "pinId": "OUT_NEG"
+      },
+      "to": {
+        "componentId": "esp32_1",
+        "pinId": "GND_L"
+      },
+      "measurement": {
+        "wireId": "a4",
+        "routedMm": 320,
+        "cutMm": 350,
+        "basis": "rendered"
+      }
+    },
+    {
+      "id": "a5",
+      "from": {
+        "componentId": "buck_1",
+        "pinId": "OUT_POS"
+      },
+      "to": {
+        "componentId": "sp_5v",
+        "pinId": "J"
+      },
+      "measurement": {
+        "wireId": "a5",
+        "routedMm": 249,
+        "cutMm": 280,
+        "basis": "rendered"
+      }
+    },
+    {
+      "id": "a6",
+      "from": {
+        "componentId": "buck_1",
+        "pinId": "OUT_NEG"
+      },
+      "to": {
+        "componentId": "sp_gnd",
+        "pinId": "J"
+      },
+      "measurement": {
+        "wireId": "a6",
+        "routedMm": 278,
+        "cutMm": 310,
+        "basis": "rendered"
+      }
+    },
+    {
+      "id": "a7",
+      "from": {
+        "componentId": "sp_5v",
+        "pinId": "J"
+      },
+      "to": {
+        "componentId": "servo_1",
+        "pinId": "VCC"
+      },
+      "measurement": {
+        "wireId": "a7",
+        "routedMm": 136,
+        "cutMm": 170,
+        "basis": "rendered"
+      }
+    },
+    {
+      "id": "a8",
+      "from": {
+        "componentId": "sp_gnd",
+        "pinId": "J"
+      },
+      "to": {
+        "componentId": "servo_1",
+        "pinId": "GND"
+      },
+      "measurement": {
+        "wireId": "a8",
+        "routedMm": 125,
+        "cutMm": 155,
+        "basis": "rendered"
+      }
+    },
+    {
+      "id": "a9",
+      "from": {
+        "componentId": "esp32_1",
+        "pinId": "GPIO18"
+      },
+      "to": {
+        "componentId": "servo_1",
+        "pinId": "SIG"
+      },
+      "measurement": {
+        "wireId": "a9",
+        "routedMm": 153,
+        "cutMm": 185,
+        "basis": "rendered"
+      }
+    },
+    {
+      "id": "a10",
+      "from": {
+        "componentId": "sp_5v",
+        "pinId": "J"
+      },
+      "to": {
+        "componentId": "buzzer_1",
+        "pinId": "VCC"
+      },
+      "measurement": {
+        "wireId": "a10",
+        "routedMm": 121,
+        "cutMm": 155,
+        "basis": "rendered"
+      }
+    },
+    {
+      "id": "a11",
+      "from": {
+        "componentId": "sp_gnd",
+        "pinId": "J"
+      },
+      "to": {
+        "componentId": "buzzer_1",
+        "pinId": "GND"
+      },
+      "measurement": {
+        "wireId": "a11",
+        "routedMm": 127,
+        "cutMm": 160,
+        "basis": "rendered"
+      }
+    },
+    {
+      "id": "a12",
+      "from": {
+        "componentId": "esp32_1",
+        "pinId": "GPIO19"
+      },
+      "to": {
+        "componentId": "buzzer_1",
+        "pinId": "SIG"
+      },
+      "measurement": {
+        "wireId": "a12",
+        "routedMm": 131,
+        "cutMm": 165,
+        "basis": "rendered"
+      }
+    },
+    {
+      "id": "a13",
+      "from": {
+        "componentId": "sp_5v",
+        "pinId": "J"
+      },
+      "to": {
+        "componentId": "relay_1",
+        "pinId": "VCC"
+      },
+      "measurement": {
+        "wireId": "a13",
+        "routedMm": 133,
+        "cutMm": 165,
+        "basis": "rendered"
+      }
+    },
+    {
+      "id": "a14",
+      "from": {
+        "componentId": "sp_gnd",
+        "pinId": "J"
+      },
+      "to": {
+        "componentId": "relay_1",
+        "pinId": "GND"
+      },
+      "measurement": {
+        "wireId": "a14",
+        "routedMm": 155,
+        "cutMm": 185,
+        "basis": "rendered"
+      }
+    },
+    {
+      "id": "a15",
+      "from": {
+        "componentId": "esp32_1",
+        "pinId": "GPIO23"
+      },
+      "to": {
+        "componentId": "relay_1",
+        "pinId": "IN"
+      },
+      "measurement": {
+        "wireId": "a15",
+        "routedMm": 171,
+        "cutMm": 205,
+        "basis": "rendered"
+      }
+    },
+    {
+      "id": "a16",
+      "from": {
+        "componentId": "buck_1",
+        "pinId": "OUT_POS"
+      },
+      "to": {
+        "componentId": "relay_1",
+        "pinId": "COM"
+      },
+      "measurement": {
+        "wireId": "a16",
+        "routedMm": 123,
+        "cutMm": 155,
+        "basis": "rendered"
+      }
+    },
+    {
+      "id": "a17",
+      "from": {
+        "componentId": "relay_1",
+        "pinId": "NO"
+      },
+      "to": {
+        "componentId": "r_led",
+        "pinId": "A"
+      },
+      "measurement": {
+        "wireId": "a17",
+        "routedMm": 31,
+        "cutMm": 65,
+        "basis": "rendered"
+      }
+    },
+    {
+      "id": "a18",
+      "from": {
+        "componentId": "r_led",
+        "pinId": "B"
+      },
+      "to": {
+        "componentId": "led_1",
+        "pinId": "ANODE"
+      },
+      "measurement": {
+        "wireId": "a18",
+        "routedMm": 74,
+        "cutMm": 105,
+        "basis": "rendered"
+      }
+    },
+    {
+      "id": "a19",
+      "from": {
+        "componentId": "led_1",
+        "pinId": "CATHODE"
+      },
+      "to": {
+        "componentId": "buck_1",
+        "pinId": "OUT_NEG"
+      },
+      "measurement": {
+        "wireId": "a19",
+        "routedMm": 173,
+        "cutMm": 205,
+        "basis": "rendered"
+      }
+    },
+    {
+      "id": "a20",
+      "from": {
+        "componentId": "esp32_1",
+        "pinId": "3V3"
+      },
+      "to": {
+        "componentId": "sp_3v3",
+        "pinId": "J"
+      },
+      "measurement": {
+        "wireId": "a20",
+        "routedMm": 94,
+        "cutMm": 125,
+        "basis": "rendered"
+      }
+    },
+    {
+      "id": "a21",
+      "from": {
+        "componentId": "sp_3v3",
+        "pinId": "J"
+      },
+      "to": {
+        "componentId": "dht_1",
+        "pinId": "VCC"
+      },
+      "measurement": {
+        "wireId": "a21",
+        "routedMm": 130,
+        "cutMm": 160,
+        "basis": "rendered"
+      }
+    },
+    {
+      "id": "a22",
+      "from": {
+        "componentId": "sp_3v3",
+        "pinId": "J"
+      },
+      "to": {
+        "componentId": "r_pu",
+        "pinId": "A"
+      },
+      "measurement": {
+        "wireId": "a22",
+        "routedMm": 81,
+        "cutMm": 115,
+        "basis": "rendered"
+      }
+    },
+    {
+      "id": "a23",
+      "from": {
+        "componentId": "r_pu",
+        "pinId": "B"
+      },
+      "to": {
+        "componentId": "dht_1",
+        "pinId": "DATA"
+      },
+      "measurement": {
+        "wireId": "a23",
+        "routedMm": 51,
+        "cutMm": 85,
+        "basis": "rendered"
+      }
+    },
+    {
+      "id": "a24",
+      "from": {
+        "componentId": "esp32_1",
+        "pinId": "GPIO4"
+      },
+      "to": {
+        "componentId": "dht_1",
+        "pinId": "DATA"
+      },
+      "measurement": {
+        "wireId": "a24",
+        "routedMm": 176,
+        "cutMm": 210,
+        "basis": "rendered"
+      }
+    },
+    {
+      "id": "a25",
+      "from": {
+        "componentId": "dht_1",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "buck_1",
+        "pinId": "OUT_NEG"
+      },
+      "measurement": {
+        "wireId": "a25",
+        "routedMm": 139,
+        "cutMm": 170,
+        "basis": "rendered"
+      }
+    },
+    {
+      "id": "w_c711b0ac-9d03-4466-a4d4-92b81dd69cb5",
+      "from": {
+        "componentId": "sp_gnd",
+        "pinId": "J"
+      },
+      "to": {
+        "componentId": "pot_10k_6bd09bbb-4c94-4465-9b42-ee7aaf5a47f4",
+        "pinId": "A"
+      },
+      "measurement": {
+        "wireId": "w_c711b0ac-9d03-4466-a4d4-92b81dd69cb5",
+        "routedMm": 136,
+        "cutMm": 170,
+        "basis": "rendered"
+      }
+    }
+  ],
+  "diagnostics": [],
+  "limits": "Logical connectivity and available route estimates. Board placement and sketch stay in the Studio project export."
+}

@@ -1,0 +1,31 @@
+$ bun scripts/checks/verify.ts "docs/implementation/evidence/phase-08/vishay-crcw/gate"
+
+bun install --frozen-lockfile
+Exit 0 · install.log
+
+bun run typecheck
+Exit 0 · typecheck.log
+
+bun run lint
+Exit 0 · lint.log
+
+bun run test
+Exit 0 · test.log
+
+bun run build
+Exit 0 · build.log
+
+bun run test:catalog
+Exit 0 · test-catalog.log
+
+bun run test:e2e
+Exit 0 · test-e2e.log
+
+bun run test:visual
+Exit 0 · test-visual.log
+
+bun run test:perf
+Exit 0 · test-perf.log
+
+bun run test:security
+Exit 0 · test-security.log

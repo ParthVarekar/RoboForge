@@ -2,20 +2,20 @@
 // reported and the run goes on. Usage: node docshots.cjs <outDir>
 const path = require('path');
 const fs = require('fs');
-const { chromium } = require(path.join(process.env.APPDATA, 'npm/node_modules/@playwright/mcp/node_modules/playwright'));
+const { launchBrowser, STUDIO_URL } = require('./browser.cjs');
 const OUT = process.argv[2] || './docshots';
 const wait = (page, ms) => page.waitForTimeout(ms);
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const browser = await chromium.launch({ headless: true, executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+  const browser = await launchBrowser();
   const errors = [];
   const fresh = async (w = 1600, h = 1000, scale = 1.5) => {
     const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: scale });
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     page.on('pageerror', (e) => errors.push(String(e)));
     page.on('dialog', (d) => d.accept());
-    await page.goto('http://127.0.0.1:8070/#app', { waitUntil: 'networkidle' });
+    await page.goto(STUDIO_URL, { waitUntil: 'networkidle' });
     await page.evaluate(() => localStorage.clear());
     await page.reload({ waitUntil: 'networkidle' });
     await wait(page, 2500);

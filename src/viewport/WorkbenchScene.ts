@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createWebGlRenderer } from './webGlRenderer';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -8,6 +9,7 @@ import type { CircuitAnalysis, MotorDriveOutput } from '../engine/circuit';
 import { pinKey } from '../engine/circuit';
 import { pinRefusal } from '../engine/pinCapacity';
 import type { ComponentInstance, StudioProject, Vec3, WireConnection, WirePinRef } from '../schema/projectSchema';
+import type { MeasuredWireRoutes } from '../engine/circuit';
 import { buildComponentGroup, setPinHaloVisible, type ComponentVisualHandle } from './componentMeshes';
 import { disposeObject } from './kit/pbr';
 import type { PlacedDisplaySurface } from './displayPainter';
@@ -54,6 +56,7 @@ export interface WorkbenchCallbacks {
   /** A wire was not started or finished because the pin is full; `text` says why and what to do. */
   onWireRefused?: (text: string) => void;
   onAddWireWaypoint: (wireId: string, point: Vec3) => void;
+  onRoutesMeasured?: (routes: MeasuredWireRoutes) => void;
 }
 
 /** A copy of a bench build for the arena (see `WorkbenchScene.snapshotModel`). */
@@ -127,6 +130,8 @@ export class WorkbenchScene {
   private isDraggingGizmo = false;
   private animTime = 0;
   private lastCamReport = 0;
+  private redraw = true;
+  private cameraChanged = true;
 
   constructor(
     container: HTMLElement,
@@ -150,10 +155,12 @@ export class WorkbenchScene {
     this.camera = new THREE.PerspectiveCamera(38, w / h, 0.03, 260);
     this.camera.position.set(16, 22, 22);
 
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false });
+    this.renderer = createWebGlRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false });
     this.renderer.setSize(w, h);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
+    // The fixed light projection does not change as the camera moves around the bench.
+    this.renderer.shadowMap.autoUpdate = false;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.0;
@@ -169,9 +176,14 @@ export class WorkbenchScene {
     this.orbit.addEventListener('start', () => {
       this.glide = null;
     });
+    this.orbit.addEventListener('change', () => {
+      this.cameraChanged = true;
+      this.redraw = true;
+    });
 
     this.transform = new TransformControls(this.camera, this.renderer.domElement);
     this.transform.setSize(0.72);
+    this.transform.addEventListener('change', this.requestRedraw);
     this.transform.addEventListener('dragging-changed', (ev) => {
       const dragging = Boolean(ev.value);
       this.isDraggingGizmo = dragging;
@@ -193,6 +205,7 @@ export class WorkbenchScene {
     this.scene.add(this.comGroup);
 
     this.syncProject(project, analysis);
+    if (w < h) this.setCameraView('fit');
     this.bindEvents();
   }
 
@@ -206,6 +219,7 @@ export class WorkbenchScene {
   public setArrivalEffects(on: boolean): void {
     this.arrivalFx = on;
     if (!on) {
+      if (this.arrivals.size) this.renderer.shadowMap.needsUpdate = true;
       for (const [id, a] of this.arrivals) {
         const g = this.handles.get(id)?.group;
         if (g) {
@@ -243,6 +257,7 @@ export class WorkbenchScene {
    * Switches the 3D viewport lighting, backdrop, and precision cutting mat between Light and Dark studio themes.
    */
   public setTheme(theme: 'light' | 'dark'): void {
+    this.redraw = true;
     this.theme = theme;
     this.scene.background = new THREE.Color(theme === 'light' ? 0xeef2f6 : 0x0b1120);
     const mat = this.matMesh.material as THREE.MeshStandardMaterial;
@@ -256,6 +271,7 @@ export class WorkbenchScene {
    * Shows or hides the precision drafting cutting mat beneath the build.
    */
   public setShowMat(show: boolean): void {
+    this.redraw = true;
     this.showMat = show;
     this.matMesh.visible = show;
   }
@@ -264,6 +280,7 @@ export class WorkbenchScene {
    * Shows or hides the 3D Center-of-Mass balance indicator.
    */
   public setShowCom(show: boolean): void {
+    this.redraw = true;
     this.showCom = show;
     this.comGroup.visible = show;
   }
@@ -288,6 +305,7 @@ export class WorkbenchScene {
 
   /** Pin halos (the role-coloured ring at each pin tip) show while wiring, or for the pin under the cursor. */
   private updatePinHalos(): void {
+    this.redraw = true;
     const wiring = this.tool === 'wire' || this.pendingPin !== null;
     for (const h of this.handles.values()) {
       for (const m of h.pinMeshes.values()) setPinHaloVisible(m, wiring || m === this.hoverPin, m === this.hoverPin);
@@ -329,6 +347,7 @@ export class WorkbenchScene {
       this.scene.remove(this.previewWireGroup);
       disposeObject(this.previewWireGroup);
       this.previewWireGroup = null;
+      this.renderer.shadowMap.needsUpdate = true;
     }
   }
 
@@ -336,10 +355,14 @@ export class WorkbenchScene {
    * Clears the active 3D Tape Measure graphic and readout.
    */
   public clearMeasurement(): void {
+    if (this.measureRoot.children.length) this.redraw = true;
     this.measureStart = null;
     while (this.measureRoot.children.length > 0) {
       const c = this.measureRoot.children[0];
-      if (c) this.measureRoot.remove(c);
+      if (c) {
+        this.measureRoot.remove(c);
+        disposeObject(c);
+      }
     }
     this.callbacks.onMeasureUpdate(null);
   }
@@ -359,6 +382,11 @@ export class WorkbenchScene {
     for (const handle of this.handles.values()) {
       const horn = handle.servoHorn;
       if (horn) {
+        const rpm = frame.continuousServoRpm.get(handle.componentId);
+        if (rpm) {
+          horn.rotation.y = (horn.rotation.y + rpm * Math.PI / 30 * dt) % (Math.PI * 2);
+          this.renderer.shadowMap.needsUpdate = true;
+        }
         const angle = Number(horn.userData.angle ?? 90);
         const target = frame.servoTargets.get(handle.componentId);
         if (target !== undefined && Math.abs(target - angle) > 0.05) {
@@ -367,16 +395,20 @@ export class WorkbenchScene {
           horn.userData.angle = next;
           // 90 degrees is the arm along the case; larger angles turn it counter-clockwise seen from above
           horn.rotation.y = ((next - 90) * Math.PI) / 180;
+          this.renderer.shadowMap.needsUpdate = true;
         }
       }
       if (handle.soundBody) {
         const freq = frame.buzzers.get(handle.componentId);
         const body = handle.soundBody;
         if (body.userData.restX === undefined) body.userData.restX = body.position.x;
-        body.position.x = Number(body.userData.restX) + (freq ? Math.sin(this.animTime * 190) * 0.0025 : 0);
+        const nextX = Number(body.userData.restX) + (freq ? Math.sin(this.animTime * 190) * 0.0025 : 0);
+        if (nextX !== body.position.x) this.renderer.shadowMap.needsUpdate = true;
+        body.position.x = nextX;
+        if (freq !== undefined) this.redraw = true;
         this.animateSoundRings(handle.componentId, body, freq !== undefined);
       }
-      if (handle.statusLed) handle.statusLed.emissiveIntensity = frame.relaysOn.has(handle.componentId) ? 2.2 : 0.05;
+      if (handle.statusLed) this.setEmissive(handle.statusLed, frame.relaysOn.has(handle.componentId) ? 2.2 : 0.05);
     }
   }
 
@@ -418,6 +450,7 @@ export class WorkbenchScene {
    * Moves the camera cleanly to standard CAD preset views (`iso`, `top`, `front`, `right`, `fit`).
    */
   public setCameraView(view: BenchCameraView): void {
+    this.redraw = true;
     if (view === 'fit') {
       this.frameObject(this.selectedComponentId ? this.handles.get(this.selectedComponentId)?.group ?? this.componentRoot : this.componentRoot);
       return;
@@ -455,8 +488,12 @@ export class WorkbenchScene {
     const sphere = box.getBoundingSphere(new THREE.Sphere());
     const dir = this.camera.position.clone().sub(this.orbit.target).normalize();
     if (dir.lengthSq() < 0.5) dir.set(0.55, 0.62, 0.56).normalize();
-    const fov = THREE.MathUtils.degToRad(this.camera.fov);
-    const dist = Math.max(this.orbit.minDistance, (sphere.radius / Math.sin(fov / 2)) * 1.08);
+    const vertical = THREE.MathUtils.degToRad(this.camera.fov) / 2;
+    const horizontal = Math.atan(Math.tan(vertical) * this.camera.aspect);
+    const dist = Math.max(this.orbit.minDistance, (sphere.radius / Math.sin(Math.min(vertical, horizontal))) * 1.08);
+    this.orbit.maxDistance = Math.max(this.orbit.maxDistance, dist * 1.15);
+    this.camera.far = Math.max(this.camera.far, dist + sphere.radius * 2);
+    this.camera.updateProjectionMatrix();
     this.glide = { target: sphere.center.clone(), position: sphere.center.clone().addScaledVector(dir, dist) };
   }
 
@@ -464,6 +501,7 @@ export class WorkbenchScene {
    * Zooms the camera inward or outward smoothly by a multiplier factor.
    */
   public zoomBy(factor: number): void {
+    this.redraw = true;
     this.glide = null;
     const offset = this.camera.position.clone().sub(this.orbit.target);
     const len = Math.max(this.orbit.minDistance, Math.min(this.orbit.maxDistance, offset.length() * factor));
@@ -475,8 +513,9 @@ export class WorkbenchScene {
   /**
    * Advances animations by `dt` seconds and renders one frame.
    */
-  public render(dt: number): void {
+  public render(dt: number, { visible, displaysChanged } = { visible: true, displaysChanged: false }): void {
     this.animTime += dt;
+    if (this.arrivals.size) this.renderer.shadowMap.needsUpdate = true;
     // arrivals: a short drop with a soft landing and a little settle (0.45 s)
     for (const [id, a] of this.arrivals) {
       const g = this.handles.get(id)?.group;
@@ -495,6 +534,7 @@ export class WorkbenchScene {
       }
     }
     if (this.glide) {
+      this.redraw = true;
       const k = 1 - Math.exp(-dt * 9);
       this.orbit.target.lerp(this.glide.target, k);
       this.camera.position.lerp(this.glide.position, k);
@@ -505,8 +545,9 @@ export class WorkbenchScene {
     this.orbit.update();
 
     // Emit camera orientation to the top-right 3D Axis Gizmo at ~15 Hz
-    if (this.animTime - this.lastCamReport > 0.06) {
+    if (this.cameraChanged && this.animTime - this.lastCamReport > 0.06) {
       this.lastCamReport = this.animTime;
+      this.cameraChanged = false;
       this.callbacks.onCameraAzimuthChange(this.orbit.getAzimuthalAngle(), this.orbit.getPolarAngle());
     }
 
@@ -516,9 +557,11 @@ export class WorkbenchScene {
       if (!handle) continue;
       if (handle.wheelMesh && Math.abs(m.command) > 0.01) {
         handle.wheelMesh.rotation.x -= m.command * dt * 11;
+        this.renderer.shadowMap.needsUpdate = true;
       }
       if (handle.propMesh && Math.abs(m.command) > 0.01) {
         handle.propMesh.rotation.y += m.command * dt * 42;
+        this.renderer.shadowMap.needsUpdate = true;
       }
     }
 
@@ -533,7 +576,7 @@ export class WorkbenchScene {
         : this.analysis.sensors.esp32Powered && ledInfo.gpio !== null
           ? (this.livePinPwm.get(ledInfo.gpio) ?? 0)
           : 0;
-      handle.ledMaterial.emissiveIntensity = 0.12 + (pwm / 255) * 2.4;
+      this.setEmissive(handle.ledMaterial, 0.12 + (pwm / 255) * 2.4);
     }
     this.animateActuators(dt);
 
@@ -542,7 +585,7 @@ export class WorkbenchScene {
         const handle = this.handles.get(comp.id);
         if (handle?.ledMaterial) {
           const pwm2 = this.analysis.sensors.esp32Powered ? (this.livePinPwm.get(2) ?? 40) : 0;
-          handle.ledMaterial.emissiveIntensity = 0.1 + (pwm2 / 255) * 1.8;
+          this.setEmissive(handle.ledMaterial, 0.1 + (pwm2 / 255) * 1.8);
         }
       }
     }
@@ -565,18 +608,34 @@ export class WorkbenchScene {
     this.selectionGlow.attach(selected?.group ?? null);
     this.selectionGlow.update(this.animTime);
 
-    this.renderer.render(this.scene, this.camera);
+    if (visible && (this.redraw || this.renderer.shadowMap.needsUpdate || displaysChanged ||
+      this.selectedComponentId !== null || this.analysis.faultyComponentIds.size > 0)) {
+      this.renderer.render(this.scene, this.camera);
+      this.redraw = false;
+    }
   }
+
+  private setEmissive(material: THREE.MeshStandardMaterial, intensity: number): void {
+    if (material.emissiveIntensity === intensity) return;
+    material.emissiveIntensity = intensity;
+    this.redraw = true;
+  }
+
+  private requestRedraw = (): void => { this.redraw = true; };
 
   /**
    * Resizes the WebGL viewport to fit its container cleanly.
    */
   public resize(): void {
+    this.redraw = true;
     const w = Math.max(1, this.container.clientWidth);
     const h = Math.max(1, this.container.clientHeight);
-    this.camera.aspect = w / h;
+    const aspect = w / h;
+    const narrowerPortrait = aspect < 1 && aspect < this.camera.aspect * 0.85;
+    this.camera.aspect = aspect;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h);
+    if (narrowerPortrait) this.setCameraView('fit');
   }
 
   /**
@@ -633,6 +692,7 @@ export class WorkbenchScene {
     this.orbit.dispose();
     this.envRenderTarget?.dispose();
     this.renderer.dispose();
+    this.renderer.forceContextLoss();
     if (this.renderer.domElement.parentNode === this.container) {
       this.container.removeChild(this.renderer.domElement);
     }
@@ -641,7 +701,9 @@ export class WorkbenchScene {
   private buildStudioEnvironment(): void {
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     // Image-based lighting does most of the work (reflections on metal, soft fill); the lights add shape.
-    this.envRenderTarget = pmrem.fromScene(new RoomEnvironment(), 0.035);
+    const room = new RoomEnvironment();
+    this.envRenderTarget = pmrem.fromScene(room, 0.035);
+    room.dispose();
     this.scene.environment = this.envRenderTarget.texture;
     this.scene.environmentIntensity = this.theme === 'light' ? 0.62 : 0.5;
     pmrem.dispose();
@@ -710,6 +772,7 @@ export class WorkbenchScene {
   private updateComMarker(): void {
     const [cx, cy, cz] = this.analysis.budget.comCm;
     this.comGroup.position.set(cx, Math.max(0.8, cy + 0.5), cz);
+    if (this.showCom) this.redraw = true;
   }
 
   private rebuildComponents(): void {
@@ -798,6 +861,7 @@ export class WorkbenchScene {
    * still touches another. Results are cached until a wire's ends, style or the parts around it change.
    */
   private rebuildWires(quality: 'full' | 'fast' = 'full'): void {
+    this.renderer.shadowMap.needsUpdate = true;
     while (this.wireRoot.children.length > 0) {
       const child = this.wireRoot.children[0];
       if (child) {
@@ -1145,9 +1209,9 @@ export class WorkbenchScene {
         points: solved.get(w.wire.id) ?? [],
       }));
     }
+    const lengthsMm = new Map<string, number>();
     for (const w of infos) {
-      this.wireRoot.add(
-        buildWireGroup(solved.get(w.wire.id) ?? [], w.a, w.b, {
+      const rendered = buildWireGroup(solved.get(w.wire.id) ?? [], w.a, w.b, {
           wireId: w.wire.id,
           fromEnd: w.endA,
           toEnd: w.endB,
@@ -1156,8 +1220,13 @@ export class WorkbenchScene {
           isPower: w.isPower,
           isEscPhase: w.isEscPhase,
           waypoints: w.wire.waypoints,
-        }),
-      );
+      });
+      this.wireRoot.add(rendered);
+      const length: unknown = rendered.userData.routedLengthMm;
+      if (typeof length === 'number' && Number.isFinite(length) && length > 0) lengthsMm.set(w.wire.id, length);
+    }
+    if (quality === 'full') {
+      this.callbacks.onRoutesMeasured?.({ components: this.project.components, wires: this.project.wires, lengthsMm });
     }
   }
 
@@ -1241,6 +1310,7 @@ export class WorkbenchScene {
 
   /** A ring on the bench where a dragged part will land (null hides it). */
   public showDropMarker(at: Vec3 | null): void {
+    this.redraw = true;
     if (!at) {
       if (this.dropMarker) this.dropMarker.visible = false;
       return;
@@ -1275,10 +1345,9 @@ export class WorkbenchScene {
   }
 
   private drawMeasureGraphic(a: THREE.Vector3, b: THREE.Vector3): void {
-    while (this.measureRoot.children.length > 0) {
-      const c = this.measureRoot.children[0];
-      if (c) this.measureRoot.remove(c);
-    }
+    disposeObject(this.measureRoot);
+    this.measureRoot.clear();
+    this.redraw = true;
     const mat = new THREE.LineBasicMaterial({ color: 0x0d9488 });
     const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), mat);
     const dotGeo = new THREE.SphereGeometry(0.22, 12, 12);
@@ -1413,6 +1482,7 @@ export class WorkbenchScene {
       isEscPhase: false,
     });
     this.scene.add(this.previewWireGroup);
+    this.renderer.shadowMap.needsUpdate = true;
   }
 
   private handlePointerDown = (ev: PointerEvent): void => {
@@ -1469,6 +1539,7 @@ export class WorkbenchScene {
         this.activeButtonId = cid;
         const cap = btnHit.object;
         cap.position.y = Number(cap.userData.restY ?? cap.position.y) - Number(cap.userData.travel ?? 0.025);
+        this.renderer.shadowMap.needsUpdate = true;
         this.callbacks.onButtonPress(cid, true);
         return;
       }
@@ -1531,7 +1602,10 @@ export class WorkbenchScene {
     if (this.activeButtonId) {
       const handle = this.handles.get(this.activeButtonId);
       const cap = handle?.buttonCap;
-      if (cap) cap.position.y = Number(cap.userData.restY ?? cap.position.y);
+      if (cap) {
+        cap.position.y = Number(cap.userData.restY ?? cap.position.y);
+        this.renderer.shadowMap.needsUpdate = true;
+      }
       this.callbacks.onButtonPress(this.activeButtonId, false);
       this.activeButtonId = null;
     }
@@ -1552,6 +1626,7 @@ export class WorkbenchScene {
     this.renderer.domElement.addEventListener('pointerdown', this.handlePointerDown);
     this.renderer.domElement.addEventListener('dblclick', this.handleDoubleClick);
     window.addEventListener('pointerup', this.handlePointerUp);
+    document.addEventListener('visibilitychange', this.requestRedraw);
   }
 
   private unbindEvents(): void {
@@ -1559,5 +1634,6 @@ export class WorkbenchScene {
     this.renderer.domElement.removeEventListener('pointerdown', this.handlePointerDown);
     this.renderer.domElement.removeEventListener('dblclick', this.handleDoubleClick);
     window.removeEventListener('pointerup', this.handlePointerUp);
+    document.removeEventListener('visibilitychange', this.requestRedraw);
   }
 }

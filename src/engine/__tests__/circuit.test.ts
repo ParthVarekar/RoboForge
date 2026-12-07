@@ -44,6 +44,33 @@ describe('Circuit analyzer & presets', () => {
     expect(right?.command).toBeCloseTo(-150 / 255, 3);
   });
 
+  it('gates a TB6612FNG wheel by both its PWM input and standby', () => {
+    const project = createPresetProject('roboforge_rover');
+    const driver = project.components.find(({ id }) => id === 'drv_1')!;
+    driver.kind = 'tb6612fng';
+    const pins: Record<string, string> = { IN1: 'AIN1', IN2: 'AIN2', IN3: 'BIN1', IN4: 'BIN2', OUT1: 'AO1', OUT2: 'AO2', OUT3: 'BO1', OUT4: 'BO2' };
+    for (const { from, to } of project.wires) {
+      for (const endpoint of [from, to]) {
+        if (endpoint.componentId === driver.id) endpoint.pinId = pins[endpoint.pinId] ?? endpoint.pinId;
+      }
+    }
+    project.wires.push(
+      { id: 'logic', from: { componentId: 'sp_3v3', pinId: 'J' }, to: { componentId: driver.id, pinId: 'VCC' }, color: '#f00' },
+      { id: 'enable', from: { componentId: 'esp32_1', pinId: 'GPIO18' }, to: { componentId: driver.id, pinId: 'PWMA' }, color: '#f00' },
+      { id: 'standby', from: { componentId: 'esp32_1', pinId: 'GPIO19' }, to: { componentId: driver.id, pinId: 'STBY' }, color: '#f00' },
+    );
+    const verified = parseStudioProject(project);
+    const analysis = analyzeCircuit(verified);
+    const left = (pwm: ReadonlyMap<number, number>) => resolveMotorDrives(analysis, pwm).find((drive) => drive.side === 'left')?.command;
+    expect(left(new Map([[25, 255], [18, 128], [19, 255]]))).toBeCloseTo(128 / 255);
+    expect(left(new Map([[26, 255], [18, 128], [19, 255]]))).toBeCloseTo(-128 / 255);
+    expect(left(new Map([[25, 255], [18, 128]]))).toBe(0);
+    expect(left(new Map([[25, 255], [19, 255]]))).toBe(0);
+    verified.wires = verified.wires.filter(({ id }) => id !== 'w14');
+    const poweredDown = analyzeCircuit(verified);
+    expect(resolveMotorDrives(poweredDown, new Map([[25, 255], [18, 128], [19, 255]])).find(({ side }) => side === 'left')?.command).toBe(0);
+  });
+
   it('catches intentional faults in the Fault Diagnostics Lab preset including swapped right motor polarity', () => {
     const project = createPresetProject('fault_lab');
     const analysis = analyzeCircuit(project);

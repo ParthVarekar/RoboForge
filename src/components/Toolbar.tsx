@@ -16,6 +16,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { STUDIO_PRESETS } from '../catalog/presets';
+import { MAX_PROJECT_FILE_BYTES } from '../schema/projectSchema';
 
 export type StudioViewMode = 'workbench' | 'arena';
 
@@ -37,7 +38,9 @@ export interface ToolbarProps {
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
   onOpenExport: () => void;
+  onOpenProjects: () => void;
   onImportJson: (jsonText: string) => void;
+  onImportError: (message: string) => void;
   onOpenHome?: () => void;
 }
 
@@ -63,19 +66,25 @@ export function Toolbar({
   theme,
   onToggleTheme,
   onOpenExport,
+  onOpenProjects,
   onImportJson,
+  onImportError,
   onOpenHome,
 }: ToolbarProps): React.ReactElement {
   const handleFileChange = (ev: React.ChangeEvent<HTMLInputElement>) => {
     const file = ev.target.files?.[0];
     if (!file) return;
-    file.text().then(onImportJson);
     ev.target.value = '';
+    if (file.size > MAX_PROJECT_FILE_BYTES) {
+      onImportError('Project JSON exceeds the 4 MiB file limit.');
+      return;
+    }
+    void file.text().then(onImportJson, () => onImportError('Could not read the project file.'));
   };
 
   return (
     <header className="toolbar">
-      <div className="toolbar-group">
+      <div className="toolbar-group toolbar-primary">
         {onOpenHome ? (
           <button
             type="button"
@@ -116,10 +125,11 @@ export function Toolbar({
           ))}
         </select>
 
-        <div className="segmented" role="tablist" aria-label="Workspace Mode">
+        <div className="segmented" role="group" aria-label="Workspace mode">
           <button
             type="button"
             className={mode === 'workbench' ? 'active' : ''}
+            aria-pressed={mode === 'workbench'}
             onClick={() => onModeChange('workbench')}
           >
             <Box size={13} />
@@ -128,13 +138,16 @@ export function Toolbar({
           <button
             type="button"
             className={mode === 'arena' ? 'active' : ''}
+            aria-pressed={mode === 'arena'}
             onClick={() => onModeChange('arena')}
           >
             <Compass size={13} />
             Arena
           </button>
         </div>
+      </div>
 
+      <div className="toolbar-group toolbar-run" role="group" aria-label="Simulation controls">
         {!isRunning ? (
           <button type="button" className="btn btn-run" onClick={onRun}>
             <Play size={13} />
@@ -153,7 +166,7 @@ export function Toolbar({
         </button>
       </div>
 
-      <div className="toolbar-group">
+      <div className="toolbar-group toolbar-actions">
         <button
           type="button"
           className="btn"
@@ -173,10 +186,12 @@ export function Toolbar({
           Build it for real
         </button>
 
-        <label className="btn" style={{ margin: 0 }}>
+        <button type="button" className="btn" onClick={onOpenProjects}>Projects</button>
+
+        <label className="btn toolbar-import">
           <Upload size={13} />
           Import
-          <input type="file" accept=".json" hidden onChange={handleFileChange} />
+          <input className="visually-hidden" type="file" accept=".json,application/json" onChange={handleFileChange} />
         </label>
 
         <button

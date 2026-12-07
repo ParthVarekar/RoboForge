@@ -1,0 +1,145 @@
+$ vitest run
+
+ RUN  v4.1.12 C:/Users/tawde/OneDrive/Desktop/RoboForge
+
+ ❯ src/engine/__tests__/displays.test.ts (17 tests | 3 failed) 2786ms
+     × shows what the sketch draws only after display(), on the right bus and address 973ms
+     × stays dark without display(), and says why 215ms
+     × finds the wired devices with an I2C scan 161ms
+ ❯ src/engine/__tests__/sketchTranspiler.test.ts (23 tests | 1 failed) 3801ms
+     × never rewrites text inside strings 492ms
+ ❯ src/engine/__tests__/roomMapper.test.ts (3 tests | 2 failed) 10574ms
+     × explores and maps the default 2-bag 3D Arena with zero collisions 1015ms
+     × explores and maps a crowded 4-obstacle 3D Arena with zero collisions 5086ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/engine/__tests__/displays.test.ts > Adafruit_SSD1306 on the virtual ESP32 > shows what the sketch draws only after display(), on the right bus and address
+AssertionError: expected [ '?: interrupted' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "?: interrupted",
++ ]
+
+ ❯ src/engine/__tests__/displays.test.ts:154:20
+    152|       bench,
+    153|     );
+    154|     expect(errors).toEqual([]);
+       |                    ^
+    155|     expect(log.filter((e) => e.level === 'warn')).toEqual([]);
+    156|     const p = bench.panel('oled_1') as Ssd1306Panel;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/engine/__tests__/displays.test.ts > Adafruit_SSD1306 on the virtual ESP32 > stays dark without display(), and says why
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/engine/__tests__/displays.test.ts:172:106
+    170|     );
+    171|     expect(litCount(bench.panel('oled_1') as Ssd1306Panel)).toBe(0);
+    172|     expect(log.some((e) => e.level === 'warn' && e.text.includes('disp…
+       |                                                                                                          ^
+    173|   });
+    174|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/engine/__tests__/displays.test.ts > Wire, strings and the library declarations > finds the wired devices with an I2C scan
+AssertionError: expected [ Array(3) ] to deeply equal ArrayContaining ["27", "3C", "68"]
+
+- Expected
++ Received
+
+- ArrayContaining [
++ [
++   "Serial ready at 115200 baud.",
+    "27",
+    "3C",
+-   "68",
+  ]
+
+ ❯ src/engine/__tests__/displays.test.ts:281:70
+    279| }
+    280| void loop() { delay(10); }`, bench);
+    281|     expect(log.filter((e) => e.level === 'info').map((e) => e.text)).t…
+       |                                                                      ^
+    282|   });
+    283|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/engine/__tests__/roomMapper.test.ts > Autonomous 360-deg Room Mapper > explores and maps the default 2-bag 3D Arena with zero collisions
+AssertionError: expected [ 'interrupted' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "interrupted",
++ ]
+
+ ❯ src/engine/__tests__/roomMapper.test.ts:77:24
+     75|   it('explores and maps the default 2-bag 3D Arena with zero collision…
+     76|     const res = await runMappedSimulation(DEFAULT_ARENA_OBSTACLES, 28_…
+     77|     expect(res.errors).toEqual([]);
+       |                        ^
+     78|     expect(res.telemetry.collisions).toBe(0);
+     79|     expect(res.telemetry.pathLengthM).toBeGreaterThan(2.5);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/engine/__tests__/roomMapper.test.ts > Autonomous 360-deg Room Mapper > explores and maps a crowded 4-obstacle 3D Arena with zero collisions
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/engine/__tests__/roomMapper.test.ts:84:3
+     82|   });
+     83|
+     84|   it('explores and maps a crowded 4-obstacle 3D Arena with zero collis…
+       |   ^
+     85|     const crowded: ArenaObstacle[] = [
+     86|       ...DEFAULT_ARENA_OBSTACLES,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/engine/__tests__/sketchTranspiler.test.ts > sketch translation keeps lines and strings intact > never rewrites text inside strings
+AssertionError: expected [ { message: 'interrupted', …(1) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "line": undefined,
++     "message": "interrupted",
++   },
++ ]
+
+ ❯ src/engine/__tests__/sketchTranspiler.test.ts:83:22
+     81|   it('never rewrites text inside strings', async () => {
+     82|     const r = await run(`void setup() { Serial.println("for (;;) while…
+     83|     expect(r.errors).toEqual([]);
+       |                      ^
+     84|     expect(r.logs).toContain('for (;;) while (x) int y = 5; // not a c…
+     85|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  3 failed | 22 passed (25)
+      Tests  6 failed | 280 passed (286)
+   Start at  02:57:58
+   Duration  21.06s (transform 69.88s, setup 0ms, import 131.95s, tests 44.31s, environment 29ms)
+
+error: script "test" exited with code 1

@@ -17,5 +17,5 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedIndexedAccess": true
   },
-  "include": ["src"]
+  "include": ["src", "server", "vite.config.ts", "vitest.config.ts", "playwright.config.ts", "scripts/checks/**/*.ts", "e2e"]
 }

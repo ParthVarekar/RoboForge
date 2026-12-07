@@ -13,8 +13,10 @@ import {
   Trash2,
 } from 'lucide-react';
 import { getPartSpec } from '../catalog/partsCatalog';
+import { canEditResistance, nominalResistance, resistanceOhms } from '../catalog/resistance';
 import { pinKey, type CircuitAnalysis, type DiagnosticSeverity } from '../engine/circuit';
-import type { ComponentInstance, Vec3, WireConnection, WireStyle } from '../schema/projectSchema';
+import type { ComponentInstance, Vec3, WireConnection, WirePinRef, WireStyle } from '../schema/projectSchema';
+import { WirePinPicker } from './WirePinPicker';
 
 const WIRE_COLORS = [
   '#ef4444',
@@ -41,6 +43,7 @@ export interface InspectorPanelProps {
   onDeleteSelected: () => void;
   onUpdateWire: (id: string, patch: Partial<WireConnection>) => void;
   onToggleRouteByHand: (wireId: string | null) => void;
+  onConnectPins: (from: WirePinRef, to: WirePinRef) => string | null;
 }
 
 function severityIcon(sev: DiagnosticSeverity): React.ReactElement {
@@ -68,11 +71,13 @@ export function InspectorPanel({
   onDeleteSelected,
   onUpdateWire,
   onToggleRouteByHand,
+  onConnectPins,
 }: InspectorPanelProps): React.ReactElement {
   const [checksOpen, setChecksOpen] = useState(true);
 
   const selectedWire = wires.find((w) => w.id === selectedWireId) ?? null;
   const selectedComp = components.find((c) => c.id === selectedComponentId) ?? null;
+  const selectedPart = selectedComp ? getPartSpec(selectedComp.kind) : null;
   const wireMetric = selectedWire ? analysis.wireMetrics.get(selectedWire.id) : null;
 
   const updatePosMm = (comp: ComponentInstance, axis: 0 | 1 | 2, mmVal: number) => {
@@ -83,6 +88,7 @@ export function InspectorPanel({
 
   return (
     <div className="panel-scroll">
+      <WirePinPicker components={components} onConnect={onConnectPins} />
       {runtimeNotice && (
         <div className="diag-card diag-critical">
           <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontWeight: 700, fontSize: 11.5 }}>
@@ -204,20 +210,54 @@ export function InspectorPanel({
       )}
 
       {/* Contextual Component Inspector */}
-      {selectedComp && (
+      {selectedComp && selectedPart && (
         <div className="budget-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <strong style={{ fontSize: 13 }}>{selectedComp.label}</strong>
-            <span className="pill">{getPartSpec(selectedComp.kind).massGrams} g</span>
+            <span className="pill">{selectedPart.massGrams === null ? 'Mass unknown' : `${selectedPart.massGrams} g`}</span>
           </div>
+          {selectedPart.variantSource && (
+            <a className="part-meta" href={selectedPart.variantSource.datasheet} target="_blank" rel="noreferrer">
+              {selectedPart.variantSource.manufacturer} {selectedPart.variantSource.revision} datasheet
+            </a>
+          )}
 
           <input
+            key={`${selectedComp.id}:${selectedComp.label}`}
             type="text"
             className="search-box"
             aria-label="Component Label"
-            value={selectedComp.label}
-            onChange={(ev) => onUpdateComponent(selectedComp.id, { label: ev.target.value })}
+            defaultValue={selectedComp.label}
+            maxLength={250}
+            onBlur={(event) => {
+              const label = event.target.value.trim();
+              if (label && label !== selectedComp.label) onUpdateComponent(selectedComp.id, { label });
+              else event.target.value = selectedComp.label;
+            }}
           />
+
+          {nominalResistance(selectedComp.kind) !== undefined && (
+            <label className="num-field">
+              Resistance (Ω)
+              <input
+                key={`${selectedComp.id}:${resistanceOhms(selectedComp)}`}
+                type="number"
+                min={1}
+                max={10_000_000}
+                step="any"
+                readOnly={!canEditResistance(selectedComp.kind)}
+                defaultValue={resistanceOhms(selectedComp)}
+                onBlur={(event) => {
+                  const value = event.currentTarget.valueAsNumber;
+                  if (!event.currentTarget.validity.valid || !Number.isFinite(value)) {
+                    event.currentTarget.value = String(resistanceOhms(selectedComp));
+                    return;
+                  }
+                  if (value !== resistanceOhms(selectedComp)) onUpdateComponent(selectedComp.id, { parameters: { resistanceOhms: value } });
+                }}
+              />
+            </label>
+          )}
 
           <div className="num-grid">
             <label className="num-field">

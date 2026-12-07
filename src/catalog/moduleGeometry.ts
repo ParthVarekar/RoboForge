@@ -557,6 +557,8 @@ export interface ServoGeom {
   shaftFromEnd: number;
   color: number;
   hornLen: number;
+  bareSpline?: { diameter: number; height: number; teeth: number };
+  mountingHoles?: { spacing: number; diameter: number };
   /** x (mm) where the connector's pins end. */
   pinTipX: number;
 }
@@ -566,6 +568,69 @@ export const SERVO_PINS = ['GND', 'VCC', 'SIG'] as const;
 export function servoPinTip(g: ServoGeom, index: number): [number, number, number] {
   const r = (v: number) => Number(v.toFixed(4));
   return [r(g.pinTipX * MM), r(1.4 * MM), r((index - 1) * 2.54 * MM)];
+}
+
+/** FEETECH FS90R V1.0, §§3–6. The bench lead is shortened and ends in a jumper adapter. */
+export const FS90R = {
+  bodyL: 22.5,
+  bodyW: 12.1,
+  caseH: 23.4,
+  tabSpan: 32.3,
+  tabT: 2.5,
+  tabTop: 19.2,
+  bossD: 12.1,
+  bossH: 4.3,
+  shaftFromEnd: 6.1,
+  color: 0x2a62c9,
+  hornLen: 0,
+  bareSpline: { diameter: 4.86, height: 3, teeth: 21 },
+  mountingHoles: { spacing: 27.7, diameter: 2.2 },
+  pinTipX: 52,
+  minVoltage: 4.8,
+  maxVoltage: 6,
+  minRpm: 80,
+  maxRpm: 100,
+  minPulseUs: 700,
+  neutralPulseUs: 1500,
+  maxPulseUs: 2300,
+  deadBandUs: 90,
+  source: 'https://www.pololu.com/file/0J1867/FS90R.pdf',
+} satisfies ServoGeom & Record<string, unknown>;
+
+/** Murata PKM13EPYH4000-A0, JGB40-1586A §9. Lead names describe the bench drive circuit. */
+export const PKM13EPYH4000 = {
+  diameterMm: 12.6,
+  heightMm: 6.9,
+  standoffMm: 0.9,
+  leadLengthMm: 22,
+  leadDiameterMm: 0.5,
+  leadPitchMm: 5,
+  pins: ['DRIVE', 'RETURN'] as const,
+  source: 'https://cdn.promelec.ru/upload/datasheet/0/0/SPEC-PKM13EPYH4000-A0.pdf_1517839212000.pdf',
+};
+
+export function pkm13PinTip(index: number): [number, number, number] {
+  return [(index - 0.5) * PKM13EPYH4000.leadPitchMm * MM, 0, 0];
+}
+
+/** Aosong DHT11 V1.3_20170331, Figure 1. The grille faces +Z and pin 1 is on the left. */
+export const DHT11 = {
+  widthMm: 12.5,
+  heightMm: 16,
+  depthMm: 6,
+  leadLengthMm: 7.2,
+  leadWidthMm: 0.5,
+  leadDepthMm: 0.3,
+  leadPitchMm: 2.54,
+  leadZMm: -0.3,
+  pins: ['VCC', 'DATA', 'NC', 'GND'] as const,
+  minVoltage: 3.3,
+  maxVoltage: 5.5,
+  source: 'https://osepp.com/downloads/pdf/DHT11_ASAIRv1.3-2017331.pdf',
+};
+
+export function dht11PinTip(index: number): [number, number, number] {
+  return [(index - 1.5) * DHT11.leadPitchMm * MM, 0, DHT11.leadZMm * MM];
 }
 
 /** DHT22 / AM2302 standing on its four legs, grille facing north; the legs are bent back into feet. */

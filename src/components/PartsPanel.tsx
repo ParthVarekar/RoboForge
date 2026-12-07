@@ -1,23 +1,50 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type React from 'react';
 import { CheckCircle2, Circle, Plus } from 'lucide-react';
-import { PART_CATEGORIES, PARTS_CATALOG, type PartCategory } from '../catalog/partsCatalog';
-import { getPartThumbnailSvg } from '../catalog/partThumbnails';
+import { PART_CATEGORIES, PARTS_CATALOG } from '../catalog/partsCatalog';
+import { getPartCapabilities } from '../catalog/partCapabilities';
+import { componentReferenceCount, loadComponentReferences, referenceCategories, searchComponentReferences, type ReferenceCategory } from '../catalog/componentDiscovery';
 import type { CircuitAnalysis } from '../engine/circuit';
 import type { ComponentKind } from '../schema/projectSchema';
-import { cancelPartThumbnail, requestPartThumbnail } from '../viewport/partPreview';
 import { formatInr } from '../engine/currency';
 
-/** Render of the part's real 3D model; the flat icon shows until it is ready, or stays if WebGL is unavailable. */
+/** Request the actual 3D render when a card scrolls into view. */
 function PartThumb({ kind, alt }: { kind: ComponentKind; alt: string }): React.ReactElement {
-  const [src, setSrc] = useState(() => getPartThumbnailSvg(kind));
+  const [src, setSrc] = useState<string | null | undefined>();
+  const image = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const onReady = (url: string) => setSrc(url);
-    const hit = requestPartThumbnail(kind, onReady);
-    if (hit) setSrc(hit);
-    return () => cancelPartThumbnail(kind, onReady);
+    const node = image.current;
+    if (!node) return;
+    const onReady = (url: string | null) => setSrc(url);
+    let preview: typeof import('../viewport/partPreview') | undefined;
+    let request = 0;
+    const observer = new IntersectionObserver(([entry]) => {
+      const id = ++request;
+      if (!entry?.isIntersecting) {
+        preview?.cancelPartThumbnail(kind, onReady);
+        return;
+      }
+      void import('../viewport/partPreview').then((module) => {
+        if (request !== id) return;
+        preview = module;
+        const hit = module.requestPartThumbnail(kind, onReady);
+        if (hit) setSrc(hit);
+      }, () => {
+        if (request === id) onReady(null);
+      });
+    }, { root: node.closest('.panel-scroll'), rootMargin: '100px 0px' });
+    observer.observe(node);
+    return () => {
+      request += 1;
+      observer.disconnect();
+      preview?.cancelPartThumbnail(kind, onReady);
+    };
   }, [kind]);
-  return <img src={src} alt={alt} className="part-thumb" draggable={false} />;
+  return (
+    <div ref={image} className="part-thumb">
+      {src ? <img src={src} alt={alt} draggable={false} /> : <span>{src === null ? '3D preview unavailable' : '3D preview'}</span>}
+    </div>
+  );
 }
 
 /** Drag-and-drop type carrying a part kind from the list to the 3D bench. */
@@ -37,6 +64,11 @@ export interface PartsPanelProps {
 }
 
 type LeftTab = 'parts' | 'shapes' | 'tasks';
+const PARTS_PER_PAGE = 32;
+const hardwareParts = Object.values(PARTS_CATALOG).filter((part) => part.category !== 'CAD Shapes');
+const shapeParts = Object.values(PARTS_CATALOG).filter((part) => part.category === 'CAD Shapes');
+const searchKey = (value: string) => value.toLowerCase().replaceAll(/[µμ]/g, 'u').replaceAll('ω', 'ohm').replace(/[^a-z0-9]/g, '');
+const hardwareSearch = hardwareParts.map((part) => ({ part, key: searchKey([part.kind, part.name, part.description, part.category, part.mpn].join(' ')) }));
 
 /**
  * Left CAD sidebar with three tabs: searchable hardware Parts (with rendered 3D thumbnails,
@@ -45,33 +77,46 @@ type LeftTab = 'parts' | 'shapes' | 'tasks';
 export function PartsPanel({ analysis, onAddPart }: PartsPanelProps): React.ReactElement {
   const [tab, setTab] = useState<LeftTab>('parts');
   const [query, setQuery] = useState('');
-  const [activeCat, setActiveCat] = useState<PartCategory | 'All'>('All');
+  const [activeCat, setActiveCat] = useState<ReferenceCategory | 'All'>('All');
   const [simulatedOnly, setSimulatedOnly] = useState(false);
+  const [referencesOnly, setReferencesOnly] = useState(false);
+  const [referenceStatus, setReferenceStatus] = useState<'idle' | 'ready' | 'failed'>('idle');
+  const [page, setPage] = useState(0);
 
-  const hardwareParts = Object.values(PARTS_CATALOG).filter((p) => p.category !== 'CAD Shapes');
-  const shapeParts = Object.values(PARTS_CATALOG).filter((p) => p.category === 'CAD Shapes');
-
-  const filteredParts = hardwareParts.filter((part) => {
-    if (simulatedOnly && !part.simulated) return false;
-    const matchesCat = activeCat === 'All' || part.category === activeCat;
-    const q = query.trim().toLowerCase();
-    const matchesQuery =
-      !q ||
-      part.name.toLowerCase().includes(q) ||
-      part.description.toLowerCase().includes(q) ||
-      part.category.toLowerCase().includes(q);
-    return matchesCat && matchesQuery;
-  });
+  const q = query.trim();
+  const wantsReferences = Boolean(q || referencesOnly) && !simulatedOnly;
+  useEffect(() => {
+    if (!wantsReferences) return;
+    let active = true;
+    void loadComponentReferences().then(() => { if (active) setReferenceStatus('ready'); }, () => {
+      if (active) setReferenceStatus('failed');
+    });
+    return () => { active = false; };
+  }, [wantsReferences, q]);
+  const terms = q.split(/\s+/).map(searchKey).filter(Boolean);
+  const references = wantsReferences ? searchComponentReferences(q, activeCat) : [];
+  const filteredParts = referencesOnly ? [] : hardwareSearch.filter(({ part, key }) =>
+    (activeCat === 'All' || part.category === activeCat) && terms.every((term) => key.includes(term)) &&
+    (!simulatedOnly || getPartCapabilities(part.kind).behavior));
+  const totalResults = filteredParts.length + references.length;
+  const first = page * PARTS_PER_PAGE;
+  const end = Math.min(first + PARTS_PER_PAGE, totalResults);
+  const visibleParts = filteredParts.slice(first, end);
+  const visibleReferences = references.slice(Math.max(0, first - filteredParts.length), Math.max(0, end - filteredParts.length));
+  const categories = referencesOnly ? referenceCategories() : PART_CATEGORIES.filter((c) => c !== 'CAD Shapes');
+  const resultsLabel = totalResults ? `${first + 1}–${end} of ${totalResults}` : 'No matching parts';
+  const searchingSources = wantsReferences && referenceStatus === 'idle' && !filteredParts.length;
 
   const doneTasks = analysis.checklist.filter((t) => t.done).length;
   const totalTasks = analysis.checklist.length;
 
   return (
-    <aside className="side-panel">
-      <div className="tabs-bar">
+    <aside className="side-panel" aria-label="Parts library">
+      <div className="tabs-bar" role="group" aria-label="Parts library panels">
         <button
           type="button"
           className={`tab-btn ${tab === 'parts' ? 'active' : ''}`}
+          aria-pressed={tab === 'parts'}
           onClick={() => setTab('parts')}
         >
           Parts
@@ -79,6 +124,7 @@ export function PartsPanel({ analysis, onAddPart }: PartsPanelProps): React.Reac
         <button
           type="button"
           className={`tab-btn ${tab === 'shapes' ? 'active' : ''}`}
+          aria-pressed={tab === 'shapes'}
           onClick={() => setTab('shapes')}
         >
           Shapes
@@ -86,6 +132,7 @@ export function PartsPanel({ analysis, onAddPart }: PartsPanelProps): React.Reac
         <button
           type="button"
           className={`tab-btn ${tab === 'tasks' ? 'active' : ''}`}
+          aria-pressed={tab === 'tasks'}
           onClick={() => setTab('tasks')}
         >
           Tasks{' '}
@@ -105,40 +152,57 @@ export function PartsPanel({ analysis, onAddPart }: PartsPanelProps): React.Reac
             type="text"
             className="search-box"
             placeholder="Search parts: ESP32, OLED, motor..."
+            aria-label="Search parts"
             value={query}
-            onChange={(ev) => setQuery(ev.target.value)}
+            onChange={(ev) => { setQuery(ev.target.value); setPage(0); }}
           />
+
+          <div className="tabs-bar" role="group" aria-label="Catalog view">
+            <button type="button" className={`tab-btn ${!referencesOnly ? 'active' : ''}`} aria-pressed={!referencesOnly}
+              onClick={() => { setReferencesOnly(false); setActiveCat('All'); setPage(0); }}>Workbench parts</button>
+            <button type="button" className={`tab-btn ${referencesOnly ? 'active' : ''}`} aria-pressed={referencesOnly}
+              onClick={() => { setReferencesOnly(true); setSimulatedOnly(false); setActiveCat('All'); setPage(0); }}>References</button>
+          </div>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
             <button
               type="button"
               className={`btn btn-sm ${activeCat === 'All' ? 'btn-accent' : ''}`}
-              onClick={() => setActiveCat('All')}
+              onClick={() => { setActiveCat('All'); setPage(0); }}
             >
-              All {hardwareParts.length}
+              All {referencesOnly ? componentReferenceCount() : hardwareParts.length}
             </button>
-            {PART_CATEGORIES.filter((c) => c !== 'CAD Shapes').map((cat) => (
+            {categories.map((cat) => (
               <button
                 key={cat}
                 type="button"
                 className={`btn btn-sm ${activeCat === cat ? 'btn-accent' : ''}`}
-                onClick={() => setActiveCat(cat)}
+                onClick={() => { setActiveCat(cat); setPage(0); }}
               >
                 {cat}
               </button>
             ))}
           </div>
 
-          <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.5, color: 'var(--text-secondary)' }}>
+          {!referencesOnly && <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.5, color: 'var(--text-secondary)' }}>
             <input
               type="checkbox"
               checked={simulatedOnly}
-              onChange={(ev) => setSimulatedOnly(ev.target.checked)}
+              onChange={(ev) => { setSimulatedOnly(ev.target.checked); setPage(0); }}
             />
-            Simulated only
-          </label>
+            Modeled behavior only
+          </label>}
+          {referencesOnly && <a className="part-meta" href="/licenses/digikey-kicad.md" target="_blank" rel="noreferrer">DigiKey KiCad data license</a>}
+          {wantsReferences && referenceStatus === 'failed' && <div className="part-meta">Supplier references could not load. Change the search to retry.</div>}
 
-          {filteredParts.map((part) => (
+          <div className="catalog-pagination">
+            <button className="btn btn-sm" type="button" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</button>
+            <span role="status">{searchingSources ? 'Loading references…' : resultsLabel}</span>
+            <button className="btn btn-sm" type="button" disabled={end >= totalResults} onClick={() => setPage(page + 1)}>Next</button>
+          </div>
+          {visibleParts.map(({ part }) => {
+            const capabilities = getPartCapabilities(part.kind);
+            return (
             <div
               key={part.kind}
               className="part-card"
@@ -149,7 +213,9 @@ export function PartsPanel({ analysis, onAddPart }: PartsPanelProps): React.Reac
               title="Click to add, or drag onto the bench"
               onClick={() => onAddPart(part.kind)}
               onKeyDown={(ev) => {
-                if (ev.key === 'Enter' || ev.key === ' ') onAddPart(part.kind);
+                if (ev.key !== 'Enter' && ev.key !== ' ') return;
+                ev.preventDefault();
+                if (!ev.repeat) onAddPart(part.kind);
               }}
             >
               <PartThumb kind={part.kind} alt={part.name} />
@@ -159,14 +225,23 @@ export function PartsPanel({ analysis, onAddPart }: PartsPanelProps): React.Reac
               </div>
               <div className="part-meta">{part.description}</div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 2 }}>
-                <span className="pill" title={part.simulated ? 'Runs in the simulator' : part.pins.length ? 'Wired and checked by the circuit check; its behaviour is not simulated yet' : 'Structure only'}>
-                  {part.simulated ? 'SIMULATED' : part.pins.length ? 'WIRING ONLY' : 'MECHANICAL'}
+                <span className="pill" title={capabilities.behavior?.limit}>
+                  {capabilities.label}
                 </span>
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 600 }}>
-                  {formatInr(part.unitPriceUsd)} · {part.massGrams}g
+                  {part.unitPriceUsd === null ? 'Price unknown' : formatInr(part.unitPriceUsd)} · {part.massGrams === null ? 'Mass unknown' : `${part.massGrams} g`}
                 </span>
               </div>
             </div>
+            );
+          })}
+          {visibleReferences.map((part) => (
+            <article key={part.id} className="part-card">
+              <div className="part-card-top">{part.name}</div>
+              <span className="pill">Reference only</span>
+              <div className="part-meta">{part.description}</div>
+              <a className="part-meta" href={part.url} target="_blank" rel="noreferrer">{part.source}</a>
+            </article>
           ))}
         </div>
       )}
@@ -177,11 +252,11 @@ export function PartsPanel({ analysis, onAddPart }: PartsPanelProps): React.Reac
             <div style={{ fontSize: 11, fontWeight: 700 }}>LIVE BUILD SUMMARY</div>
             <div className="budget-grid">
               <div className="metric-box">
-                <div className="metric-label">Total Mass</div>
+                <div className="metric-label">{analysis.budget.unknownMassCount ? 'Known Mass' : 'Total Mass'}</div>
                 <div className="metric-val">{analysis.budget.totalMassGrams} g</div>
               </div>
               <div className="metric-box">
-                <div className="metric-label">Est. Cost</div>
+                <div className="metric-label">{analysis.budget.unknownCostCount ? 'Known Cost Est.' : 'Est. Cost'}</div>
                 <div className="metric-val">{formatInr(analysis.budget.totalCostUsd)}</div>
               </div>
               <div className="metric-box">
@@ -189,11 +264,11 @@ export function PartsPanel({ analysis, onAddPart }: PartsPanelProps): React.Reac
                 <div className="metric-val">
                   {analysis.budget.estimatedRuntimeMin !== null
                     ? `~${analysis.budget.estimatedRuntimeMin} min`
-                    : '—'}
+                    : analysis.budget.peakCurrentMa === null ? 'Load unknown' : '—'}
                 </div>
               </div>
               <div className="metric-box">
-                <div className="metric-label">CoM Offset</div>
+                <div className="metric-label">{analysis.budget.unknownMassCount ? 'Known Mass CoM Offset' : 'CoM Offset'}</div>
                 <div className="metric-val" style={{ fontSize: 11 }}>
                   {(analysis.budget.comCm[0] * 10).toFixed(0)}, {(analysis.budget.comCm[2] * 10).toFixed(0)} mm
                 </div>
@@ -216,7 +291,9 @@ export function PartsPanel({ analysis, onAddPart }: PartsPanelProps): React.Reac
               title="Click to add, or drag onto the bench"
               onClick={() => onAddPart(part.kind)}
               onKeyDown={(ev) => {
-                if (ev.key === 'Enter' || ev.key === ' ') onAddPart(part.kind);
+                if (ev.key !== 'Enter' && ev.key !== ' ') return;
+                ev.preventDefault();
+                if (!ev.repeat) onAddPart(part.kind);
               }}
             >
               <PartThumb kind={part.kind} alt={part.name} />

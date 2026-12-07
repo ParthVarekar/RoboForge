@@ -1,0 +1,1266 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--grep",
+      "@visual"
+    ],
+    "configFile": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\playwright.config.ts",
+    "rootDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/docs/implementation/evidence/phase-08/pca9685-revc/gate/test-visual",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      },
+      {
+        "outputDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/docs/implementation/evidence/phase-08/pca9685-revc/gate/test-visual",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "firefox",
+        "name": "firefox",
+        "testDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/e2e",
+        "testIgnore": [
+          "**/performance.spec.ts"
+        ],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      },
+      {
+        "outputDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/docs/implementation/evidence/phase-08/pca9685-revc/gate/test-visual",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "webkit",
+        "name": "webkit",
+        "testDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/e2e",
+        "testIgnore": [
+          "**/performance.spec.ts"
+        ],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-08\\pca9685-revc\\gate\\test-visual",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium",
+        "testDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "snapshotDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 90000,
+        "use": {
+          "baseURL": "http://127.0.0.1:58357/",
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "browserName": "chromium",
+          "launchOptions": {
+            "args": [
+              "--use-angle=swiftshader",
+              "--enable-unsafe-swiftshader"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-08\\pca9685-revc\\gate\\test-visual",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "firefox",
+        "testDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "snapshotDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "testIgnore": "**/performance.spec.ts",
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 90000,
+        "use": {
+          "baseURL": "http://127.0.0.1:58357/",
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "browserName": "firefox"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "firefox"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-08\\pca9685-revc\\gate\\test-visual",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "webkit",
+        "testDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "snapshotDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "testIgnore": "**/performance.spec.ts",
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 90000,
+        "use": {
+          "baseURL": "http://127.0.0.1:58357/",
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "browserName": "webkit"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "webkit"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "docs\\implementation\\evidence\\phase-08\\pca9685-revc\\gate\\test-visual/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "darkTheme.spec.ts",
+      "file": "darkTheme.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "@visual dark workbench accessibility",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12169,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T18:05:27.120Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "axe-dark",
+                      "contentType": "application/json",
+                      "body": "W10="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "47b5bc2d3148c9e4feb7-b01b8ab1094bab77dbb4",
+          "file": "darkTheme.spec.ts",
+          "line": 4,
+          "column": 1
+        },
+        {
+          "title": "@visual dark workbench accessibility",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox",
+              "projectName": "firefox",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11961,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T18:10:21.526Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "axe-dark",
+                      "contentType": "application/json",
+                      "body": "W10="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "47b5bc2d3148c9e4feb7-96f05fb2b1f4ff33f188",
+          "file": "darkTheme.spec.ts",
+          "line": 4,
+          "column": 1
+        },
+        {
+          "title": "@visual dark workbench accessibility",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit",
+              "projectName": "webkit",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 10830,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T18:11:52.348Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "axe-dark",
+                      "contentType": "application/json",
+                      "body": "W10="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "47b5bc2d3148c9e4feb7-aeaa37b6f8082b28538c",
+          "file": "darkTheme.spec.ts",
+          "line": 4,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "studio.spec.ts",
+      "file": "studio.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "@visual light viewport matrix preserves emergency stop and avoids document overflow",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 80005,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T18:05:39.702Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "viewport-matrix",
+                      "contentType": "application/json",
+                      "body": "WwogIHsKICAgICJ3aWR0aCI6IDMyMCwKICAgICJzY3JvbGxXaWR0aCI6IDMyMCwKICAgICJoZWlnaHQiOiA1NjgsCiAgICAidGhlbWUiOiAibGlnaHQiLAogICAgImVtZXJnZW5jeVZpc2libGUiOiB0cnVlCiAgfSwKICB7CiAgICAid2lkdGgiOiAzNjAsCiAgICAic2Nyb2xsV2lkdGgiOiAzNjAsCiAgICAiaGVpZ2h0IjogODAwLAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMzkwLAogICAgInNjcm9sbFdpZHRoIjogMzkwLAogICAgImhlaWdodCI6IDg0NCwKICAgICJ0aGVtZSI6ICJsaWdodCIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDQzMCwKICAgICJzY3JvbGxXaWR0aCI6IDQzMCwKICAgICJoZWlnaHQiOiA5MzIsCiAgICAidGhlbWUiOiAibGlnaHQiLAogICAgImVtZXJnZW5jeVZpc2libGUiOiB0cnVlCiAgfSwKICB7CiAgICAid2lkdGgiOiA3NjgsCiAgICAic2Nyb2xsV2lkdGgiOiA3NjgsCiAgICAiaGVpZ2h0IjogMTAyNCwKICAgICJ0aGVtZSI6ICJsaWdodCIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDgyMCwKICAgICJzY3JvbGxXaWR0aCI6IDgyMCwKICAgICJoZWlnaHQiOiAxMTgwLAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTAyNCwKICAgICJzY3JvbGxXaWR0aCI6IDEwMjQsCiAgICAiaGVpZ2h0IjogNzY4LAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTI4MCwKICAgICJzY3JvbGxXaWR0aCI6IDEyODAsCiAgICAiaGVpZ2h0IjogODAwLAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTQ0MCwKICAgICJzY3JvbGxXaWR0aCI6IDE0NDAsCiAgICAiaGVpZ2h0IjogOTAwLAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTkyMCwKICAgICJzY3JvbGxXaWR0aCI6IDE5MjAsCiAgICAiaGVpZ2h0IjogMTA4MCwKICAgICJ0aGVtZSI6ICJsaWdodCIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9Cl0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-4bc181309fb5815836d7",
+          "file": "studio.spec.ts",
+          "line": 77,
+          "column": 49
+        },
+        {
+          "title": "@visual dark viewport matrix preserves emergency stop and avoids document overflow",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 86880,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T18:06:59.782Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "viewport-matrix",
+                      "contentType": "application/json",
+                      "body": "WwogIHsKICAgICJ3aWR0aCI6IDMyMCwKICAgICJzY3JvbGxXaWR0aCI6IDMyMCwKICAgICJoZWlnaHQiOiA1NjgsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDM2MCwKICAgICJzY3JvbGxXaWR0aCI6IDM2MCwKICAgICJoZWlnaHQiOiA4MDAsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDM5MCwKICAgICJzY3JvbGxXaWR0aCI6IDM5MCwKICAgICJoZWlnaHQiOiA4NDQsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDQzMCwKICAgICJzY3JvbGxXaWR0aCI6IDQzMCwKICAgICJoZWlnaHQiOiA5MzIsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDc2OCwKICAgICJzY3JvbGxXaWR0aCI6IDc2OCwKICAgICJoZWlnaHQiOiAxMDI0LAogICAgInRoZW1lIjogImRhcmsiLAogICAgImVtZXJnZW5jeVZpc2libGUiOiB0cnVlCiAgfSwKICB7CiAgICAid2lkdGgiOiA4MjAsCiAgICAic2Nyb2xsV2lkdGgiOiA4MjAsCiAgICAiaGVpZ2h0IjogMTE4MCwKICAgICJ0aGVtZSI6ICJkYXJrIiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTAyNCwKICAgICJzY3JvbGxXaWR0aCI6IDEwMjQsCiAgICAiaGVpZ2h0IjogNzY4LAogICAgInRoZW1lIjogImRhcmsiLAogICAgImVtZXJnZW5jeVZpc2libGUiOiB0cnVlCiAgfSwKICB7CiAgICAid2lkdGgiOiAxMjgwLAogICAgInNjcm9sbFdpZHRoIjogMTI4MCwKICAgICJoZWlnaHQiOiA4MDAsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDE0NDAsCiAgICAic2Nyb2xsV2lkdGgiOiAxNDQwLAogICAgImhlaWdodCI6IDkwMCwKICAgICJ0aGVtZSI6ICJkYXJrIiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTkyMCwKICAgICJzY3JvbGxXaWR0aCI6IDE5MjAsCiAgICAiaGVpZ2h0IjogMTA4MCwKICAgICJ0aGVtZSI6ICJkYXJrIiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0KXQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-db53272bbf44c1e12b00",
+          "file": "studio.spec.ts",
+          "line": 77,
+          "column": 49
+        },
+        {
+          "title": "@visual landing and bench accessibility",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12802,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T18:08:26.686Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "axe",
+                      "contentType": "application/json",
+                      "body": "W10="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-61bb2018399d45d30f44",
+          "file": "studio.spec.ts",
+          "line": 104,
+          "column": 1
+        },
+        {
+          "title": "@visual light viewport matrix preserves emergency stop and avoids document overflow",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox",
+              "projectName": "firefox",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11413,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T18:10:35.194Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "viewport-matrix",
+                      "contentType": "application/json",
+                      "body": "WwogIHsKICAgICJ3aWR0aCI6IDMyMCwKICAgICJzY3JvbGxXaWR0aCI6IDMyMCwKICAgICJoZWlnaHQiOiA1NjgsCiAgICAidGhlbWUiOiAibGlnaHQiLAogICAgImVtZXJnZW5jeVZpc2libGUiOiB0cnVlCiAgfSwKICB7CiAgICAid2lkdGgiOiAzNjAsCiAgICAic2Nyb2xsV2lkdGgiOiAzNjAsCiAgICAiaGVpZ2h0IjogODAwLAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMzkwLAogICAgInNjcm9sbFdpZHRoIjogMzkwLAogICAgImhlaWdodCI6IDg0NCwKICAgICJ0aGVtZSI6ICJsaWdodCIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDQzMCwKICAgICJzY3JvbGxXaWR0aCI6IDQzMCwKICAgICJoZWlnaHQiOiA5MzIsCiAgICAidGhlbWUiOiAibGlnaHQiLAogICAgImVtZXJnZW5jeVZpc2libGUiOiB0cnVlCiAgfSwKICB7CiAgICAid2lkdGgiOiA3NjgsCiAgICAic2Nyb2xsV2lkdGgiOiA3NjgsCiAgICAiaGVpZ2h0IjogMTAyNCwKICAgICJ0aGVtZSI6ICJsaWdodCIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDgyMCwKICAgICJzY3JvbGxXaWR0aCI6IDgyMCwKICAgICJoZWlnaHQiOiAxMTgwLAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTAyNCwKICAgICJzY3JvbGxXaWR0aCI6IDEwMjQsCiAgICAiaGVpZ2h0IjogNzY4LAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTI4MCwKICAgICJzY3JvbGxXaWR0aCI6IDEyODAsCiAgICAiaGVpZ2h0IjogODAwLAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTQ0MCwKICAgICJzY3JvbGxXaWR0aCI6IDE0NDAsCiAgICAiaGVpZ2h0IjogOTAwLAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTkyMCwKICAgICJzY3JvbGxXaWR0aCI6IDE5MjAsCiAgICAiaGVpZ2h0IjogMTA4MCwKICAgICJ0aGVtZSI6ICJsaWdodCIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9Cl0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-cdd4b808463656a00c25",
+          "file": "studio.spec.ts",
+          "line": 77,
+          "column": 49
+        },
+        {
+          "title": "@visual dark viewport matrix preserves emergency stop and avoids document overflow",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox",
+              "projectName": "firefox",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12694,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T18:10:46.631Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "viewport-matrix",
+                      "contentType": "application/json",
+                      "body": "WwogIHsKICAgICJ3aWR0aCI6IDMyMCwKICAgICJzY3JvbGxXaWR0aCI6IDMyMCwKICAgICJoZWlnaHQiOiA1NjgsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDM2MCwKICAgICJzY3JvbGxXaWR0aCI6IDM2MCwKICAgICJoZWlnaHQiOiA4MDAsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDM5MCwKICAgICJzY3JvbGxXaWR0aCI6IDM5MCwKICAgICJoZWlnaHQiOiA4NDQsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDQzMCwKICAgICJzY3JvbGxXaWR0aCI6IDQzMCwKICAgICJoZWlnaHQiOiA5MzIsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDc2OCwKICAgICJzY3JvbGxXaWR0aCI6IDc2OCwKICAgICJoZWlnaHQiOiAxMDI0LAogICAgInRoZW1lIjogImRhcmsiLAogICAgImVtZXJnZW5jeVZpc2libGUiOiB0cnVlCiAgfSwKICB7CiAgICAid2lkdGgiOiA4MjAsCiAgICAic2Nyb2xsV2lkdGgiOiA4MjAsCiAgICAiaGVpZ2h0IjogMTE4MCwKICAgICJ0aGVtZSI6ICJkYXJrIiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTAyNCwKICAgICJzY3JvbGxXaWR0aCI6IDEwMjQsCiAgICAiaGVpZ2h0IjogNzY4LAogICAgInRoZW1lIjogImRhcmsiLAogICAgImVtZXJnZW5jeVZpc2libGUiOiB0cnVlCiAgfSwKICB7CiAgICAid2lkdGgiOiAxMjgwLAogICAgInNjcm9sbFdpZHRoIjogMTI4MCwKICAgICJoZWlnaHQiOiA4MDAsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDE0NDAsCiAgICAic2Nyb2xsV2lkdGgiOiAxNDQwLAogICAgImhlaWdodCI6IDkwMCwKICAgICJ0aGVtZSI6ICJkYXJrIiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTkyMCwKICAgICJzY3JvbGxXaWR0aCI6IDE5MjAsCiAgICAiaGVpZ2h0IjogMTA4MCwKICAgICJ0aGVtZSI6ICJkYXJrIiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0KXQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-486b2c43c8e43a3012c5",
+          "file": "studio.spec.ts",
+          "line": 77,
+          "column": 49
+        },
+        {
+          "title": "@visual landing and bench accessibility",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox",
+              "projectName": "firefox",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 10134,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T18:10:59.349Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "axe",
+                      "contentType": "application/json",
+                      "body": "W10="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-e06b11b69e1e33cde86f",
+          "file": "studio.spec.ts",
+          "line": 104,
+          "column": 1
+        },
+        {
+          "title": "@visual light viewport matrix preserves emergency stop and avoids document overflow",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit",
+              "projectName": "webkit",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12103,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T18:12:03.676Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "viewport-matrix",
+                      "contentType": "application/json",
+                      "body": "WwogIHsKICAgICJ3aWR0aCI6IDMyMCwKICAgICJzY3JvbGxXaWR0aCI6IDMyMCwKICAgICJoZWlnaHQiOiA1NjgsCiAgICAidGhlbWUiOiAibGlnaHQiLAogICAgImVtZXJnZW5jeVZpc2libGUiOiB0cnVlCiAgfSwKICB7CiAgICAid2lkdGgiOiAzNjAsCiAgICAic2Nyb2xsV2lkdGgiOiAzNjAsCiAgICAiaGVpZ2h0IjogODAwLAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMzkwLAogICAgInNjcm9sbFdpZHRoIjogMzkwLAogICAgImhlaWdodCI6IDg0NCwKICAgICJ0aGVtZSI6ICJsaWdodCIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDQzMCwKICAgICJzY3JvbGxXaWR0aCI6IDQzMCwKICAgICJoZWlnaHQiOiA5MzIsCiAgICAidGhlbWUiOiAibGlnaHQiLAogICAgImVtZXJnZW5jeVZpc2libGUiOiB0cnVlCiAgfSwKICB7CiAgICAid2lkdGgiOiA3NjgsCiAgICAic2Nyb2xsV2lkdGgiOiA3NjgsCiAgICAiaGVpZ2h0IjogMTAyNCwKICAgICJ0aGVtZSI6ICJsaWdodCIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDgyMCwKICAgICJzY3JvbGxXaWR0aCI6IDgyMCwKICAgICJoZWlnaHQiOiAxMTgwLAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTAyNCwKICAgICJzY3JvbGxXaWR0aCI6IDEwMjQsCiAgICAiaGVpZ2h0IjogNzY4LAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTI4MCwKICAgICJzY3JvbGxXaWR0aCI6IDEyODAsCiAgICAiaGVpZ2h0IjogODAwLAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTQ0MCwKICAgICJzY3JvbGxXaWR0aCI6IDE0NDAsCiAgICAiaGVpZ2h0IjogOTAwLAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTkyMCwKICAgICJzY3JvbGxXaWR0aCI6IDE5MjAsCiAgICAiaGVpZ2h0IjogMTA4MCwKICAgICJ0aGVtZSI6ICJsaWdodCIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9Cl0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-8cecc66a13626bd5f4bf",
+          "file": "studio.spec.ts",
+          "line": 77,
+          "column": 49
+        },
+        {
+          "title": "@visual dark viewport matrix preserves emergency stop and avoids document overflow",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit",
+              "projectName": "webkit",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12664,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T18:12:15.802Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "viewport-matrix",
+                      "contentType": "application/json",
+                      "body": "WwogIHsKICAgICJ3aWR0aCI6IDMyMCwKICAgICJzY3JvbGxXaWR0aCI6IDMyMCwKICAgICJoZWlnaHQiOiA1NjgsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDM2MCwKICAgICJzY3JvbGxXaWR0aCI6IDM2MCwKICAgICJoZWlnaHQiOiA4MDAsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDM5MCwKICAgICJzY3JvbGxXaWR0aCI6IDM5MCwKICAgICJoZWlnaHQiOiA4NDQsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDQzMCwKICAgICJzY3JvbGxXaWR0aCI6IDQzMCwKICAgICJoZWlnaHQiOiA5MzIsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDc2OCwKICAgICJzY3JvbGxXaWR0aCI6IDc2OCwKICAgICJoZWlnaHQiOiAxMDI0LAogICAgInRoZW1lIjogImRhcmsiLAogICAgImVtZXJnZW5jeVZpc2libGUiOiB0cnVlCiAgfSwKICB7CiAgICAid2lkdGgiOiA4MjAsCiAgICAic2Nyb2xsV2lkdGgiOiA4MjAsCiAgICAiaGVpZ2h0IjogMTE4MCwKICAgICJ0aGVtZSI6ICJkYXJrIiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTAyNCwKICAgICJzY3JvbGxXaWR0aCI6IDEwMjQsCiAgICAiaGVpZ2h0IjogNzY4LAogICAgInRoZW1lIjogImRhcmsiLAogICAgImVtZXJnZW5jeVZpc2libGUiOiB0cnVlCiAgfSwKICB7CiAgICAid2lkdGgiOiAxMjgwLAogICAgInNjcm9sbFdpZHRoIjogMTI4MCwKICAgICJoZWlnaHQiOiA4MDAsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDE0NDAsCiAgICAic2Nyb2xsV2lkdGgiOiAxNDQwLAogICAgImhlaWdodCI6IDkwMCwKICAgICJ0aGVtZSI6ICJkYXJrIiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTkyMCwKICAgICJzY3JvbGxXaWR0aCI6IDE5MjAsCiAgICAiaGVpZ2h0IjogMTA4MCwKICAgICJ0aGVtZSI6ICJkYXJrIiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0KXQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-afdf7b67e28dbd36673a",
+          "file": "studio.spec.ts",
+          "line": 77,
+          "column": 49
+        },
+        {
+          "title": "@visual landing and bench accessibility",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit",
+              "projectName": "webkit",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11072,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T18:12:28.488Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "axe",
+                      "contentType": "application/json",
+                      "body": "W10="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-b962413af91a1e9314bf",
+          "file": "studio.spec.ts",
+          "line": 104,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "workflows.spec.ts",
+      "file": "workflows.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "@visual DHT11 V1.3 renders a catalog thumbnail or reports unavailable graphics",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11622,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T18:08:39.530Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "26aa48cee8983222f549-8ec4b7e329f39c05847d",
+          "file": "workflows.spec.ts",
+          "line": 86,
+          "column": 3
+        },
+        {
+          "title": "@visual FS90R V1.0 renders a catalog thumbnail or reports unavailable graphics",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 15250,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T18:08:51.180Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "26aa48cee8983222f549-7b80ec955c904fa3345a",
+          "file": "workflows.spec.ts",
+          "line": 86,
+          "column": 3
+        },
+        {
+          "title": "@visual Murata PKM13EPYH4000-A0 renders a catalog thumbnail or reports unavailable graphics",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14836,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T18:09:06.523Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "26aa48cee8983222f549-827ccf8d852f79963457",
+          "file": "workflows.spec.ts",
+          "line": 86,
+          "column": 3
+        },
+        {
+          "title": "@visual Adafruit PCA9685 Rev C renders a catalog thumbnail or reports unavailable graphics",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 17143,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T18:09:21.414Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "26aa48cee8983222f549-6be5b0a499bccb7db6bf",
+          "file": "workflows.spec.ts",
+          "line": 86,
+          "column": 3
+        },
+        {
+          "title": "@visual the Vishay CRCW expansion renders each package and places the exact catalog variants",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 39844,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T18:09:38.630Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "26aa48cee8983222f549-aade0fb7dfc9559974e6",
+          "file": "workflows.spec.ts",
+          "line": 111,
+          "column": 1
+        },
+        {
+          "title": "@visual DHT11 V1.3 renders a catalog thumbnail or reports unavailable graphics",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox",
+              "projectName": "firefox",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6683,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T18:11:09.522Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "26aa48cee8983222f549-820d542727fbcdf22957",
+          "file": "workflows.spec.ts",
+          "line": 86,
+          "column": 3
+        },
+        {
+          "title": "@visual FS90R V1.0 renders a catalog thumbnail or reports unavailable graphics",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox",
+              "projectName": "firefox",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7417,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T18:11:16.223Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "26aa48cee8983222f549-9b050bbfbaaeafaaf9c8",
+          "file": "workflows.spec.ts",
+          "line": 86,
+          "column": 3
+        },
+        {
+          "title": "@visual Murata PKM13EPYH4000-A0 renders a catalog thumbnail or reports unavailable graphics",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox",
+              "projectName": "firefox",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7096,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T18:11:23.656Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "26aa48cee8983222f549-b773bc1b34e41c52f53d",
+          "file": "workflows.spec.ts",
+          "line": 86,
+          "column": 3
+        },
+        {
+          "title": "@visual Adafruit PCA9685 Rev C renders a catalog thumbnail or reports unavailable graphics",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox",
+              "projectName": "firefox",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8031,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T18:11:30.773Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "26aa48cee8983222f549-3775a3031e07c0f24ff9",
+          "file": "workflows.spec.ts",
+          "line": 86,
+          "column": 3
+        },
+        {
+          "title": "@visual the Vishay CRCW expansion renders each package and places the exact catalog variants",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox",
+              "projectName": "firefox",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11763,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T18:11:38.826Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "26aa48cee8983222f549-c786028d482d7b78876b",
+          "file": "workflows.spec.ts",
+          "line": 111,
+          "column": 1
+        },
+        {
+          "title": "@visual DHT11 V1.3 renders a catalog thumbnail or reports unavailable graphics",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit",
+              "projectName": "webkit",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6960,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T18:12:39.601Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "26aa48cee8983222f549-52f5b76bae91aa93523a",
+          "file": "workflows.spec.ts",
+          "line": 86,
+          "column": 3
+        },
+        {
+          "title": "@visual FS90R V1.0 renders a catalog thumbnail or reports unavailable graphics",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit",
+              "projectName": "webkit",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7095,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T18:12:46.578Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "26aa48cee8983222f549-41e43b0b73547e83cebf",
+          "file": "workflows.spec.ts",
+          "line": 86,
+          "column": 3
+        },
+        {
+          "title": "@visual Murata PKM13EPYH4000-A0 renders a catalog thumbnail or reports unavailable graphics",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit",
+              "projectName": "webkit",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6730,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T18:12:53.689Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "26aa48cee8983222f549-224c8b54f0e2b904efea",
+          "file": "workflows.spec.ts",
+          "line": 86,
+          "column": 3
+        },
+        {
+          "title": "@visual Adafruit PCA9685 Rev C renders a catalog thumbnail or reports unavailable graphics",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit",
+              "projectName": "webkit",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8095,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T18:13:00.434Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "26aa48cee8983222f549-39536b6d651d2fcfedca",
+          "file": "workflows.spec.ts",
+          "line": 86,
+          "column": 3
+        },
+        {
+          "title": "@visual the Vishay CRCW expansion renders each package and places the exact catalog variants",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit",
+              "projectName": "webkit",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12802,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T18:13:08.547Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "26aa48cee8983222f549-39eb541c1bb85e7aaea8",
+          "file": "workflows.spec.ts",
+          "line": 111,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-07T18:05:26.111Z",
+    "duration": 477141.70800000004,
+    "expected": 27,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

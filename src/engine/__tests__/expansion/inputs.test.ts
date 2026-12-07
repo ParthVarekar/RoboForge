@@ -33,7 +33,7 @@ describe('parts expansion, lane D: inputs, communication, logic and small driver
   it('registers every lane kind once, in the catalog and with a 3D builder', () => {
     expect(INPUT_KINDS).toHaveLength(42);
     expect(Object.keys(INPUT_PARTS).sort()).toEqual([...INPUT_KINDS].sort());
-    for (const kind of INPUT_KINDS as readonly ComponentKind[]) {
+    for (const kind of INPUT_KINDS) {
       expect(PARTS_CATALOG[kind], kind).toBe((INPUT_PARTS as Record<string, unknown>)[kind]);
       expect(PARTS_CATALOG[kind].kind, kind).toBe(kind);
       expect(PARTS_CATALOG[kind].simulated, kind).toBe(false);

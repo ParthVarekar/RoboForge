@@ -1,0 +1,42 @@
+$ playwright test --grep @e2e
+
+Running 30 tests using 1 worker
+
+(node:30652) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 [chromium] › e2e\compact.spec.ts:5:1 › @e2e compact touch workspace can add a part and open the sketch editor (9.8s)
+  ok  2 [chromium] › e2e\compact.spec.ts:18:1 › @e2e no WebGL offers a fallback with project controls (751ms)
+  ok  3 [chromium] › e2e\production.spec.ts:17:1 › @e2e production sketch runs in WASM and stops under the app CSP (3.3s)
+  ok  4 [chromium] › e2e\production.spec.ts:34:1 › @e2e IndexedDB saves a local project and reload restores the part (2.3s)
+  ok  5 [chromium] › e2e\production.spec.ts:50:1 › @e2e an idle second tab leaves the active revision alone and a stale edit is rejected (3.0s)
+  ok  6 [chromium] › e2e\production.spec.ts:84:1 › @e2e the ESP32 sketch reads the imported project divider through ADC1 (1.3s)
+  ok  7 [chromium] › e2e\studio.spec.ts:21:1 › @e2e landing can launch the bench and the emergency stop remains available (10.1s)
+  ok  8 [chromium] › e2e\studio.spec.ts:34:1 › @e2e every preset can be opened and fitted (1.3m)
+  ok  9 [chromium] › e2e\workflows.spec.ts:7:3 › compact touch workflow › @e2e add, wire, edit, run, stop and export on a compact viewport (20.7s)
+  ok 10 [chromium] › e2e\workflows.spec.ts:57:1 › @e2e the no-key design assistant verifies and builds an offline request (11.2s)
+(node:60564) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 11 [firefox] › e2e\compact.spec.ts:5:1 › @e2e compact touch workspace can add a part and open the sketch editor (10.9s)
+  ok 12 [firefox] › e2e\compact.spec.ts:18:1 › @e2e no WebGL offers a fallback with project controls (1.1s)
+  ok 13 [firefox] › e2e\production.spec.ts:17:1 › @e2e production sketch runs in WASM and stops under the app CSP (3.2s)
+  ok 14 [firefox] › e2e\production.spec.ts:34:1 › @e2e IndexedDB saves a local project and reload restores the part (1.6s)
+  ok 15 [firefox] › e2e\production.spec.ts:50:1 › @e2e an idle second tab leaves the active revision alone and a stale edit is rejected (3.8s)
+  ok 16 [firefox] › e2e\production.spec.ts:84:1 › @e2e the ESP32 sketch reads the imported project divider through ADC1 (1.6s)
+  ok 17 [firefox] › e2e\studio.spec.ts:21:1 › @e2e landing can launch the bench and the emergency stop remains available (10.3s)
+  ok 18 [firefox] › e2e\studio.spec.ts:34:1 › @e2e every preset can be opened and fitted (25.0s)
+  ok 19 [firefox] › e2e\workflows.spec.ts:7:3 › compact touch workflow › @e2e add, wire, edit, run, stop and export on a compact viewport (13.5s)
+  ok 20 [firefox] › e2e\workflows.spec.ts:57:1 › @e2e the no-key design assistant verifies and builds an offline request (16.7s)
+(node:95008) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 21 [webkit] › e2e\compact.spec.ts:5:1 › @e2e compact touch workspace can add a part and open the sketch editor (14.7s)
+  ok 22 [webkit] › e2e\compact.spec.ts:18:1 › @e2e no WebGL offers a fallback with project controls (1.2s)
+  ok 23 [webkit] › e2e\production.spec.ts:17:1 › @e2e production sketch runs in WASM and stops under the app CSP (3.4s)
+  ok 24 [webkit] › e2e\production.spec.ts:34:1 › @e2e IndexedDB saves a local project and reload restores the part (2.7s)
+  ok 25 [webkit] › e2e\production.spec.ts:50:1 › @e2e an idle second tab leaves the active revision alone and a stale edit is rejected (5.8s)
+  ok 26 [webkit] › e2e\production.spec.ts:84:1 › @e2e the ESP32 sketch reads the imported project divider through ADC1 (1.7s)
+  ok 27 [webkit] › e2e\studio.spec.ts:21:1 › @e2e landing can launch the bench and the emergency stop remains available (14.8s)
+  ok 28 [webkit] › e2e\studio.spec.ts:34:1 › @e2e every preset can be opened and fitted (40.2s)
+  ok 29 [webkit] › e2e\workflows.spec.ts:7:3 › compact touch workflow › @e2e add, wire, edit, run, stop and export on a compact viewport (20.6s)
+  ok 30 [webkit] › e2e\workflows.spec.ts:57:1 › @e2e the no-key design assistant verifies and builds an offline request (24.5s)
+
+  30 passed (6.2m)

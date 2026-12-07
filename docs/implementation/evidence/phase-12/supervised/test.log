@@ -1,0 +1,10 @@
+$ vitest run
+
+ RUN  v4.1.12 C:/Users/tawde/OneDrive/Desktop/RoboForge
+
+
+ Test Files  25 passed (25)
+      Tests  290 passed (290)
+   Start at  12:59:11
+   Duration  4.88s (transform 16.00s, setup 0ms, import 33.07s, tests 10.75s, environment 6ms)
+

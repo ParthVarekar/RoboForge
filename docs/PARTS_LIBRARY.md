@@ -82,7 +82,8 @@ wheels mechanical), so it has 86. Lanes B, C and D are still on their own branch
 | --- | --- | --- |
 | MPU6050 (GY-521) | Simulated | |
 | HC-SR04 ultrasonic | Simulated | |
-| DHT22 / AM2302 | Simulated, added | `DHT` library; you set the air with the DHT22 card on the bench |
+| DHT22 / AM2302 | Bench temperature and humidity | `DHT` library and Bench Air controls |
+| Aosong DHT11 V1.3 | Bench temperature and humidity | `DHT` library and Bench Air controls. [Manufacturer drawing and limits](https://osepp.com/downloads/pdf/DHT11_ASAIRv1.3-2017331.pdf) |
 | BME280 (GY-BME280, 3.3 V) | Wiring only, added | VIN rated to 3.6 V: the check flags 5 V on it |
 | VL53L0X time of flight | Wiring only, added | |
 | HC-SR501 PIR | Wiring only, added | |
@@ -201,7 +202,8 @@ wheels mechanical), so it has 86. Lanes B, C and D are still on their own branch
 | SG90, MG996R servo | `#include <ESP32Servo.h>`, `Servo s; s.attach(pin); s.write(angle);` (also `writeMicroseconds`, `read`, `detach`; `ESP32PWM::allocateTimer` is accepted) | The horn turns to the angle at 600 (SG90) or 350 (MG996R) degrees per second; it stays where it is when the pulses stop | SIG on an output GPIO; VCC 4-7.2 V to move (a warning below 4 V) |
 | Active buzzer (KY-012) | `digitalWrite(pin, HIGH)`, or `tone(pin, hz[, ms])` / `noTone(pin)` | Rings over the buzzer and a quiet tone (the Sound button turns it off) | SIG on an output GPIO; VCC 3-5.5 V |
 | 1-channel relay | `digitalWrite(pin, HIGH)` turns it on | Its green LED lights; an LED wired from a powered COM through NO (or NC) and a resistor lights while the relay is on (off); a click | IN on an output GPIO; DC+ 4.5 V or more (a warning on 3.3 V) |
-| DHT22 | `#include <DHT.h>`, `DHT dht(pin, DHT22); dht.begin(); dht.readTemperature(); dht.readHumidity();` | Reads the temperature and humidity set on the DHT22 card (0.1 steps, a little noise, at most a new value every 2 s); NaN when it is not wired or the type is wrong, with a hint in the Serial tab | DATA on a GPIO; VCC 3-6 V; a note when DATA has no pull-up to VCC |
+| DHT22 | `#include <DHT.h>`, `DHT dht(pin, DHT22); dht.begin(); dht.readTemperature(); dht.readHumidity();` | Reads the Bench Air settings with noise and 0.1 steps. New measurements are sampled every 2 seconds. Wiring and type errors give NaN and a serial hint. | DATA on a GPIO, VCC 3–6 V, DATA pull-up recommended by the model |
+| Aosong DHT11 V1.3 | `DHT dht(pin, DHT11);` with the same read methods | Samples Bench Air after more than 2 seconds between fresh readings. Humidity uses whole percentages. Invalid power, data path or environmental range gives NaN. | The ESP32 model requires shared ground, an output-capable GPIO and a DATA pull-up to the sensor supply. The reference circuit uses 4.7 kΩ with short leads. |
 
 Not modelled: servo load, stall current and jitter; the active buzzer's own pitch mixing with a `tone()` (the
 simulator plays the tone's pitch); relay contact bounce and other loads than an LED (a motor on the contacts does

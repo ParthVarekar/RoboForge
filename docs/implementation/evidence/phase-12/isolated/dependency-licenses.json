@@ -1,0 +1,125 @@
+{
+  "scope": "installed direct dependencies and dev dependencies",
+  "packages": [
+    {
+      "name": "@axe-core/playwright",
+      "version": "4.14.1",
+      "license": "MPL-2.0"
+    },
+    {
+      "name": "@eslint/js",
+      "version": "9.39.5",
+      "license": "MIT"
+    },
+    {
+      "name": "@playwright/test",
+      "version": "1.64.1",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "@types/node",
+      "version": "22.20.7",
+      "license": "MIT"
+    },
+    {
+      "name": "@types/react",
+      "version": "18.3.31",
+      "license": "MIT"
+    },
+    {
+      "name": "@types/react-dom",
+      "version": "18.3.7",
+      "license": "MIT"
+    },
+    {
+      "name": "@types/three",
+      "version": "0.170.0",
+      "license": "MIT"
+    },
+    {
+      "name": "@vitejs/plugin-react",
+      "version": "4.7.0",
+      "license": "MIT"
+    },
+    {
+      "name": "acorn",
+      "version": "8.19.0",
+      "license": "MIT"
+    },
+    {
+      "name": "cannon-es",
+      "version": "0.20.0",
+      "license": "MIT"
+    },
+    {
+      "name": "eslint",
+      "version": "9.39.5",
+      "license": "MIT"
+    },
+    {
+      "name": "eslint-plugin-react-hooks",
+      "version": "5.2.0",
+      "license": "MIT"
+    },
+    {
+      "name": "globals",
+      "version": "15.15.0",
+      "license": "MIT"
+    },
+    {
+      "name": "lucide-react",
+      "version": "0.468.0",
+      "license": "ISC"
+    },
+    {
+      "name": "monaco-editor",
+      "version": "0.52.2",
+      "license": "MIT"
+    },
+    {
+      "name": "quickjs-emscripten",
+      "version": "0.32.0",
+      "license": "MIT"
+    },
+    {
+      "name": "react",
+      "version": "18.3.1",
+      "license": "MIT"
+    },
+    {
+      "name": "react-dom",
+      "version": "18.3.1",
+      "license": "MIT"
+    },
+    {
+      "name": "three",
+      "version": "0.170.0",
+      "license": "MIT"
+    },
+    {
+      "name": "typescript",
+      "version": "5.9.3",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "typescript-eslint",
+      "version": "8.73.0",
+      "license": "MIT"
+    },
+    {
+      "name": "vite",
+      "version": "6.4.6",
+      "license": "MIT"
+    },
+    {
+      "name": "vitest",
+      "version": "4.1.12",
+      "license": "MIT"
+    },
+    {
+      "name": "zod",
+      "version": "4.6.7",
+      "license": "MIT"
+    }
+  ]
+}

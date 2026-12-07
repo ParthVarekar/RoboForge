@@ -1,0 +1,717 @@
+{
+  "pages": 12,
+  "discovered": 142,
+  "duplicate": 0,
+  "parts": [
+    {
+      "name": "16A Switch & Power Meter",
+      "contributor": "MClimate",
+      "path": "/iot-hub/devices/16a-switch-and-power-meter-compact-16a-relay-and-electricity-meter/"
+    },
+    {
+      "name": "ACE MQTT 4G GPS Gateway",
+      "contributor": "ACE Automation",
+      "path": "/iot-hub/devices/ace-iot-gateway-and-siemens-logo/"
+    },
+    {
+      "name": "ACW-MR4",
+      "contributor": "ATIM",
+      "path": "/iot-hub/devices/acw-mr4/"
+    },
+    {
+      "name": "ACW-TCR",
+      "contributor": "ATIM",
+      "path": "/iot-hub/devices/acw-tcr/"
+    },
+    {
+      "name": "ACW-THAQ",
+      "contributor": "ATIM",
+      "path": "/iot-hub/devices/acw-thaq/"
+    },
+    {
+      "name": "ACW-THX",
+      "contributor": "ATIM",
+      "path": "/iot-hub/devices/acw-thx/"
+    },
+    {
+      "name": "ACW-TMxP",
+      "contributor": "ATIM",
+      "path": "/iot-hub/devices/acw-tmxp/"
+    },
+    {
+      "name": "ADAM-6717",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/adam-6717/"
+    },
+    {
+      "name": "AgroSense Air Temperature and Humidity Sensor",
+      "contributor": "Makerfabs",
+      "path": "/iot-hub/devices/air-temperature-and-humidity-sensor/"
+    },
+    {
+      "name": "ALPON X4 Edge Computer",
+      "contributor": "Sixfab",
+      "path": "/iot-hub/devices/alpon-x4/"
+    },
+    {
+      "name": "AM308 Lorawan 9-IN-1 IAQ Sensor",
+      "contributor": "Milesight",
+      "path": "/iot-hub/devices/am308-sensor/"
+    },
+    {
+      "name": "AmpSense Smart current Sensor",
+      "contributor": "NanoSensorics",
+      "path": "/iot-hub/devices/ampsense-smart-current-sensor/"
+    },
+    {
+      "name": "Arduino Nano RP2040 Connect",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/arduino-nano-rp2040-connect/"
+    },
+    {
+      "name": "Asset Management Tracker",
+      "contributor": "Lansitec",
+      "path": "/iot-hub/devices/asset-management-tracker/"
+    },
+    {
+      "name": "ASUS Tinker Board 2S",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/asus-tinker-board-2s/"
+    },
+    {
+      "name": "ASUS Tinker Board S",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/asus-tinker-board-s/"
+    },
+    {
+      "name": "Badge Tracker",
+      "contributor": "Lansitec",
+      "path": "/iot-hub/devices/badge-tracker/"
+    },
+    {
+      "name": "Banana Pi BPI-M5",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/banana-pi-bpi-m5/"
+    },
+    {
+      "name": "BeagleBone Black",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/beaglebone-black/"
+    },
+    {
+      "name": "BeagleBone Green Wireless",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/beaglebone-green-wireless/"
+    },
+    {
+      "name": "Carbonless CO2 Temperature and Humidity Sensor",
+      "contributor": "NanoSensorics",
+      "path": "/iot-hub/devices/carbonless-co2-temperature-and-humidity-sensor/"
+    },
+    {
+      "name": "Cat-1 Badge Tracker",
+      "contributor": "Lansitec",
+      "path": "/iot-hub/devices/cat1-badge-tracker/"
+    },
+    {
+      "name": "Cat-1 Compact Bluetooth Gateway",
+      "contributor": "Lansitec",
+      "path": "/iot-hub/devices/cat1-compact-bluetooth-gateway/"
+    },
+    {
+      "name": "Cat-1 Container Tracker",
+      "contributor": "Lansitec",
+      "path": "/iot-hub/devices/cat1-container-tracker/"
+    },
+    {
+      "name": "Cat-1 Macro Bluetooth Gateway",
+      "contributor": "Lansitec",
+      "path": "/iot-hub/devices/cat1-macro-bluetooth-gateway/"
+    },
+    {
+      "name": "Cat-1 Macro Tracker",
+      "contributor": "Lansitec",
+      "path": "/iot-hub/devices/cat1-macro-tracker/"
+    },
+    {
+      "name": "Cat-1 Solar Bluetooth Gateway",
+      "contributor": "Lansitec",
+      "path": "/iot-hub/devices/cat1-solar-bluetooth-gateway/"
+    },
+    {
+      "name": "CloudGate NXS",
+      "contributor": "j.marien@option.com",
+      "path": "/iot-hub/devices/cloudgate-nxs/"
+    },
+    {
+      "name": "CO2 Display Lite Temperature and Humidity Sensor",
+      "contributor": "MClimate",
+      "path": "/iot-hub/devices/co2-display-lite-temperature-and-humidity-sensor/"
+    },
+    {
+      "name": "COMFORT v2 LoRaWAN® Leak Detection Sensor",
+      "contributor": "TEKTELIC",
+      "path": "/iot-hub/devices/comfort-v2-lorawan-leak-detection-sensor/"
+    },
+    {
+      "name": "Compact Bluetooth Gateway",
+      "contributor": "Lansitec",
+      "path": "/iot-hub/devices/compact-bluetooth-gateway/"
+    },
+    {
+      "name": "Contact Tracing Badge",
+      "contributor": "Lansitec",
+      "path": "/iot-hub/devices/contact-tracing-badge/"
+    },
+    {
+      "name": "Container Tracker",
+      "contributor": "Lansitec",
+      "path": "/iot-hub/devices/container-tracker/"
+    },
+    {
+      "name": "Coral Dev Board",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/coral-dev-board/"
+    },
+    {
+      "name": "DRN 500",
+      "contributor": "Digicom",
+      "path": "/iot-hub/devices/drn-500/"
+    },
+    {
+      "name": "DSGW-210 IoT Gateway Hub",
+      "contributor": "Dusun IoT",
+      "path": "/iot-hub/devices/dsgw-210-iot-gateway-hub/"
+    },
+    {
+      "name": "EG8200 Gateway",
+      "contributor": "IoT Router",
+      "path": "/iot-hub/devices/eg8200-gateway/"
+    },
+    {
+      "name": "ESP-EYE",
+      "contributor": "Espressif",
+      "path": "/iot-hub/devices/esp-eye/"
+    },
+    {
+      "name": "ESP32 Dev Kit V1",
+      "contributor": "Espressif",
+      "path": "/iot-hub/devices/esp32-dev-kit-v1/"
+    },
+    {
+      "name": "ESP32 Dev Kit V4",
+      "contributor": "Espressif",
+      "path": "/iot-hub/devices/esp32-dev-kit-v4/"
+    },
+    {
+      "name": "ESP32 PICO KIT",
+      "contributor": "Espressif",
+      "path": "/iot-hub/devices/esp32-pico-kit/"
+    },
+    {
+      "name": "FDQ-99900 MI-8",
+      "contributor": "Fusion DAQ",
+      "path": "/iot-hub/devices/fusiondaq-fdq-99900-mi-8/"
+    },
+    {
+      "name": "Helmet Sensor",
+      "contributor": "Lansitec",
+      "path": "/iot-hub/devices/helmet-sensor/"
+    },
+    {
+      "name": "Hikey 970 Development Board",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/hikey-970-development-board/"
+    },
+    {
+      "name": "HiLetgo ESP32 Development Board",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/hiletgo-esp32-dev-kit/"
+    },
+    {
+      "name": "HummingBoard Gate",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/hummingboard-gate/"
+    },
+    {
+      "name": "Indoor Bluetooth Gateway",
+      "contributor": "Lansitec",
+      "path": "/iot-hub/devices/indoor-bluetooth-gateway/"
+    },
+    {
+      "name": "ioButton Panic button",
+      "contributor": "ioThings",
+      "path": "/iot-hub/devices/iobutton-panic-button/"
+    },
+    {
+      "name": "IoT Cricket Wi-Fi Module",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/iot-cricket-wifi-module/"
+    },
+    {
+      "name": "IoT Gateway Cell 1024",
+      "contributor": "EXXN Engineering",
+      "path": "/iot-hub/devices/iot-gateway-cell-1024/"
+    },
+    {
+      "name": "ioTracker Multi-sensor Tracker",
+      "contributor": "ioThings",
+      "path": "/iot-hub/devices/iotracker-multi-sensor-tracker/"
+    },
+    {
+      "name": "KNX IP Multi IO 580",
+      "contributor": "Weinzierl Engineering",
+      "path": "/iot-hub/devices/knx-ip-multi-io-580/"
+    },
+    {
+      "name": "LattePanda",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/lattepanda/"
+    },
+    {
+      "name": "Lenovo Leez SBC P710",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/lenovo-leez-sbc-p710/"
+    },
+    {
+      "name": "LRS10701 LoRaWAN IAQ Sensor",
+      "contributor": "Arwin Technology Limited",
+      "path": "/iot-hub/devices/lrs10701/"
+    },
+    {
+      "name": "LRS20100 LoRaWAN Temperature and Humidity Sensor",
+      "contributor": "Arwin Technology Limited",
+      "path": "/iot-hub/devices/lrs20100/"
+    },
+    {
+      "name": "LuaNode32",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/luanode32/"
+    },
+    {
+      "name": "LW001-BG PRO LoRaWAN Tracker",
+      "contributor": "MOKO SMART",
+      "path": "/iot-hub/devices/lw001-bg-pro/"
+    },
+    {
+      "name": "M5Stack Timer Camera F",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/m5stack-timer-camera-f/"
+    },
+    {
+      "name": "M5Stack Timer Camera X",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/m5stack-timer-camera-x/"
+    },
+    {
+      "name": "Macro Bluetooth Gateway",
+      "contributor": "Lansitec",
+      "path": "/iot-hub/devices/macro-bluetooth-gateway/"
+    },
+    {
+      "name": "Macro Proximity Gateway",
+      "contributor": "Lansitec",
+      "path": "/iot-hub/devices/macro-proximity-gateway/"
+    },
+    {
+      "name": "Macro Tracker",
+      "contributor": "Lansitec",
+      "path": "/iot-hub/devices/macro-tracker/"
+    },
+    {
+      "name": "Micro Bluetooth Gateway",
+      "contributor": "Lansitec",
+      "path": "/iot-hub/devices/micro-bluetooth-gateway/"
+    },
+    {
+      "name": "monoZero BG96 V2",
+      "contributor": "monoZ",
+      "path": "/iot-hub/devices/monozero-bg96-v2/"
+    },
+    {
+      "name": "NCD Vibration Temperature Sensor",
+      "contributor": "NCD",
+      "path": "/iot-hub/devices/ncd-vibration-temperature-sensor/"
+    },
+    {
+      "name": "NodeMCU V2",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/nodemcuv2/"
+    },
+    {
+      "name": "NodeMCU V3",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/nodemcuv3/"
+    },
+    {
+      "name": "NVIDIA Jetson Nano Developer Kit",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/nvidia-jetson-nano-developer-kit/"
+    },
+    {
+      "name": "NVIDIA Jetson Xavier NX Developer Kit",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/nvidia-jetson-xavier-nx-developer-kit/"
+    },
+    {
+      "name": "ODROID-XU4",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/odroid-xu4/"
+    },
+    {
+      "name": "ODYSSEY STM32MP157C",
+      "contributor": "Seeed Studio",
+      "path": "/iot-hub/devices/odyssey-stm32mp157c/"
+    },
+    {
+      "name": "Orange Pi 4",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/orange-pi-4/"
+    },
+    {
+      "name": "Orange Pi Plus 2E",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/orange-pi-plus-2e/"
+    },
+    {
+      "name": "OrangePi 2G IoT",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/orangepi-2g-iot/"
+    },
+    {
+      "name": "Orange Pi Zero",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/orangepi-zero/"
+    },
+    {
+      "name": "ORB-C1-G",
+      "contributor": "Senquip",
+      "path": "/iot-hub/devices/orb-c1-g/"
+    },
+    {
+      "name": "PINE A64",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/pine-a64/"
+    },
+    {
+      "name": "AgroSense Positioning Water Leak Sensor",
+      "contributor": "Makerfabs",
+      "path": "/iot-hub/devices/positioning-water-leak-sensor/"
+    },
+    {
+      "name": "Qualcomm DragonBoard 410C",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/qualcomm-dragonboard-410c/"
+    },
+    {
+      "name": "Radxa Rock Pro",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/radxa-rock-pro/"
+    },
+    {
+      "name": "Raspberry Pi 3 Model B+",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/raspberry-pi-3-model-b-plus/"
+    },
+    {
+      "name": "Raspberry Pi 4",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/raspberry-pi-4/"
+    },
+    {
+      "name": "Industrial Raspberry Pi EG500",
+      "contributor": "Elastel",
+      "path": "/iot-hub/devices/raspberry-pi-cm4/"
+    },
+    {
+      "name": "Raspberry Pi Pico W",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/raspberry-pi-pico-w/"
+    },
+    {
+      "name": "Raspberry Pi Zero W",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/raspberry-pi-zero-w/"
+    },
+    {
+      "name": "reComputer R1000",
+      "contributor": "Seeed Studio",
+      "path": "/iot-hub/devices/recomputer-r1000/"
+    },
+    {
+      "name": "reComputer R1100",
+      "contributor": "Seeed Studio",
+      "path": "/iot-hub/devices/recomputer-r1100/"
+    },
+    {
+      "name": "RN172plus series",
+      "contributor": "Radionode",
+      "path": "/iot-hub/devices/rn172wcd/"
+    },
+    {
+      "name": "RN-320 BTH LoRaWAN Temperature and Humidity sensor",
+      "contributor": "Radionode",
+      "path": "/iot-hub/devices/rn320bth/"
+    },
+    {
+      "name": "ROCK Pi 4 Model B",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/rock-pi-4-model-b/"
+    },
+    {
+      "name": "Rock64",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/rock64/"
+    },
+    {
+      "name": "Rock960",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/rock960/"
+    },
+    {
+      "name": "RTU-X",
+      "contributor": "Nettra",
+      "path": "/iot-hub/devices/rtu-x/"
+    },
+    {
+      "name": "RS26x LoRaWAN Temperature Sensor",
+      "contributor": "Ezurio",
+      "path": "/iot-hub/devices/s26x-lorawan-temperature-sensor/"
+    },
+    {
+      "name": "Sensy32",
+      "contributor": "Sensy32",
+      "path": "/iot-hub/devices/sensy32/"
+    },
+    {
+      "name": "Smartico E307",
+      "contributor": "Smartico",
+      "path": "/iot-hub/devices/smartico-e307/"
+    },
+    {
+      "name": "Smartico G-1.6",
+      "contributor": "Smartico",
+      "path": "/iot-hub/devices/smartico-g-1-6/"
+    },
+    {
+      "name": "Smartico L2-LR",
+      "contributor": "Smartico",
+      "path": "/iot-hub/devices/smartico-l2-lr/"
+    },
+    {
+      "name": "Smartico P22-LR",
+      "contributor": "Smartico",
+      "path": "/iot-hub/devices/smartico-p22-lr/"
+    },
+    {
+      "name": "Smartico V-LR",
+      "contributor": "Smartico",
+      "path": "/iot-hub/devices/smartico-v-lr/"
+    },
+    {
+      "name": "Smartico WM-LR",
+      "contributor": "Smartico",
+      "path": "/iot-hub/devices/smartico-wm-lr/"
+    },
+    {
+      "name": "Socketsync Bluetooth Gateway",
+      "contributor": "Lansitec",
+      "path": "/iot-hub/devices/socketsync-bluetooth-gateway/"
+    },
+    {
+      "name": "Socketsync Proximity Gateway",
+      "contributor": "Lansitec",
+      "path": "/iot-hub/devices/socketsync-proximity-gateway/"
+    },
+    {
+      "name": "AgroSense Soil Moisture Sensor",
+      "contributor": "Makerfabs",
+      "path": "/iot-hub/devices/soil-moisture-sensor/"
+    },
+    {
+      "name": "Solar Bluetooth Gateway",
+      "contributor": "Lansitec",
+      "path": "/iot-hub/devices/solar-bluetooth-gateway/"
+    },
+    {
+      "name": "Solar Tracker",
+      "contributor": "Lansitec",
+      "path": "/iot-hub/devices/solar-tracker/"
+    },
+    {
+      "name": "Syrus 4G IoT Telematics Gateway",
+      "contributor": "Digital Communications Technologies",
+      "path": "/iot-hub/devices/syrus-4g-iot-telematics-gateway/"
+    },
+    {
+      "name": "Teltonika RUT955",
+      "contributor": "Teltonika Networks",
+      "path": "/iot-hub/devices/teltonika-rut955-and-siemens-logo/"
+    },
+    {
+      "name": "Temco T3E-6CT",
+      "contributor": "Temco Controls",
+      "path": "/iot-hub/devices/temco-controls-t3e-6ct-and-hum-w1/"
+    },
+    {
+      "name": "Temco Tstat10",
+      "contributor": "Temco Controls",
+      "path": "/iot-hub/devices/temco-controls-tstat-10-and-hum-w1/"
+    },
+    {
+      "name": "Temperature and Humidity Sensor",
+      "contributor": "Lansitec",
+      "path": "/iot-hub/devices/temperature-humidity-sensor/"
+    },
+    {
+      "name": "TempHu Temperature and Humidity Sensor",
+      "contributor": "NanoSensorics",
+      "path": "/iot-hub/devices/temphu-temperature-and-humidity-sensor/"
+    },
+    {
+      "name": "The Parallella Board",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/the-parallella-board/"
+    },
+    {
+      "name": "Tracking Label",
+      "contributor": "Lansitec",
+      "path": "/iot-hub/devices/tracking-label/"
+    },
+    {
+      "name": "Udoo x86 Ultra",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/udoo-x86-ultra/"
+    },
+    {
+      "name": "UG56 LoRaWAN® Gateway",
+      "contributor": "Milesight",
+      "path": "/iot-hub/devices/ug56-lorawan-gateway/"
+    },
+    {
+      "name": "UG65 LoRaWAN® Semi-Industrial Gateway",
+      "contributor": "Milesight",
+      "path": "/iot-hub/devices/ug65-lorawan-gateway/"
+    },
+    {
+      "name": "UG67 LoRaWAN® Gateway",
+      "contributor": "Milesight",
+      "path": "/iot-hub/devices/ug67-lorawan-gateway/"
+    },
+    {
+      "name": "UP Squared Pro AI Edge",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/up-squared-pro-ai-edge/"
+    },
+    {
+      "name": "uPesy ESP32 Wroom DevKit v2",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/upesy-esp32-wroom-devkit/"
+    },
+    {
+      "name": "uPesy ESP32 Wroom Low Power DevKit",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/upesy-esp32-wroom-low-power-devkit/"
+    },
+    {
+      "name": "UWB Anchor",
+      "contributor": "Lansitec",
+      "path": "/iot-hub/devices/uwb-anchor/"
+    },
+    {
+      "name": "UWB Asset Management Tracker",
+      "contributor": "Lansitec",
+      "path": "/iot-hub/devices/uwb-asset-management-tracker/"
+    },
+    {
+      "name": "UWB Badge Tracker",
+      "contributor": "Lansitec",
+      "path": "/iot-hub/devices/uwb-badge-tracker/"
+    },
+    {
+      "name": "UWB Container Tracker",
+      "contributor": "Lansitec",
+      "path": "/iot-hub/devices/uwb-container-tracker/"
+    },
+    {
+      "name": "Valve Positioning Sensor",
+      "contributor": "Lansitec",
+      "path": "/iot-hub/devices/valve-positioning-sensor/"
+    },
+    {
+      "name": "Vapeless Gas Detection Indoor Sensor",
+      "contributor": "NanoSensorics",
+      "path": "/iot-hub/devices/vapeless-gas-detection-indoor-sensor/"
+    },
+    {
+      "name": "Vapeless Pro Gas Detection Indoor Sensor",
+      "contributor": "NanoSensorics",
+      "path": "/iot-hub/devices/vapeless-pro-gas-detection-indoor-sensor/"
+    },
+    {
+      "name": "VIBit-BP",
+      "contributor": "MachineAstro",
+      "path": "/iot-hub/devices/vibit-bp/"
+    },
+    {
+      "name": "VIBit",
+      "contributor": "MachineAstro",
+      "path": "/iot-hub/devices/vibit/"
+    },
+    {
+      "name": "Vicki Smart Radiator Thermostat",
+      "contributor": "MClimate",
+      "path": "/iot-hub/devices/vicki-smart-radiator-thermostat/"
+    },
+    {
+      "name": "Vocless VOC Temperature and Humidity Sensor",
+      "contributor": "NanoSensorics",
+      "path": "/iot-hub/devices/vocless-voc-temperature-and-humidity-sensor/"
+    },
+    {
+      "name": "VS121 AI Workplace Sensor",
+      "contributor": "Milesight",
+      "path": "/iot-hub/devices/vs-121/"
+    },
+    {
+      "name": "WeMos D1 Mini",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/wemos-d1-mini-esp8266/"
+    },
+    {
+      "name": "WeMos D1 R2",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/wemos-d1-r2/"
+    },
+    {
+      "name": "Wemos Lolin ESP32 OLED",
+      "contributor": "ThingsBoard",
+      "path": "/iot-hub/devices/wemos-lolin-oled/"
+    },
+    {
+      "name": "Wireless open/close logger",
+      "contributor": "Efento",
+      "path": "/iot-hub/devices/wireless-open-close-logger/"
+    },
+    {
+      "name": "WS101 LoRaWAN® Smart Button",
+      "contributor": "Milesight",
+      "path": "/iot-hub/devices/ws101-smart-button/"
+    },
+    {
+      "name": "WS202 PIR & Light LoRaWAN® Sensor",
+      "contributor": "Milesight",
+      "path": "/iot-hub/devices/ws202-pir-and-light-sensor/"
+    },
+    {
+      "name": "XNACS07-GB2015 Dual-gun AC EV Charger",
+      "contributor": "Shenzhen Xiaoniu New Energy Co.,Ltd.",
+      "path": "/iot-hub/devices/xnacs07-gb2015-dual-gun-ac-ev-charger/"
+    },
+    {
+      "name": "XNBK12 12-Outlet E-Bike Charger",
+      "contributor": "Shenzhen Xiaoniu New Energy Co.,Ltd.",
+      "path": "/iot-hub/devices/xnbk12-12-outlet-e-bike-charger/"
+    }
+  ]
+}

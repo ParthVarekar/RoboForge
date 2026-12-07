@@ -11,8 +11,10 @@ import {
   BATTERY_4AA,
   BME280_MODULE,
   BUZZER_MODULE,
+  DHT11,
   DHT22,
   DS3231_MODULE,
+  FS90R,
   GPS_NEO6M,
   HC05_MODULE,
   JOYSTICK_KY023,
@@ -24,6 +26,7 @@ import {
   MT3608_MODULE,
   NRF24_MODULE,
   PIR_HCSR501,
+  PKM13EPYH4000,
   RELAY_1CH,
   RELAY_TERMINALS,
   ROCKER,
@@ -40,6 +43,7 @@ import {
   WS2812_STICK,
   AXIAL_LEAD_END,
   battery4aaPinTip,
+  dht11PinTip,
   dht22PinTip,
   l298nTerminalTip,
   moduleHeaderPins,
@@ -47,6 +51,7 @@ import {
   moduleTip,
   n20PinTip,
   pirPinTip,
+  pkm13PinTip,
   potPinTip,
   relayTerminalTip,
   rockerPinTip,
@@ -66,9 +71,12 @@ import type { PartCategory, PartSpec, PinRole, PinSpec } from './partsCatalog';
 export type ExtraKind =
   | 'servo_sg90'
   | 'servo_mg996r'
+  | 'servo_fs90r'
   | 'dht22'
+  | 'dht11'
   | 'gps_neo6m'
   | 'buzzer_active'
+  | 'buzzer_passive'
   | 'relay_1ch'
   | 'line_tcrt5000'
   | 'ws2812_stick8'
@@ -164,10 +172,11 @@ export interface Common {
   shortName: string;
   category: PartCategory;
   description: string;
-  massGrams: number;
-  unitPriceUsd: number;
+  massGrams: number | null;
+  unitPriceUsd: number | null;
+  variantSource?: PartSpec['variantSource'];
   idleCurrentMa: number;
-  peakCurrentMa: number;
+  peakCurrentMa: PartSpec['peakCurrentMa'];
   sizeCm: Vec3;
   defaultColor: string;
   simulated?: boolean;
@@ -177,7 +186,7 @@ export function spec(kind: string, c: Common, pins: PinSpec[], internal?: Readon
   return { kind: kind as ComponentKind, simulated: c.simulated ?? false, roboforgePartId: kind, pins, internal, ...c };
 }
 
-function servoPins(g: ServoGeom, vMax: number): PinSpec[] {
+function servoPins(g: ServoGeom, vMax: number, signalMax: number | null = 5.5): PinSpec[] {
   const labels = ['GND (brown)', `V+ (red, 4.8-${vMax} V)`, 'Signal (orange, PWM)'];
   return SERVO_PINS.map((id, i) => ({
     id,
@@ -186,7 +195,7 @@ function servoPins(g: ServoGeom, vMax: number): PinSpec[] {
     localPos: servoPinTip(g, i),
     dir: [1, 0, 0] as Vec3,
     nominalVoltage: id === 'GND' ? 0 : undefined,
-    maxVoltage: id === 'VCC' ? vMax : id === 'SIG' ? 5.5 : undefined,
+    maxVoltage: id === 'VCC' ? vMax : id === 'SIG' ? signalMax ?? undefined : undefined,
   }));
 }
 
@@ -237,6 +246,24 @@ export const EXTRA_PARTS: Record<ExtraKind, PartSpec> = {
     },
     servoPins(MG996R, 7.2),
   ),
+  servo_fs90r: spec(
+    'servo_fs90r',
+    {
+      name: 'FEETECH FS90R V1.0 Continuous Servo',
+      shortName: 'FS90R Servo',
+      category: 'Actuators',
+      description: '4.8–6 V continuous-rotation servo. Use 700–2300 µs for speed and direction, with neutral at 1500 µs. The bench model shows a shortened lead and jumper adapter.',
+      massGrams: 9,
+      unitPriceUsd: null,
+      variantSource: { manufacturer: 'FEETECH', revision: 'FS90R V1.0', datasheet: FS90R.source, accessedOn: '2026-12-07' },
+      idleCurrentMa: 6,
+      peakCurrentMa: 800,
+      sizeCm: [(FS90R.pinTipX + FS90R.tabSpan / 2) * MM, (FS90R.caseH + FS90R.bossH + FS90R.bareSpline.height) * MM, FS90R.bodyW * MM],
+      defaultColor: '#2a62c9',
+      simulated: true,
+    },
+    servoPins(FS90R, FS90R.maxVoltage, null),
+  ),
   stepper_28byj48: spec(
     'stepper_28byj48',
     {
@@ -286,6 +313,24 @@ export const EXTRA_PARTS: Record<ExtraKind, PartSpec> = {
     },
     modulePins(BUZZER_MODULE, { SIG: P('passive', 5.5, 'S (signal)'), VCC: P('power_in', 5.5, 'VCC (+)'), GND }),
   ),
+  buzzer_passive: spec(
+    'buzzer_passive',
+    {
+      name: 'Murata PKM13EPYH4000-A0 Passive Piezo',
+      shortName: 'Passive Piezo',
+      category: 'Actuators',
+      description: 'Two-lead external-drive piezo sounder with 4 kHz nominal resonance. Connect DRIVE to a tone output and RETURN to the controller ground in the workbench.',
+      massGrams: 0.799,
+      unitPriceUsd: null,
+      variantSource: { manufacturer: 'Murata', revision: 'PKM13EPYH4000-A0 · JGB40-1586A', datasheet: PKM13EPYH4000.source, accessedOn: '2026-12-07' },
+      idleCurrentMa: 0,
+      peakCurrentMa: null,
+      sizeCm: [PKM13EPYH4000.diameterMm * MM, (PKM13EPYH4000.heightMm + PKM13EPYH4000.standoffMm + PKM13EPYH4000.leadLengthMm) * MM, PKM13EPYH4000.diameterMm * MM],
+      defaultColor: '#18191c',
+      simulated: true,
+    },
+    PKM13EPYH4000.pins.map((id, index) => lead(id, id, 'passive', pkm13PinTip(index), [0, -1, 0])),
+  ),
   relay_1ch: spec(
     'relay_1ch',
     {
@@ -308,6 +353,32 @@ export const EXTRA_PARTS: Record<ExtraKind, PartSpec> = {
   ),
 
   /* ---------------------------------------------------------------- sensors */
+  dht11: spec(
+    'dht11',
+    {
+      name: 'Aosong DHT11 Temperature & Humidity',
+      shortName: 'DHT11',
+      category: 'Sensors',
+      description: 'Aosong V1.3 four-lead sensor. Use 3.3–5.5 V and a 4.7 kΩ DATA pull-up for short leads. Allow more than two seconds between measurements.',
+      massGrams: null,
+      unitPriceUsd: null,
+      variantSource: { manufacturer: 'Aosong', revision: 'V1.3_20170331', datasheet: DHT11.source, accessedOn: '2026-12-07' },
+      idleCurrentMa: 0.06,
+      peakCurrentMa: 1,
+      sizeCm: [DHT11.widthMm * MM, (DHT11.heightMm + DHT11.leadLengthMm) * MM, DHT11.depthMm * MM],
+      defaultColor: '#43a6d8',
+      simulated: true,
+    },
+    DHT11.pins.map((id, index) => lead(
+      id,
+      { VCC: 'VDD (3.3–5.5 V)', DATA: 'DATA (4.7 kΩ pull-up)', NC: 'NC (internally open)', GND: 'GND' }[id],
+      id === 'GND' ? 'gnd' : id === 'VCC' ? 'power_in' : 'passive',
+      dht11PinTip(index),
+      [0, -1, 0],
+      id === 'VCC' ? DHT11.maxVoltage : undefined,
+      id === 'GND' ? 0 : undefined,
+    )),
+  ),
   dht22: spec(
     'dht22',
     {

@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { ArenaWorldsShowcase } from './ArenaWorldsShowcase';
-import { CircuitGuardDemo } from './CircuitGuardDemo';
 import { HardwareLedgerSection } from './HardwareLedgerSection';
-import { HeroBenchStage, type HeroPresetKey } from './HeroBenchStage';
+import type { HeroPresetKey } from './HeroBenchStage';
 import { RealityGapInteractive } from './RealityGapInteractive';
 import './landing.css';
+
+const HeroBenchStage = lazy(() => import('./HeroBenchStage').then((module) => ({ default: module.HeroBenchStage })));
+const CircuitGuardDemo = lazy(() => import('./CircuitGuardDemo').then((module) => ({ default: module.CircuitGuardDemo })));
 
 export interface LaunchStudioOptions {
   presetId?: string;
@@ -25,6 +27,21 @@ export interface LandingPageProps {
 export function LandingPage({ onLaunchStudio }: LandingPageProps): React.ReactElement {
   const [scrolled, setScrolled] = useState(false);
   const [heroPreset, setHeroPreset] = useState<HeroPresetKey>('roboforge_rover');
+  const [interactivePreview, setInteractivePreview] = useState(false);
+  const [showCircuitDemo, setShowCircuitDemo] = useState(false);
+  const circuitSection = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const target = circuitSection.current;
+    if (!target || typeof IntersectionObserver !== 'function') return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      setShowCircuitDemo(true);
+      observer.disconnect();
+    });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -86,12 +103,38 @@ export function LandingPage({ onLaunchStudio }: LandingPageProps): React.ReactEl
               </button>
             </div>
 
-            <HeroBenchStage activePreset={heroPreset} onSelectPreset={setHeroPreset} />
+            {interactivePreview ? (
+              <Suspense fallback={<p className="studio-loading" role="status">Loading the 3D preview…</p>}>
+                <HeroBenchStage activePreset={heroPreset} onSelectPreset={setHeroPreset} />
+              </Suspense>
+            ) : (
+              <div className="lp-stage-wrap">
+                <div className="lp-stage-frame">
+                  <img className="lp-stage-fallback" src="/landing/01_rover_detailed_light.webp" alt="Rover preset wired on the virtual workbench" />
+                </div>
+                <div className="lp-stage-bar">
+                  <button type="button" className="lp-cta" onClick={() => setInteractivePreview(true)}>Explore the 3D preview</button>
+                </div>
+              </div>
+            )}
           </div>
         </section>
 
         {/* Section 2: Interactive Netlist & Circuit Fault Checker on Deep Carbon */}
-        <CircuitGuardDemo onOpenFaultLab={() => onLaunchStudio({ presetId: 'fault_lab', mode: 'workbench' })} />
+        <div id="wiring" className="lp-wiring-anchor" ref={circuitSection}>
+          {showCircuitDemo ? (
+            <Suspense fallback={<div className="lp-section lp-section-carbon" role="status">Loading the circuit checker…</div>}>
+              <CircuitGuardDemo onOpenFaultLab={() => onLaunchStudio({ presetId: 'fault_lab', mode: 'workbench' })} />
+            </Suspense>
+          ) : (
+            <section className="lp-section lp-section-carbon">
+              <div className="lp-container">
+                <h2 className="lp-h2">Catch wiring faults before power hits the board</h2>
+                <button type="button" className="lp-cta lp-cta-dark" onClick={() => setShowCircuitDemo(true)}>Open circuit checker</button>
+              </div>
+            </section>
+          )}
+        </div>
 
         {/* Section 3: Customizable 3D Arena Worlds & Drone Space Showcase */}
         <ArenaWorldsShowcase

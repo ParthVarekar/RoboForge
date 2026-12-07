@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type React from 'react';
 import { AlertTriangle, Check, CheckCircle2, Maximize2, Minimize2, Play, Square, WrapText, XCircle } from 'lucide-react';
 import * as monaco from 'monaco-editor';
+import 'monaco-editor/esm/vs/basic-languages/cpp/cpp.contribution';
 import editorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker';
 import { SKETCH_TEMPLATES } from '../catalog/presets';
 import { transpileArduinoSketch, type SketchProblem } from '../engine/sketchTranspiler';
@@ -62,6 +63,7 @@ export function CodePanel(props: CodePanelProps): React.ReactElement {
   // onChangeCode, onRun, onStop and onSave are read through `cb` so the editor's commands always use the latest ones
   const { code, theme, hidden, isRunning, runtimeProblem, notice, savedAt, wide, verifyRequest, onConfirm, onToggleWide } = props;
   const hostRef = useRef<HTMLDivElement | null>(null);
+  const plainRef = useRef<HTMLTextAreaElement>(null);
   const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
   const suppressRef = useRef(false);
   const lintTimer = useRef<number | null>(null);
@@ -71,6 +73,7 @@ export function CodePanel(props: CodePanelProps): React.ReactElement {
   const [lineCount, setLineCount] = useState(1);
   const [runtimeVisible, setRuntimeVisible] = useState(false);
   const [wrap, setWrap] = useState(readWrapSetting);
+  const [plain, setPlain] = useState(() => matchMedia('(max-width: 767px)').matches);
   const wrapAtStart = useRef(wrap);
 
   // latest callbacks for editor commands registered once
@@ -86,9 +89,8 @@ export function CodePanel(props: CodePanelProps): React.ReactElement {
 
   const verify = useCallback(() => {
     const editor = editorRef.current;
-    if (!editor) return;
     if (lintTimer.current) window.clearTimeout(lintTimer.current);
-    const problems = runLint(editor.getValue());
+    const problems = runLint(editor?.getValue() ?? cb.current.code);
     setVerifyState(problems.some((p) => p.severity === 'error') ? 'problems' : 'ok');
   }, [runLint]);
 
@@ -241,11 +243,21 @@ export function CodePanel(props: CodePanelProps): React.ReactElement {
   }, [JSON.stringify(problems)]);
 
   const goTo = (p: SketchProblem) => {
+    if (plain && plainRef.current) {
+      const field = plainRef.current;
+      const rows = field.value.split('\n');
+      const offset = rows.slice(0, p.line - 1).reduce((sum, line) => sum + line.length + 1, 0);
+      const start = offset + Math.min(p.column - 1, rows[p.line - 1]?.length ?? 0);
+      field.focus();
+      field.setSelectionRange(start, Math.min(start + 1, field.value.length));
+      return;
+    }
     const editor = editorRef.current;
     if (!editor) return;
     editor.revealLineInCenterIfOutsideViewport(p.line);
     editor.setPosition({ lineNumber: p.line, column: Math.max(1, p.column) });
-    editor.focus();
+    if (plain) plainRef.current?.focus();
+    else editor.focus();
   };
 
   const replaceWith = (text: string) => {
@@ -281,6 +293,9 @@ export function CodePanel(props: CodePanelProps): React.ReactElement {
     <div className="code-panel" style={{ display: hidden ? 'none' : 'flex' }}>
       <div className="code-toolbar">
         <div className="code-toolbar-group">
+          <button type="button" className="btn btn-sm" aria-pressed={plain} onClick={() => setPlain((value) => !value)}>
+            Plain editor
+          </button>
           <button type="button" className="btn btn-sm" title="Check the sketch (Ctrl+S)" onClick={verify}>
             <Check size={12} /> Verify
           </button>
@@ -346,7 +361,36 @@ export function CodePanel(props: CodePanelProps): React.ReactElement {
         </div>
       )}
 
-      <div ref={hostRef} className="code-editor-host" />
+      <div ref={hostRef} className="code-editor-host" hidden={plain} />
+      {plain && (
+        <textarea
+          ref={plainRef}
+          className="plain-sketch-editor"
+          aria-label="Sketch editor"
+          spellCheck={false}
+          autoCapitalize="off"
+          autoCorrect="off"
+          wrap={wrap ? 'soft' : 'off'}
+          value={code}
+          onChange={(event) => props.onChangeCode(event.target.value)}
+          onSelect={(event) => {
+            const prefix = event.currentTarget.value.slice(0, event.currentTarget.selectionStart);
+            const lines = prefix.split('\n');
+            setCursor({ line: lines.length, column: (lines.at(-1)?.length ?? 0) + 1 });
+          }}
+          onKeyDown={(event) => {
+            if (!(event.ctrlKey || event.metaKey)) return;
+            if (event.key.toLowerCase() === 's') {
+              event.preventDefault();
+              verify();
+              props.onSave();
+            } else if (event.key === 'Enter') {
+              event.preventDefault();
+              props.onRun();
+            }
+          }}
+        />
+      )}
 
       {problems.length > 0 && (
         <div className="problems-list" role="list" aria-label="Problems">

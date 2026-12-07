@@ -115,7 +115,7 @@ export function ArenaWorldsShowcase({ onLaunchPreset }: ArenaWorldsShowcaseProps
         </div>
 
         <div className="lp-media-stage">
-          <img src={active.imageSrc} alt={active.imageAlt} />
+          <img src={active.imageSrc} alt={active.imageAlt} loading="lazy" decoding="async" />
           {active.illustration && <span className="lp-illustration-tag">Illustration, generated image</span>}
         </div>
 

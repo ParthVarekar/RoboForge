@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type React from 'react';
 import {
   Activity,
@@ -17,32 +17,34 @@ import { createPresetProject, DEFAULT_ARENA_OBSTACLES, ROOM_MAPPING_SKETCH } fro
 import { ArenaBuilderStrip } from './components/ArenaBuilderStrip';
 import { ArenaControlsPanel } from './components/ArenaControlsPanel';
 import { CadToolStrip } from './components/CadToolStrip';
-import { CodePanel } from './components/CodePanel';
-import { DesignPanel } from './components/DesignPanel';
 import type { AssembledBuild } from './engine/design/assemble';
 import { ConfirmDialog, type ConfirmRequest } from './components/ConfirmDialog';
-import { ExportModal } from './components/ExportModal';
 import { InspectorPanel } from './components/InspectorPanel';
 import { LogicPlotterPanel } from './components/LogicPlotterPanel';
 import { MapPanel } from './components/MapPanel';
 import { PanelResizer, readRightPanelWidth, saveRightPanelWidth } from './components/PanelResizer';
 import { PartsPanel } from './components/PartsPanel';
+import { ProjectLibraryDialog } from './components/ProjectLibraryDialog';
+import { SchematicPanel } from './components/SchematicPanel';
 import { SerialPanel } from './components/SerialPanel';
 import { Toolbar, type StudioViewMode } from './components/Toolbar';
-import { Viewport3D } from './components/Viewport3D';
 import {
   ArenaPhysicsEngine,
   type ArenaVehicleMode,
   type DroneFlightInput,
 } from './engine/arenaPhysics';
 import { EMPTY_ACTUATORS, resolveActuators, type ActuatorFrame } from './engine/actuators';
-import { analyzeCircuit, resolveMotorDrives, type MotorDriveOutput } from './engine/circuit';
+import { analyzeCircuit, makeWireMetric, pinKey, resolveMotorDrives, type MeasuredWireRoutes, type MotorDriveOutput } from './engine/circuit';
+import { DEFAULT_BOARD_PROFILE, selectBoard } from './engine/boardProfiles';
+import { estimateProjectDc } from './engine/resistiveDc';
 import { DisplayBench } from './engine/displays/panels';
 import { pinRefusal } from './engine/pinCapacity';
+import { saveProject, type SavedProject } from './engine/projectLibrary';
 import { VirtualEsp32Runtime, type SerialEntry } from './engine/runtime';
 import type { SketchProblem } from './engine/sketchTranspiler';
 import {
   parseStudioProject,
+  parseStudioProjectFile,
   resolveArenaConfig,
   type ArenaConfig,
   type ArenaEnvironment,
@@ -61,7 +63,12 @@ import type { WorkbenchTool } from './viewport/WorkbenchScene';
 import { ActuatorSound } from './viewport/actuatorSound';
 import { formatInr } from './engine/currency';
 
-type RightTab = 'inspect' | 'design' | 'code' | 'serial' | 'scope' | 'map' | 'arena';
+type RightTab = 'inspect' | 'design' | 'code' | 'serial' | 'scope' | 'map' | 'arena' | 'nets';
+type CompactDock = 'canvas' | 'parts' | 'details' | 'more';
+const CodePanel = lazy(() => import('./components/CodePanel').then((module) => ({ default: module.CodePanel })));
+const Viewport3D = lazy(() => import('./components/Viewport3D').then((module) => ({ default: module.Viewport3D })));
+const DesignPanel = lazy(() => import('./components/DesignPanel').then((module) => ({ default: module.DesignPanel })));
+const ExportModal = lazy(() => import('./components/ExportModal').then((module) => ({ default: module.ExportModal })));
 
 /** The build and sketch are kept in this browser so a reload or a closed tab never loses work. */
 const SESSION_KEY = 'roboforge.studio.session.v1';
@@ -72,17 +79,21 @@ interface SavedSession {
   presetId: string;
   project: StudioProject;
   savedAt: number;
+  id?: string;
+  revision?: number;
 }
 
 function loadSession(): SavedSession | null {
   try {
     const raw = window.localStorage.getItem(SESSION_KEY);
     if (!raw) return null;
-    const data = JSON.parse(raw) as { presetId?: unknown; project?: unknown; savedAt?: unknown };
+    const data = JSON.parse(raw) as { presetId?: unknown; project?: unknown; savedAt?: unknown; id?: unknown; revision?: unknown };
     return {
       presetId: typeof data.presetId === 'string' ? data.presetId : 'roboforge_rover',
       project: parseStudioProject(data.project),
       savedAt: typeof data.savedAt === 'number' ? data.savedAt : Date.now(),
+      id: typeof data.id === 'string' && data.id.length <= 160 ? data.id : undefined,
+      revision: typeof data.revision === 'number' && Number.isSafeInteger(data.revision) && data.revision >= 0 ? data.revision : undefined,
     };
   } catch {
     // missing, unreadable or from an older format: start from the preset
@@ -99,6 +110,7 @@ interface ProjectHistoryState {
   past: StudioProject[];
   present: StudioProject;
   future: StudioProject[];
+  rejection?: string;
 }
 
 export interface AppProps {
@@ -115,6 +127,15 @@ export interface AppProps {
 export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {}): React.ReactElement {
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [restored] = useState<SavedSession | null>(() => (initialPresetId ? null : loadSession()));
+  const [projectId, setProjectId] = useState(() => restored?.id ?? crypto.randomUUID());
+  const projectIdRef = useRef(projectId);
+  const projectRevisions = useRef(new Map([[projectId, restored?.revision ?? 0]]));
+  const lastSaved = useRef<SavedProject | null>(restored?.id && restored.revision ? {
+    id: restored.id, revision: restored.revision, presetId: restored.presetId,
+    project: restored.project, updatedAt: restored.savedAt, deleted: false,
+  } : null);
+  const saveQueue = useRef<Promise<void>>(Promise.resolve());
+  const [projectLibraryOpen, setProjectLibraryOpen] = useState(false);
   const [presetId, setPresetId] = useState(initialPresetId ?? restored?.presetId ?? 'roboforge_rover');
   const [history, setHistory] = useState<ProjectHistoryState>(() => ({
     past: [],
@@ -126,6 +147,7 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
   const project = history.present;
 
   const [mode, setMode] = useState<StudioViewMode>(initialMode ?? 'workbench');
+  const [compactDock, setCompactDock] = useState<CompactDock>('canvas');
   const [tool, setTool] = useState<WorkbenchTool>('select');
   const [showMat, setShowMat] = useState(true);
   const [showCom, setShowCom] = useState(false);
@@ -134,6 +156,12 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
   const [rightTab, setRightTab] = useState<RightTab>(
     initialMode === 'arena' ? (initialPresetId === 'room_mapper' ? 'map' : 'arena') : 'inspect',
   );
+  const [codeOpened, setCodeOpened] = useState(false);
+  const [designOpened, setDesignOpened] = useState(false);
+  useEffect(() => {
+    if (rightTab === 'code') setCodeOpened(true);
+    if (rightTab === 'design') setDesignOpened(true);
+  }, [rightTab]);
   const [selectedComponentId, setSelectedComponentId] = useState<string | null>(null);
   const [selectedWireId, setSelectedWireId] = useState<string | null>(null);
   const [routingWireId, setRoutingWireId] = useState<string | null>(null);
@@ -143,15 +171,18 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
   const [cursorMm, setCursorMm] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
 
   const [isRunning, setIsRunning] = useState(false);
+  const pendingRun = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [compileError, setCompileError] = useState<string | null>(null);
   const [serialLog, setSerialLog] = useState<SerialEntry[]>([]);
   const [benchDistanceCm, setBenchDistanceCm] = useState(85);
-  /** The air a DHT22 on the bench measures (set with its card on the bench). */
+  /** The air the DHT sensors on the bench measure. */
   const [benchAir, setBenchAir] = useState({ tempC: 24, humidity: 45 });
   const [soundOn, setSoundOn] = useState(true);
   const [exportOpen, setExportOpen] = useState(false);
   const [runtimeProblem, setRuntimeProblem] = useState<SketchProblem | null>(null);
   const [savedAt, setSavedAt] = useState<number | null>(restored?.savedAt ?? null);
+  const [saveError, setSaveError] = useState('');
+  const [buildPlayback, setBuildPlayback] = useState<{ build: AssembledBuild; step: number; paused: boolean; before: StudioProject; done: boolean } | null>(null);
   // the side panel's width when the user has dragged it (null: the layout's default width)
   const [rightWidth, setRightWidth] = useState<number | null>(readRightPanelWidth);
   useEffect(() => saveRightPanelWidth(rightWidth), [rightWidth]);
@@ -168,8 +199,19 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
   const vehicleMode: ArenaVehicleMode = vehicleOverride ?? (hasQuadHardware ? 'drone' : 'rover');
 
   const analysis = useMemo(() => analyzeCircuit(project), [project]);
+  const [wireRoutes, setWireRoutes] = useState<MeasuredWireRoutes | null>(null);
+  const visibleAnalysis = useMemo(() => {
+    if (wireRoutes?.components !== project.components || wireRoutes.wires !== project.wires) return analysis;
+    const wireMetrics = new Map(analysis.wireMetrics);
+    for (const [id, length] of wireRoutes.lengthsMm) wireMetrics.set(id, makeWireMetric(id, length, 'rendered'));
+    return { ...analysis, wireMetrics };
+  }, [analysis, project.components, project.wires, wireRoutes]);
   const analysisRef = useRef(analysis);
   analysisRef.current = analysis;
+  const board = useMemo(() => selectBoard(project.components.map(({ kind }) => kind)), [project.components]);
+  const boardRef = useRef(board);
+  boardRef.current = board;
+  const dcCache = useRef<{ analysis: typeof analysis; values: ReadonlyMap<string, number> } | null>(null);
 
   // the display modules on the bench: powered from the circuit, driven by the sketch, painted by the 3D view
   const displayBenchRef = useRef<DisplayBench | null>(null);
@@ -196,9 +238,10 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
 
   const pressedButtonsRef = useRef<Set<string>>(new Set());
 
-  const physicsRef = useRef<ArenaPhysicsEngine>(
+  const [physics] = useState(() =>
     new ArenaPhysicsEngine(analysis.budget.totalMassGrams, project.obstacles, project.faults, arenaConfig),
   );
+  const physicsRef = useRef(physics);
   const liveMotorsRef = useRef<MotorDriveOutput[]>([]);
   const livePinPwmRef = useRef<ReadonlyMap<number, number>>(new Map());
   const liveActuatorsRef = useRef<ActuatorFrame>(EMPTY_ACTUATORS);
@@ -215,18 +258,27 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
 
   // Pure single-state updates compatible with React 18 StrictMode
   const commitProject = useCallback((updater: (prev: StudioProject) => StudioProject) => {
-    setHistory((h) => ({
-      past: [...h.past.slice(-29), h.present],
-      present: updater(h.present),
-      future: [],
-    }));
+    setHistory((h) => {
+      const next = updater(h.present);
+      try {
+        parseStudioProject(next);
+        return { past: [...h.past.slice(-29), h.present], present: next, future: [] };
+      } catch (error) {
+        return { ...h, rejection: error instanceof Error ? error.message : 'Invalid project change.' };
+      }
+    });
   }, []);
 
   const updateProjectInPlace = useCallback((updater: (prev: StudioProject) => StudioProject) => {
-    setHistory((h) => ({
-      ...h,
-      present: updater(h.present),
-    }));
+    setHistory((h) => {
+      const next = updater(h.present);
+      try {
+        parseStudioProject(next);
+        return { ...h, present: next, rejection: undefined };
+      } catch (error) {
+        return { ...h, rejection: error instanceof Error ? error.message : 'Invalid project change.' };
+      }
+    });
   }, []);
 
   const replaceProjectResetHistory = useCallback((next: StudioProject) => {
@@ -264,6 +316,25 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
   const runtimeRef = useRef<VirtualEsp32Runtime | null>(null);
   if (!runtimeRef.current) {
     runtimeRef.current = new VirtualEsp32Runtime({
+      boardProfile: () => boardRef.current.profile ?? DEFAULT_BOARD_PROFILE,
+      readAnalogVolts: (gpio) => {
+        const snapshot = analysisRef.current;
+        const present = projectRef.current;
+        const controller = present.components.find(({ kind }) => kind === 'esp32_devkit');
+        if (!controller || !snapshot.sensors.esp32Powered) return null;
+        const pin = getPartSpec(controller.kind).pins.find(({ gpioNumber }) => gpioNumber === gpio);
+        const net = pin ? snapshot.pinToNet.get(pinKey({ componentId: controller.id, pinId: pin.id })) : undefined;
+        const ground = snapshot.pinToNet.get(pinKey({ componentId: controller.id, pinId: 'GND_L' }));
+        if (!net || !ground) return null;
+        if (dcCache.current?.analysis !== snapshot) {
+          try {
+            dcCache.current = { analysis: snapshot, values: estimateProjectDc(present, snapshot, ground.id) };
+          } catch {
+            dcCache.current = { analysis: snapshot, values: new Map() };
+          }
+        }
+        return dcCache.current.values.get(net.id) ?? null;
+      },
       isEsp32Powered: () => analysisRef.current.sensors.controllerPowered,
       isMpuReady: () => analysisRef.current.sensors.mpu6050Ready,
       isOledReady: () => analysisRef.current.sensors.oledReady,
@@ -288,8 +359,8 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
         ),
       displays: () => displayBenchRef.current,
       readDht: (pin) => {
-        const dht = analysisRef.current.sensors.dhts.find((d) => d.gpio === pin && d.powered);
-        return dht ? { tempC: benchAirRef.current.tempC, humidity: benchAirRef.current.humidity, type: 22 } : null;
+        const dht = analysisRef.current.sensors.dhts.find((d) => d.gpio === pin && d.ready);
+        return dht ? { tempC: benchAirRef.current.tempC, humidity: benchAirRef.current.humidity, type: dht.type } : null;
       },
       onSerial: appendSerial,
       onRuntimeError: (msg, line) => {
@@ -318,24 +389,51 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
   }, [project.obstacles]);
 
   useEffect(() => {
-    return () => runtimeRef.current?.stop();
+    return () => {
+      if (pendingRun.current !== null) clearTimeout(pendingRun.current);
+      runtimeRef.current?.stop();
+    };
   }, []);
 
-  const saveSession = useCallback((proj: StudioProject, pid: string) => {
+  const rememberSession = useCallback((entry: SavedProject) => {
+    setSavedAt(entry.updatedAt);
     try {
-      const now = Date.now();
-      window.localStorage.setItem(SESSION_KEY, JSON.stringify({ presetId: pid, project: proj, savedAt: now }));
-      setSavedAt(now);
+      window.localStorage.setItem(SESSION_KEY, JSON.stringify({
+        id: entry.id, revision: entry.revision, presetId: entry.presetId, project: entry.project, savedAt: entry.updatedAt,
+      }));
+      setSaveError('');
     } catch {
-      // storage full or blocked (private window): keep working, just without the saved copy
+      setSaveError('Saved to Projects. This browser could not remember the open project for your next visit.');
     }
   }, []);
 
+  const saveSession = useCallback((proj: StudioProject, pid: string) => {
+    const id = projectIdRef.current;
+    const pending = saveQueue.current.then(async () => {
+      try {
+        const previous = lastSaved.current;
+        if (previous?.id === id && previous.project === proj && previous.presetId === pid) return;
+        const entry = await saveProject(id, projectRevisions.current.get(id) ?? 0, pid, proj);
+        projectRevisions.current.set(id, entry.revision);
+        if (projectIdRef.current !== id) return;
+        lastSaved.current = { ...entry, project: proj };
+        rememberSession(lastSaved.current);
+      } catch (error) {
+        if (projectIdRef.current !== id) return;
+        const detail = error instanceof Error ? error.message : 'Project storage is unavailable.';
+        setSaveError(`Autosave could not finish. ${detail}`);
+      }
+    });
+    saveQueue.current = pending;
+    return pending;
+  }, [rememberSession]);
+
   // autosave shortly after every change
   useEffect(() => {
+    if (buildPlayback && !buildPlayback.done) return;
     const t = window.setTimeout(() => saveSession(project, presetId), 600);
     return () => window.clearTimeout(t);
-  }, [project, presetId, saveSession]);
+  }, [project, presetId, projectId, saveSession, buildPlayback]);
 
   useEffect(() => {
     if (restored) {
@@ -394,7 +492,7 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
 
     const onKeyDown = (ev: KeyboardEvent) => {
       // a confirm dialog owns the keyboard; the editor handles its own Ctrl+S / Ctrl+Enter
-      if (ev.defaultPrevented || document.querySelector('[role="alertdialog"]')) return;
+      if (ev.defaultPrevented || document.querySelector('dialog[open], [role="alertdialog"]')) return;
       if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 's') {
         ev.preventDefault();
         saveSession(projectRef.current, presetIdRef.current);
@@ -485,6 +583,12 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
     (codeToRun: string) => {
       setCompileError(null);
       setRuntimeProblem(null);
+      if (board.reason) {
+        setCompileError(board.reason);
+        setRightTab('code');
+        appendSerial({ id: Date.now(), timeMs: 0, text: board.reason, level: 'error' });
+        return;
+      }
       if (project.circuitProtection && analysis.hasCriticalFault) {
         const crit = analysis.diagnostics.find((d) => d.severity === 'critical');
         const msg = `Blocked by Circuit Check: ${crit?.title ?? 'Critical electrical fault'}`;
@@ -499,22 +603,24 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
         setRightTab('code');
       }
     },
-    [project.circuitProtection, analysis, appendSerial],
+    [project.circuitProtection, analysis, appendSerial, board.reason],
   );
 
   const handleRun = () => startSketch(project.code);
   runRef.current = handleRun;
 
   const handleStop = () => {
+    if (pendingRun.current !== null) {
+      clearTimeout(pendingRun.current);
+      pendingRun.current = null;
+    }
     runtimeRef.current?.stop();
     manualDriveRef.current = { left: 0, right: 0 };
     droneInputRef.current = { forward: 0, strafe: 0, climb: 0, yaw: 0, throttle: 0 };
   };
 
   const handleEstop = () => {
-    runtimeRef.current?.stop();
-    manualDriveRef.current = { left: 0, right: 0 };
-    droneInputRef.current = { forward: 0, strafe: 0, climb: 0, yaw: 0, throttle: 0 };
+    handleStop();
     appendSerial({ id: Date.now(), timeMs: 0, text: 'E-STOP activated — all outputs zeroed.', level: 'error' });
   };
 
@@ -535,7 +641,6 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
   const handleSelectPreset = (nextPresetId: string) => confirmReplace('Load a different preset?', () => loadPreset(nextPresetId));
 
   /* ---------------------------------------------------------------- Design tab: building a design on the bench */
-  const [buildPlayback, setBuildPlayback] = useState<{ build: AssembledBuild; step: number; paused: boolean; before: StudioProject; done: boolean } | null>(null);
 
   /** The design with its first `step` build steps done: the parts placed so far and the wires laid so far. */
   const designUpTo = (build: AssembledBuild, step: number): StudioProject => {
@@ -551,6 +656,13 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
 
   const handleBuildDesign = (build: AssembledBuild) =>
     confirmReplace('Build the design on the bench?', () => {
+      try {
+        parseStudioProject(build.project);
+      } catch (error) {
+        setCompileError(error instanceof Error ? error.message : 'Invalid assembled design.');
+        setRightTab('code');
+        return;
+      }
       handleStop();
       const before = history.present;
       setSelectedComponentId(null);
@@ -570,7 +682,8 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
     if (step >= build.steps.length) {
       setHistory((h) => ({ past: [...h.past.slice(-29), before], present: build.project, future: [] }));
       setBuildPlayback((p) => (p ? { ...p, done: true } : p));
-      appendSerial({ id: Date.now(), timeMs: 0, text: `Design built: ${build.project.name} (${build.steps.length} steps). Its starter sketch is in the Code tab; Ctrl+Z undoes the whole build.`, level: 'info' });
+      const next = build.project.code.trim() ? 'Its starter sketch is in the Code tab.' : 'Use Inspect to wire the placed components.';
+      appendSerial({ id: Date.now(), timeMs: 0, text: `Design built: ${build.project.name} (${build.steps.length} steps). ${next} Ctrl+Z undoes the whole build.`, level: 'info' });
       const t = window.setTimeout(() => setBuildPlayback(null), 2500);
       return () => window.clearTimeout(t);
     }
@@ -587,6 +700,8 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
 
   const loadPreset = (nextPresetId: string) => {
     handleStop();
+    setBuildPlayback(null);
+    beginProject();
     setRuntimeProblem(null);
     setPresetId(nextPresetId);
     const next = createPresetProject(nextPresetId);
@@ -607,6 +722,8 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
 
   const loadAndRunRoomMapper = () => {
     handleStop();
+    setBuildPlayback(null);
+    beginProject();
     setRuntimeProblem(null);
     setPresetId('room_mapper');
     const next = createPresetProject('room_mapper');
@@ -625,7 +742,8 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
     physicsRef.current.resetRover();
     setMode('arena');
     setRightTab('map');
-    setTimeout(() => {
+    pendingRun.current = setTimeout(() => {
+      pendingRun.current = null;
       runtimeRef.current?.start(ROOM_MAPPING_SKETCH);
     }, 30);
   };
@@ -634,7 +752,7 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
   const handleAddPart = (kind: ComponentKind, at?: Vec3) => {
     const spec = getPartSpec(kind);
     const count = project.components.filter((c) => c.kind === kind).length + 1;
-    const id = `${kind}_${Date.now().toString(36).slice(-4)}`;
+    const id = `${kind}_${crypto.randomUUID()}`;
     const offset = ((project.components.length % 5) - 2) * 2.5;
     const nextComp: ComponentInstance = {
       id,
@@ -656,9 +774,19 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
   };
 
   const handleConnectPins = (from: WirePinRef, to: WirePinRef) => {
-    // the bench refuses these already; this keeps any other caller to the same rule
-    if (pinRefusal(project, from) || pinRefusal(project, to)) return;
-    const id = `w_${Date.now().toString(36).slice(-5)}`;
+    const endpoints = [from, to].map((endpoint) => {
+      const part = project.components.find(({ id }) => id === endpoint.componentId);
+      return part && getPartSpec(part.kind).pins.some(({ id }) => id === endpoint.pinId);
+    });
+    if (endpoints.some((exists) => !exists)) return 'Choose two existing pins.';
+    const samePin = (a: WirePinRef, b: WirePinRef) => a.componentId === b.componentId && a.pinId === b.pinId;
+    if (samePin(from, to)) return 'Choose two different pins.';
+    if (project.wires.some((wire) => (samePin(wire.from, from) && samePin(wire.to, to)) || (samePin(wire.from, to) && samePin(wire.to, from)))) {
+      return 'These pins already share a wire.';
+    }
+    const refusal = pinRefusal(project, from) ?? pinRefusal(project, to);
+    if (refusal) return refusal;
+    const id = `w_${crypto.randomUUID()}`;
     const color =
       from.pinId.includes('GND') || to.pinId.includes('GND')
         ? '#18181b'
@@ -669,6 +797,7 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
     setSelectedWireId(id);
     setSelectedComponentId(null);
     setRightTab('inspect');
+    return null;
   };
 
   const handleAddWireWaypoint = (wireId: string, point: Vec3) => {
@@ -690,7 +819,7 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
   const handleDuplicateComponent = (id: string) => {
     const src = project.components.find((c) => c.id === id);
     if (!src) return;
-    const copyId = `${src.kind}_${Date.now().toString(36).slice(-4)}`;
+    const copyId = `${src.kind}_${crypto.randomUUID()}`;
     const copy: ComponentInstance = {
       ...structuredClone(src),
       id: copyId,
@@ -730,10 +859,56 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
     }
   };
 
+  const handleImportError = (message: string) => {
+    setCompileError(`Import failed: ${message}`);
+    setRightTab('code');
+  };
+
+  const beginProject = (entry?: SavedProject) => {
+    if (entry?.id !== projectIdRef.current) {
+      void saveSession(buildPlayback && !buildPlayback.done ? buildPlayback.before : project, presetId);
+    }
+    const id = entry?.id ?? crypto.randomUUID();
+    projectRevisions.current.set(id, entry?.revision ?? 0);
+    lastSaved.current = entry ?? null;
+    projectIdRef.current = id;
+    setProjectId(id);
+    setSavedAt(entry?.updatedAt ?? null);
+    setSaveError('');
+  };
+
+  const openSavedProject = (entry: SavedProject) => {
+    setProjectLibraryOpen(false);
+    let restoredProject: StudioProject;
+    try {
+      restoredProject = parseStudioProject(entry.project);
+    } catch (error) {
+      handleImportError(error instanceof Error ? error.message : 'Invalid saved project.');
+      return;
+    }
+    handleStop();
+    setBuildPlayback(null);
+    const opened = { ...entry, project: restoredProject };
+    beginProject(opened);
+    rememberSession(opened);
+    setPresetId(entry.presetId);
+    replaceProjectResetHistory(restoredProject);
+    setRuntimeProblem(null);
+    setCompileError(null);
+    setSelectedComponentId(null);
+    setSelectedWireId(null);
+    setSelectedObstacleId(null);
+    setRoutingWireId(null);
+    physicsRef.current.setArenaConfig(resolveArenaConfig(restoredProject));
+    physicsRef.current.resetRover();
+  };
+
   const handleImportJson = (jsonText: string) => {
     try {
-      const parsed = parseStudioProject(JSON.parse(jsonText));
+      const parsed = parseStudioProjectFile(jsonText);
       handleStop();
+      setBuildPlayback(null);
+      beginProject();
       setRuntimeProblem(null);
       replaceProjectResetHistory(parsed);
       setSelectedComponentId(null);
@@ -745,9 +920,7 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
       physicsRef.current.resetRover();
       appendSerial({ id: Date.now(), timeMs: 0, text: `Imported project "${parsed.name}".`, level: 'info' });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      setCompileError(`Import failed: ${msg}`);
-      setRightTab('code');
+      handleImportError(err instanceof Error ? err.message : 'Could not import the project.');
     }
   };
 
@@ -807,7 +980,7 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
     if (!src) return;
     const copy: ArenaObstacle = {
       ...structuredClone(src),
-      id: `${src.kind}_${Date.now().toString(36).slice(-4)}`,
+      id: `${src.kind}_${crypto.randomUUID()}`,
       label: `${src.label} Copy`,
       position: [Number((src.position[0] + 0.6).toFixed(2)), src.position[1], Number((src.position[2] + 0.4).toFixed(2))],
     };
@@ -830,7 +1003,11 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
           : 'Nothing selected';
 
   return (
-    <div className="studio-shell" data-theme={theme}>
+    <div className="studio-shell" data-theme={theme} data-dock={compactDock}>
+      <a className="skip-link" href="#studio-workspace" onClick={(event) => {
+        event.preventDefault();
+        document.getElementById('studio-workspace')?.focus();
+      }}>Skip to workspace</a>
       <Toolbar
         mode={mode}
         onModeChange={(nextMode) => {
@@ -854,12 +1031,20 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
         theme={theme}
         onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
         onOpenExport={() => setExportOpen(true)}
+        onOpenProjects={() => {
+          void saveSession(buildPlayback && !buildPlayback.done ? buildPlayback.before : project, presetId)
+            .then(() => setProjectLibraryOpen(true));
+        }}
         onImportJson={handleImportJson}
+        onImportError={handleImportError}
         onOpenHome={onOpenHome}
       />
 
-      <main className="workspace-body" style={rightWidth !== null ? ({ '--right-w': `${rightWidth}px` } as React.CSSProperties) : undefined}>
-        <PartsPanel analysis={analysis} onAddPart={(kind) => handleAddPart(kind)} />
+      <main id="studio-workspace" tabIndex={-1} className="workspace-body" style={rightWidth !== null ? ({ '--right-w': `${rightWidth}px` } as React.CSSProperties) : undefined}>
+        <PartsPanel analysis={analysis} onAddPart={(kind) => {
+          handleAddPart(kind);
+          setCompactDock('canvas');
+        }} />
 
         <div className="center-column">
           {mode === 'workbench' ? (
@@ -914,83 +1099,88 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
             />
           )}
 
-          <Viewport3D
-            mode={mode}
-            theme={theme}
-            tool={tool}
-            showMat={showMat}
-            showCom={showCom}
-            snapMm={snapMm}
-            project={project}
-            analysis={analysis}
-            selectedComponentId={selectedComponentId}
-            selectedWireId={selectedWireId}
-            routingWireId={routingWireId}
-            arenaEditTool={arenaEditTool}
-            selectedObstacleId={selectedObstacleId}
-            vehicleMode={vehicleMode}
-            displays={displayBench}
-            buildFx={buildPlayback !== null && !buildPlayback.done}
-            physicsRef={physicsRef}
-            liveMotorsRef={liveMotorsRef}
-            livePinPwmRef={livePinPwmRef}
-            liveActuatorsRef={liveActuatorsRef}
-            benchAir={benchAir}
-            onBenchAirChange={setBenchAir}
-            soundOn={soundOn}
-            onToggleSound={() => setSoundOn((on) => !on)}
-            manualDriveRef={manualDriveRef}
-            droneInputRef={droneInputRef}
-            benchDistanceCm={benchDistanceCm}
-            onBenchDistanceChange={setBenchDistanceCm}
-            onToggleMat={() => setShowMat((m) => !m)}
-            onSelectComponent={(id) => {
-              setSelectedComponentId(id);
-              setRoutingWireId(null);
-              if (id) {
-                setSelectedWireId(null);
-                setRightTab('inspect');
+          <Suspense fallback={<div className="viewport-wrap viewport-loading" role="status">Loading the 3D view…</div>}>
+            <Viewport3D
+              mode={mode}
+              compactDockOpen={compactDock !== 'canvas'}
+              theme={theme}
+              tool={tool}
+              showMat={showMat}
+              showCom={showCom}
+              snapMm={snapMm}
+              project={project}
+              analysis={analysis}
+              selectedComponentId={selectedComponentId}
+              selectedWireId={selectedWireId}
+              routingWireId={routingWireId}
+              arenaEditTool={arenaEditTool}
+              selectedObstacleId={selectedObstacleId}
+              vehicleMode={vehicleMode}
+              displays={displayBench}
+              buildFx={buildPlayback !== null && !buildPlayback.done}
+              physicsRef={physicsRef}
+              liveMotorsRef={liveMotorsRef}
+              livePinPwmRef={livePinPwmRef}
+              liveActuatorsRef={liveActuatorsRef}
+              benchAir={benchAir}
+              onBenchAirChange={setBenchAir}
+              soundOn={soundOn}
+              onToggleSound={() => setSoundOn((on) => !on)}
+              manualDriveRef={manualDriveRef}
+              droneInputRef={droneInputRef}
+              benchDistanceCm={benchDistanceCm}
+              onBenchDistanceChange={setBenchDistanceCm}
+              onToggleMat={() => setShowMat((m) => !m)}
+              onSelectComponent={(id) => {
+                setSelectedComponentId(id);
+                setRoutingWireId(null);
+                if (id) {
+                  setSelectedWireId(null);
+                  setRightTab('inspect');
+                }
+              }}
+              onSelectWire={(id) => {
+                setSelectedWireId(id);
+                if (!id) setRoutingWireId(null);
+                if (id) {
+                  setSelectedComponentId(null);
+                  setRightTab('inspect');
+                }
+              }}
+              onConnectPins={handleConnectPins}
+              onAddWireWaypoint={handleAddWireWaypoint}
+              onCancelWireRouting={() => setRoutingWireId(null)}
+              onTransformComponent={(id, position, rotationY) =>
+                handleUpdateComponent(id, { position, rotationY })
               }
-            }}
-            onSelectWire={(id) => {
-              setSelectedWireId(id);
-              if (!id) setRoutingWireId(null);
-              if (id) {
-                setSelectedComponentId(null);
-                setRightTab('inspect');
-              }
-            }}
-            onConnectPins={handleConnectPins}
-            onAddWireWaypoint={handleAddWireWaypoint}
-            onCancelWireRouting={() => setRoutingWireId(null)}
-            onTransformComponent={(id, position, rotationY) =>
-              handleUpdateComponent(id, { position, rotationY })
-            }
-            onCursorBenchMm={(x, y) => setCursorMm({ x, y })}
-            onDropPart={(kind, at) => handleAddPart(kind, at)}
-            onButtonPress={(cid, pressed) => {
-              if (pressed) pressedButtonsRef.current.add(cid);
-              else pressedButtonsRef.current.delete(cid);
-            }}
-            onSelectObstacle={(id) => {
-              setSelectedObstacleId(id);
-              if (id) setRightTab('arena');
-            }}
-            onMoveObstacle={(id, position) => handleUpdateObstacle(id, { position })}
-            onPlaceObstacle={handlePlaceObstacleAt}
-            onDrawWall={handleDrawWall}
-            onCancelArenaTool={() => setArenaEditTool('select')}
-            onResetRover={() => physicsRef.current.resetRover()}
-            onSyncLiveFrame={handleSyncLiveFrame}
-          />
+              onCursorBenchMm={(x, y) => setCursorMm({ x, y })}
+              onDropPart={(kind, at) => handleAddPart(kind, at)}
+              onButtonPress={(cid, pressed) => {
+                if (pressed) pressedButtonsRef.current.add(cid);
+                else pressedButtonsRef.current.delete(cid);
+              }}
+              onSelectObstacle={(id) => {
+                setSelectedObstacleId(id);
+                if (id) setRightTab('arena');
+              }}
+              onMoveObstacle={(id, position) => handleUpdateObstacle(id, { position })}
+              onPlaceObstacle={handlePlaceObstacleAt}
+              onDrawWall={handleDrawWall}
+              onCancelArenaTool={() => setArenaEditTool('select')}
+              onResetRover={() => physicsRef.current.resetRover()}
+              onSyncLiveFrame={handleSyncLiveFrame}
+              onRoutesMeasured={setWireRoutes}
+            />
+          </Suspense>
         </div>
 
-        <section className="right-panel">
+        <section id="studio-project-tools" className="right-panel" aria-label="Project tools">
           <PanelResizer onResize={setRightWidth} />
-          <div className="tabs-bar">
+          <div className="tabs-bar" role="group" aria-label="Project panels">
             <button
               type="button"
               className={`tab-btn ${rightTab === 'inspect' ? 'active' : ''}`}
+              aria-pressed={rightTab === 'inspect'}
               onClick={() => setRightTab('inspect')}
             >
               <Wrench size={12} /> Inspect
@@ -1003,6 +1193,7 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
             <button
               type="button"
               className={`tab-btn ${rightTab === 'design' ? 'active' : ''}`}
+              aria-pressed={rightTab === 'design'}
               onClick={() => setRightTab('design')}
               title="Describe a build; the AI plans it and it is assembled on the bench"
             >
@@ -1011,6 +1202,7 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
             <button
               type="button"
               className={`tab-btn ${rightTab === 'code' ? 'active' : ''}`}
+              aria-pressed={rightTab === 'code'}
               onClick={() => setRightTab('code')}
             >
               <Code2 size={12} /> Code
@@ -1019,6 +1211,7 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
             <button
               type="button"
               className={`tab-btn ${rightTab === 'serial' ? 'active' : ''}`}
+              aria-pressed={rightTab === 'serial'}
               onClick={() => setRightTab('serial')}
             >
               <Terminal size={12} /> Serial
@@ -1026,6 +1219,7 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
             <button
               type="button"
               className={`tab-btn ${rightTab === 'scope' ? 'active' : ''}`}
+              aria-pressed={rightTab === 'scope'}
               onClick={() => setRightTab('scope')}
             >
               <Activity size={12} /> Scope
@@ -1033,6 +1227,7 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
             <button
               type="button"
               className={`tab-btn ${rightTab === 'map' ? 'active' : ''}`}
+              aria-pressed={rightTab === 'map'}
               onClick={() => setRightTab('map')}
             >
               <MapIcon size={12} /> Map
@@ -1040,42 +1235,56 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
             <button
               type="button"
               className={`tab-btn ${rightTab === 'arena' ? 'active' : ''}`}
+              aria-pressed={rightTab === 'arena'}
               onClick={() => setRightTab('arena')}
             >
               <SlidersHorizontal size={12} /> Twin
             </button>
+            <button type="button" className={`tab-btn ${rightTab === 'nets' ? 'active' : ''}`} aria-pressed={rightTab === 'nets'} onClick={() => setRightTab('nets')}>Nets</button>
           </div>
 
-          <div className="design-host" style={{ display: rightTab === 'design' ? 'flex' : 'none' }}>
-            <DesignPanel
-              playback={
-                buildPlayback
-                  ? {
-                      step: buildPlayback.step,
-                      total: buildPlayback.build.steps.length,
-                      label: buildPlayback.build.steps[Math.min(buildPlayback.step, buildPlayback.build.steps.length - 1)]?.label ?? '',
-                      paused: buildPlayback.paused,
-                    }
-                  : null
-              }
-              onBuild={handleBuildDesign}
-              onPause={() => setBuildPlayback((p) => (p ? { ...p, paused: true } : p))}
-              onResume={() => setBuildPlayback((p) => (p ? { ...p, paused: false } : p))}
-              onSkip={() =>
-                setBuildPlayback((p) => {
-                  if (!p) return p;
-                  updateProjectInPlace(() => p.build.project);
-                  return { ...p, step: p.build.steps.length, paused: false };
-                })
-              }
+          {rightTab === 'nets' && (
+            <SchematicPanel
+              project={project}
+              analysis={analysis}
+              onSelectComponent={(id) => { setSelectedComponentId(id); setSelectedWireId(null); setRightTab('inspect'); }}
+              onSelectWire={(id) => { setSelectedWireId(id); setSelectedComponentId(null); setRightTab('inspect'); }}
             />
-          </div>
+          )}
+          {(designOpened || rightTab === 'design') && (
+            <div className="design-host" style={{ display: rightTab === 'design' ? 'flex' : 'none' }}>
+              <Suspense fallback={<p className="panel-scroll" role="status">Loading Design…</p>}>
+                <DesignPanel
+                  playback={
+                    buildPlayback
+                      ? {
+                          step: buildPlayback.step,
+                          total: buildPlayback.build.steps.length,
+                          label: buildPlayback.build.steps[Math.min(buildPlayback.step, buildPlayback.build.steps.length - 1)]?.label ?? '',
+                          paused: buildPlayback.paused,
+                        }
+                      : null
+                  }
+                  onBuild={handleBuildDesign}
+                  onPause={() => setBuildPlayback((p) => (p ? { ...p, paused: true } : p))}
+                  onResume={() => setBuildPlayback((p) => (p ? { ...p, paused: false } : p))}
+                  onSkip={() =>
+                    setBuildPlayback((p) => {
+                      if (!p) return p;
+                      updateProjectInPlace(() => p.build.project);
+                      return { ...p, step: p.build.steps.length, paused: false };
+                    })
+                  }
+                />
+              </Suspense>
+            </div>
+          )}
 
           {rightTab === 'inspect' && (
             <InspectorPanel
               components={project.components}
               wires={project.wires}
-              analysis={analysis}
+              analysis={visibleAnalysis}
               selectedComponentId={selectedComponentId}
               selectedWireId={selectedWireId}
               routingWireId={routingWireId}
@@ -1090,9 +1299,12 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
               onDuplicateComponent={handleDuplicateComponent}
               onDeleteSelected={handleDeleteSelected}
               onUpdateWire={handleUpdateWire}
+              onConnectPins={handleConnectPins}
               onToggleRouteByHand={(wid) => setRoutingWireId(wid)}
             />
           )}
+          {(codeOpened || rightTab === 'code' || verifyRequest > 0) && (
+          <Suspense fallback={rightTab === 'code' ? <p className="studio-loading" role="status">Loading the sketch editor…</p> : null}>
           <CodePanel
             code={project.code}
             theme={theme}
@@ -1110,6 +1322,8 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
             onToggleWide={() => setRightWidth((w) => (w !== null && w >= WIDE_PANEL_PX ? null : Math.round(Math.min(820, Math.max(WIDE_PANEL_PX, window.innerWidth * 0.46)))))}
             onConfirm={setConfirmRequest}
           />
+          </Suspense>
+          )}
           {rightTab === 'serial' && (
             <SerialPanel
               entries={serialLog}
@@ -1189,8 +1403,34 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
         </section>
       </main>
 
+      <nav className="compact-nav" aria-label="Studio workspace">
+        <button type="button" aria-pressed={compactDock === 'canvas' && mode === 'workbench'} onClick={() => {
+          setMode('workbench');
+          setRoutingWireId(null);
+          setCompactDock('canvas');
+        }}>Bench</button>
+        <button type="button" aria-pressed={compactDock === 'parts'} onClick={() => setCompactDock((dock) => dock === 'parts' ? 'canvas' : 'parts')}>Parts</button>
+        <button type="button" aria-pressed={compactDock === 'details' && rightTab === 'code'} onClick={() => {
+          setRightTab('code');
+          setCompactDock('details');
+        }}>Code</button>
+        <button type="button" aria-pressed={compactDock === 'details' && rightTab === 'inspect'} onClick={() => {
+          setRightTab('inspect');
+          setCompactDock('details');
+        }}>Inspect</button>
+        <button type="button" aria-pressed={compactDock === 'canvas' && mode === 'arena'} onClick={() => {
+          setMode('arena');
+          setRoutingWireId(null);
+          setCompactDock('canvas');
+        }}>Arena</button>
+        <button type="button" aria-pressed={compactDock === 'more'} onClick={() => setCompactDock((dock) => dock === 'more' ? 'canvas' : 'more')}>More</button>
+      </nav>
+
       {/* Bottom Precision CAD Status Bar */}
       <footer className="status-bar">
+        {(history.rejection || saveError) && (
+          <span role="alert">{history.rejection ?? saveError}</span>
+        )}
         <div className="status-group">
           <span>Units <strong>mm</strong></span>
           <span>Snap <strong>{snapMm}</strong></span>
@@ -1203,8 +1443,8 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
         </div>
 
         <div className="status-group">
-          <span>Mass <strong>{analysis.budget.totalMassGrams} g</strong></span>
-          <span>Est. <strong>{formatInr(analysis.budget.totalCostUsd)}</strong></span>
+          <span>{analysis.budget.unknownMassCount ? 'Known mass' : 'Mass'} <strong>{analysis.budget.totalMassGrams} g</strong></span>
+          <span>{analysis.budget.unknownCostCount ? 'Known cost est.' : 'Est.'} <strong>{formatInr(analysis.budget.totalCostUsd)}</strong></span>
           {diagCount === 0 ? (
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: 'var(--green)', fontWeight: 700 }}>
               <CheckCircle2 size={12} /> No problems
@@ -1218,9 +1458,14 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
       </footer>
 
       {exportOpen && (
-        <ExportModal project={project} analysis={analysis} onClose={() => setExportOpen(false)} />
+        <Suspense fallback={<p role="status">Loading the build package…</p>}>
+          <ExportModal project={project} analysis={visibleAnalysis} onClose={() => setExportOpen(false)} />
+        </Suspense>
       )}
       <ConfirmDialog request={confirmRequest} onClose={closeConfirm} />
+      {projectLibraryOpen && (
+        <ProjectLibraryDialog activeId={projectId} onOpen={openSavedProject} onClose={() => setProjectLibraryOpen(false)} />
+      )}
     </div>
   );
 }

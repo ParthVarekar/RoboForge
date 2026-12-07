@@ -1,0 +1,165 @@
+$ playwright test --grep @e2e
+
+Running 36 tests using 1 worker
+
+(node:70848) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 [chromium] › e2e\compact.spec.ts:5:1 › @e2e compact touch workspace can add a part and open the sketch editor (12.1s)
+  ok  2 [chromium] › e2e\compact.spec.ts:18:1 › @e2e no WebGL offers a fallback with project controls (1.1s)
+  ok  3 [chromium] › e2e\production.spec.ts:17:1 › @e2e production sketch runs in WASM and stops under the app CSP (3.5s)
+  ok  4 [chromium] › e2e\production.spec.ts:34:1 › @e2e IndexedDB saves a local project and reload restores the part (2.5s)
+  ok  5 [chromium] › e2e\production.spec.ts:50:1 › @e2e an idle second tab leaves the active revision alone and a stale edit is rejected (4.2s)
+  ok  6 [chromium] › e2e\production.spec.ts:84:1 › @e2e the ESP32 sketch reads the imported project divider through ADC1 (1.7s)
+  ok  7 [chromium] › e2e\studio.spec.ts:21:1 › @e2e landing can launch the bench and the emergency stop remains available (11.5s)
+  ok  8 [chromium] › e2e\studio.spec.ts:39:1 › @e2e every preset can be opened and fitted (1.2m)
+  ok  9 [chromium] › e2e\workflows.spec.ts:7:3 › compact touch workflow › @e2e add, wire, edit, run, stop and export on a compact viewport (26.8s)
+  ok 10 [chromium] › e2e\workflows.spec.ts:57:1 › @e2e the no-key design assistant verifies and builds an offline request (14.4s)
+  ok 11 [chromium] › e2e\workflows.spec.ts:154:1 › @e2e the DIY catalog retains bare chips and documented references in a real parts layout (15.2s)
+  x  12 [chromium] › e2e\workflows.spec.ts:197:1 › @e2e the broad catalog searches source records and places exact passives by part number (19.2s)
+(node:57692) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 13 [firefox] › e2e\compact.spec.ts:5:1 › @e2e compact touch workspace can add a part and open the sketch editor (10.1s)
+  ok 14 [firefox] › e2e\compact.spec.ts:18:1 › @e2e no WebGL offers a fallback with project controls (1.3s)
+  ok 15 [firefox] › e2e\production.spec.ts:17:1 › @e2e production sketch runs in WASM and stops under the app CSP (3.1s)
+  ok 16 [firefox] › e2e\production.spec.ts:34:1 › @e2e IndexedDB saves a local project and reload restores the part (1.9s)
+  ok 17 [firefox] › e2e\production.spec.ts:50:1 › @e2e an idle second tab leaves the active revision alone and a stale edit is rejected (4.6s)
+  ok 18 [firefox] › e2e\production.spec.ts:84:1 › @e2e the ESP32 sketch reads the imported project divider through ADC1 (1.9s)
+  ok 19 [firefox] › e2e\studio.spec.ts:21:1 › @e2e landing can launch the bench and the emergency stop remains available (9.3s)
+  ok 20 [firefox] › e2e\studio.spec.ts:39:1 › @e2e every preset can be opened and fitted (27.9s)
+  ok 21 [firefox] › e2e\workflows.spec.ts:7:3 › compact touch workflow › @e2e add, wire, edit, run, stop and export on a compact viewport (12.7s)
+  ok 22 [firefox] › e2e\workflows.spec.ts:57:1 › @e2e the no-key design assistant verifies and builds an offline request (9.4s)
+  ok 23 [firefox] › e2e\workflows.spec.ts:154:1 › @e2e the DIY catalog retains bare chips and documented references in a real parts layout (9.8s)
+  x  24 [firefox] › e2e\workflows.spec.ts:197:1 › @e2e the broad catalog searches source records and places exact passives by part number (12.2s)
+(node:42844) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 25 [webkit] › e2e\compact.spec.ts:5:1 › @e2e compact touch workspace can add a part and open the sketch editor (10.0s)
+  ok 26 [webkit] › e2e\compact.spec.ts:18:1 › @e2e no WebGL offers a fallback with project controls (2.2s)
+  ok 27 [webkit] › e2e\production.spec.ts:17:1 › @e2e production sketch runs in WASM and stops under the app CSP (3.7s)
+  ok 28 [webkit] › e2e\production.spec.ts:34:1 › @e2e IndexedDB saves a local project and reload restores the part (2.5s)
+  ok 29 [webkit] › e2e\production.spec.ts:50:1 › @e2e an idle second tab leaves the active revision alone and a stale edit is rejected (5.7s)
+  ok 30 [webkit] › e2e\production.spec.ts:84:1 › @e2e the ESP32 sketch reads the imported project divider through ADC1 (3.1s)
+  ok 31 [webkit] › e2e\studio.spec.ts:21:1 › @e2e landing can launch the bench and the emergency stop remains available (8.7s)
+  ok 32 [webkit] › e2e\studio.spec.ts:39:1 › @e2e every preset can be opened and fitted (25.6s)
+  ok 33 [webkit] › e2e\workflows.spec.ts:7:3 › compact touch workflow › @e2e add, wire, edit, run, stop and export on a compact viewport (11.8s)
+  ok 34 [webkit] › e2e\workflows.spec.ts:57:1 › @e2e the no-key design assistant verifies and builds an offline request (8.4s)
+  ok 35 [webkit] › e2e\workflows.spec.ts:154:1 › @e2e the DIY catalog retains bare chips and documented references in a real parts layout (22.0s)
+  x  36 [webkit] › e2e\workflows.spec.ts:197:1 › @e2e the broad catalog searches source records and places exact passives by part number (11.0s)
+
+
+  1) [chromium] › e2e\workflows.spec.ts:197:1 › @e2e the broad catalog searches source records and places exact passives by part number 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 2
+
+      Array [
+    +   "esp32_devkit",
+    +   "battery_2s",
+        "tdk_chip_c1608x7r1h104k080aa",
+        "vishay_axial_ac03000001509jac00",
+      ]
+
+      228 |   await download.saveAs(path);
+      229 |   const project = JSON.parse(await readFile(path, 'utf8')) as { components: Array<{ kind: string }> };
+    > 230 |   expect(project.components.map(({ kind }) => kind)).toEqual(['tdk_chip_c1608x7r1h104k080aa', 'vishay_axial_ac03000001509jac00']);
+          |                                                      ^
+      231 |   expect(errors).toEqual([]);
+      232 | });
+      233 |
+        at C:\Users\tawde\OneDrive\Desktop\RoboForge\e2e\workflows.spec.ts:230:54
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-08\broad-catalog\gate\test-e2e\workflows--e2e-the-broad-c-4b673-act-passives-by-part-number-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: docs\implementation\evidence\phase-08\broad-catalog\gate\test-e2e\workflows--e2e-the-broad-c-4b673-act-passives-by-part-number-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-08\broad-catalog\gate\test-e2e\workflows--e2e-the-broad-c-4b673-act-passives-by-part-number-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace docs\implementation\evidence\phase-08\broad-catalog\gate\test-e2e\workflows--e2e-the-broad-c-4b673-act-passives-by-part-number-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [firefox] › e2e\workflows.spec.ts:197:1 › @e2e the broad catalog searches source records and places exact passives by part number 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 2
+
+      Array [
+    +   "esp32_devkit",
+    +   "battery_2s",
+        "tdk_chip_c1608x7r1h104k080aa",
+        "vishay_axial_ac03000001509jac00",
+      ]
+
+      228 |   await download.saveAs(path);
+      229 |   const project = JSON.parse(await readFile(path, 'utf8')) as { components: Array<{ kind: string }> };
+    > 230 |   expect(project.components.map(({ kind }) => kind)).toEqual(['esp32_devkit', 'battery_2s', 'tdk_chip_c1608x7r1h104k080aa', 'vishay_axial_ac03000001509jac00']);
+          |                                                      ^
+      231 |   expect(errors).toEqual([]);
+      232 | });
+      233 |
+        at C:\Users\tawde\OneDrive\Desktop\RoboForge\e2e\workflows.spec.ts:230:54
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-08\broad-catalog\gate\test-e2e\workflows--e2e-the-broad-c-4b673-act-passives-by-part-number-firefox\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: docs\implementation\evidence\phase-08\broad-catalog\gate\test-e2e\workflows--e2e-the-broad-c-4b673-act-passives-by-part-number-firefox\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-08\broad-catalog\gate\test-e2e\workflows--e2e-the-broad-c-4b673-act-passives-by-part-number-firefox\trace.zip
+    Usage:
+
+        npx playwright show-trace docs\implementation\evidence\phase-08\broad-catalog\gate\test-e2e\workflows--e2e-the-broad-c-4b673-act-passives-by-part-number-firefox\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [webkit] › e2e\workflows.spec.ts:197:1 › @e2e the broad catalog searches source records and places exact passives by part number 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 2
+
+      Array [
+    +   "esp32_devkit",
+    +   "battery_2s",
+        "tdk_chip_c1608x7r1h104k080aa",
+        "vishay_axial_ac03000001509jac00",
+      ]
+
+      228 |   await download.saveAs(path);
+      229 |   const project = JSON.parse(await readFile(path, 'utf8')) as { components: Array<{ kind: string }> };
+    > 230 |   expect(project.components.map(({ kind }) => kind)).toEqual(['esp32_devkit', 'battery_2s', 'tdk_chip_c1608x7r1h104k080aa', 'vishay_axial_ac03000001509jac00']);
+          |                                                      ^
+      231 |   expect(errors).toEqual([]);
+      232 | });
+      233 |
+        at C:\Users\tawde\OneDrive\Desktop\RoboForge\e2e\workflows.spec.ts:230:54
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-08\broad-catalog\gate\test-e2e\workflows--e2e-the-broad-c-4b673-act-passives-by-part-number-webkit\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: docs\implementation\evidence\phase-08\broad-catalog\gate\test-e2e\workflows--e2e-the-broad-c-4b673-act-passives-by-part-number-webkit\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-08\broad-catalog\gate\test-e2e\workflows--e2e-the-broad-c-4b673-act-passives-by-part-number-webkit\trace.zip
+    Usage:
+
+        npx playwright show-trace docs\implementation\evidence\phase-08\broad-catalog\gate\test-e2e\workflows--e2e-the-broad-c-4b673-act-passives-by-part-number-webkit\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    [chromium] › e2e\workflows.spec.ts:197:1 › @e2e the broad catalog searches source records and places exact passives by part number 
+    [firefox] › e2e\workflows.spec.ts:197:1 › @e2e the broad catalog searches source records and places exact passives by part number 
+    [webkit] › e2e\workflows.spec.ts:197:1 › @e2e the broad catalog searches source records and places exact passives by part number 
+  33 passed (6.9m)
+error: script "test:e2e" exited with code 1

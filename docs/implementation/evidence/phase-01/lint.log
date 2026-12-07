@@ -1,0 +1,9 @@
+
+C:\Users\tawde\OneDrive\Desktop\RoboForge\server\designAi.ts
+  36:62  error  Irregular whitespace not allowed  no-irregular-whitespace
+
+✖ 1 problem (1 error, 0 warnings)
+
+
+$ eslint src server vite.config.ts playwright.config.ts e2e scripts/checks/*.ts
+error: script "lint" exited with code 1

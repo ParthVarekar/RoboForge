@@ -8,7 +8,7 @@ import {
   breadboardRailX,
   mecanumRollerProfile,
 } from '../../../catalog/expansion/platformsGeometry';
-import { PARTS_CATALOG, getPinSpec } from '../../../catalog/partsCatalog';
+import { PARTS_CATALOG, getPartSpec, getPinSpec } from '../../../catalog/partsCatalog';
 import { createPresetProject } from '../../../catalog/presets';
 import { PLATFORM_KINDS } from '../../../schema/kinds/platforms';
 import type { ComponentKind, StudioProject } from '../../../schema/projectSchema';
@@ -39,7 +39,7 @@ const netOf = (a: ReturnType<typeof analyzeCircuit>, componentId: string, pinId:
 describe('parts expansion, lane A: platforms and new infrastructure', () => {
   it('registers every lane kind once, in the catalog and with a 3D builder', () => {
     expect(Object.keys(PLATFORM_PARTS).sort()).toEqual([...PLATFORM_KINDS].sort());
-    for (const kind of PLATFORM_KINDS as readonly ComponentKind[]) {
+    for (const kind of PLATFORM_KINDS) {
       expect(PARTS_CATALOG[kind], kind).toBe((PLATFORM_PARTS as Record<string, unknown>)[kind]);
       expect(PARTS_CATALOG[kind].kind, kind).toBe(kind);
       expect(typeof PART_BUILDERS[kind], kind).toBe('function');
@@ -184,7 +184,7 @@ describe('controller boards (batch 2)', () => {
   });
 
   it('keeps the pin order of the real headers', () => {
-    const ids = (kind: ComponentKind) => PARTS_CATALOG[kind].pins.map((p) => p.id);
+    const ids = (kind: ComponentKind) => getPartSpec(kind).pins.map((p) => p.id);
     expect(ids('esp32_s3_devkit').slice(0, 4)).toEqual(['3V3', '3V3_2', 'RST', 'GPIO4']);
     expect(ids('esp32_s3_devkit').slice(22, 26)).toEqual(['GND_2', 'GPIO43', 'GPIO44', 'GPIO1']);
     expect(ids('esp32_c3_supermini').slice(8, 11)).toEqual(['5V', 'GND', '3V3']);
@@ -259,7 +259,7 @@ describe('batch 3: Pico W, ESP-01S, ESP32-C6, LED strip, pan-tilt bracket', () =
   });
 
   it('lays out the ESP-01S and ESP32-C6 headers as on the real boards', () => {
-    const ids = (kind: ComponentKind) => PARTS_CATALOG[kind].pins.map((p) => p.id);
+    const ids = (kind: ComponentKind) => getPartSpec(kind).pins.map((p) => p.id);
     expect(ids('esp01s')).toEqual(['GND', 'IO2', 'IO0', 'RX', 'TX', 'EN', 'RST', '3V3']);
     const mm = (kind: ComponentKind, id: string) => {
       const [x, y, z] = getPinSpec(kind, id)!.localPos;

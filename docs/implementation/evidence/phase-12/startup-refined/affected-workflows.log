@@ -1,0 +1,66 @@
+[WebServer] $ bun server/index.ts
+
+Running 12 tests using 1 worker
+
+(node:32164) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 [chromium] › e2e\studio.spec.ts:21:1 › @e2e landing can launch the bench and the emergency stop remains available (17.9s)
+  ok  2 [chromium] › e2e\workflows.spec.ts:7:3 › compact touch workflow › @e2e add, wire, edit, run, stop and export on a compact viewport (50.1s)
+  x   3 [chromium] › e2e\workflows.spec.ts:57:1 › @e2e the no-key design assistant verifies and builds an offline request (40.2s)
+(node:42504) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  4 [chromium] › e2e\workflows.spec.ts:77:1 › @visual DHT11 V1.3 renders a catalog thumbnail or reports unavailable graphics (32.6s)
+(node:68136) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  5 [firefox] › e2e\studio.spec.ts:21:1 › @e2e landing can launch the bench and the emergency stop remains available (33.8s)
+  ok  6 [firefox] › e2e\workflows.spec.ts:7:3 › compact touch workflow › @e2e add, wire, edit, run, stop and export on a compact viewport (25.0s)
+  ok  7 [firefox] › e2e\workflows.spec.ts:57:1 › @e2e the no-key design assistant verifies and builds an offline request (18.0s)
+  ok  8 [firefox] › e2e\workflows.spec.ts:77:1 › @visual DHT11 V1.3 renders a catalog thumbnail or reports unavailable graphics (7.9s)
+(node:85468) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  9 [webkit] › e2e\studio.spec.ts:21:1 › @e2e landing can launch the bench and the emergency stop remains available (17.2s)
+  ok 10 [webkit] › e2e\workflows.spec.ts:7:3 › compact touch workflow › @e2e add, wire, edit, run, stop and export on a compact viewport (24.1s)
+  ok 11 [webkit] › e2e\workflows.spec.ts:57:1 › @e2e the no-key design assistant verifies and builds an offline request (18.3s)
+  ok 12 [webkit] › e2e\workflows.spec.ts:77:1 › @visual DHT11 V1.3 renders a catalog thumbnail or reports unavailable graphics (14.9s)
+
+
+  1) [chromium] › e2e\workflows.spec.ts:57:1 › @e2e the no-key design assistant verifies and builds an offline request 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText(/Built: \d+ steps/)
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText(/Built: \d+ steps/) with timeout 15000ms
+      - waiting for getByText(/Built: \d+ steps/)
+
+
+      71 |   const finish = page.getByRole('button', { name: 'Finish now' });
+      72 |   if (await finish.isVisible()) await finish.click();
+    > 73 |   await expect(page.getByText(/Built: \d+ steps/)).toBeVisible();
+         |                                                    ^
+      74 |   expect(attemptedProviderRequests).toEqual([]);
+      75 | });
+      76 |
+        at C:\Users\tawde\OneDrive\Desktop\RoboForge\e2e\workflows.spec.ts:73:52
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-12\startup-refined\affected-workflows\workflows--e2e-the-no-key--b35f2-d-builds-an-offline-request-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: docs\implementation\evidence\phase-12\startup-refined\affected-workflows\workflows--e2e-the-no-key--b35f2-d-builds-an-offline-request-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-12\startup-refined\affected-workflows\workflows--e2e-the-no-key--b35f2-d-builds-an-offline-request-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace docs\implementation\evidence\phase-12\startup-refined\affected-workflows\workflows--e2e-the-no-key--b35f2-d-builds-an-offline-request-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › e2e\workflows.spec.ts:57:1 › @e2e the no-key design assistant verifies and builds an offline request 
+  11 passed (5.4m)

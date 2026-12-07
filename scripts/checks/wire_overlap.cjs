@@ -1,15 +1,14 @@
 // Checks that no two wires in a preset touch (paths closer than the sum of their radii).
-// Needs the dev server running on 8070 (see HANDOFF.md, section 5) and reads window.__roboforgeWires (DEV only).
+// Needs the dev server running at BASE_URL and reads window.__roboforgeWires (DEV only).
 // Usage: node scripts/checks/wire_overlap.cjs [presetId]     e.g.  node scripts/checks/wire_overlap.cjs quad_5in
-const path = require('path');
-const { chromium } = require(path.join(process.env.APPDATA || '', 'npm/node_modules/@playwright/mcp/node_modules/playwright'));
-const BASE = process.env.STUDIO_URL || 'http://127.0.0.1:8070/#app';
+const { launchBrowser, STUDIO_URL } = require('./browser.cjs');
+const BASE = STUDIO_URL;
 const preset = process.argv[2] || 'roboforge_rover';
 const LABEL = { roboforge_rover: 'RoboForge 2WD Rover (Wired)', room_mapper: 'Autonomous 360° Room Mapper', quad_5in: '5-Inch Freestyle Quadcopter', fault_lab: 'Circuit Fault Diagnostics Lab', blank_bench: 'Blank Workbench' };
 const TOUCH_MM = 0.04; // a pair closer than this (in cm, below) counts as touching; 0.04 cm = 0.4 mm of overlap
 
 (async () => {
-  const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+  const browser = await launchBrowser();
   const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));

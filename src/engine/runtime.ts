@@ -4,6 +4,8 @@ import { MonoGfx, SSD1306_WHITE } from './displays/gfx';
 import { createDisplayLibraries } from './displays/libraries';
 import type { DisplayBench, Ssd1306Panel } from './displays/panels';
 import { decodeSketchText, encodeSketchText, formatPrintValue } from './printFormat';
+import { SketchVm, SketchVmStopped } from './sketchVm';
+import { DEFAULT_BOARD_PROFILE, quantizeAdc, type BoardProfile } from './boardProfiles';
 
 export type PinModeValue = 'INPUT' | 'OUTPUT' | 'INPUT_PULLUP';
 
@@ -23,6 +25,8 @@ export interface SignalSample {
 }
 
 export interface HardwareEnvironmentHooks {
+  boardProfile?: () => BoardProfile;
+  readAnalogVolts?: (pin: number) => number | null;
   isEsp32Powered: () => boolean;
   isMpuReady: () => boolean;
   isOledReady?: () => boolean;
@@ -56,6 +60,15 @@ export type StartResult =
 
 const INPUT_ONLY_PINS = new Set([34, 35, 36, 39]);
 
+function validatePin(pin: number): void {
+  if (!Number.isInteger(pin) || pin < 0 || pin > 39) throw new Error('ESP32 GPIO must be an integer from 0 to 39.');
+}
+
+/** Initialize the isolated VM before starting a time-sensitive run. */
+export function preloadSketchRuntime() {
+  return import('quickjs-emscripten').then(({ getQuickJS }) => getQuickJS());
+}
+
 class StopSignal extends Error {
   constructor() {
     super('STOP_SIGNAL');
@@ -70,31 +83,13 @@ class WatchdogError extends Error {
   }
 }
 
-let wrapperOffset: number | null = null;
-
-/**
- * Lines the engine adds in front of code built with new Function (the "function anonymous(...) {" header), measured
- * once so stack-trace line numbers can be mapped back to sketch lines on any browser.
- */
-function functionWrapperOffset(): number {
-  if (wrapperOffset !== null) return wrapperOffset;
-  wrapperOffset = 0;
-  try {
-    (new Function('__hal', '"use strict";\nthrow new Error("probe");\n//# sourceURL=__roboforge_probe.js') as (h: unknown) => void)(null);
-  } catch (err) {
-    const m = /__roboforge_probe\.js:(\d+)/.exec(err instanceof Error ? (err.stack ?? '') : '');
-    if (m) wrapperOffset = Number(m[1]) - 2;
-  }
-  return wrapperOffset;
-}
-
-const SKETCH_FRAME = new RegExp(`${SKETCH_SOURCE_URL.split('.').join('\\.')}:(\\d+):\\d+`);
+const SKETCH_FRAME = new RegExp(`${SKETCH_SOURCE_URL.split('.').join('\\.')}:([0-9]+)(?::[0-9]+)?`);
 
 /** Sketch line of the innermost sketch frame in an error's stack, if there is one. */
 function sketchLineOf(err: unknown, lineOffset: number): number | undefined {
   const m = SKETCH_FRAME.exec(err instanceof Error ? (err.stack ?? '') : '');
   if (!m) return undefined;
-  const line = Number(m[1]) - functionWrapperOffset() - lineOffset;
+  const line = Number(m[1]) - 1 - lineOffset;
   return line >= 1 ? line : undefined;
 }
 
@@ -119,6 +114,7 @@ export class VirtualEsp32Runtime {
   private pinPwm = new Map<number, number>();
   private running = false;
   private stopRequested = false;
+  private runId = 0;
   private startPerfMs = 0;
   private serialSeq = 1;
   private serialRxQueue: string[] = [];
@@ -137,6 +133,7 @@ export class VirtualEsp32Runtime {
   /** tone() per pin: frequency and, for a timed tone, when it ends (sketch clock). */
   private tones = new Map<number, { freq: number; untilMs: number | null }>();
   private loopPromise: Promise<void> | null = null;
+  private sketchVm: SketchVm | null = null;
   /** Hints already shown this run (each once). */
   private hintsShown = new Set<string>();
   private displayTick: ((now: number) => void) | null = null;
@@ -192,8 +189,10 @@ export class VirtualEsp32Runtime {
    * Queues an incoming serial command line for `Serial.available()` / `Serial.readStringUntil()`.
    */
   public pushSerialInput(line: string): void {
-    this.serialRxQueue.push(encodeSketchText(line));
-    this.emitSerial(`> ${line}`, 'rx');
+    const bounded = line.slice(0, 4_096);
+    if (this.serialRxQueue.length >= 64) this.serialRxQueue.shift();
+    this.serialRxQueue.push(encodeSketchText(bounded));
+    this.emitSerial(`> ${bounded}`, 'rx');
   }
 
   /**
@@ -251,24 +250,7 @@ export class VirtualEsp32Runtime {
     this.lastYieldReal = performance.now();
     this.lastPauseReal = this.lastYieldReal;
 
-    const hal = this.createHal();
-    let exportsObj: { setup: (() => Promise<void>) | null; loop: (() => Promise<void>) | null };
-    try {
-      const factory = new Function('__hal', compiled.jsSource) as (
-        h: typeof hal,
-      ) => { setup: (() => Promise<void>) | null; loop: (() => Promise<void>) | null };
-      exportsObj = factory(hal);
-    } catch (err) {
-      this.running = false;
-      this.hooks.onRunningChange?.(false);
-      const msg = friendlyRuntimeMessage(err);
-      const line = sketchLineOf(err, this.lineOffset);
-      this.hooks.onRuntimeError(msg, line);
-      const problem: SketchProblem = { line: line ?? 1, column: 1, message: msg, severity: 'error' };
-      return { ok: false, error: line ? `Line ${line}: ${msg}` : msg, line, problems: [problem] };
-    }
-
-    this.loopPromise = this.runLifecycle(exportsObj.setup, exportsObj.loop);
+    this.loopPromise = this.executeSketch(this.runId, compiled.jsSource);
     return { ok: true, warnings: compiled.warnings };
   }
 
@@ -276,6 +258,8 @@ export class VirtualEsp32Runtime {
    * Immediately halts execution and zeroes all GPIO PWM outputs.
    */
   public stop(): void {
+    this.runId += 1;
+    this.sketchVm?.stop();
     this.stopRequested = true;
     this.running = false;
     this.pinPwm.clear();
@@ -294,7 +278,35 @@ export class VirtualEsp32Runtime {
     }
   }
 
+  private async executeSketch(id: number, source: string): Promise<void> {
+    let interpreter: SketchVm | undefined;
+    try {
+      const module = await preloadSketchRuntime();
+      if (this.runId !== id) return;
+      this.startPerfMs = this.nowMs();
+      this.lastPauseReal = this.lastYieldReal = performance.now();
+      interpreter = new SketchVm(module);
+      this.sketchVm = interpreter;
+      const { setup, loop } = interpreter.load(source, this.createHal(id));
+      await this.runLifecycle(id, setup, loop);
+    } catch (error) {
+      if (this.runId === id && !(error instanceof SketchVmStopped)) {
+        const message = friendlyRuntimeMessage(error);
+        this.running = false;
+        this.pinPwm.clear();
+        this.servoPulse.clear();
+        this.tones.clear();
+        this.hooks.onRunningChange?.(false);
+        this.hooks.onRuntimeError(message, sketchLineOf(error, this.lineOffset));
+      }
+    } finally {
+      if (this.sketchVm === interpreter) this.sketchVm = null;
+      interpreter?.dispose();
+    }
+  }
+
   private async runLifecycle(
+    id: number,
     setupFn: (() => Promise<void>) | null,
     loopFn: (() => Promise<void>) | null,
   ): Promise<void> {
@@ -306,31 +318,35 @@ export class VirtualEsp32Runtime {
         return;
       }
       if (setupFn) await setupFn();
+      if (this.runId !== id) return;
       this.displayTick?.(this.nowMs());
-      while (!this.stopRequested && loopFn) {
+      while (this.runId === id && !this.stopRequested && loopFn) {
         if (!this.hooks.isEsp32Powered()) {
           this.emitSerial('Controller power lost — MCU halted.', 'error');
           break;
         }
         await loopFn();
+        if (this.runId !== id) return;
         this.displayTick?.(this.nowMs());
         // the board's loop task pauses between loop() calls, which also feeds the watchdog
         this.lastPauseReal = performance.now();
-        await this.sleep(16);
+        await this.sleep(16, id);
       }
     } catch (err) {
-      if (!(err instanceof StopSignal)) {
+      if (this.runId === id && !(err instanceof StopSignal) && !(err instanceof SketchVmStopped)) {
         const msg = friendlyRuntimeMessage(err);
         const line = sketchLineOf(err, this.lineOffset);
         this.emitSerial(`Runtime fault${line ? ` (line ${line})` : ''}: ${msg}`, 'error');
         this.hooks.onRuntimeError(msg, line);
       }
     } finally {
-      this.running = false;
-      this.pinPwm.clear();
-      this.servoPulse.clear();
-      this.tones.clear();
-      this.hooks.onRunningChange?.(false);
+      if (this.runId === id) {
+        this.running = false;
+        this.pinPwm.clear();
+        this.servoPulse.clear();
+        this.tones.clear();
+        this.hooks.onRunningChange?.(false);
+      }
     }
   }
 
@@ -343,18 +359,19 @@ export class VirtualEsp32Runtime {
     });
   }
 
-  private sleep(ms: number): Promise<void> {
-    if (this.stopRequested) return Promise.reject(new StopSignal());
+  private sleep(ms: number, id: number): Promise<void> {
+    const stopped = () => this.stopRequested || this.runId !== id;
+    if (stopped()) return Promise.reject(new StopSignal());
     if (this.hooks.clock) {
-      return this.hooks.clock.sleep(ms, () => this.stopRequested).then(() => {
-        if (this.stopRequested) throw new StopSignal();
+      return this.hooks.clock.sleep(ms, stopped).then(() => {
+        if (stopped()) throw new StopSignal();
       });
     }
     const clamped = Math.max(0, Math.min(30_000, ms));
     return new Promise((resolve, reject) => {
       const start = performance.now();
       const step = () => {
-        if (this.stopRequested) {
+        if (stopped()) {
           reject(new StopSignal());
           return;
         }
@@ -368,13 +385,15 @@ export class VirtualEsp32Runtime {
     });
   }
 
-  private createHal() {
+  private createHal(id: number) {
     const checkStop = () => {
-      if (this.stopRequested) throw new StopSignal();
+      if (this.stopRequested || this.runId !== id) throw new StopSignal();
     };
 
     const writePwm = (pin: number, value: number) => {
       checkStop();
+      validatePin(pin);
+      if (!Number.isFinite(value)) throw new Error('PWM duty must be finite.');
       if (INPUT_ONLY_PINS.has(pin)) {
         throw new Error(`GPIO${pin} is input-only on ESP32 and cannot drive output.`);
       }
@@ -404,6 +423,7 @@ export class VirtualEsp32Runtime {
       nowMs: () => Math.max(0, this.nowMs() - this.startPerfMs),
       hint: hintOnce,
       assertOutput: (pin, what) => {
+        validatePin(pin);
         if (INPUT_ONLY_PINS.has(pin)) throw new Error(`${what}: GPIO${pin} is input-only on ESP32 and cannot drive an output.`);
       },
       setServoPulse: (pin, us) => {
@@ -449,11 +469,13 @@ export class VirtualEsp32Runtime {
     /** delay()/yield(): sleeps and restarts the watchdog window. */
     const userPause = (ms: number) => {
       this.lastPauseReal = performance.now();
-      return this.sleep(ms).then(() => {
+      return this.sleep(ms, id).then(() => {
         this.lastPauseReal = performance.now();
       });
     };
     const watchdogMs = this.hooks.watchdogMs ?? 8000;
+    const adc = (this.hooks.boardProfile?.() ?? DEFAULT_BOARD_PROFILE).adc;
+    let adcBits = adc?.defaultBits ?? 12;
 
     return {
       OUTPUT: 'OUTPUT' as PinModeValue,
@@ -478,6 +500,8 @@ export class VirtualEsp32Runtime {
       noTone: actuators.noTone,
       pinMode: (pin: number, mode: PinModeValue) => {
         checkStop();
+        validatePin(pin);
+        if (mode !== 'INPUT' && mode !== 'OUTPUT' && mode !== 'INPUT_PULLUP') throw new Error('Unsupported GPIO mode.');
         if (mode === 'OUTPUT' && INPUT_ONLY_PINS.has(pin)) {
           throw new Error(`pinMode(GPIO${pin}, OUTPUT) invalid: GPIO34–39 are input-only on ESP32.`);
         }
@@ -486,14 +510,33 @@ export class VirtualEsp32Runtime {
       digitalWrite: (pin: number, val: number | boolean) => writePwm(pin, val ? 255 : 0),
       digitalRead: (pin: number) => {
         checkStop();
+        validatePin(pin);
         if (this.hooks.readExternalPinHigh?.(pin)) return 1;
         return (this.pinPwm.get(pin) ?? 0) >= 128 ? 1 : 0;
       },
       analogWrite: (pin: number, pwm: number) => writePwm(pin, pwm),
+      analogReadResolution: (bits: number) => {
+        checkStop();
+        if (!adc) throw new Error('ADC is unavailable on the selected virtual board.');
+        if (!Number.isInteger(bits) || bits < 1 || bits > 16) throw new Error('ADC resolution must be an integer from 1 to 16.');
+        adcBits = bits;
+      },
+      analogRead: (pin: number) => {
+        checkStop();
+        if (!adc?.pins.has(pin)) throw new Error(`GPIO${pin} has no modeled ADC input on this board.`);
+        const voltage = this.hooks.readAnalogVolts?.(pin);
+        if (voltage === null || voltage === undefined || !Number.isFinite(voltage)) {
+          hintOnce(`GPIO${pin}: ADC voltage unavailable. Connect a node with a modeled DC voltage.`);
+          return 0;
+        }
+        return quantizeAdc(voltage, adcBits, adc.fullScaleVolts);
+      },
       ledcWrite: (pinOrChannel: number, pwm: number) => writePwm(this.ledcChannels.get(pinOrChannel) ?? pinOrChannel, pwm),
       ledcSetup: (_channel: number, freq: number, _bits: number) => freq,
       ledcAttachPin: (pin: number, channel: number) => {
         checkStop();
+        validatePin(pin);
+        if (!Number.isInteger(channel) || channel < 0 || channel > 15) throw new Error('LEDC channel must be an integer from 0 to 15.');
         this.ledcChannels.set(channel, pin);
       },
       ledcAttach: (_pin: number, _freq: number, _bits: number) => true,
@@ -506,7 +549,7 @@ export class VirtualEsp32Runtime {
        * Called from every loop condition. Every 64 passes it looks at the clock: it gives the page a moment every
        * ~12 ms (so a busy loop never freezes the tab) and stops a loop that ran watchdogMs without delay().
        */
-      guard: async (line?: number) => {
+      guard: (line?: number) => {
         checkStop();
         this.guardTicks += 1;
         if ((this.guardTicks & 63) !== 0) return;
@@ -514,7 +557,7 @@ export class VirtualEsp32Runtime {
         if (now - this.lastPauseReal > watchdogMs) throw new WatchdogError(line, Math.round(watchdogMs / 1000));
         if (now - this.lastYieldReal >= 12) {
           this.lastYieldReal = now;
-          await this.sleep(0);
+          return this.sleep(0, id);
         }
       },
       ultrasonicReadCm: (trigPin: number, echoPin: number): number => {
@@ -572,10 +615,10 @@ export class VirtualEsp32Runtime {
       Serial: {
         begin: (baud: number) => this.emitSerial(`Serial ready at ${baud} baud.`, 'info'),
         print: (val: unknown, format?: number) => {
-          this.serialLineBuf += formatValue(val, format);
+          this.serialLineBuf = (this.serialLineBuf + formatValue(val, format)).slice(0, 4_096);
         },
         println: (val: unknown = '', format?: number) => {
-          const line = this.serialLineBuf + formatValue(val, format);
+          const line = (this.serialLineBuf + formatValue(val, format)).slice(0, 4_096);
           this.serialLineBuf = '';
           this.emitSerial(decodeSketchText(line), 'info');
         },
@@ -607,10 +650,10 @@ export class VirtualEsp32Runtime {
           drawHelperLines();
         },
         print: (val: unknown, format?: number) => {
-          this.oledCurLine += formatValue(val, format);
+          this.oledCurLine = (this.oledCurLine + formatValue(val, format)).slice(0, 4_096);
         },
         println: (val: unknown = '', format?: number) => {
-          const line = this.oledCurLine + formatValue(val, format);
+          const line = (this.oledCurLine + formatValue(val, format)).slice(0, 4_096);
           this.oledCurLine = '';
           // eight rows of the built-in 6 x 8 font fit the 64-pixel screen; older lines scroll off the top
           this.oledLines = [...this.oledLines.slice(-7), line];

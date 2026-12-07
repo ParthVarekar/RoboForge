@@ -1,0 +1,16 @@
+{
+  "initialFiles": [
+    {
+      "file": "assets/index-DNt8VrAO.js",
+      "bytes": 547895,
+      "gzipBytes": 173598
+    }
+  ],
+  "gzipBytes": 173598,
+  "limit": 250000
+}
+Error: http://127.0.0.1:8080/ is already used, make sure that nothing is running on the port/url or set reuseExistingServer:true in config.webServer.
+
+
+$ bun scripts/checks/bundleBudget.ts && playwright test --project=chromium --grep @perf
+error: script "test:perf" exited with code 1

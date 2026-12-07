@@ -1,0 +1,32 @@
+[
+  {
+    "browser": "chromium",
+    "componentKinds": [
+      "esp32_devkit",
+      "battery_2s",
+      "tdk_chip_c1608x7r1h104k080aa",
+      "vishay_axial_ac03000001509jac00"
+    ],
+    "verifiesExactNewParts": true
+  },
+  {
+    "browser": "firefox",
+    "componentKinds": [
+      "esp32_devkit",
+      "battery_2s",
+      "tdk_chip_c1608x7r1h104k080aa",
+      "vishay_axial_ac03000001509jac00"
+    ],
+    "verifiesExactNewParts": true
+  },
+  {
+    "browser": "webkit",
+    "componentKinds": [
+      "esp32_devkit",
+      "battery_2s",
+      "tdk_chip_c1608x7r1h104k080aa",
+      "vishay_axial_ac03000001509jac00"
+    ],
+    "verifiesExactNewParts": true
+  }
+]

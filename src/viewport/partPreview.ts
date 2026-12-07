@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { ComponentKind } from '../schema/projectSchema';
+import { CRCW_VARIANTS, getCrcwVariant } from '../catalog/vishayCrcw';
 import { buildComponentGroup } from './componentMeshes';
 import { disposeObject } from './kit/pbr';
+import { createWebGlRenderer } from './webGlRenderer';
 
 /**
  * Thumbnails for the parts list rendered from the same 3D models the bench uses (one shared offscreen renderer,
@@ -12,8 +14,11 @@ import { disposeObject } from './kit/pbr';
 
 const W = 384;
 const H = 192;
+const MAX_CACHE_ENTRIES = 64;
+// Unmarked resistor models only differ by package. Cache one actual render for each size.
+const crcwPreviews = new Map(CRCW_VARIANTS.map(({ packageCode, kind }) => [packageCode, kind]));
 const cache = new Map<ComponentKind, string>();
-const waiting = new Map<ComponentKind, Array<(url: string) => void>>();
+const waiting = new Map<ComponentKind, Array<(url: string | null) => void>>();
 const queue: ComponentKind[] = [];
 let renderer: THREE.WebGLRenderer | null = null;
 let scene: THREE.Scene | null = null;
@@ -26,10 +31,7 @@ function setup(): boolean {
   if (renderer) return true;
   if (unavailable) return false;
   try {
-    const canvas = document.createElement('canvas');
-    canvas.width = W;
-    canvas.height = H;
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+    renderer = createWebGlRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
   } catch {
     unavailable = true;
     return false;
@@ -42,7 +44,9 @@ function setup(): boolean {
   renderer.toneMappingExposure = 1.0;
   scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
-  envTarget = pmrem.fromScene(new RoomEnvironment(), 0.035);
+  const room = new RoomEnvironment();
+  envTarget = pmrem.fromScene(room, 0.035);
+  room.dispose();
   pmrem.dispose();
   scene.environment = envTarget.texture;
   scene.environmentIntensity = 0.62;
@@ -74,8 +78,12 @@ function renderOne(kind: ComponentKind): string | null {
   g.traverse((o) => {
     if (o.userData.noFrame || o.userData.pickType === 'pin') strip.push(o);
   });
-  for (const o of strip) o.parent?.remove(o);
+  for (const o of strip) {
+    o.parent?.remove(o);
+    disposeObject(o);
+  }
   scene.add(g);
+  try {
   const box = new THREE.Box3().setFromObject(g);
   const sphere = box.getBoundingSphere(new THREE.Sphere());
   const dir = new THREE.Vector3(0.62, 0.58, 0.9).normalize();
@@ -88,10 +96,11 @@ function renderOne(kind: ComponentKind): string | null {
   camera.updateProjectionMatrix();
   camera.lookAt(sphere.center);
   renderer.render(scene, camera);
-  const url = renderer.domElement.toDataURL('image/png');
-  scene.remove(g);
-  disposeObject(g);
-  return url;
+    return renderer.domElement.toDataURL('image/png');
+  } finally {
+    scene.remove(g);
+    disposeObject(g);
+  }
 }
 
 function pump(): void {
@@ -112,8 +121,12 @@ function pump(): void {
     }
     if (url) {
       cache.set(kind, url);
-      for (const cb of waiting.get(kind) ?? []) cb(url);
+      if (cache.size > MAX_CACHE_ENTRIES) {
+        const oldest = cache.keys().next();
+        if (!oldest.done) cache.delete(oldest.value);
+      }
     }
+    for (const cb of waiting.get(kind) ?? []) cb(url);
     waiting.delete(kind);
     schedule(step);
   };
@@ -127,10 +140,18 @@ function schedule(fn: () => void): void {
 }
 
 /** Cached render of a part, or null until it is ready (`onReady` is called once it is). */
-export function requestPartThumbnail(kind: ComponentKind, onReady: (url: string) => void): string | null {
+export function requestPartThumbnail(kind: ComponentKind, onReady: (url: string | null) => void): string | null {
+  kind = previewKind(kind);
   const hit = cache.get(kind);
-  if (hit) return hit;
-  if (unavailable) return null;
+  if (hit) {
+    cache.delete(kind);
+    cache.set(kind, hit);
+    return hit;
+  }
+  if (unavailable) {
+    onReady(null);
+    return null;
+  }
   const list = waiting.get(kind);
   if (list) list.push(onReady);
   else {
@@ -142,9 +163,20 @@ export function requestPartThumbnail(kind: ComponentKind, onReady: (url: string)
 }
 
 /** Drops a pending callback (component unmounted before its thumbnail was ready). */
-export function cancelPartThumbnail(kind: ComponentKind, onReady: (url: string) => void): void {
+export function cancelPartThumbnail(kind: ComponentKind, onReady: (url: string | null) => void): void {
+  kind = previewKind(kind);
   const list = waiting.get(kind);
   if (!list) return;
   const i = list.indexOf(onReady);
   if (i >= 0) list.splice(i, 1);
+  if (!list.length) {
+    waiting.delete(kind);
+    const pending = queue.indexOf(kind);
+    if (pending !== -1) queue.splice(pending, 1);
+  }
+}
+
+function previewKind(kind: ComponentKind): ComponentKind {
+  const variant = getCrcwVariant(kind);
+  return variant ? crcwPreviews.get(variant.packageCode) ?? kind : kind;
 }

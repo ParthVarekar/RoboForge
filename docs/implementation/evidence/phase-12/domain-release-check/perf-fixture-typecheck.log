@@ -1,0 +1,5 @@
+$ tsc --noEmit
+e2e/performance.spec.ts(73,43): error TS2352: Conversion of type 'Window & typeof globalThis' to type 'Window & { __roboPageMetrics: PageMetrics; }' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Property '__roboPageMetrics' is missing in type 'Window & typeof globalThis' but required in type '{ __roboPageMetrics: PageMetrics; }'.
+e2e/performance.spec.ts(76,18): error TS2352: Conversion of type 'Window & typeof globalThis' to type 'Window & { __roboPageMetrics: PageMetrics; }' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Property '__roboPageMetrics' is missing in type 'Window & typeof globalThis' but required in type '{ __roboPageMetrics: PageMetrics; }'.

@@ -4,7 +4,7 @@
  * - Servo.write() takes an angle (values of 500 and up are taken as microseconds, as ESP32Servo does); pulses are
  *   544-2400 us by default; nothing moves before attach().
  * - DHT reads give NaN when the sensor does not answer (not wired, not powered, wrong type); readings are refreshed
- *   at most every 2 s, as the library does for the DHT22.
+ *   according to the modeled sensor's sampling interval.
  */
 
 /** Default pulse range of Servo.h and ESP32Servo. */
@@ -19,7 +19,7 @@ export function servoAngleOf(us: number): number {
 export interface DhtReading {
   tempC: number;
   humidity: number;
-  /** The sensor on that pin: 22 for a DHT22 / AM2302. */
+  /** The sensor type on that pin, as used by the Arduino DHT constructor. */
   type: number;
 }
 
@@ -125,23 +125,36 @@ class SketchDht {
     this.began = true;
   }
 
-  /** One bus transaction (at most every 2 s; in between, the last reading is returned). */
+  /** Read the bench sensor or return a cached measurement inside its sampling interval. */
   read(force?: unknown): boolean {
     this.host.checkStop();
     if (!this.began) this.host.hint('DHT: call dht.begin() in setup() before reading.');
     const now = this.host.nowMs();
-    if (!force && now - this.lastRead < 2000 && this.lastRead > -1e9) return this.last !== null;
-    this.lastRead = now;
+    const isDht11 = this.type === 11;
+    if (!isDht11 && !force && now - this.lastRead < 2000) return this.last !== null;
     const r = this.host.readDht(this.pin);
     if (!r) {
+      if (isDht11) this.lastRead = -1e9;
+      else this.lastRead = now;
       this.last = null;
-      this.host.hint(`DHT: no answer on GPIO${this.pin}. Check that DATA is wired to GPIO${this.pin} and that VCC and GND are wired; the reading is NaN.`);
+      this.host.hint(`DHT: no answer on GPIO${this.pin}. Check DATA, the pull-up, VCC and GND; the reading is NaN.`);
       return false;
     }
+    if (isDht11 && r.type === 11 && now - this.lastRead <= 2000) return this.last !== null;
+    this.lastRead = now;
     if (r.type !== this.type && !(r.type === 22 && this.type === 21)) {
       this.last = null;
       this.host.hint(`DHT: the sensor on GPIO${this.pin} is a DHT${r.type}, but the sketch says DHT${this.type}; the reading is NaN. Use DHT${r.type} in the DHT declaration.`);
       return false;
+    }
+    if (isDht11) {
+      if (r.tempC < -20 || r.tempC > 60 || r.humidity < 5 || r.humidity > 95) {
+        this.host.hint('DHT11: bench air is outside the modeled sensor range of −20 to 60 °C and 5 to 95% RH.');
+        this.last = null;
+        return false;
+      }
+      this.last = { t: Math.round(r.tempC * 10) / 10, h: Math.round(r.humidity) };
+      return true;
     }
     // the DHT22 reports 0.1 C and 0.1 % steps, with a little noise
     const jitter = () => (Math.random() - 0.5) * 0.2;

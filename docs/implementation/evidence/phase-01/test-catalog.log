@@ -1,0 +1,18 @@
+
+ RUN  v2.1.9 C:/Users/tawde/OneDrive/Desktop/RoboForge
+
+ ✓ src/engine/__tests__/expansion/outputs.test.ts (4 tests) 12ms
+ ✓ src/engine/__tests__/expansion/outputs2.test.ts (12 tests) 23ms
+ ✓ src/engine/__tests__/expansion/sensors.test.ts (10 tests) 42ms
+ ✓ src/engine/__tests__/expansion/inputs.test.ts (19 tests) 39ms
+ ✓ src/engine/__tests__/expansion/platforms.test.ts (25 tests) 46ms
+ ✓ src/engine/__tests__/partsLibrary.test.ts (11 tests) 360ms
+   ✓ extended parts library > gives every part unique pins with labels, inside (or just outside) its footprint 324ms
+
+ Test Files  6 passed (6)
+      Tests  81 passed (81)
+   Start at  02:08:28
+   Duration  2.94s (transform 2.16s, setup 0ms, collect 11.66s, tests 521ms, environment 2ms, prepare 1.27s)
+
+
+$ vitest run partsLibrary expansion

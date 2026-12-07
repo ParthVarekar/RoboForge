@@ -1,0 +1,17 @@
+# Adafruit #815 Rev C PCA9685
+
+Reviewed 7 December 2026 (IST). The `pca9685` entry brings RoboForge to 1,636 registered catalog entries. It represents the Adafruit #815 Rev C breakout with both edge headers populated, the four banks of servo headers and the power terminal. It is placeable in the Parts library and in Design layouts.
+
+The outline, hole centers, channel order, header positions and connector assignments come from the Adafruit Rev C Eagle board. The 62.23 × 25.40 mm PCB outline is the CAD value. We used the published board geometry and net assignments to build a procedural model. Surface markings and connector detail are simplified. Market availability, mass and price for this exact assembled configuration are unknown. [Adafruit product #815](https://www.adafruit.com/product/815), [Adafruit revision C layout files](https://github.com/adafruit/Adafruit-16-Channel-PWM-Servo-Driver-PCB).
+
+Board source SHA-256 `803e6388dd025d2ef9312a7fbe731b7fd5edbd495ca3e93b6ade830a58212da0`. Hardware design by Limor Fried for Adafruit Industries, under the manufacturer's Creative Commons Attribution-ShareAlike license. [Hardware design license](https://github.com/adafruit/Adafruit-16-Channel-PWM-Servo-Driver-PCB#license).
+
+Both edge headers expose their shared logic supply and bus endpoints. The four channel groups share the servo rail and ground. The positive terminal passes through an active reverse-polarity circuit on the physical board, so the wiring-only model keeps it separate in the passive graph. The model exposes all 16 PWM signal contacts. Register transactions, address-jumper state, PWM generation, protected-rail conduction and output-enable behavior remain outside the simulation. [Manufacturer pinout](https://learn.adafruit.com/16-channel-pwm-servo-driver/pinouts), [manufacturer schematic and fabrication guide](https://learn.adafruit.com/16-channel-pwm-servo-driver/downloads).
+
+[Inspection gallery](gallery.png) · [62 terminal raycasts](pin-check.log) · [Placement and net-separation tests](focused.log).
+
+Chromium, Firefox and WebKit each displayed the catalog entry and opened its inspector after placement on the production build. The Chromium case required both a rendered thumbnail and the 3D workbench. An additional regression requested every registered canonical ID through the offline Design assistant, assembled the resulting layout and checked that the exact part survived project validation. All 1,636 IDs passed. [Browser results](targeted-browser/results.json), [exhaustive layout check](exhaustive-layout.log), [97 catalog tests](final-catalog.log).
+
+All ten batch verification commands exited 0. The production gate passed 308 unit, 96 catalog, 33 end-to-end, 27 visual and three performance cases. The dependency audit passed its high-severity threshold, with one advisory below it. Initial JavaScript measured 54,126 gzip bytes. After adding the exhaustive layout regression, two room-mapper cases timed out in a concurrent run. The standalone rerun passed all 309 unit tests with the original time limits. The final catalog rerun passed all 97 checks. [Gate exits](gate/gates.json), [concurrent unit run](unit-concurrent-failure.log), [standalone unit run](final-unit.log), [catalog rerun](final-catalog.log), [performance log](gate/test-perf.log), [dependency audit](gate/test-security.log).
+
+[Runtime inventory](inventory.json) · [Batch verification](gate/gates.json)

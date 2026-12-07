@@ -1,9 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { createPresetProject, DEFAULT_ARENA_OBSTACLES } from '../../catalog/presets';
 import type { ArenaObstacle } from '../../schema/projectSchema';
 import { ArenaPhysicsEngine } from '../arenaPhysics';
 import { analyzeCircuit, resolveMotorDrives } from '../circuit';
-import { VirtualEsp32Runtime } from '../runtime';
+import { preloadSketchRuntime, VirtualEsp32Runtime } from '../runtime';
+
+beforeAll(async () => { await preloadSketchRuntime(); });
 
 async function runMappedSimulation(
   obstacles: ArenaObstacle[],

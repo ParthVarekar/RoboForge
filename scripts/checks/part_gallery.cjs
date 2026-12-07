@@ -2,12 +2,12 @@
 // thumbnails, nine parts to an image with their kind names. Two views per part side by side: three-quarter and from
 // above. For reviewing a whole lane at once; the bench views (part_sheet.cjs, part_shots.cjs) stay the final check.
 // Usage: node scripts/checks/part_gallery.cjs <kind|lane:A|lane:B|lane:C|lane:D|all> [...]
-// Writes part_shots/gallery/sheet_NN.png. Needs the dev server on http://127.0.0.1:8070, or on the address in STUDIO_URL.
+// Writes part_shots/gallery/sheet_NN.png. Needs the dev server on the app dev URL, or at BASE_URL.
 // GALLERY_TILE=600x480 renders each view bigger (default 300x240); GALLERY_COLS sets parts per row (default 3).
 const path = require('path');
 const fs = require('fs');
-const { chromium } = require(path.join(process.env.APPDATA, 'npm/node_modules/@playwright/mcp/node_modules/playwright'));
-const BASE = (process.env.STUDIO_URL || 'http://127.0.0.1:8070').replace(/\/+$/, '');
+const { launchBrowser, BASE_URL } = require('./browser.cjs');
+const BASE = BASE_URL;
 const OUT = path.join('part_shots', 'gallery');
 
 const args = process.argv.slice(2);
@@ -18,11 +18,7 @@ if (!args.length) {
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const browser = await chromium.launch({
-    headless: true,
-    executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
-    args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'],
-  });
+  const browser = await launchBrowser();
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(`pageerror: ${e}`));

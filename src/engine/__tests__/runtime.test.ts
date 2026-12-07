@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import {
   BAG_PASS_SKETCH,
   CALIBRATION_SWEEP_SKETCH,
@@ -7,7 +7,9 @@ import {
   TELEMETRY_SERIAL_SKETCH,
 } from '../../catalog/presets';
 import { transpileArduinoSketch } from '../sketchTranspiler';
-import { VirtualEsp32Runtime, type SerialEntry } from '../runtime';
+import { preloadSketchRuntime, VirtualEsp32Runtime, type SerialEntry } from '../runtime';
+
+beforeAll(async () => { await preloadSketchRuntime(); });
 
 describe('Arduino sketch transpiler & VirtualEsp32Runtime', () => {
   it('compiles all five built-in sketch templates cleanly', () => {

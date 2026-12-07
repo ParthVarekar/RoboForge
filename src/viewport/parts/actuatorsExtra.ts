@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { HEADER_PITCH_MM } from '../../catalog/boardGeometry';
-import { MG996R, N20, SG90, ULN2003_BOARD, type ServoGeom } from '../../catalog/moduleGeometry';
+import { FS90R, MG996R, N20, SG90, ULN2003_BOARD, type ServoGeom } from '../../catalog/moduleGeometry';
 import { leadTube, v3 } from '../kit/leads';
 import { chipPassive, ledSmd } from '../kit/packages';
 import { PBR, plastic, siliconeJacket } from '../kit/pbr';
@@ -33,10 +33,29 @@ export function buildServo(g: ServoGeom, model: string, sticker: string[]): Part
     // mounting tabs (moulded with the middle shell) with their holes and slots
     const tabY = g.tabTop * MM - (g.tabT * MM) / 2;
     const tabLen = ((g.tabSpan - g.bodyL) / 2) * MM;
-    for (const sx of [-1, 1]) {
-      group.add(box(tabLen + 0.6 * MM, g.tabT * MM, W, shell, sx * (L / 2 + tabLen / 2 - 0.3 * MM), tabY, 0, 0.4 * MM));
-      const hole = cyl(1.0 * MM, g.tabT * MM + 0.02, plastic(0x0a0a0b, 0.9), sx * (L / 2 + tabLen * 0.55), tabY, 0, 20);
-      group.add(hole);
+    for (const sign of [-1, 1]) {
+      if (g.mountingHoles) {
+        const tab = new THREE.Shape();
+        const start = sign * (L / 2 - 0.06);
+        const end = sign * g.tabSpan * MM / 2;
+        tab.moveTo(start, -W / 2);
+        tab.lineTo(end, -W / 2);
+        tab.lineTo(end, W / 2);
+        tab.lineTo(start, W / 2);
+        tab.closePath();
+        const hole = new THREE.Path();
+        hole.absarc(sign * g.mountingHoles.spacing * MM / 2, 0, g.mountingHoles.diameter * MM / 2, 0, Math.PI * 2, true);
+        tab.holes.push(hole);
+        const geometry = new THREE.ExtrudeGeometry(tab, { depth: g.tabT * MM, bevelEnabled: false, curveSegments: 16 });
+        geometry.rotateX(-Math.PI / 2);
+        const mesh = new THREE.Mesh(geometry, shell);
+        mesh.position.y = (g.tabTop - g.tabT) * MM;
+        mesh.castShadow = true;
+        group.add(mesh);
+      } else {
+        group.add(box(tabLen + 0.6 * MM, g.tabT * MM, W, shell, sign * (L / 2 + tabLen / 2 - 0.3 * MM), tabY, 0, 0.4 * MM));
+        group.add(cyl(1.0 * MM, g.tabT * MM + 0.02, plastic(0x0a0a0b, 0.9), sign * (L / 2 + tabLen * 0.55), tabY, 0, 20));
+      }
     }
     // the gear cover's output boss, the spline and the horn
     const shaftX = -L / 2 + g.shaftFromEnd * MM;
@@ -47,32 +66,16 @@ export function buildServo(g: ServoGeom, model: string, sticker: string[]): Part
     output.position.set(shaftX, 0, 0);
     group.add(output);
     const spline = g === MG996R || model === 'DS3218' ? PBR.brass() : plastic(0xf2f2ee, 0.5);
-    output.add(cyl(2.4 * MM, 3.0 * MM, spline, 0, H + (g.bossH + 1.5) * MM, 0, 24));
-    const hornTop = H + (g.bossH + 3.0) * MM;
-    const horn = plastic(0xf5f5f0, 0.45);
-    output.add(cyl(3.6 * MM, 4.0 * MM, horn, 0, hornTop + 2.0 * MM, 0, 32));
-    const arm = new THREE.Shape();
-    arm.moveTo(0, -2.6);
-    arm.lineTo(g.hornLen, -1.6);
-    arm.absarc(g.hornLen, 0, 1.6, -Math.PI / 2, Math.PI / 2, false);
-    arm.lineTo(0, 2.6);
-    arm.closePath();
-    const armGeo = new THREE.ExtrudeGeometry(arm, { depth: 1.6, bevelEnabled: true, bevelSize: 0.2, bevelThickness: 0.2, curveSegments: 16 });
-    armGeo.scale(MM, MM, MM);
-    armGeo.rotateX(-Math.PI / 2);
-    const armMesh = new THREE.Mesh(armGeo, horn);
-    // at 90 degrees (the middle) the arm lies along the case, over the body, the way servos are sold
-    armMesh.position.set(0, hornTop + 2.4 * MM, 0);
-    armMesh.castShadow = true;
-    output.add(armMesh);
-    const holeMat = plastic(0x1c1c1e, 0.8);
-    for (let i = 1; i <= 5; i += 1) {
-      const hole = new THREE.Mesh(new THREE.CircleGeometry(0.42 * MM, 14), holeMat);
-      hole.rotation.x = -Math.PI / 2;
-      hole.position.set((2.6 + ((g.hornLen - 2.6) * i) / 5.4) * MM, hornTop + 4.21 * MM, 0);
-      output.add(hole);
+    const splineDiameter = g.bareSpline?.diameter ?? 4.8;
+    const splineHeight = g.bareSpline?.height ?? 3;
+    const splineTop = H + (g.bossH + splineHeight) * MM;
+    output.add(cyl(splineDiameter * MM / 2, splineHeight * MM, spline, 0, splineTop - splineHeight * MM / 2, 0, g.bareSpline?.teeth ?? 24));
+    if (g.bareSpline) {
+      // An on-screen index mark makes rotation of the exposed spline visible.
+      output.add(box(1.25 * MM, 0.02 * MM, 0.29 * MM, PBR.steelDark(), 1.35 * MM, splineTop + 0.01 * MM, 0));
+    } else {
+      addServoHorn(output, g.hornLen, splineTop);
     }
-    output.add(cyl(1.0 * MM, 0.4 * MM, PBR.steelDark(), 0, hornTop + 4.2 * MM, 0, 16));
     // the maker's sticker on the north face
     sideLabel(group, sticker, g.bodyL * 0.8, g.caseH * 0.36, 0, H * 0.48, -W / 2 - 0.0015, -1, { bg: 'rgba(244,244,240,0.96)' });
 
@@ -106,8 +109,36 @@ export function buildServo(g: ServoGeom, model: string, sticker: string[]): Part
   };
 }
 
+function addServoHorn(output: THREE.Group, hornLength: number, hornTop: number): void {
+  const horn = plastic(0xf5f5f0, 0.45);
+  output.add(cyl(3.6 * MM, 4.0 * MM, horn, 0, hornTop + 2.0 * MM, 0, 32));
+  const arm = new THREE.Shape();
+  arm.moveTo(0, -2.6);
+  arm.lineTo(hornLength, -1.6);
+  arm.absarc(hornLength, 0, 1.6, -Math.PI / 2, Math.PI / 2, false);
+  arm.lineTo(0, 2.6);
+  arm.closePath();
+  const armGeo = new THREE.ExtrudeGeometry(arm, { depth: 1.6, bevelEnabled: true, bevelSize: 0.2, bevelThickness: 0.2, curveSegments: 16 });
+  armGeo.scale(MM, MM, MM);
+  armGeo.rotateX(-Math.PI / 2);
+  const armMesh = new THREE.Mesh(armGeo, horn);
+  // at 90 degrees (the middle) the arm lies along the case, over the body, the way servos are sold
+  armMesh.position.set(0, hornTop + 2.4 * MM, 0);
+  armMesh.castShadow = true;
+  output.add(armMesh);
+  const holeMat = plastic(0x1c1c1e, 0.8);
+  for (let i = 1; i <= 5; i += 1) {
+    const hole = new THREE.Mesh(new THREE.CircleGeometry(0.42 * MM, 14), holeMat);
+    hole.rotation.x = -Math.PI / 2;
+    hole.position.set((2.6 + ((hornLength - 2.6) * i) / 5.4) * MM, hornTop + 4.21 * MM, 0);
+    output.add(hole);
+  }
+  output.add(cyl(1.0 * MM, 0.4 * MM, PBR.steelDark(), 0, hornTop + 4.2 * MM, 0, 16));
+}
+
 export const buildServoSg90 = buildServo(SG90, 'SG90', ['SG90  9g', 'MICRO SERVO']);
 export const buildServoMg996r = buildServo(MG996R, 'MG996R', ['MG996R', 'HIGH TORQUE', 'METAL GEAR']);
+export const buildServoFs90r = buildServo(FS90R, 'FS90R', ['FEETECH', 'FS90R', 'CONTINUOUS']);
 
 /* ================================================================== N20 micro gearmotor */
 

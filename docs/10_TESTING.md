@@ -1,28 +1,31 @@
 # 10 · Testing and checks
 
+## Current verification entry points
+
+Use Node 22.19.0 and Bun 1.4.5. Run `bun install --frozen-lockfile`, then `bun x playwright install chromium firefox webkit`. On Linux CI the browser install also uses `--with-deps`.
+
+| Command | Coverage |
+| --- | --- |
+| `bun run check:all <evidence-directory>` | Frozen install, static analysis, build, unit tests and all checks below. Writes command logs and exit codes if a directory is supplied. |
+| `bun run test:e2e` | Launch and preset workflows with Chromium, Firefox and WebKit. |
+| `bun run test:catalog` | Catalog registration and expansion tests. |
+| `bun run test:visual` | Viewport and theme measurements and accessibility checks. |
+| `bun run test:perf` | Instrumented Chromium render timing. |
+| `bun run test:security` | Bun dependency advisory check for high and critical findings. |
+| `bun run catalog:inventory [file]` | Runtime inventory of parts, pins, presets and HAL names. |
+
+`check:all` builds the production bundle and starts one loopback server for the browser commands. It uses an available port automatically or the explicit loopback port in `BASE_URL`. It retains each completed gate's exit code and evidence as the run proceeds. The verifier and standalone managed Playwright fixtures disable remote Design calls. Run `bun run build` before running browser checks on their own. Standalone Playwright defaults to `http://127.0.0.1:8060` and supports `ROBOFORGE_BROWSER_BUILD=dev` to check Vite.
+
+The capture scripts under `scripts/checks/` use local Playwright and the same standalone default address. Start a dev server first for captures that read its debug wire hook. Set `BASE_URL` for a different loopback port and `CHROME_PATH` to select an alternate Chromium executable.
+
+See the [implementation state](implementation/STATE.md) for current results. The older procedures and runs below describe the historical workstation.
+
 > Status 2026-12-01. How to run the checks, the test list, the browser checks and their results. The 2026-11-23 matrix is kept below as history. Section numbers inside this file are the handover's own numbers (HANDOFF.md, section 18 has the map), so the cross-references in the other files still work.
 
-## 4. How to run, check and debug
-
-```powershell
-cd C:\Users\Parth\Desktop\phaltan4_similator\studio_trial
-bun install                              # once (node_modules is already present)
-npx vite --port 8070 --host 127.0.0.1    # our private copy: the one all the checks use
-bun run typecheck                        # tsc --noEmit
-bun run lint                             # eslint src (strict, no any)
-npx vitest run                           # 117 tests in 12 files
-bun run build                            # tsc + vite build; prints a chunk-size warning (known, section 17)
-```
-
-The `dev` script in `package.json` hard-codes port 8060, and `vite.config.ts` also sets 8060. On this machine use the
-`npx vite --port 8070` line above.
-
-**Browser checks** (`scripts/checks/`, see section 15): they need Chrome and a running dev server on 8070. They use
-Playwright from the global npm folder (`%APPDATA%\npm\node_modules\@playwright\mcp\node_modules\playwright`) and Chrome at
-`C:\Program Files\Google\Chrome\Application\chrome.exe`. `wire_overlap.cjs` accepts `CHROME_PATH` to override Chrome.
+## 4. Capture and debug tools
 
 **Checks added on 2026-11-27 and 2026-11-28:** `scripts/checks/part_sheet.cjs <kind ...>` (Iso, Top and close shots of
-several parts, into `part_shots/sheet/`), `scripts/checks/actuator_lab.cjs` (runs the Actuator Lab, moves the DHT22
+several parts, into `part_shots/sheet/`), `scripts/checks/actuator_lab.cjs` (runs the Actuator Lab, moves the Bench Air
 sliders and reads Serial), `scripts/checks/selection_glow.cjs` (selection glow shots). Added on 2026-12-02:
 `scripts/checks/jumper_every_pin.cjs <kind ...>` (one jumper on every pin, neighbours joined in pairs; Iso, Top and two
 close-ups into `part_shots/jumpers/`; needs bun for the pin list). The 2026-11-24 checks
@@ -31,9 +34,7 @@ close-ups into `part_shots/jumpers/`; needs bun for the pin list). The 2026-11-2
 **Debug hook (DEV builds only, `import.meta.env.DEV`):** `window.__roboforgeWires` holds the finished wire paths
 (`{ id, radius, from, to, points }[]`), set at the end of `WorkbenchScene.rebuildWires`. A production build does not expose it.
 
-**Stopping and restarting the dev server:** the server stops when the machine sleeps or the session pauses. Start it
-again with the `npx vite` line above (or the preview named `studio`, if the preview tool is available), then check that
-`curl -s -o NUL -w "%{http_code}" http://127.0.0.1:8070/` returns 200.
+After restarting the dev server, confirm that the address used by the capture scripts returns HTTP 200.
 
 ## 14. Tests (117 Vitest tests, 12 files, all passing on 2026-12-01)
 

@@ -1,9 +1,9 @@
 // Loads saved project JSON files into the app one at a time and checks the finished wiring: touching wire pairs (away
 // from a shared soldered end) and wires that fell back to a straight diagonal. Optionally saves a top-view picture.
-// Usage: node scripts/checks/project_wires.cjs <outDir> <project.json> [...more]   (dev server on 127.0.0.1:8070)
+// Usage: node scripts/checks/project_wires.cjs <outDir> <project.json> [...more]   (dev server on the app dev URL)
 const path = require('path');
 const fs = require('fs');
-const { chromium } = require(path.join(process.env.APPDATA, 'npm/node_modules/@playwright/mcp/node_modules/playwright'));
+const { launchBrowser, BASE_URL, STUDIO_URL } = require('./browser.cjs');
 
 const [OUT, ...files] = process.argv.slice(2);
 const TOUCH_MM = 0.005;
@@ -59,7 +59,7 @@ function analyse(wires) {
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+  const browser = await launchBrowser();
   let bad = 0;
   for (const file of files) {
     const project = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -67,12 +67,12 @@ function analyse(wires) {
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
     // the landing page does not autosave, so the saved project cannot be overwritten before the studio opens
-    await page.goto('http://127.0.0.1:8070/', { waitUntil: 'networkidle' });
+    await page.goto(BASE_URL, { waitUntil: 'networkidle' });
     await page.evaluate((p) => {
       localStorage.clear();
       localStorage.setItem('roboforge.studio.session.v1', JSON.stringify({ presetId: 'blank_bench', project: p, savedAt: Date.now() }));
     }, project);
-    await page.goto('http://127.0.0.1:8070/#app', { waitUntil: 'networkidle' });
+    await page.goto(STUDIO_URL, { waitUntil: 'networkidle' });
     await page.waitForTimeout(3500);
     const wires = await page.evaluate(() => window.__roboforgeWires || []);
     const r = analyse(wires);

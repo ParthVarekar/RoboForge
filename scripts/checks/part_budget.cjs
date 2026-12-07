@@ -2,10 +2,9 @@
 // board, canvas textures at most 2048 px). Builds each part in the running app through the dev server's own modules
 // and counts what the GPU draws: triangles (instances included), meshes (draw calls), the largest texture side, and
 // the build time. Usage: node scripts/checks/part_budget.cjs <kind|lane:A|lane:B|lane:C|lane:D|all> [...]
-// Needs the dev server on http://127.0.0.1:8070, or on the address in STUDIO_URL. Prints one line per part, worst first.
-const path = require('path');
-const { chromium } = require(path.join(process.env.APPDATA, 'npm/node_modules/@playwright/mcp/node_modules/playwright'));
-const BASE = (process.env.STUDIO_URL || 'http://127.0.0.1:8070').replace(/\/+$/, '');
+// Needs the dev server on the app dev URL, or at BASE_URL. Prints one line per part, worst first.
+const { launchBrowser, BASE_URL } = require('./browser.cjs');
+const BASE = BASE_URL;
 
 const args = process.argv.slice(2);
 if (!args.length) {
@@ -14,11 +13,7 @@ if (!args.length) {
 }
 
 (async () => {
-  const browser = await chromium.launch({
-    headless: true,
-    executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
-    args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'],
-  });
+  const browser = await launchBrowser();
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(`pageerror: ${e}`));

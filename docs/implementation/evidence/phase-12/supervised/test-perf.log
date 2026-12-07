@@ -1,0 +1,20 @@
+$ bun scripts/checks/bundleBudget.ts && playwright test --project=chromium --grep @perf
+{
+  "initialFiles": [
+    {
+      "file": "assets/index-DNt8VrAO.js",
+      "bytes": 547895,
+      "gzipBytes": 173598
+    }
+  ],
+  "gzipBytes": 173598,
+  "limit": 250000
+}
+
+Running 1 test using 1 worker
+
+(node:69564) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [chromium] › e2e\studio.spec.ts:112:1 › @perf initial landing and studio render timings (10.4s)
+
+  1 passed (11.9s)

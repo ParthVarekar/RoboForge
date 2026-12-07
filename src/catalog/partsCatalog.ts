@@ -23,6 +23,12 @@ import {
 } from './boardGeometry';
 import { EXPANSION_PARTS } from './expansion';
 import { EXTRA_PARTS } from './partsCatalogExtra';
+import { crcwCatalog } from './vishayCrcw';
+import { axialCatalog } from './vishayAxial';
+import { tdkChipCatalog } from './tdkChips';
+import { sourcedDiscreteCatalog } from './sourcedDiscretes';
+import { PDIP8_PARTS } from './pdip8';
+import { PCA9685_PART } from './pca9685';
 
 export type PinRole =
   | 'power_out'
@@ -61,6 +67,8 @@ export interface PinSpec {
   contact?: 'header' | 'socket' | 'lead';
   /** Direction the pin points in the part frame (unit vector); straight up when omitted. */
   dir?: Vec3;
+  /** Scale the bench pick target and halo for terminals closer than a standard header pitch. */
+  pickScale?: number;
 }
 
 export type PartCategory =
@@ -79,14 +87,17 @@ export type PartCategory =
 export interface PartSpec {
   kind: ComponentKind;
   name: string;
+  mpn?: string;
   shortName: string;
   category: PartCategory;
   description: string;
-  massGrams: number;
-  unitPriceUsd: number;
+  massGrams: number | null;
+  unitPriceUsd: number | null;
+  variantSource?: { manufacturer: string; revision: string; datasheet: string; accessedOn: string };
   simulated: boolean;
-  idleCurrentMa: number;
-  peakCurrentMa: number;
+  idleCurrentMa: number | null;
+  /** Null when the drive conditions needed to estimate peak current are unknown. */
+  peakCurrentMa: number | null;
   sizeCm: Vec3;
   defaultColor: string;
   roboforgePartId: string;
@@ -683,6 +694,12 @@ export const PARTS_CATALOG: Record<ComponentKind, PartSpec> = {
     roboforgePartId: 'plate_cf_60x40',
     pins: [],
   },
+  ...PDIP8_PARTS,
+  pca9685: PCA9685_PART,
+  ...crcwCatalog(),
+  ...axialCatalog(),
+  ...tdkChipCatalog(),
+  ...sourcedDiscreteCatalog(),
 };
 
 export const PART_CATEGORIES: PartCategory[] = [
@@ -703,12 +720,14 @@ export const PART_CATEGORIES: PartCategory[] = [
  * Retrieves the catalog specification for a given component kind.
  */
 export function getPartSpec(kind: ComponentKind): PartSpec {
-  return PARTS_CATALOG[kind];
+  const part = PARTS_CATALOG[kind];
+  if (!part) throw new Error(`Unknown catalog part ${kind}`);
+  return part;
 }
 
 /**
  * Looks up a specific pin specification on a component kind, or undefined if absent.
  */
 export function getPinSpec(kind: ComponentKind, pinId: string): PinSpec | undefined {
-  return PARTS_CATALOG[kind].pins.find((p) => p.id === pinId);
+  return getPartSpec(kind).pins.find((p) => p.id === pinId);
 }

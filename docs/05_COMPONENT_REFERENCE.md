@@ -69,6 +69,9 @@ knowledge of the common module layouts and datasheet package sizes. Clone boards
 | Active buzzer (KY-012) | board 18.5 x 15, buzzer 12 x 9.5 | S, +, - (south edge) | |
 | 1-channel relay | board 50 x 26, SRD-05VDC 19 x 15.5 x 15.3 | DC+, DC-, IN (west); NO, COM, NC screw terminal (east) | Driver parts placed from typical layouts |
 | DHT22 / AM2302 | 15.1 x 25 x 7.7 case | VCC, DATA, NC, GND legs bent into feet (south) | Inside of the grille simplified |
+| Aosong DHT11 V1.3 | 12.5 × 16 × 6 mm case, 7.2 mm nominal leads, 2.54 mm pitch | VDD, DATA, NC, GND from left to right viewed from the grille | Bench temperature and humidity samples over the DHT library subset. The grille follows the manufacturer's drawing with a simplified interior. |
+| FEETECH FS90R V1.0 | 22.5 × 12.1 mm case, 30.7 mm to the exposed spline, 32.3 mm tab span | Brown GND, red 4.8–6 V VCC, orange SIG, accessible at the bench jumper adapter | 700–2300 µs drives continuous rotation. Neutral is at 1500 µs, and the unloaded model interpolates between the two documented supply points. [Sources and model limits](implementation/evidence/phase-04/component-batch/source-review.md). |
+| Murata PKM13EPYH4000-A0 | Ø12.6 × 6.9 mm case, Ø0.5 mm leads at 5 mm pitch | DRIVE and RETURN are the model's two connection roles | The speaker follows the sketch tone with a shared ESP32 ground. Price and peak current are unknown. [Sources and model limits](implementation/evidence/phase-04/component-batch/source-review.md). |
 | NEO-6M GPS (GY-NEO6MV2) | board 25 x 35, antenna 25 x 25 x 4 | VCC, RX, TX, GND (south edge) | Antenna lies beside the board on its coax |
 | TCRT5000 line sensor | board 32 x 14, sensor 10.2 x 5.8 x 7 | VCC, GND, DO, AO (west) | |
 | WS2812B stick (8) | board 53 x 10.2, LEDs 5 x 5 at 5.9 mm | GND, DIN, 5V pads (west); GND, DOUT, 5V pads (east) | |
@@ -290,6 +293,8 @@ Lane B of the parts expansion (outputs, motion and simulation; `docs/PARTS_BUILD
 number and "not checked against a source" on every number that could not be confirmed.
 
 Dimensions are in millimetres. Board coordinates run east and south from the north-west PCB corner. Header order is given from the component side. Values estimated from images are identified as estimates. Values still missing are marked **not checked against a source** and can be filled in when a dimension is selected for the model.
+
+The DHT11, FS90R and KY-006 rows in this lane preserve the initial candidate research. The catalog uses the variants and bench connections recorded in the exact-component table above.
 
 | Part and version | Outline, mounting and appearance | Connections in physical order | Electrical reference and proposed simulation |
 | --- | --- | --- | --- |

@@ -1,0 +1,5 @@
+Error: http://127.0.0.1:8080/ is already used, make sure that nothing is running on the port/url or set reuseExistingServer:true in config.webServer.
+
+
+$ playwright test --grep @visual
+error: script "test:visual" exited with code 1

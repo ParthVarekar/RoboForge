@@ -1,9 +1,9 @@
 // End-to-end checks of the sketch editor in real Chrome. usage: node editor.cjs <outDir> [baseUrl]
 const path = require('path');
 const fs = require('fs');
-const { chromium } = require(path.join(process.env.APPDATA, 'npm/node_modules/@playwright/mcp/node_modules/playwright'));
+const { launchBrowser, STUDIO_URL } = require('./browser.cjs');
 const OUT = process.argv[2];
-const BASE = process.argv[3] || 'http://127.0.0.1:8070/#app';
+const BASE = process.argv[3] || STUDIO_URL;
 const results = [];
 const check = (name, ok, detail = '') => {
   results.push({ name, ok, detail });
@@ -12,7 +12,7 @@ const check = (name, ok, detail = '') => {
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const browser = await chromium.launch({ headless: true, executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+  const browser = await launchBrowser();
   const context = await browser.newContext({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1.25 });
   await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(BASE).origin });
   const page = await context.newPage();

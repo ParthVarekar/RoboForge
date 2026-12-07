@@ -1,0 +1,535 @@
+{
+  "version": 1,
+  "issues": [
+    {
+      "id": "RF-001",
+      "phase": 3,
+      "classification": "P1 C",
+      "observation": "`styles.css:264,906–910`: three fixed/minimum grid columns; at <=980px at least 205+260+260=725px before gaps",
+      "acceptance": "responsive desktop/tablet/phone layout; assert document width <= viewport +1px at 320–1920 widths; no inaccessible controls",
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-03/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-002",
+      "phase": 3,
+      "classification": "P1 C/R",
+      "observation": "`.studio-shell` uses `100vh`; dense header, 195px min controls, fixed panel grid; archived screenshots are desktop only",
+      "acceptance": "dynamic viewport height/safe areas, keyboard and orientation, compact toolbar, scroll isolation, never hide Stop/E-stop",
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-03/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-003",
+      "phase": 3,
+      "classification": "P1 C",
+      "observation": "`PartsPanel.tsx` uses HTML5 drag/drop and click; CAD drag/pin selection relies on precise pointer targets",
+      "acceptance": "tap-to-place, touch gestures, multi-touch, explicit wire-from/to mode, selection menu and large targets; test on touch emulation + real-device matrix when available",
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-03/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-004",
+      "phase": 1,
+      "classification": "P1 C",
+      "observation": "`scripts/checks/*.cjs` use `APPDATA` global playwright path and port 8070 while `package.json`/Vite use 8060",
+      "acceptance": "install pinned dev dependency, central BASE_URL, portable paths, CI browser runner, no globally installed assumptions",
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-01/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-005",
+      "phase": 2,
+      "classification": "P0 C",
+      "observation": "`server/designAi.ts` `configureServer` only; production `vite build` has no API",
+      "acceptance": "real same-origin server/serverless handler, production smoke tests for status/chat, fallback labeling",
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-02/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-006",
+      "phase": 2,
+      "classification": "P0 R",
+      "observation": "API trusts browser-supplied `system`, unvalidated messages and config base URL; no auth/quota controls; max body counts decoded chars",
+      "acceptance": "server constructs prompts from trusted templates and validated context, validate bytes/schema, origin/CSRF/auth as applicable, provider allowlist, per-user and global rate/concurrency limits, no secret disclosure; fuzz/malformed/oversize tests",
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-02/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-007",
+      "phase": 10,
+      "classification": "P1 C",
+      "observation": "server default `nvidia/nemotron-3.5-super-vl:free` not Qwen; actual private config absent; 900 output tokens and 120s timeout",
+      "acceptance": "explicit provider/model registry, structured output validation, token budget, abort, bounded retries, source/model UI, zero-cost policy; no secret in export",
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-10/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-008",
+      "phase": 2,
+      "classification": "P0 R",
+      "observation": "`runtime.ts:257` and `sketchTranspiler.ts:1185,1281` use `new Function` on translated user code; main-thread execution/watchdog does not prove isolation",
+      "acceptance": "remove untrusted eval from page context; isolated worker + restrictive sandbox/origin or WASM VM, no network/DOM/storage, hard time/memory caps, terminate runaway jobs; adversarial fixture tests",
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-02/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-009",
+      "phase": 6,
+      "classification": "P1 C",
+      "observation": "`halApi.ts:346–347`: analogRead/resolution unavailable",
+      "acceptance": "board-aware ADC, analog nets, ranges/clamp/noise/quantization, disconnected/powered cases; unit/firmware/visual tests",
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-06/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-010",
+      "phase": 5,
+      "classification": "P1 C",
+      "observation": "`circuit.ts` has hardcoded `esp32_devkit`, `drv8833`, selected I2C devices; first matching controller/driver",
+      "acceptance": "board and device registry; per-instance net/bus/power resolution and multi-controller explicit support or rejection",
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-06/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-011",
+      "phase": 10,
+      "classification": "P1 C",
+      "observation": "`plan.ts` `ADDON_KINDS` 8 for rover/bench, 1 for drone, `designChat.ts` tells users to add others manually",
+      "acceptance": "capability-driven retrieval, pin allocation and layout solver, generated sketch matching libraries, explain conflicts rather than silently drop requested modules",
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-10/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-012",
+      "phase": 4,
+      "classification": "P1 C",
+      "observation": "`PartSpec.simulated` boolean conflates structural, partial, functional simulation",
+      "acceptance": "capability tiers and feature-level coverage with explicit limitations; test badges against actual implementation",
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-04/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-013",
+      "phase": 4,
+      "classification": "P1 C",
+      "observation": "`partThumbnails.ts:193` generic board/label for extended kinds; `partPreview.ts` swallows render errors and falls back",
+      "acceptance": "offline generated unique, high-resolution renders from actual geometry; error state/report; no generic final asset; automatic quality scan",
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-04/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-014",
+      "phase": 4,
+      "classification": "P1 C/R",
+      "observation": "PartsPanel maps all filtered items and requests all thumbnails; unbounded session data-URL cache and idle queue",
+      "acceptance": "virtualization/pagination, lazy visible thumbnails, bounded LRU/cancellation, precomputed compressed assets; stress tests with 1k/10k records",
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-04/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-015",
+      "phase": 3,
+      "classification": "P1 R",
+      "observation": "`Viewport3D.tsx` directly constructs WebGL scenes; no visible constructor error recovery in effect",
+      "acceptance": "capability check, error boundary, context lost/restore, 2D schematic fallback; assert no white screen in disabled WebGL",
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-03/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-016",
+      "phase": 2,
+      "classification": "P1 C",
+      "observation": "`StudioProjectSchema` shape checks only; no explicit graph uniqueness/reference validation in `parseStudioProject`",
+      "acceptance": "strict semantic validation for duplicate IDs, dangling/invalid pins, self/duplicate edges, finite numeric coordinates, reasonable bounds and file sizes; reject safely and preserve old project",
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-02/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-017",
+      "phase": 2,
+      "classification": "P1 C/R",
+      "observation": "single `localStorage` session (`App.tsx`), project version literal 1; no multi-project store",
+      "acceptance": "IndexedDB versioned projects, atomic autosave/recovery, quota/failure feedback, import/export and migrations, test refresh/restore/undo",
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-02/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-018",
+      "phase": 12,
+      "classification": "P2 D",
+      "observation": "old docs: chunks >500kB, eager imports of App/landing/Monaco/Three",
+      "acceptance": "lazy route/editor/physics, asset budgets, worker splitting, no heavy simulation on landing",
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-12/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-019",
+      "phase": 9,
+      "classification": "P1 D",
+      "observation": "old roadmap: wire clutter, mixed-style near-touch 0.3 mm, stacked fallback, odd quad lead arc",
+      "acceptance": "reproduce across all presets/new parts; numeric clearance and obstacle intersection tests, honest failure indicators, route length shared with export",
+      "status": "TODO",
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "RF-020",
+      "phase": 9,
+      "classification": "P1 D",
+      "observation": "drag invokes rope solving; slow machine stutter not measured",
+      "acceptance": "incremental reroute, worker/idle final settle, interactive budget, cancellation and repeatable performance trace",
+      "status": "TODO",
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "RF-021",
+      "phase": 11,
+      "classification": "P1 D",
+      "observation": "no scope/twin/export recent browser checks per old docs",
+      "acceptance": "E2E plot signals, faults alter dynamics, BOM and length match geometry, currency labels estimated",
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-11/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-022",
+      "phase": 4,
+      "classification": "P1 C/D",
+      "observation": "many board/model dimensions historically not sourced; breadboard variant uses fixed strips and parts cannot insert directly",
+      "acceptance": "source validation per board/revision, physical insertion sockets, rail variants, tests for joins/isolated groups",
+      "status": "TODO",
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "RF-023",
+      "phase": 4,
+      "classification": "P1 C",
+      "observation": "schema has no per-instance parameter bag for resistance/value/firmware/address, only color/size override",
+      "acceptance": "typed parameter schema and migration; circuit and mesh honor parameters; validated ranges, aliases separate",
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-04/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-024",
+      "phase": 5,
+      "classification": "P1 C/R",
+      "observation": "`PinRole` lacks explicit SPI/UART/CAN/differential/analog/open-drain capabilities; one GND joining assumption",
+      "acceptance": "richer terminal types and net/electrical rules, power domains and isolated grounds; do not infer direction from generic GPIO",
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-05/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-025",
+      "phase": 6,
+      "classification": "P1 C/R",
+      "observation": "virtual HAL limited, raw I2C writes not modeled; board pin mapping and library support incomplete",
+      "acceptance": "timed bus transactions, device register models, errors, addresses, reset behavior, capability manifest; actual firmware/emulation adapters",
+      "status": "TODO",
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "RF-026",
+      "phase": 7,
+      "classification": "P2 D",
+      "observation": "servos, buzzer, relay, DHT22 modeled basically; audio not verified",
+      "acceptance": "load, stall, jitter, hysteresis/lag where evidence exists; audio waveform assertion via offline audio context, mute/volume/autoplay and deterministic no-audio alternative",
+      "status": "TODO",
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "RF-027",
+      "phase": 12,
+      "classification": "P1 R",
+      "observation": "browser-only renderer and repeated scene switching may leak GPU resources/listeners; thumbnail strip removes objects before disposal",
+      "acceptance": "track renderer info, disposals, textures, contexts, RAF/listeners; stress 50 mode swaps and 100 adds/deletes; test memory plateau",
+      "status": "TODO",
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "RF-028",
+      "phase": 3,
+      "classification": "P1 R",
+      "observation": "keyboard shortcuts and toolbar accessibility; div role button and Space scrolling; tabs need proper semantics",
+      "acceptance": "ARIA name/state, keyboard focus/roving tabs, Space preventDefault, modal trap/restore, screen-reader list of pins and wires, reduced motion",
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-03/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-029",
+      "phase": 2,
+      "classification": "P1 R",
+      "observation": "project import/undo during run or AI assembly may race runtime/state",
+      "acceptance": "state machine with run IDs/abort, atomic transaction, undo restores single operation, stale messages ignored, deterministic tests",
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-02/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-030",
+      "phase": 5,
+      "classification": "P1 R",
+      "observation": "multiple sensors with same I2C address or power limits, split rail/common ground, unsupported board pin flags",
+      "acceptance": "explicit bus membership and addresses, mux support, correct logic levels, power-source conflicts, tests for expected false positives and negatives",
+      "status": "TODO",
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "RF-031",
+      "phase": 11,
+      "classification": "P2 D",
+      "observation": "static screenshots/docs/handoff counts stale, historic claims on original monorepo and features",
+      "acceptance": "generated capability matrix/counts/docs, screenshots from current commit, label illustrations/estimates",
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-01/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-032",
+      "phase": 9,
+      "classification": "P1 R",
+      "observation": "arena physics using chosen vehicle types, model transforms and collisions may not reflect arbitrary bench builds",
+      "acceptance": "validated physical assemblies, mass/inertia/contact models, wheel joints and sensor pose; reject unsupported vehicles explicitly",
+      "status": "TODO",
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "RF-033",
+      "phase": 5,
+      "classification": "P1 R",
+      "observation": "real rover pin map conflict/ECHO divider, missing capacitors, brownouts/damaged driver reported in docs",
+      "acceptance": "retain historical hardware warnings; verify software rule fixtures; never claim hardware repaired or physically tested",
+      "status": "TODO",
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "RF-034",
+      "phase": 5,
+      "classification": "P1 R",
+      "observation": "no clearly established standalone schematic/netlist/analog transient solve in code",
+      "acceptance": "add 2D schematic view, net labels, electrical solver adapter, explicit simulation fidelity; avoid conflating rule check and SPICE",
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-05/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-035",
+      "phase": 8,
+      "classification": "P1 R",
+      "observation": "no automated supplier ingestion/provenance; hardcoded USD prices converted to INR",
+      "acceptance": "audited supplier records, dated currency/price metadata, ranges/unknown, BOM links, no live stock claim without verification",
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-08/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-036",
+      "phase": 2,
+      "classification": "P1 R",
+      "observation": "no CI/security/production deployment baseline visible in archive",
+      "acceptance": "portable workflows, secret scans, dependency review, CSP/security headers, offline/no-key paths, release checklist",
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-02/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-037",
+      "phase": 3,
+      "classification": "P2 R",
+      "observation": "landing embeds multiple interactive scenes and desktop navigation; verify load, mobile, contrast, copy accuracy",
+      "acceptance": "audit all `landing/*`, optimize lazy assets and static fallback, screenshot/axe tests, honest claims",
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-03/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-038",
+      "phase": 3,
+      "classification": "P1 R",
+      "observation": "camera, map, scope, serial and display canvases may be unreadable or clipped in small panels",
+      "acceptance": "responsive canvases, DPR caps, zoom/export/accessible values, no clipped labels or loss of data",
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-11/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-039",
+      "phase": 2,
+      "classification": "P1 R",
+      "observation": "multiple large imports, malicious inputs and regex transpiler pathological cases",
+      "acceptance": "size caps, worker cancellation, property-based fuzz, complexity limits, safe JSON parser, malformed asset rejection",
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-02/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-040",
+      "phase": 9,
+      "classification": "P2 R",
+      "observation": "no full physical assembly CAD constraints, joint hierarchy, STEP/STL workflow shown in supplied Studio",
+      "acceptance": "add parametric placement/constraints, collisions, manufacturing export with units, tests for scale and geometry",
+      "status": "TODO",
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "RF-041",
+      "phase": 2,
+      "classification": "P1",
+      "observation": "Firefox reported a CSP violation when Zod probed for JavaScript eval.",
+      "acceptance": "Load the production Studio and traverse each preset without console errors under the same CSP.",
+      "status": "PASS",
+      "evidence": ["evidence/phase-12/recheck/test-e2e.log", "evidence/phase-12/csp-recheck/firefox.log", "evidence/phase-12/resumed/test-e2e/results.json"],
+      "blocker": null
+    },
+    {
+      "id": "RF-042",
+      "phase": 2,
+      "classification": "P1",
+      "observation": "Autosaving an unchanged restored tab advanced its IndexedDB revision and could block legitimate edits in the originating tab.",
+      "acceptance": "Viewing a project preserves its revision, the first edit commits, and a stale conflicting edit leaves the committed project intact.",
+      "status": "PASS",
+      "evidence": ["evidence/phase-12/follow-up/e2e.log"],
+      "blocker": null
+    },
+    {
+      "id": "RF-043",
+      "phase": 12,
+      "classification": "P1",
+      "observation": "Chromium software-rendering sessions repeatedly exceeded the viewport screenshot deadline while repainting the 3D bench.",
+      "acceptance": "Capture both ten-viewport Chromium matrices within the existing case time limit and preserve normal interactive rendering.",
+      "status": "PASS",
+      "evidence": ["evidence/phase-12/resumed/test-visual.log", "evidence/phase-12/domain-release-check/test-visual/results.json"],
+      "blocker": null
+    },
+    {
+      "id": "RF-044",
+      "phase": 3,
+      "classification": "P1",
+      "observation": "The compact workflow failed to identify the native part selectors by accessible name.",
+      "acceptance": "The explicit accessible titles allow touch add, wire, edit, run, E-STOP and netlist download within the compact viewport.",
+      "status": "PASS",
+      "evidence": ["evidence/phase-12/follow-up/e2e.log", "evidence/phase-12/supervised/test-e2e/results.json"],
+      "blocker": null
+    },
+    {
+      "id": "RF-045",
+      "phase": 3,
+      "classification": "P1",
+      "observation": "The dark bench used a low-contrast accent for text and white labels, and the brand inherited a black button foreground.",
+      "acceptance": "Dark bench has zero critical or serious automated axe findings across Chromium, Firefox and WebKit.",
+      "status": "PASS",
+      "evidence": ["evidence/phase-03/dark-before.log", "evidence/phase-12/dark-palette/axe/results.json"],
+      "blocker": null
+    },
+    {
+      "id": "RF-046",
+      "phase": 5,
+      "classification": "P1",
+      "observation": "The nominal solver treated disconnected return domains and an unfed converter as fixed rails.",
+      "acceptance": "DC and ESP32 ADC use the chosen reference return and ignore unsupported or unfed rails, with positive and negative fixtures.",
+      "status": "PASS",
+      "evidence": ["evidence/phase-05/return-domains/targeted.log", "evidence/phase-12/domain-release-check/test-e2e/results.json"],
+      "blocker": null
+    },
+    {
+      "id": "RF-047",
+      "phase": 12,
+      "classification": "P1",
+      "observation": "The first three-sample Chromium profiles exceeded the five-second launch budget on desktop and phone emulation. Phone-emulation LCP also exceeded its budget.",
+      "acceptance": "Measure the same desktop and phone-emulation profiles with launch p95 at or below five seconds, device-specific LCP budgets and CLS at or below 0.1.",
+      "status": "PARTIAL",
+      "evidence": ["evidence/phase-12/domain-release-check/profile-summary.json", "evidence/phase-12/lazy-startup/build.log"],
+      "blocker": null
+    }
+  ]
+}

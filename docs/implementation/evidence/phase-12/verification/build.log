@@ -1,0 +1,3 @@
+src/engine/circuit.ts(166,19): error TS2741: Property 'basis' is missing in type '{ wireId: string; routedMm: number; cutMm: number; }' but required in type 'WireMetric'.
+
+$ tsc --noEmit && vite build

@@ -1,25 +1,21 @@
 // Loads the Actuator Lab preset, runs its sketch, moves the DHT22 air sliders, and checks what the bench does:
 // servo horn angle, buzzer, relay LED, Serial output. Screenshots go to part_shots/actuator_lab/.
-// Needs the dev server on http://127.0.0.1:8070.
+// Needs the dev server on the app dev URL.
 const path = require('path');
 const fs = require('fs');
-const { chromium } = require(path.join(process.env.APPDATA, 'npm/node_modules/@playwright/mcp/node_modules/playwright'));
+const { launchBrowser, STUDIO_URL } = require('./browser.cjs');
 
 const OUT = path.join('part_shots', 'actuator_lab');
 const wait = (page, ms) => page.waitForTimeout(ms);
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const browser = await chromium.launch({
-    headless: true,
-    executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
-    args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'],
-  });
+  const browser = await launchBrowser();
   const page = await browser.newPage({ viewport: { width: 1500, height: 950 }, deviceScaleFactor: 1.25 });
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(String(e)));
-  await page.goto('http://127.0.0.1:8070/#app', { waitUntil: 'networkidle' });
+  await page.goto(STUDIO_URL, { waitUntil: 'networkidle' });
   await page.evaluate(() => localStorage.clear());
   await page.reload({ waitUntil: 'networkidle' });
   await wait(page, 1500);
@@ -42,15 +38,15 @@ const wait = (page, ms) => page.waitForTimeout(ms);
     }, value);
   };
   // cool and dry first: servo near 22 C = 99 degrees, relay off, no beeps
-  await setRange('Air temperature for the DHT22 (degrees C)', 22);
-  await setRange('Relative humidity for the DHT22 (%)', 40);
+  await setRange('Bench air temperature (degrees Celsius)', 22);
+  await setRange('Bench relative humidity (%)', 40);
   await page.getByRole('button', { name: 'Run', exact: true }).first().click();
   await wait(page, 4500);
   await canvas.screenshot({ path: path.join(OUT, '2_running_cool.png') });
 
   // hot and humid: servo to 36 C = 162 degrees, relay on (LED lit), buzzer beeps
-  await setRange('Air temperature for the DHT22 (degrees C)', 36);
-  await setRange('Relative humidity for the DHT22 (%)', 75);
+  await setRange('Bench air temperature (degrees Celsius)', 36);
+  await setRange('Bench relative humidity (%)', 75);
   await wait(page, 3500);
   await canvas.screenshot({ path: path.join(OUT, '3_running_hot.png') });
 

@@ -1,0 +1,22 @@
+$ bun scripts/checks/bundleBudget.ts && playwright test --project=chromium --grep @perf
+{
+  "initialFiles": [
+    {
+      "file": "assets/index-BPtppenu.js",
+      "bytes": 164951,
+      "gzipBytes": 54127
+    }
+  ],
+  "gzipBytes": 54127,
+  "limit": 250000
+}
+
+Running 3 tests using 1 worker
+
+(node:38716) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [chromium] › e2e\performance.spec.ts:37:3 › @perf cold landing and launch budgets on desktop (13.3s)
+  ok 2 [chromium] › e2e\performance.spec.ts:37:3 › @perf cold landing and launch budgets on phone emulation (13.8s)
+  ok 3 [chromium] › e2e\studio.spec.ts:117:1 › @perf initial landing and studio render timings (8.4s)
+
+  3 passed (37.0s)

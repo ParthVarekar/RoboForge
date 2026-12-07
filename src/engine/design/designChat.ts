@@ -1,37 +1,7 @@
 import { offlineTurn } from './offline';
-import { catalogForPrompt, parsePlan, type BuildPlan } from './plan';
-
-/** The AI's instructions: what it may use, how to talk, and the exact JSON to answer with. */
-export function systemPrompt(plan: BuildPlan | null): string {
-  return [
-    'You are the design assistant in RoboForge Studio, a simulator for small ESP32 robots and quadcopters.',
-    'Talk with the user briefly to decide what to build, then give a build plan. Code places, wires and programs the',
-    'parts; you only decide which platform and which add-on parts.',
-    '',
-    'Platforms and the add-on parts you may use (use these exact kind ids):',
-    catalogForPrompt(),
-    '',
-    'Rules:',
-    '- Never list the platform\'s own parts (chassis, motors, driver, battery, buck converter, ESP32) or wiring parts',
-    '  (resistors, capacitor, splices): they are added automatically.',
-    '- Ask at most two short questions in the whole conversation, and only when the answer changes the build. If the',
-    '  user says you choose, choose sensible parts yourself.',
-    '- If the user asks for something not in the list, say plainly that this tab cannot add it yet and leave it out. Many',
-    '  more parts (servos, GPS, DHT22, BME280, relays, buzzer, line sensor, LED stick) are in the Parts list:',
-    '  tell the user to add those by hand after building. Never put in a different part as if it were the same thing.',
-    '- At most one screen (oled_ssd1306, lcd1602_i2c or lcd2004_i2c) and one camera. The 2WD rover deck is small: a',
-    '  16x2 or 20x4 LCD does not fit on it, so use the OLED on a rover.',
-    '- Use plain words. Do not promise that anything is safe, guaranteed or proven.',
-    '',
-    'Answer with ONE JSON object and nothing else:',
-    '{"reply": "1 to 3 short sentences to the user", "plan": null}',
-    'or, once the build is clear (or when changing an existing plan, give the whole updated plan):',
-    '{"reply": "...", "plan": {"title": "short name", "summary": "one sentence", "platform": "rover|drone|bench",',
-    ' "parts": [{"kind": "hcsr04", "qty": 1, "role": "what it does", "placement": "front|back|any"}]}}',
-    '',
-    plan ? `The current plan is:\n${JSON.stringify(plan)}` : 'There is no plan yet.',
-  ].join('\n');
-}
+import { parsePlan, type BuildPlan } from './plan';
+import { findComponentMentions } from '../../catalog/componentMentions';
+import { findComponentReferences, loadComponentReferences } from '../../catalog/componentDiscovery';
 
 /**
  * One turn of the design chat. When the studio's dev server has an OpenRouter key, the AI answers (through
@@ -110,21 +80,25 @@ export function readAiAnswer(raw: string): { reply: string; plan: BuildPlan | nu
   return { reply, plan: parsed.plan, dropped: parsed.dropped };
 }
 
-export async function designTurn(history: readonly ChatMessage[], text: string, plan: BuildPlan | null, useAi: boolean): Promise<DesignTurnResult> {
+export async function designTurn(history: readonly ChatMessage[], text: string, plan: BuildPlan | null, useAi: boolean, signal?: AbortSignal): Promise<DesignTurnResult> {
+  const referencesAvailable = await loadComponentReferences().then(() => true, () => false);
+  signal?.throwIfAborted();
   const offline = (notice?: string): DesignTurnResult => {
     const t = offlineTurn(
       text,
       plan,
       history.filter((m) => m.role === 'user').map((m) => m.text),
     );
-    return { reply: t.reply, plan: t.plan, source: 'offline', notice };
+    return { reply: t.reply, plan: t.plan, source: 'offline', notice: notice ?? (referencesAvailable ? undefined : 'Supplier references could not load.') };
   };
-  if (!useAi || !(await aiStatus()).configured) return offline();
+  if (!useAi || findComponentReferences(text).length || !(await aiStatus()).configured) return offline();
+  signal?.throwIfAborted();
   try {
     const res = await fetch('/api/design/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ system: systemPrompt(plan), messages: [...history, { role: 'user', text }] }),
+      body: JSON.stringify({ plan, messages: [...history.slice(-15), { role: 'user', text }] }),
+      signal,
     });
     const body = (await res.json().catch(() => ({}))) as { text?: string; error?: string; kind?: string };
     if (!res.ok || typeof body.text !== 'string') {
@@ -133,9 +107,18 @@ export async function designTurn(history: readonly ChatMessage[], text: string, 
     const ans = readAiAnswer(body.text);
     if (ans.error) return offline(`The AI's answer could not be used (${ans.error}), so the built-in planner answered.`);
     if (!ans.plan && !ans.reply) return offline('The AI gave an empty answer, so the built-in planner answered.');
+    if (ans.plan) {
+      const named = new Set(findComponentMentions(text).map(({ kind }) => kind));
+      const local = offline();
+      if (local.plan?.parts.some(({ kind, qty, locked }) => locked && named.has(kind) &&
+        (ans.plan?.parts.filter((part) => part.kind === kind).reduce((total, part) => total + part.qty, 0) ?? 0) < qty)) {
+        return { ...local, notice: 'The built-in planner kept the catalog parts explicitly requested.' };
+      }
+    }
     // a question back from the AI keeps the current plan; a new plan replaces it
     return { reply: ans.reply || 'Here is the plan.', plan: ans.plan ?? plan, source: 'ai', dropped: ans.dropped };
   } catch (err) {
+    signal?.throwIfAborted();
     return offline(`Could not reach the AI (${err instanceof Error ? err.message : String(err)}), so the built-in planner answered.`);
   }
 }

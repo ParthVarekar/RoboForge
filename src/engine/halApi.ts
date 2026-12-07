@@ -36,6 +36,8 @@ export const HAL_API: HalEntry[] = [
   fn('digitalWrite', 'void digitalWrite(int pin, int value)', 'Drives an output pin HIGH (3.3 V) or LOW (0 V).', [p('pin', 'GPIO number'), p('value', 'HIGH or LOW')]),
   fn('digitalRead', 'int digitalRead(int pin)', 'Reads a pin: HIGH (1) or LOW (0). Buttons wired to the pin read HIGH while pressed in 3D.', [p('pin', 'GPIO number')]),
   fn('analogWrite', 'void analogWrite(int pin, int value)', 'PWM output, 0-255. Drives motor driver inputs and LEDs.', [p('pin', 'GPIO number'), p('value', 'duty, 0-255')]),
+  fn('analogRead', 'int analogRead(int pin)', 'Quantizes the modeled DC voltage on an exposed ESP32 ADC1 pin. Calibration and noise are outside this model.', [p('pin', 'GPIO32, 33, 34, 35, 36 or 39')]),
+  fn('analogReadResolution', 'void analogReadResolution(int bits)', 'Sets the modeled ADC reading resolution. Default is 12 bits.', [p('bits', '1 to 16')]),
   fn('ledcWrite', 'void ledcWrite(int pinOrChannel, int duty)', 'ESP32 LEDC PWM, 0-255. Takes a pin, or a channel attached with ledcAttachPin().', [p('pinOrChannel', 'GPIO, or LEDC channel'), p('duty', 'duty, 0-255')]),
   fn('ledcSetup', 'double ledcSetup(int channel, double freq, int resolutionBits)', 'Configures an LEDC channel (accepted; the simulator always uses 8-bit duty).', [p('channel', 'LEDC channel 0-15'), p('freq', 'frequency in Hz'), p('resolutionBits', 'duty resolution in bits')]),
   fn('ledcAttachPin', 'void ledcAttachPin(int pin, int channel)', 'Routes an LEDC channel to a pin, so ledcWrite(channel, duty) drives that pin.', [p('pin', 'GPIO number'), p('channel', 'LEDC channel 0-15')]),
@@ -278,7 +280,7 @@ export const HAL_CLASSES: HalEntry[] = [
     name: 'DHT',
     kind: 'class',
     signature: 'DHT dht(4, DHT22);',
-    doc: 'A DHT22 temperature and humidity sensor on one GPIO (Adafruit DHT library). It answers at most every 2 s; a failed read gives NaN (check it with isnan()). Set the air it measures with the DHT22 card on the bench.',
+    doc: 'A DHT11 or DHT22 on one GPIO (Adafruit DHT library subset). Failed reads give NaN. Choose the type wired on the bench and set its environment with the Bench Air sliders.',
     members: [
       fn('begin', 'void begin()', 'Starts the sensor; call it in setup().'),
       fn('readTemperature', 'float readTemperature(bool fahrenheit = false)', 'Temperature in degrees C (or F), or NaN if the sensor did not answer.', [p('fahrenheit', 'optional: true for degrees F')], 'readTemperature()'),
@@ -343,8 +345,7 @@ export const HAL_AWAITED: Readonly<Record<string, string>> = {
 
 /** Common Arduino calls the simulator does not model, with the reason shown in the editor. */
 export const HAL_UNAVAILABLE: Readonly<Record<string, string>> = {
-  analogRead: 'no analog sensors are modelled',
-  analogReadResolution: 'no analog sensors are modelled',
+  analogSetWidth: 'the virtual ADC exposes its resolution through analogReadResolution()',
   attachInterrupt: 'interrupts are not modelled; poll the pin in loop()',
   detachInterrupt: 'interrupts are not modelled',
   shiftOut: 'shift registers are not modelled',

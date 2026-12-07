@@ -1,0 +1,85 @@
+
+ RUN  v4.1.12 C:/Users/tawde/OneDrive/Desktop/RoboForge
+
+ ❯ src/engine/__tests__/sketchVm.test.ts (4 tests | 1 failed) 300ms
+     × lets short guest calls finish when the host is rescheduled during a time slice 11ms
+ ❯ src/engine/__tests__/actuators.test.ts (12 tests | 2 failed) 913ms
+     × requires sensor power, a pull-up to its supply and a bidirectional GPIO 60ms
+     × finds every part of the Actuator Lab on its GPIO, powered, with no circuit problems 19ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/engine/__tests__/actuators.test.ts > Aosong DHT11 V1.3 > requires sensor power, a pull-up to its supply and a bidirectional GPIO
+AssertionError: expected { Object (componentId, type, ...) } to match object { type: 11, powered: true, …(3) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "gpio": 4,
+    "powered": true,
+    "pullUp": true,
+-   "ready": true,
++   "ready": false,
+    "type": 11,
+  }
+
+ ❯ src/engine/__tests__/actuators.test.ts:44:34
+     42|     pullUp.parameters = { resistanceOhms: 4700 };
+     43|     const good = analyzeCircuit(project);
+     44|     expect(good.sensors.dhts[0]).toMatchObject({ type: 11, powered: tr…
+       |                                  ^
+     45|     expect(good.budget).toMatchObject({ unknownMassCount: 1, unknownCo…
+     46|     expect(projectBom(project).find(({ rfId }) => rfId === 'dht11')).t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/engine/__tests__/actuators.test.ts > actuator wiring on the bench > finds every part of the Actuator Lab on its GPIO, powered, with no circuit problems
+AssertionError: expected [ { componentId: 'dht_1', …(5) } ] to deeply equal [ { componentId: 'dht_1', …(3) } ]
+
+- Expected
++ Received
+
+@@ -2,7 +2,9 @@
+    {
+      "componentId": "dht_1",
+      "gpio": 4,
+      "powered": true,
+      "pullUp": true,
++     "ready": true,
++     "type": 22,
+    },
+  ]
+
+ ❯ src/engine/__tests__/actuators.test.ts:226:28
+    224|     expect(a.sensors.buzzers).toEqual([{ componentId: 'buzzer_1', gpio…
+    225|     expect(a.sensors.relays).toEqual([{ componentId: 'relay_1', gpio: …
+    226|     expect(a.sensors.dhts).toEqual([{ componentId: 'dht_1', gpio: 4, p…
+       |                            ^
+    227|     expect(a.sensors.ledPins[0]?.relay).toEqual({ componentId: 'relay_…
+    228|     const t = transpileArduinoSketch(ACTUATOR_LAB_SKETCH);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/engine/__tests__/sketchVm.test.ts > isolated sketch VM > lets short guest calls finish when the host is rescheduled during a time slice
+QuickJSUseAfterFree: Lifetime not alive
+ ❯ _Lifetime.assertAlive node_modules/quickjs-emscripten-core/src/lifetime.ts:189:12
+ ❯ _Lifetime.dispose node_modules/quickjs-emscripten-core/src/lifetime.ts:154:9
+ ❯ src/engine/sketchVm.ts:141:16
+    139|         throw new SketchVmStopped();
+    140|       } finally {
+    141|         result.dispose();
+       |                ^
+    142|       }
+    143|     };
+ ❯ src/engine/__tests__/sketchVm.test.ts:42:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  3 failed | 25 passed (28)
+   Start at  12:02:48
+   Duration  10.16s (transform 8.19s, setup 0ms, import 13.27s, tests 2.70s, environment 1ms)
+

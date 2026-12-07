@@ -1,0 +1,10 @@
+
+Running 27 tests using 1 worker
+
+
+$ playwright test --grep @e2e
+[WebServer] $ bun server/index.ts
+(node:47504) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+spawnSync C:\Users\tawde\AppData\Roaming\npm\node_modules\bun\bin\bun.exe ETIMEDOUT

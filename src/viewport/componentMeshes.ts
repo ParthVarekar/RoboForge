@@ -50,6 +50,7 @@ function addPinTargets(group: THREE.Group, instance: ComponentInstance, pins: Pi
   for (const pin of pins) {
     const target = new THREE.Mesh(targetGeo, targetMat!);
     target.position.set(pin.localPos[0], pin.localPos[1], pin.localPos[2]);
+    if (pin.pickScale !== undefined) target.scale.setScalar(pin.pickScale);
     if (pin.dir) target.quaternion.setFromUnitVectors(PIN_UP, new THREE.Vector3(pin.dir[0], pin.dir[1], pin.dir[2]).normalize());
     target.renderOrder = 10;
     target.userData = { pickType: 'pin', componentId: instance.id, pinId: pin.id, label: pin.label, role: pin.role };
@@ -126,7 +127,9 @@ export function buildComponentGroup(instance: ComponentInstance): ComponentVisua
   group.rotation.y = instance.rotationY;
   group.userData = { pickType: 'component', componentId: instance.id };
 
-  const result = PART_BUILDERS[instance.kind]({ instance, group, spec, size: [sx, sy, sz] }) ?? {};
+  const build = PART_BUILDERS[instance.kind];
+  if (!build) throw new Error(`Missing 3D builder for ${instance.kind}`);
+  const result = build({ instance, group, spec, size: [sx, sy, sz] }) ?? {};
 
   group.traverse((obj) => {
     if (obj instanceof THREE.Mesh && !obj.userData.pickType && !obj.userData.noPick) {

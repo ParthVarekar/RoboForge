@@ -1,0 +1,1606 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: studio.spec.ts >> @visual viewport and theme matrix preserves emergency stop and avoids document overflow
+- Location: e2e\studio.spec.ts:72:1
+
+# Error details
+
+```
+Error: expect(received).toEqual(expected) // deep equality
+
+- Expected  - 1
++ Received  + 3
+
+- Array []
++ Array [
++   "console: [JavaScript Error: \"Content-Security-Policy: The page’s settings blocked a JavaScript eval (script-src) from being executed because it violates the following directive: “script-src 'self' 'wasm-unsafe-eval'” (Missing 'unsafe-eval')\" {file: \"http://127.0.0.1:8071/assets/index-D7dsNXfC.js\" line: 66}]",
++ ]
+```
+
+# Page snapshot
+
+```yaml
+- generic [ref=e3]:
+  - link "Skip to workspace" [ref=e4] [cursor=pointer]:
+    - /url: "#studio-workspace"
+  - banner [ref=e5]:
+    - generic [ref=e6]:
+      - button "RoboForge Studio Trial" [ref=e7] [cursor=pointer]:
+        - generic [ref=e19]: RoboForge Studio
+        - generic [ref=e20]: Trial
+      - button "Undo (Ctrl+Z)" [disabled] [ref=e21]
+      - button "Redo (Ctrl+Y)" [disabled] [ref=e25]
+      - combobox "Starter Preset" [ref=e29]:
+        - option "RoboForge 2WD Rover (Wired)" [selected]
+        - option "Autonomous 360° Room Mapper"
+        - option "5-Inch Freestyle Quadcopter"
+        - option "Circuit Fault Diagnostics Lab"
+        - 'option "Display Lab: OLED + 16x2 LCD"'
+        - 'option "Actuator Lab: servo, buzzer, relay, DHT22"'
+        - option "Blank Workbench"
+      - group "Workspace mode" [ref=e30]:
+        - button "Bench" [pressed] [ref=e31] [cursor=pointer]
+        - button "Arena" [ref=e36] [cursor=pointer]
+    - group "Simulation controls" [ref=e40]:
+      - button "Run" [ref=e41] [cursor=pointer]
+      - button "E-STOP" [ref=e44] [cursor=pointer]
+    - generic [ref=e49]:
+      - 'button "Guard: ON" [ref=e50] [cursor=pointer]'
+      - button "Build it for real" [ref=e55] [cursor=pointer]
+      - button "Projects" [ref=e58] [cursor=pointer]
+      - generic [ref=e59] [cursor=pointer]:
+        - text: Import
+        - button "Import" [ref=e64]
+      - button "Toggle Light or Dark Theme" [ref=e65] [cursor=pointer]
+  - main [ref=e76]:
+    - complementary "Parts library" [ref=e77]:
+      - group "Parts library panels" [ref=e78]:
+        - button "Parts" [pressed] [ref=e79] [cursor=pointer]
+        - button "Shapes" [ref=e80] [cursor=pointer]
+        - button "Tasks 8/8" [ref=e81] [cursor=pointer]:
+          - text: Tasks
+          - generic [ref=e82]: 8/8
+      - generic [ref=e83]:
+        - generic [ref=e84]: Click a component to add it, or drag it onto the 3D bench.
+        - textbox "Search parts" [ref=e85]:
+          - /placeholder: "Search parts: ESP32, OLED, motor..."
+        - generic [ref=e86]:
+          - button "All 180" [ref=e87] [cursor=pointer]
+          - button "Controllers" [ref=e88] [cursor=pointer]
+          - button "Drivers" [ref=e89] [cursor=pointer]
+          - button "Sensors" [ref=e90] [cursor=pointer]
+          - button "Displays" [ref=e91] [cursor=pointer]
+          - button "Input" [ref=e92] [cursor=pointer]
+          - button "Communication" [ref=e93] [cursor=pointer]
+          - button "Actuators" [ref=e94] [cursor=pointer]
+          - button "Power" [ref=e95] [cursor=pointer]
+          - button "Passives" [ref=e96] [cursor=pointer]
+          - button "Drone / Frame" [ref=e97] [cursor=pointer]
+        - generic [ref=e98]:
+          - checkbox "Modeled behavior only" [ref=e99]
+          - text: Modeled behavior only
+        - button "SG90 Micro Servo (9 g) SG90 Micro Servo (9 g) 180-degree micro servo, about 1.8 kg-cm. 50 Hz PWM, 1-2 ms pulses. Its lead ends in a 3-pin header adapter for jumpers. Power it from 5 V, not from the ESP32 3V3. Servo angle behavior ₹168 · 9g" [ref=e100] [cursor=pointer]:
+          - img "SG90 Micro Servo (9 g)" [ref=e101]
+          - generic [ref=e102]: SG90 Micro Servo (9 g)
+          - generic [ref=e107]: 180-degree micro servo, about 1.8 kg-cm. 50 Hz PWM, 1-2 ms pulses. Its lead ends in a 3-pin header adapter for jumpers. Power it from 5 V, not from the ESP32 3V3.
+          - generic [ref=e108]:
+            - generic "Pulses drive the horn model. Load and stall behavior are outside this model." [ref=e109]: Servo angle behavior
+            - generic [ref=e110]: ₹168 · 9g
+        - 'button "MG996R Metal-Gear Servo MG996R Metal-Gear Servo Standard-size metal-gear servo, about 10 kg-cm at 6 V. Draws up to 2.5 A when stalled: give it its own 5-6 V supply with common GND. Servo angle behavior ₹462 · 55g" [ref=e111] [cursor=pointer]':
+          - img "MG996R Metal-Gear Servo" [ref=e112]
+          - generic [ref=e113]: MG996R Metal-Gear Servo
+          - generic [ref=e118]: "Standard-size metal-gear servo, about 10 kg-cm at 6 V. Draws up to 2.5 A when stalled: give it its own 5-6 V supply with common GND."
+          - generic [ref=e119]:
+            - generic "Pulses drive the horn model. Load and stall behavior are outside this model." [ref=e120]: Servo angle behavior
+            - generic [ref=e121]: ₹462 · 55g
+        - button "28BYJ-48 Stepper + ULN2003 Driver 28BYJ-48 Stepper + ULN2003 Driver 5 V unipolar geared stepper (about 2048 steps per turn in full-step mode) plugged into its ULN2003 Darlington board. IN1-IN4 from four GPIOs; motor power 5 V. Wiring only ₹252 · 45g" [ref=e122] [cursor=pointer]:
+          - img "28BYJ-48 Stepper + ULN2003 Driver" [ref=e123]
+          - generic [ref=e124]: 28BYJ-48 Stepper + ULN2003 Driver
+          - generic [ref=e129]: 5 V unipolar geared stepper (about 2048 steps per turn in full-step mode) plugged into its ULN2003 Darlington board. IN1-IN4 from four GPIOs; motor power 5 V.
+          - generic [ref=e130]:
+            - generic [ref=e131]: Wiring only
+            - generic [ref=e132]: ₹252 · 45g
+        - button "N20 Micro Gearmotor (6 V) N20 Micro Gearmotor (6 V) Tiny metal-gear DC motor with a 3 mm D-shaft, for small robots and mechanisms. Needs a motor driver; about 100-300 mA running. Wiring only ₹294 · 10g" [ref=e133] [cursor=pointer]:
+          - img "N20 Micro Gearmotor (6 V)" [ref=e134]
+          - generic [ref=e135]: N20 Micro Gearmotor (6 V)
+          - generic [ref=e140]: Tiny metal-gear DC motor with a 3 mm D-shaft, for small robots and mechanisms. Needs a motor driver; about 100-300 mA running.
+          - generic [ref=e141]:
+            - generic [ref=e142]: Wiring only
+            - generic [ref=e143]: ₹294 · 10g
+        - button "Active Buzzer Module (KY-012) Active Buzzer Module (KY-012) Beeps at about 2.3 kHz while its signal pin is driven HIGH; no tone() needed. 3.3-5 V. Buzzer output behavior ₹67 · 2g" [ref=e144] [cursor=pointer]:
+          - img "Active Buzzer Module (KY-012)" [ref=e145]
+          - generic [ref=e146]: Active Buzzer Module (KY-012)
+          - generic [ref=e151]: Beeps at about 2.3 kHz while its signal pin is driven HIGH; no tone() needed. 3.3-5 V.
+          - generic [ref=e152]:
+            - generic "GPIO and tone commands drive synthetic audio." [ref=e153]: Buzzer output behavior
+            - generic [ref=e154]: ₹67 · 2g
+        - button "1-Channel 5 V Relay Module 1-Channel 5 V Relay Module SRD-05VDC relay with transistor driver and flyback diode. Switches a separate circuit through COM/NO/NC (10 A at 30 V DC). Coil from 5 V; IN HIGH turns it on. In the simulator an LED fed through NO or NC follows the relay. Relay output behavior ₹134 · 15g" [ref=e155] [cursor=pointer]:
+          - img "1-Channel 5 V Relay Module" [ref=e156]
+          - generic [ref=e157]: 1-Channel 5 V Relay Module
+          - generic [ref=e162]: SRD-05VDC relay with transistor driver and flyback diode. Switches a separate circuit through COM/NO/NC (10 A at 30 V DC). Coil from 5 V; IN HIGH turns it on. In the simulator an LED fed through NO or NC follows the relay.
+          - generic [ref=e163]:
+            - generic "Coil input switches the supported contact model." [ref=e164]: Relay output behavior
+            - generic [ref=e165]: ₹134 · 15g
+        - button "DHT22 / AM2302 Temperature & Humidity DHT22 / AM2302 Temperature & Humidity Digital temperature (-40-80 C) and humidity sensor on one data line; needs a 10 k pull-up on DATA. 3.3-6 V. One reading every 2 s. Temperature and humidity behavior ₹294 · 3g" [ref=e166] [cursor=pointer]:
+          - img "DHT22 / AM2302 Temperature & Humidity" [ref=e167]
+          - generic [ref=e168]: DHT22 / AM2302 Temperature & Humidity
+          - generic [ref=e173]: Digital temperature (-40-80 C) and humidity sensor on one data line; needs a 10 k pull-up on DATA. 3.3-6 V. One reading every 2 s.
+          - generic [ref=e174]:
+            - generic "Bench inputs feed the DHT library subset." [ref=e175]: Temperature and humidity behavior
+            - generic [ref=e176]: ₹294 · 3g
+        - button "NEO-6M GPS Module (GY-NEO6MV2) NEO-6M GPS Module (GY-NEO6MV2) u-blox NEO-6M GPS with ceramic patch antenna and backup cell. 9600 baud serial (TX/RX at 3.3 V logic). Needs open sky to get a fix. Wiring only ₹588 · 18g" [ref=e177] [cursor=pointer]:
+          - img "NEO-6M GPS Module (GY-NEO6MV2)" [ref=e178]
+          - generic [ref=e179]: NEO-6M GPS Module (GY-NEO6MV2)
+          - generic [ref=e184]: u-blox NEO-6M GPS with ceramic patch antenna and backup cell. 9600 baud serial (TX/RX at 3.3 V logic). Needs open sky to get a fix.
+          - generic [ref=e185]:
+            - generic [ref=e186]: Wiring only
+            - generic [ref=e187]: ₹588 · 18g
+        - 'button "TCRT5000 IR Line / Obstacle Sensor TCRT5000 IR Line / Obstacle Sensor Reflective IR pair with an LM393 comparator: DO goes LOW over a white surface (threshold set by the trimmer), AO gives the raw level. Mount 2-10 mm above the floor. Wiring only ₹59 · 3g" [ref=e188] [cursor=pointer]':
+          - img "TCRT5000 IR Line / Obstacle Sensor" [ref=e189]
+          - generic [ref=e190]: TCRT5000 IR Line / Obstacle Sensor
+          - generic [ref=e195]: "Reflective IR pair with an LM393 comparator: DO goes LOW over a white surface (threshold set by the trimmer), AO gives the raw level. Mount 2-10 mm above the floor."
+          - generic [ref=e196]:
+            - generic [ref=e197]: Wiring only
+            - generic [ref=e198]: ₹59 · 3g
+        - 'button "BME280 Temp / Humidity / Pressure (3.3 V) BME280 Temp / Humidity / Pressure (3.3 V) Bosch environmental sensor on I2C (0x76). This 4-pin board has no regulator: 3.3 V only. Wiring only ₹336 · 1g" [ref=e199] [cursor=pointer]':
+          - img "BME280 Temp / Humidity / Pressure (3.3 V)" [ref=e200]
+          - generic [ref=e201]: BME280 Temp / Humidity / Pressure (3.3 V)
+          - generic [ref=e206]: "Bosch environmental sensor on I2C (0x76). This 4-pin board has no regulator: 3.3 V only."
+          - generic [ref=e207]:
+            - generic [ref=e208]: Wiring only
+            - generic [ref=e209]: ₹336 · 1g
+        - button "VL53L0X Time-of-Flight Distance (GY-VL53L0XV2) VL53L0X Time-of-Flight Distance (GY-VL53L0XV2) Laser time-of-flight ranging up to about 2 m on I2C (0x29). Regulator on board, so 3.3-5 V. XSHUT lets several share one bus. Wiring only ₹319 · 1g" [ref=e210] [cursor=pointer]:
+          - img "VL53L0X Time-of-Flight Distance (GY-VL53L0XV2)" [ref=e211]
+          - generic [ref=e212]: VL53L0X Time-of-Flight Distance (GY-VL53L0XV2)
+          - generic [ref=e217]: Laser time-of-flight ranging up to about 2 m on I2C (0x29). Regulator on board, so 3.3-5 V. XSHUT lets several share one bus.
+          - generic [ref=e218]:
+            - generic [ref=e219]: Wiring only
+            - generic [ref=e220]: ₹319 · 1g
+        - button "HC-SR501 PIR Motion Sensor HC-SR501 PIR Motion Sensor Passive infrared motion detector, about 7 m and 110 degrees. OUT goes HIGH (3.3 V) on motion for a time set by a trimmer. Supply 5-20 V. Wiring only ₹126 · 7g" [ref=e221] [cursor=pointer]:
+          - img "HC-SR501 PIR Motion Sensor" [ref=e222]
+          - generic [ref=e223]: HC-SR501 PIR Motion Sensor
+          - generic [ref=e228]: Passive infrared motion detector, about 7 m and 110 degrees. OUT goes HIGH (3.3 V) on motion for a time set by a trimmer. Supply 5-20 V.
+          - generic [ref=e229]:
+            - generic [ref=e230]: Wiring only
+            - generic [ref=e231]: ₹126 · 7g
+        - button "WS2812B RGB LED Stick (8 LEDs) WS2812B RGB LED Stick (8 LEDs) Eight addressable RGB LEDs on one data line (NeoPixel style), chainable from DOUT. Up to 60 mA per LED at full white; 5 V. Wiring only ₹168 · 3g" [ref=e232] [cursor=pointer]:
+          - img "WS2812B RGB LED Stick (8 LEDs)" [ref=e233]
+          - generic [ref=e234]: WS2812B RGB LED Stick (8 LEDs)
+          - generic [ref=e239]: Eight addressable RGB LEDs on one data line (NeoPixel style), chainable from DOUT. Up to 60 mA per LED at full white; 5 V.
+          - generic [ref=e240]:
+            - generic [ref=e241]: Wiring only
+            - generic [ref=e242]: ₹168 · 3g
+        - button "TM1637 4-Digit 7-Segment Display TM1637 4-Digit 7-Segment Display 0.36\" four-digit display with colon, driven by a TM1637 over two wires (CLK, DIO). 3.3-5 V. Wiring only ₹126 · 6g" [ref=e243] [cursor=pointer]:
+          - img "TM1637 4-Digit 7-Segment Display" [ref=e244]
+          - generic [ref=e245]: TM1637 4-Digit 7-Segment Display
+          - generic [ref=e250]: 0.36" four-digit display with colon, driven by a TM1637 over two wires (CLK, DIO). 3.3-5 V.
+          - generic [ref=e251]:
+            - generic [ref=e252]: Wiring only
+            - generic [ref=e253]: ₹126 · 6g
+        - button "MAX7219 8x8 LED Matrix Module MAX7219 8x8 LED Matrix Module 64 red LEDs driven by a MAX7219 over SPI-style DIN/CS/CLK; chain modules from the output header. 5 V. Wiring only ₹210 · 15g" [ref=e254] [cursor=pointer]:
+          - img "MAX7219 8x8 LED Matrix Module" [ref=e255]
+          - generic [ref=e256]: MAX7219 8x8 LED Matrix Module
+          - generic [ref=e261]: 64 red LEDs driven by a MAX7219 over SPI-style DIN/CS/CLK; chain modules from the output header. 5 V.
+          - generic [ref=e262]:
+            - generic [ref=e263]: Wiring only
+            - generic [ref=e264]: ₹210 · 15g
+        - button "Analog Joystick (KY-023) Analog Joystick (KY-023) Two-axis thumbstick (two 10 k pots) with a push switch. VRx and VRy are analog; SW pulls LOW when pressed. Analog inputs are not simulated yet. Wiring only ₹126 · 12g" [ref=e265] [cursor=pointer]:
+          - img "Analog Joystick (KY-023)" [ref=e266]
+          - generic [ref=e267]: Analog Joystick (KY-023)
+          - generic [ref=e272]: Two-axis thumbstick (two 10 k pots) with a push switch. VRx and VRy are analog; SW pulls LOW when pressed. Analog inputs are not simulated yet.
+          - generic [ref=e273]:
+            - generic [ref=e274]: Wiring only
+            - generic [ref=e275]: ₹126 · 12g
+        - 'button "10 kOhm Potentiometer (9 mm) 10 kOhm Potentiometer (9 mm) Linear (B10K) rotary pot: ends to 3V3 and GND, wiper to an analog pin. Analog inputs are not simulated yet. Wiring only ₹34 · 2g" [ref=e276] [cursor=pointer]':
+          - img "10 kOhm Potentiometer (9 mm)" [ref=e277]
+          - generic [ref=e278]: 10 kOhm Potentiometer (9 mm)
+          - generic [ref=e283]: "Linear (B10K) rotary pot: ends to 3V3 and GND, wiper to an analog pin. Analog inputs are not simulated yet."
+          - generic [ref=e284]:
+            - generic [ref=e285]: Wiring only
+            - generic [ref=e286]: ₹34 · 2g
+        - 'button "Rocker Power Switch (KCD1) Rocker Power Switch (KCD1) Panel rocker switch (6 A at 250 V AC) in a printed holder, for the main battery line. Shown switched on: its two tabs are joined. Wiring only ₹42 · 6g" [ref=e287] [cursor=pointer]':
+          - img "Rocker Power Switch (KCD1)" [ref=e288]
+          - generic [ref=e289]: Rocker Power Switch (KCD1)
+          - generic [ref=e294]: "Panel rocker switch (6 A at 250 V AC) in a printed holder, for the main battery line. Shown switched on: its two tabs are joined."
+          - generic [ref=e295]:
+            - generic [ref=e296]: Wiring only
+            - generic [ref=e297]: ₹42 · 6g
+        - button "L298N Dual H-Bridge Motor Driver L298N Dual H-Bridge Motor Driver Classic 2 A per channel bipolar driver with heatsink and onboard 5 V regulator (jumper on). Drops about 2 V, so motors see less than the battery. ENA/ENB take PWM; IN1-IN4 set direction. Wiring only ₹252 · 30g" [ref=e298] [cursor=pointer]:
+          - img "L298N Dual H-Bridge Motor Driver" [ref=e299]
+          - generic [ref=e300]: L298N Dual H-Bridge Motor Driver
+          - generic [ref=e305]: Classic 2 A per channel bipolar driver with heatsink and onboard 5 V regulator (jumper on). Drops about 2 V, so motors see less than the battery. ENA/ENB take PWM; IN1-IN4 set direction.
+          - generic [ref=e306]:
+            - generic [ref=e307]: Wiring only
+            - generic [ref=e308]: ₹252 · 30g
+        - button "TB6612FNG Dual Motor Driver TB6612FNG Dual Motor Driver Efficient MOSFET H-bridges, 1.2 A per channel (3.2 A peak), motor supply 4.5-13.5 V. PWMA/PWMB for speed, AIN/BIN for direction, STBY HIGH to run. Wiring only ₹210 · 2g" [ref=e309] [cursor=pointer]:
+          - img "TB6612FNG Dual Motor Driver" [ref=e310]
+          - generic [ref=e311]: TB6612FNG Dual Motor Driver
+          - generic [ref=e316]: Efficient MOSFET H-bridges, 1.2 A per channel (3.2 A peak), motor supply 4.5-13.5 V. PWMA/PWMB for speed, AIN/BIN for direction, STBY HIGH to run.
+          - generic [ref=e317]:
+            - generic [ref=e318]: Wiring only
+            - generic [ref=e319]: ₹210 · 2g
+        - button "A4988 Stepper Driver A4988 Stepper Driver Bipolar stepper driver up to about 1 A per coil without cooling (2 A with heatsink and airflow), 8-35 V motor supply, microstepping to 1/16 with MS1-MS3. Set the current with the trimmer first. Wiring only ₹126 · 2g" [ref=e320] [cursor=pointer]:
+          - img "A4988 Stepper Driver" [ref=e321]
+          - generic [ref=e322]: A4988 Stepper Driver
+          - generic [ref=e327]: Bipolar stepper driver up to about 1 A per coil without cooling (2 A with heatsink and airflow), 8-35 V motor supply, microstepping to 1/16 with MS1-MS3. Set the current with the trimmer first.
+          - generic [ref=e328]:
+            - generic [ref=e329]: Wiring only
+            - generic [ref=e330]: ₹126 · 2g
+        - button "MT3608 Boost Converter (set to 5.0 V) MT3608 Boost Converter (set to 5.0 V) Step-up from 2-24 V to up to 28 V, about 1 A at 5 V from one Li-ion cell. Turn the trimmer to set the output; shown set to 5.0 V. Wiring only ₹76 · 3g" [ref=e331] [cursor=pointer]:
+          - img "MT3608 Boost Converter (set to 5.0 V)" [ref=e332]
+          - generic [ref=e333]: MT3608 Boost Converter (set to 5.0 V)
+          - generic [ref=e338]: Step-up from 2-24 V to up to 28 V, about 1 A at 5 V from one Li-ion cell. Turn the trimmer to set the output; shown set to 5.0 V.
+          - generic [ref=e339]:
+            - generic [ref=e340]: Wiring only
+            - generic [ref=e341]: ₹76 · 3g
+        - button "TP4056 Li-ion Charger with Protection (USB-C) TP4056 Li-ion Charger with Protection (USB-C) Charges one 3.7 V Li-ion cell at 1 A from USB-C; the DW01A protection cuts off at about 2.5 V and on shorts. Load on OUT+/OUT-, cell on B+/B-. Wiring only ₹50 · 2g" [ref=e342] [cursor=pointer]:
+          - img "TP4056 Li-ion Charger with Protection (USB-C)" [ref=e343]
+          - generic [ref=e344]: TP4056 Li-ion Charger with Protection (USB-C)
+          - generic [ref=e349]: Charges one 3.7 V Li-ion cell at 1 A from USB-C; the DW01A protection cuts off at about 2.5 V and on shorts. Load on OUT+/OUT-, cell on B+/B-.
+          - generic [ref=e350]:
+            - generic [ref=e351]: Wiring only
+            - generic [ref=e352]: ₹50 · 2g
+        - 'button "AMS1117-3.3 Regulator Module AMS1117-3.3 Regulator Module Linear 3.3 V regulator, up to 800 mA, needs at least 4.5 V in (about 1.1 V dropout). Gets warm: the difference times the current is turned into heat. Wiring only ₹42 · 2g" [ref=e353] [cursor=pointer]':
+          - img "AMS1117-3.3 Regulator Module" [ref=e354]
+          - generic [ref=e355]: AMS1117-3.3 Regulator Module
+          - generic [ref=e360]: "Linear 3.3 V regulator, up to 800 mA, needs at least 4.5 V in (about 1.1 V dropout). Gets warm: the difference times the current is turned into heat."
+          - generic [ref=e361]:
+            - generic [ref=e362]: Wiring only
+            - generic [ref=e363]: ₹42 · 2g
+        - 'button "4 x AA Battery Holder (NiMH, 4.8 V) 4 x AA Battery Holder (NiMH, 4.8 V) Four AA cells in series: 4.8 V with NiMH (about 2000 mAh), 6 V with fresh alkalines. Fine for small motors and 5 V logic through a regulator. Wiring only ₹504 · 120g" [ref=e364] [cursor=pointer]':
+          - img "4 x AA Battery Holder (NiMH, 4.8 V)" [ref=e365]
+          - generic [ref=e366]: 4 x AA Battery Holder (NiMH, 4.8 V)
+          - generic [ref=e371]: "Four AA cells in series: 4.8 V with NiMH (about 2000 mAh), 6 V with fresh alkalines. Fine for small motors and 5 V logic through a regulator."
+          - generic [ref=e372]:
+            - generic [ref=e373]: Wiring only
+            - generic [ref=e374]: ₹504 · 120g
+        - 'button "Arduino Nano V3 (ATmega328P, USB-C clone) Arduino Nano V3 (ATmega328P, USB-C clone) 5 V 16 MHz ATmega328P board with CH340 USB serial. VIN 7-12 V or 5 V on the 5V pin. Wiring only: the simulator runs ESP32 sketches, not AVR code. Wiring only ₹336 · 7g" [ref=e375] [cursor=pointer]':
+          - img "Arduino Nano V3 (ATmega328P, USB-C clone)" [ref=e376]
+          - generic [ref=e377]: Arduino Nano V3 (ATmega328P, USB-C clone)
+          - generic [ref=e382]: "5 V 16 MHz ATmega328P board with CH340 USB serial. VIN 7-12 V or 5 V on the 5V pin. Wiring only: the simulator runs ESP32 sketches, not AVR code."
+          - generic [ref=e383]:
+            - generic [ref=e384]: Wiring only
+            - generic [ref=e385]: ₹336 · 7g
+        - 'button "Arduino Uno R3 (ATmega328P) Arduino Uno R3 (ATmega328P) 5 V 16 MHz ATmega328P (DIP chip in a socket) with an ATmega16U2 for USB. Female headers: a jumper plugs in with a male pin, one per socket. Power from USB, 7-12 V on VIN or the DC jack, or 5 V on the 5V pin. SDA/SCL are the same pins as A4/A5. Wiring only: the simulator runs ESP32 sketches, not AVR code. Wiring only ₹2,318 · 25g" [ref=e386] [cursor=pointer]':
+          - img "Arduino Uno R3 (ATmega328P)" [ref=e387]
+          - generic [ref=e388]: Arduino Uno R3 (ATmega328P)
+          - generic [ref=e393]: "5 V 16 MHz ATmega328P (DIP chip in a socket) with an ATmega16U2 for USB. Female headers: a jumper plugs in with a male pin, one per socket. Power from USB, 7-12 V on VIN or the DC jack, or 5 V on the 5V pin. SDA/SCL are the same pins as A4/A5. Wiring only: the simulator runs ESP32 sketches, not AVR code."
+          - generic [ref=e394]:
+            - generic [ref=e395]: Wiring only
+            - generic [ref=e396]: ₹2,318 · 25g
+        - 'button "Arduino Leonardo (ATmega32U4) Arduino Leonardo (ATmega32U4) 5 V 16 MHz ATmega32U4 with USB built into the chip (micro-USB socket), on the Uno R3 outline and headers. SDA/SCL are the same pins as D2/D3, and Serial1 is on D0/D1. D4, D6, D8, D9, D10 and D12 also read analog (A6-A11). SPI is only on the ICSP header, which is drawn but cannot be wired yet. Wiring only: the simulator runs ESP32 sketches, not AVR code. Wiring only ₹2,092 · 20g" [ref=e397] [cursor=pointer]':
+          - img "Arduino Leonardo (ATmega32U4)" [ref=e398]
+          - generic [ref=e399]: Arduino Leonardo (ATmega32U4)
+          - generic [ref=e404]: "5 V 16 MHz ATmega32U4 with USB built into the chip (micro-USB socket), on the Uno R3 outline and headers. SDA/SCL are the same pins as D2/D3, and Serial1 is on D0/D1. D4, D6, D8, D9, D10 and D12 also read analog (A6-A11). SPI is only on the ICSP header, which is drawn but cannot be wired yet. Wiring only: the simulator runs ESP32 sketches, not AVR code."
+          - generic [ref=e405]:
+            - generic [ref=e406]: Wiring only
+            - generic [ref=e407]: ₹2,092 · 20g
+        - 'button "Arduino Mega 2560 R3 (ATmega2560) Arduino Mega 2560 R3 (ATmega2560) 5 V 16 MHz ATmega2560: 54 digital pins (15 PWM), 16 analog inputs, four serial ports (D0/D1 and D14-D19), I2C on D20/D21, SPI on D50-D53, ATmega16U2 for USB. Female headers: a jumper plugs in with a male pin, one per socket. Power from USB, 7-12 V on VIN or the DC jack. Wiring only: the simulator runs ESP32 sketches, not AVR code. Wiring only ₹4,066 · 37g" [ref=e408] [cursor=pointer]':
+          - img "Arduino Mega 2560 R3 (ATmega2560)" [ref=e409]
+          - generic [ref=e410]: Arduino Mega 2560 R3 (ATmega2560)
+          - generic [ref=e415]: "5 V 16 MHz ATmega2560: 54 digital pins (15 PWM), 16 analog inputs, four serial ports (D0/D1 and D14-D19), I2C on D20/D21, SPI on D50-D53, ATmega16U2 for USB. Female headers: a jumper plugs in with a male pin, one per socket. Power from USB, 7-12 V on VIN or the DC jack. Wiring only: the simulator runs ESP32 sketches, not AVR code."
+          - generic [ref=e416]:
+            - generic [ref=e417]: Wiring only
+            - generic [ref=e418]: ₹4,066 · 37g
+        - button "Raspberry Pi Pico (RP2040) Raspberry Pi Pico (RP2040) Dual-core RP2040 at 133 MHz, 26 GPIO at 3.3 V (not 5 V tolerant), 3 ADC inputs. Power from USB (VBUS) or 1.8-5.5 V on VSYS. Wiring only in the simulator. Wiring only ₹336 · 3g" [ref=e419] [cursor=pointer]:
+          - img "Raspberry Pi Pico (RP2040)" [ref=e420]
+          - generic [ref=e421]: Raspberry Pi Pico (RP2040)
+          - generic [ref=e426]: Dual-core RP2040 at 133 MHz, 26 GPIO at 3.3 V (not 5 V tolerant), 3 ADC inputs. Power from USB (VBUS) or 1.8-5.5 V on VSYS. Wiring only in the simulator.
+          - generic [ref=e427]:
+            - generic [ref=e428]: Wiring only
+            - generic [ref=e429]: ₹336 · 3g
+        - 'button "HC-05 Bluetooth Serial Module HC-05 Bluetooth Serial Module Classic Bluetooth serial link (SPP, default 9600 baud). VCC 3.6-6 V, but RXD is 3.3 V logic: from a 5 V board use a divider. Hold EN for AT mode. Wiring only ₹336 · 4g" [ref=e430] [cursor=pointer]':
+          - img "HC-05 Bluetooth Serial Module" [ref=e431]
+          - generic [ref=e432]: HC-05 Bluetooth Serial Module
+          - generic [ref=e437]: "Classic Bluetooth serial link (SPP, default 9600 baud). VCC 3.6-6 V, but RXD is 3.3 V logic: from a 5 V board use a divider. Hold EN for AT mode."
+          - generic [ref=e438]:
+            - generic [ref=e439]: Wiring only
+            - generic [ref=e440]: ₹336 · 4g
+        - button "nRF24L01+ 2.4 GHz Transceiver nRF24L01+ 2.4 GHz Transceiver 2.4 GHz packet radio on SPI, up to 2 Mbps. Supply 1.9-3.6 V only (5 V destroys it); the signal pins tolerate 5 V. Put a 10 uF cap across VCC-GND. Wiring only ₹126 · 2g" [ref=e441] [cursor=pointer]:
+          - img "nRF24L01+ 2.4 GHz Transceiver" [ref=e442]
+          - generic [ref=e443]: nRF24L01+ 2.4 GHz Transceiver
+          - generic [ref=e448]: 2.4 GHz packet radio on SPI, up to 2 Mbps. Supply 1.9-3.6 V only (5 V destroys it); the signal pins tolerate 5 V. Put a 10 uF cap across VCC-GND.
+          - generic [ref=e449]:
+            - generic [ref=e450]: Wiring only
+            - generic [ref=e451]: ₹126 · 2g
+        - 'button "DS3231 Real-Time Clock (ZS-042) DS3231 Real-Time Clock (ZS-042) Temperature-compensated clock (about 2 ppm) with a CR2032 backup and a 32 kbit EEPROM, on I2C (0x68 and 0x57). 3.3-5 V. Note: 0x68 is also the MPU6050 address. Wiring only ₹210 · 8g" [ref=e452] [cursor=pointer]':
+          - img "DS3231 Real-Time Clock (ZS-042)" [ref=e453]
+          - generic [ref=e454]: DS3231 Real-Time Clock (ZS-042)
+          - generic [ref=e459]: "Temperature-compensated clock (about 2 ppm) with a CR2032 backup and a 32 kbit EEPROM, on I2C (0x68 and 0x57). 3.3-5 V. Note: 0x68 is also the MPU6050 address."
+          - generic [ref=e460]:
+            - generic [ref=e461]: Wiring only
+            - generic [ref=e462]: ₹210 · 8g
+        - button "MicroSD Card Module (SPI) MicroSD Card Module (SPI) MicroSD socket with 3.3 V regulator and level shifter, on SPI. Needs 5 V on VCC (the regulator drops about 1 V). For logging sensor data. Wiring only ₹84 · 4g" [ref=e463] [cursor=pointer]:
+          - img "MicroSD Card Module (SPI)" [ref=e464]
+          - generic [ref=e465]: MicroSD Card Module (SPI)
+          - generic [ref=e470]: MicroSD socket with 3.3 V regulator and level shifter, on SPI. Needs 5 V on VCC (the regulator drops about 1 V). For logging sensor data.
+          - generic [ref=e471]:
+            - generic [ref=e472]: Wiring only
+            - generic [ref=e473]: ₹84 · 4g
+        - 'button "1N4007 Rectifier Diode 1N4007 Rectifier Diode 1 A, 1000 V general-purpose diode (DO-41): reverse-polarity protection, flyback across relay or motor coils. The band marks the cathode. Wiring only ₹4 · 0.4g" [ref=e474] [cursor=pointer]':
+          - img "1N4007 Rectifier Diode" [ref=e475]
+          - generic [ref=e476]: 1N4007 Rectifier Diode
+          - generic [ref=e481]: "1 A, 1000 V general-purpose diode (DO-41): reverse-polarity protection, flyback across relay or motor coils. The band marks the cathode."
+          - generic [ref=e482]:
+            - generic [ref=e483]: Wiring only
+            - generic [ref=e484]: ₹4 · 0.4g
+        - 'button "PN2222A NPN Transistor (TO-92) PN2222A NPN Transistor (TO-92) General-purpose NPN switch, up to 600 mA: drives a relay coil, buzzer or LED strip from a GPIO through a 1 k base resistor. Flat face toward you: E, B, C. Wiring only ₹4 · 0.2g" [ref=e485] [cursor=pointer]':
+          - img "PN2222A NPN Transistor (TO-92)" [ref=e486]
+          - generic [ref=e487]: PN2222A NPN Transistor (TO-92)
+          - generic [ref=e492]: "General-purpose NPN switch, up to 600 mA: drives a relay coil, buzzer or LED strip from a GPIO through a 1 k base resistor. Flat face toward you: E, B, C."
+          - generic [ref=e493]:
+            - generic [ref=e494]: Wiring only
+            - generic [ref=e495]: ₹4 · 0.2g
+        - 'button "IRLZ44N Logic-Level MOSFET (TO-220) IRLZ44N Logic-Level MOSFET (TO-220) N-channel MOSFET that switches fully on at 5 V and works (less fully) at 3.3 V gate drive: motors, LED strips, solenoids. Gate, drain, source from the left; tab is drain. Wiring only ₹50 · 2g" [ref=e496] [cursor=pointer]':
+          - img "IRLZ44N Logic-Level MOSFET (TO-220)" [ref=e497]
+          - generic [ref=e498]: IRLZ44N Logic-Level MOSFET (TO-220)
+          - generic [ref=e503]: "N-channel MOSFET that switches fully on at 5 V and works (less fully) at 3.3 V gate drive: motors, LED strips, solenoids. Gate, drain, source from the left; tab is drain."
+          - generic [ref=e504]:
+            - generic [ref=e505]: Wiring only
+            - generic [ref=e506]: ₹50 · 2g
+        - 'button "100 nF Ceramic Capacitor 100 nF Ceramic Capacitor Decoupling capacitor (\"104\"), 50 V: one across the supply pins of each module, as close as possible. Wiring only ₹2 · 0.1g" [ref=e507] [cursor=pointer]':
+          - img "100 nF Ceramic Capacitor" [ref=e508]
+          - generic [ref=e509]: 100 nF Ceramic Capacitor
+          - generic [ref=e514]: "Decoupling capacitor (\"104\"), 50 V: one across the supply pins of each module, as close as possible."
+          - generic [ref=e515]:
+            - generic [ref=e516]: Wiring only
+            - generic [ref=e517]: ₹2 · 0.1g
+        - 'button "Solderless breadboard, 830 tie-points (BB830 layout) Solderless breadboard, 830 tie-points (BB830 layout) 63 columns of two 5-hole strips (A-E and F-J) either side of the centre channel, and four 50-hole rails that run the full length. A jumper plugs into each hole with a male pin, one per hole. Rated 36 V, 2 A. Parts cannot be pushed into it yet: wire them to it with jumpers. Wiring only ₹714 · 60g" [ref=e518] [cursor=pointer]':
+          - img "Solderless breadboard, 830 tie-points (BB830 layout)" [ref=e519]
+          - generic [ref=e520]: Solderless breadboard, 830 tie-points (BB830 layout)
+          - generic [ref=e525]: "63 columns of two 5-hole strips (A-E and F-J) either side of the centre channel, and four 50-hole rails that run the full length. A jumper plugs into each hole with a male pin, one per hole. Rated 36 V, 2 A. Parts cannot be pushed into it yet: wire them to it with jumpers."
+          - generic [ref=e526]:
+            - generic [ref=e527]: Wiring only
+            - generic [ref=e528]: ₹714 · 60g
+        - 'button "Solderless breadboard, 400 tie-points (BB400 layout) Solderless breadboard, 400 tie-points (BB400 layout) 30 columns of two 5-hole strips (A-E and F-J) either side of the centre channel, and four 25-hole rails that run the full length. A jumper plugs into each hole with a male pin, one per hole. Rated 36 V, 2 A. Parts cannot be pushed into it yet: wire them to it with jumpers. Wiring only ₹420 · 30g" [ref=e529] [cursor=pointer]':
+          - img "Solderless breadboard, 400 tie-points (BB400 layout)" [ref=e530]
+          - generic [ref=e531]: Solderless breadboard, 400 tie-points (BB400 layout)
+          - generic [ref=e536]: "30 columns of two 5-hole strips (A-E and F-J) either side of the centre channel, and four 25-hole rails that run the full length. A jumper plugs into each hole with a male pin, one per hole. Rated 36 V, 2 A. Parts cannot be pushed into it yet: wire them to it with jumpers."
+          - generic [ref=e537]:
+            - generic [ref=e538]: Wiring only
+            - generic [ref=e539]: ₹420 · 30g
+        - button "MB102 breadboard power supply (YwRobot MB V2) MB102 breadboard power supply (YwRobot MB V2) 6.5-12 V in on the DC jack; AMS1117 regulators give 5 V and 3.3 V, up to about 700 mA. Outputs on the 2 x 4 header (two 5V, two 3V3, four GND). Shown with both rail jumpers on 5V. The pins underneath plug into breadboard rails in real life; here they only hold it up, so wire the header to the rails. A wire to VIN stands for a barrel-plug lead. Wiring only ₹126 · 10g" [ref=e540] [cursor=pointer]:
+          - img "MB102 breadboard power supply (YwRobot MB V2)" [ref=e541]
+          - generic [ref=e542]: MB102 breadboard power supply (YwRobot MB V2)
+          - generic [ref=e547]: 6.5-12 V in on the DC jack; AMS1117 regulators give 5 V and 3.3 V, up to about 700 mA. Outputs on the 2 x 4 header (two 5V, two 3V3, four GND). Shown with both rail jumpers on 5V. The pins underneath plug into breadboard rails in real life; here they only hold it up, so wire the header to the rails. A wire to VIN stands for a barrel-plug lead.
+          - generic [ref=e548]:
+            - generic [ref=e549]: Wiring only
+            - generic [ref=e550]: ₹126 · 10g
+        - 'button "ESP32-S3-DevKitC-1 v1.1 (ESP32-S3-WROOM-1) ESP32-S3-DevKitC-1 v1.1 (ESP32-S3-WROOM-1) Espressif board: dual-core 240 MHz ESP32-S3, Wi-Fi and Bluetooth LE, 3.3 V I/O (not 5 V tolerant). Power from either USB-C, 5 V on 5V, or 3.3 V on 3V3. Strapping pins GPIO0, 3, 45 and 46; the RGB LED is on GPIO38. Wiring only: sketches run on the ESP32 DevKit V1 for now. Wiring only ₹1,260 · 10g" [ref=e551] [cursor=pointer]':
+          - img "ESP32-S3-DevKitC-1 v1.1 (ESP32-S3-WROOM-1)" [ref=e552]
+          - generic [ref=e553]: ESP32-S3-DevKitC-1 v1.1 (ESP32-S3-WROOM-1)
+          - generic [ref=e558]: "Espressif board: dual-core 240 MHz ESP32-S3, Wi-Fi and Bluetooth LE, 3.3 V I/O (not 5 V tolerant). Power from either USB-C, 5 V on 5V, or 3.3 V on 3V3. Strapping pins GPIO0, 3, 45 and 46; the RGB LED is on GPIO38. Wiring only: sketches run on the ESP32 DevKit V1 for now."
+          - generic [ref=e559]:
+            - generic [ref=e560]: Wiring only
+            - generic [ref=e561]: ₹1,260 · 10g
+        - 'button "ESP32-C3 SuperMini (V1601) ESP32-C3 SuperMini (V1601) Tiny ESP32-C3 board: RISC-V 160 MHz, Wi-Fi and Bluetooth LE, USB-C straight to the chip, 3.3 V I/O (not 5 V tolerant). Use USB or the 5V pin, not both. Strapping pins GPIO2, 8 and 9 (BOOT button on 9, blue LED on 8). Wiring only: sketches run on the ESP32 DevKit V1 for now. Wiring only ₹252 · 2g" [ref=e562] [cursor=pointer]':
+          - img "ESP32-C3 SuperMini (V1601)" [ref=e563]
+          - generic [ref=e564]: ESP32-C3 SuperMini (V1601)
+          - generic [ref=e569]: "Tiny ESP32-C3 board: RISC-V 160 MHz, Wi-Fi and Bluetooth LE, USB-C straight to the chip, 3.3 V I/O (not 5 V tolerant). Use USB or the 5V pin, not both. Strapping pins GPIO2, 8 and 9 (BOOT button on 9, blue LED on 8). Wiring only: sketches run on the ESP32 DevKit V1 for now."
+          - generic [ref=e570]:
+            - generic [ref=e571]: Wiring only
+            - generic [ref=e572]: ₹252 · 2g
+        - 'button "NodeMCU DevKit 1.0 \"V2\" (Amica, ESP-12E) NodeMCU DevKit 1.0 \"V2\" (Amica, ESP-12E) ESP8266 (80 MHz, Wi-Fi) on an ESP-12E module, CP2102 USB serial, micro-USB, 3.3 V I/O (not 5 V tolerant). The narrow board: it fits a breadboard with a free row each side. VIN 4.5-10 V. D-names are not GPIO numbers (D1 is GPIO5). Wiring only: sketches run on the ESP32 DevKit V1 for now. Wiring only ₹336 · 9g" [ref=e573] [cursor=pointer]':
+          - img "NodeMCU DevKit 1.0 \"V2\" (Amica, ESP-12E)" [ref=e574]
+          - generic [ref=e575]: NodeMCU DevKit 1.0 "V2" (Amica, ESP-12E)
+          - generic [ref=e580]: "ESP8266 (80 MHz, Wi-Fi) on an ESP-12E module, CP2102 USB serial, micro-USB, 3.3 V I/O (not 5 V tolerant). The narrow board: it fits a breadboard with a free row each side. VIN 4.5-10 V. D-names are not GPIO numbers (D1 is GPIO5). Wiring only: sketches run on the ESP32 DevKit V1 for now."
+          - generic [ref=e581]:
+            - generic [ref=e582]: Wiring only
+            - generic [ref=e583]: ₹336 · 9g
+        - 'button "Wemos / LOLIN D1 mini v3 (ESP-12F) Wemos / LOLIN D1 mini v3 (ESP-12F) ESP8266 (Wi-Fi) on an ESP-12F module, CH340 USB serial, micro-USB, 3.3 V I/O (not 5 V tolerant); A0 reads 0-3.2 V. 5V is the USB rail (in or out). D-names are not GPIO numbers (D1 is GPIO5). Wiring only: sketches run on the ESP32 DevKit V1 for now. Wiring only ₹252 · 3g" [ref=e584] [cursor=pointer]':
+          - img "Wemos / LOLIN D1 mini v3 (ESP-12F)" [ref=e585]
+          - generic [ref=e586]: Wemos / LOLIN D1 mini v3 (ESP-12F)
+          - generic [ref=e591]: "ESP8266 (Wi-Fi) on an ESP-12F module, CH340 USB serial, micro-USB, 3.3 V I/O (not 5 V tolerant); A0 reads 0-3.2 V. 5V is the USB rail (in or out). D-names are not GPIO numbers (D1 is GPIO5). Wiring only: sketches run on the ESP32 DevKit V1 for now."
+          - generic [ref=e592]:
+            - generic [ref=e593]: Wiring only
+            - generic [ref=e594]: ₹252 · 3g
+        - 'button "Arduino Pro Mini 5 V / 16 MHz (ATmega328P) Arduino Pro Mini 5 V / 16 MHz (ATmega328P) ATmega328P, 5 V 16 MHz, no USB: program it through the 6-pin FTDI header with a USB-serial adapter. RAW 5-12 V (regulated to 5 V), or 5 V on VCC. A4/A5 (I2C) and A6/A7 are inner pads without a header. Wiring only: the simulator runs ESP32 sketches, not AVR code. Wiring only ₹252 · 2g" [ref=e595] [cursor=pointer]':
+          - img "Arduino Pro Mini 5 V / 16 MHz (ATmega328P)" [ref=e596]
+          - generic [ref=e597]: Arduino Pro Mini 5 V / 16 MHz (ATmega328P)
+          - generic [ref=e602]: "ATmega328P, 5 V 16 MHz, no USB: program it through the 6-pin FTDI header with a USB-serial adapter. RAW 5-12 V (regulated to 5 V), or 5 V on VCC. A4/A5 (I2C) and A6/A7 are inner pads without a header. Wiring only: the simulator runs ESP32 sketches, not AVR code."
+          - generic [ref=e603]:
+            - generic [ref=e604]: Wiring only
+            - generic [ref=e605]: ₹252 · 2g
+        - 'button "SparkFun Pro Micro 5 V / 16 MHz (ATmega32U4) SparkFun Pro Micro 5 V / 16 MHz (ATmega32U4) ATmega32U4 with USB built in (micro-USB), so it can act as a USB keyboard or mouse. RAW up to 12 V (regulated to 5 V), or 5 V on VCC. SPI on D14-D16, I2C on D2/D3, Serial1 on TX/RX. Wiring only: the simulator runs ESP32 sketches, not AVR code. Wiring only ₹1,676 · 2g" [ref=e606] [cursor=pointer]':
+          - img "SparkFun Pro Micro 5 V / 16 MHz (ATmega32U4)" [ref=e607]
+          - generic [ref=e608]: SparkFun Pro Micro 5 V / 16 MHz (ATmega32U4)
+          - generic [ref=e613]: "ATmega32U4 with USB built in (micro-USB), so it can act as a USB keyboard or mouse. RAW up to 12 V (regulated to 5 V), or 5 V on VCC. SPI on D14-D16, I2C on D2/D3, Serial1 on TX/RX. Wiring only: the simulator runs ESP32 sketches, not AVR code."
+          - generic [ref=e614]:
+            - generic [ref=e615]: Wiring only
+            - generic [ref=e616]: ₹1,676 · 2g
+        - 'button "Raspberry Pi Pico W (RP2040, CYW43439) Raspberry Pi Pico W (RP2040, CYW43439) The Pico with 2.4 GHz Wi-Fi 4 and Bluetooth 5.2 (Infineon CYW43439 under the shield can; the PCB antenna is at the end away from the USB, so keep metal clear of it). Same 40-pin layout as the Pico: 26 GPIO at 3.3 V (not 5 V tolerant), 3 ADC inputs. The LED is on the wireless chip (WL_GPIO0), not GP25. VSYS 1.8-5.5 V. Three SWD holes in the middle. Wiring only: sketches run on the ESP32 DevKit V1 for now. Wiring only ₹504 · 4g" [ref=e617] [cursor=pointer]':
+          - img "Raspberry Pi Pico W (RP2040, CYW43439)" [ref=e618]
+          - generic [ref=e619]: Raspberry Pi Pico W (RP2040, CYW43439)
+          - generic [ref=e624]: "The Pico with 2.4 GHz Wi-Fi 4 and Bluetooth 5.2 (Infineon CYW43439 under the shield can; the PCB antenna is at the end away from the USB, so keep metal clear of it). Same 40-pin layout as the Pico: 26 GPIO at 3.3 V (not 5 V tolerant), 3 ADC inputs. The LED is on the wireless chip (WL_GPIO0), not GP25. VSYS 1.8-5.5 V. Three SWD holes in the middle. Wiring only: sketches run on the ESP32 DevKit V1 for now."
+          - generic [ref=e625]:
+            - generic [ref=e626]: Wiring only
+            - generic [ref=e627]: ₹504 · 4g
+        - 'button "ESP-01S Wi-Fi module (Ai-Thinker, ESP8266EX) ESP-01S Wi-Fi module (Ai-Thinker, ESP8266EX) ESP8266 Wi-Fi on a 24.7 x 14.4 mm board with a 2 x 4 header: a Wi-Fi add-on driven with AT commands over serial, or a tiny ESP8266 of its own. 3.3 V only for the supply and the signals, and it draws up to about 300 mA when sending (more than an Uno''s 3.3 V pin gives). EN and RST are pulled up on the S version; IO0 low at reset starts the flash loader. Blue LED on GPIO2. Pins drawn pointing up (they point down on the real module). Wiring only. Wiring only ₹168 · 2g" [ref=e628] [cursor=pointer]':
+          - img "ESP-01S Wi-Fi module (Ai-Thinker, ESP8266EX)" [ref=e629]
+          - generic [ref=e630]: ESP-01S Wi-Fi module (Ai-Thinker, ESP8266EX)
+          - generic [ref=e635]: "ESP8266 Wi-Fi on a 24.7 x 14.4 mm board with a 2 x 4 header: a Wi-Fi add-on driven with AT commands over serial, or a tiny ESP8266 of its own. 3.3 V only for the supply and the signals, and it draws up to about 300 mA when sending (more than an Uno's 3.3 V pin gives). EN and RST are pulled up on the S version; IO0 low at reset starts the flash loader. Blue LED on GPIO2. Pins drawn pointing up (they point down on the real module). Wiring only."
+          - generic [ref=e636]:
+            - generic [ref=e637]: Wiring only
+            - generic [ref=e638]: ₹168 · 2g
+        - 'button "ESP32-C6-DevKitC-1 v1.2 (ESP32-C6-WROOM-1) ESP32-C6-DevKitC-1 v1.2 (ESP32-C6-WROOM-1) Espressif board: RISC-V 160 MHz ESP32-C6 with Wi-Fi 6, Bluetooth LE and 802.15.4 (Zigbee, Thread), 3.3 V I/O (not 5 V tolerant). Power from either USB-C, 5 V on 5V, or 3.3 V on 3V3. Strapping pins GPIO4, 5, 8, 9 and 15; the RGB LED is on GPIO8; GPIO12 and 13 are the chip''s own USB. The module''s antenna end hangs past the board edge. Wiring only: sketches run on the ESP32 DevKit V1 for now. Wiring only ₹756 · 9g" [ref=e639] [cursor=pointer]':
+          - img "ESP32-C6-DevKitC-1 v1.2 (ESP32-C6-WROOM-1)" [ref=e640]
+          - generic [ref=e641]: ESP32-C6-DevKitC-1 v1.2 (ESP32-C6-WROOM-1)
+          - generic [ref=e646]: "Espressif board: RISC-V 160 MHz ESP32-C6 with Wi-Fi 6, Bluetooth LE and 802.15.4 (Zigbee, Thread), 3.3 V I/O (not 5 V tolerant). Power from either USB-C, 5 V on 5V, or 3.3 V on 3V3. Strapping pins GPIO4, 5, 8, 9 and 15; the RGB LED is on GPIO8; GPIO12 and 13 are the chip's own USB. The module's antenna end hangs past the board edge. Wiring only: sketches run on the ESP32 DevKit V1 for now."
+          - generic [ref=e647]:
+            - generic [ref=e648]: Wiring only
+            - generic [ref=e649]: ₹756 · 9g
+        - 'button "WS2812B LED strip, 10 LEDs (60 per metre, 10 mm) WS2812B LED strip, 10 LEDs (60 per metre, 10 mm) A 10-LED piece (167 mm) cut from a 5 V addressable RGB strip: one data line in at DIN, out at DOUT to the next piece. Up to about 60 mA per LED at full white (600 mA for this piece): feed 5 V and GND at the input pads, from a supply, not from a board pin, with a common GND. Solder wires to the end pads. The LED count is fixed for now. Wiring only. Wiring only ₹126 · 4g" [ref=e650] [cursor=pointer]':
+          - img "WS2812B LED strip, 10 LEDs (60 per metre, 10 mm)" [ref=e651]
+          - generic [ref=e652]: WS2812B LED strip, 10 LEDs (60 per metre, 10 mm)
+          - generic [ref=e657]: "A 10-LED piece (167 mm) cut from a 5 V addressable RGB strip: one data line in at DIN, out at DOUT to the next piece. Up to about 60 mA per LED at full white (600 mA for this piece): feed 5 V and GND at the input pads, from a supply, not from a board pin, with a common GND. Solder wires to the end pads. The LED count is fixed for now. Wiring only."
+          - generic [ref=e658]:
+            - generic [ref=e659]: Wiring only
+            - generic [ref=e660]: ₹126 · 4g
+        - 'button "Pan-tilt bracket with two SG90 servos Pan-tilt bracket with two SG90 servos Black nylon two-axis bracket with both SG90 micro servos fitted: about 180 degrees of pan and 150 of tilt, and a 38 x 36 mm top plate for a camera (an ESP32-CAM fits) or an ultrasonic sensor. Each servo keeps its own 3-pin plug (brown GND, red V+, orange signal): power both from 5 V, not from a board 3V3, with a common GND. Wiring only for now: the servos do not move in the simulator. Wiring only ₹504 · 37g" [ref=e661] [cursor=pointer]':
+          - img "Pan-tilt bracket with two SG90 servos" [ref=e662]
+          - generic [ref=e663]: Pan-tilt bracket with two SG90 servos
+          - generic [ref=e668]: "Black nylon two-axis bracket with both SG90 micro servos fitted: about 180 degrees of pan and 150 of tilt, and a 38 x 36 mm top plate for a camera (an ESP32-CAM fits) or an ultrasonic sensor. Each servo keeps its own 3-pin plug (brown GND, red V+, orange signal): power both from 5 V, not from a board 3V3, with a common GND. Wiring only for now: the servos do not move in the simulator."
+          - generic [ref=e669]:
+            - generic [ref=e670]: Wiring only
+            - generic [ref=e671]: ₹504 · 37g
+        - 'button "Arduino Uno R4 WiFi (Renesas RA4M1, ESP32-S3) Arduino Uno R4 WiFi (Renesas RA4M1, ESP32-S3) 48 MHz Arm Cortex-M4 (RA4M1) at 5 V, with an ESP32-S3 module for Wi-Fi and Bluetooth, a 12 x 8 red LED matrix, USB-C and a Qwiic socket (3.3 V I2C, drawn only). Uno R3 headers and size: a jumper plugs into each socket with a male pin. Each pin gives only 8 mA. Power from USB-C (5 V only), 6-24 V on VIN or the DC jack, or 5 V on the 5V pin. A0 is also a 12-bit DAC. The OFF and VRTC holes have no header. Wiring only: the simulator runs ESP32 sketches, not RA4M1 code. Wiring only ₹2,310 · 26g" [ref=e672] [cursor=pointer]':
+          - img "Arduino Uno R4 WiFi (Renesas RA4M1, ESP32-S3)" [ref=e673]
+          - generic [ref=e674]: Arduino Uno R4 WiFi (Renesas RA4M1, ESP32-S3)
+          - generic [ref=e679]: "48 MHz Arm Cortex-M4 (RA4M1) at 5 V, with an ESP32-S3 module for Wi-Fi and Bluetooth, a 12 x 8 red LED matrix, USB-C and a Qwiic socket (3.3 V I2C, drawn only). Uno R3 headers and size: a jumper plugs into each socket with a male pin. Each pin gives only 8 mA. Power from USB-C (5 V only), 6-24 V on VIN or the DC jack, or 5 V on the 5V pin. A0 is also a 12-bit DAC. The OFF and VRTC holes have no header. Wiring only: the simulator runs ESP32 sketches, not RA4M1 code."
+          - generic [ref=e680]:
+            - generic [ref=e681]: Wiring only
+            - generic [ref=e682]: ₹2,310 · 26g
+        - 'button "STM32F103C8T6 \"Blue Pill\" STM32F103C8T6 \"Blue Pill\" 72 MHz Arm Cortex-M3 at 3.3 V on a breadboard-friendly board, micro-USB, SWD header, BOOT0/BOOT1 jumpers (both on 0: run from flash). Many pins are 5 V tolerant as inputs (each label says): PA0-PA7, PB0, PB1, PB5 and PC13-PC15 are not. The 5V pins go straight to USB 5 V with no diode: do not feed both. The LED on PC13 lights LOW. Wiring only: the simulator runs ESP32 sketches, not STM32 code. Wiring only ₹336 · 6g" [ref=e683] [cursor=pointer]':
+          - img "STM32F103C8T6 \"Blue Pill\"" [ref=e684]
+          - generic [ref=e685]: STM32F103C8T6 "Blue Pill"
+          - generic [ref=e690]: "72 MHz Arm Cortex-M3 at 3.3 V on a breadboard-friendly board, micro-USB, SWD header, BOOT0/BOOT1 jumpers (both on 0: run from flash). Many pins are 5 V tolerant as inputs (each label says): PA0-PA7, PB0, PB1, PB5 and PC13-PC15 are not. The 5V pins go straight to USB 5 V with no diode: do not feed both. The LED on PC13 lights LOW. Wiring only: the simulator runs ESP32 sketches, not STM32 code."
+          - generic [ref=e691]:
+            - generic [ref=e692]: Wiring only
+            - generic [ref=e693]: ₹336 · 6g
+        - 'button "WeAct \"Black Pill\" STM32F411CEU6 v3.1 WeAct \"Black Pill\" STM32F411CEU6 v3.1 100 MHz Arm Cortex-M4 with floating point at 3.3 V, USB-C, buttons BOOT0, NRST and KEY (on PA0, no pull-up: use INPUT_PULLUP), SWD header. Every header GPIO is 5 V tolerant as an input except PA0 and PB5, and only while the board has 3.3 V and the pin is not an analog input. The LED on PC13 lights LOW. Hold BOOT0 and tap NRST for the USB bootloader. Wiring only: the simulator runs ESP32 sketches, not STM32 code. Wiring only ₹504 · 5g" [ref=e694] [cursor=pointer]':
+          - img "WeAct \"Black Pill\" STM32F411CEU6 v3.1" [ref=e695]
+          - generic [ref=e696]: WeAct "Black Pill" STM32F411CEU6 v3.1
+          - generic [ref=e701]: "100 MHz Arm Cortex-M4 with floating point at 3.3 V, USB-C, buttons BOOT0, NRST and KEY (on PA0, no pull-up: use INPUT_PULLUP), SWD header. Every header GPIO is 5 V tolerant as an input except PA0 and PB5, and only while the board has 3.3 V and the pin is not an analog input. The LED on PC13 lights LOW. Hold BOOT0 and tap NRST for the USB bootloader. Wiring only: the simulator runs ESP32 sketches, not STM32 code."
+          - generic [ref=e702]:
+            - generic [ref=e703]: Wiring only
+            - generic [ref=e704]: ₹504 · 5g
+        - 'button "Digispark ATtiny85 USB board Digispark ATtiny85 USB board ATtiny85 (8 KB flash, about 6 KB free) on a board whose end is the USB-A plug itself. Six I/O holes P0-P5 at 5 V: P3 and P4 are the USB lines, P1 has the LED on most boards, P5 is a weak pin (and the reset pin on many copies). VIN 7-35 V (12 V or less is better) through a 78M05, or 5 V on 5V. The holes have no header: solder a wire or pins in. Wiring only: the simulator runs ESP32 sketches, not AVR code. Wiring only ₹168 · 3g" [ref=e705] [cursor=pointer]':
+          - img "Digispark ATtiny85 USB board" [ref=e706]
+          - generic [ref=e707]: Digispark ATtiny85 USB board
+          - generic [ref=e712]: "ATtiny85 (8 KB flash, about 6 KB free) on a board whose end is the USB-A plug itself. Six I/O holes P0-P5 at 5 V: P3 and P4 are the USB lines, P1 has the LED on most boards, P5 is a weak pin (and the reset pin on many copies). VIN 7-35 V (12 V or less is better) through a 78M05, or 5 V on 5V. The holes have no header: solder a wire or pins in. Wiring only: the simulator runs ESP32 sketches, not AVR code."
+          - generic [ref=e713]:
+            - generic [ref=e714]: Wiring only
+            - generic [ref=e715]: ₹168 · 3g
+        - 'button "PJRC Teensy 4.0 (NXP i.MX RT1062) PJRC Teensy 4.0 (NXP i.MX RT1062) 600 MHz Arm Cortex-M7 on a 35.6 x 17.8 mm board with micro-USB. 3.3 V I/O, not 5 V tolerant, about 4 mA per pin. VIN 3.6-5.5 V, joined to USB 5 V (do not feed both); 3.3V gives up to 250 mA. LED on pin 13. Only the 24 edge pins are wiring points: pins 24-33 and the rest are pads underneath. Wiring only: the simulator runs ESP32 sketches, not Teensy code. Wiring only ₹1,999 · 3g" [ref=e716] [cursor=pointer]':
+          - img "PJRC Teensy 4.0 (NXP i.MX RT1062)" [ref=e717]
+          - generic [ref=e718]: PJRC Teensy 4.0 (NXP i.MX RT1062)
+          - generic [ref=e723]: "600 MHz Arm Cortex-M7 on a 35.6 x 17.8 mm board with micro-USB. 3.3 V I/O, not 5 V tolerant, about 4 mA per pin. VIN 3.6-5.5 V, joined to USB 5 V (do not feed both); 3.3V gives up to 250 mA. LED on pin 13. Only the 24 edge pins are wiring points: pins 24-33 and the rest are pads underneath. Wiring only: the simulator runs ESP32 sketches, not Teensy code."
+          - generic [ref=e724]:
+            - generic [ref=e725]: Wiring only
+            - generic [ref=e726]: ₹1,999 · 3g
+        - 'button "Raspberry Pi 4 Model B (40-pin header) Raspberry Pi 4 Model B (40-pin header) Linux single-board computer (BCM2711, four Cortex-A72 cores at 1.5 GHz) as a companion board: wire its 40-pin header to the robot. The GPIO is 3.3 V and not 5 V tolerant. Power it with 5 V, 3 A on USB-C or on the 5V header pins. Each label gives the header pin number and the BCM GPIO number. Wiring only: the simulator does not run Linux. Wiring only ₹4,620 · 46g" [ref=e727] [cursor=pointer]':
+          - img "Raspberry Pi 4 Model B (40-pin header)" [ref=e728]
+          - generic [ref=e729]: Raspberry Pi 4 Model B (40-pin header)
+          - generic [ref=e734]: "Linux single-board computer (BCM2711, four Cortex-A72 cores at 1.5 GHz) as a companion board: wire its 40-pin header to the robot. The GPIO is 3.3 V and not 5 V tolerant. Power it with 5 V, 3 A on USB-C or on the 5V header pins. Each label gives the header pin number and the BCM GPIO number. Wiring only: the simulator does not run Linux."
+          - generic [ref=e735]:
+            - generic [ref=e736]: Wiring only
+            - generic [ref=e737]: ₹4,620 · 46g
+        - 'button "60 mm mecanum wheels, one left-hand and one right-hand 60 mm mecanum wheels, one left-hand and one right-hand Two 60 mm aluminium mecanum wheels, 31 mm wide, each with 8 rubber rollers at 45 degrees: the left-hand wheel on the west, the right-hand wheel on the east. A four-wheel rover takes two sets, the left-hand wheels on diagonally opposite corners; with each wheel driven on its own it can drive sideways and turn on the spot. Fits a motor through a hub (not included). No wiring. Mechanical ₹1,680 · 172g" [ref=e738] [cursor=pointer]':
+          - img "60 mm mecanum wheels, one left-hand and one right-hand" [ref=e739]
+          - generic [ref=e740]: 60 mm mecanum wheels, one left-hand and one right-hand
+          - generic [ref=e745]: "Two 60 mm aluminium mecanum wheels, 31 mm wide, each with 8 rubber rollers at 45 degrees: the left-hand wheel on the west, the right-hand wheel on the east. A four-wheel rover takes two sets, the left-hand wheels on diagonally opposite corners; with each wheel driven on its own it can drive sideways and turn on the spot. Fits a motor through a hub (not included). No wiring."
+          - generic [ref=e746]:
+            - generic [ref=e747]: Mechanical
+            - generic [ref=e748]: ₹1,680 · 172g
+        - 'button "Slamtec RPLIDAR A1 (A1M8) 360-degree laser scanner Slamtec RPLIDAR A1 (A1M8) 360-degree laser scanner 2D laser range scanner: 360 degrees at about 5.5 turns a second, 0.15-12 m, 8000 samples a second, sent over a 3.3 V UART at 115200 baud. The scan core takes 4.9-5.5 V (about 100 mA); the belt motor takes 5-9 V on 5V_MOTO and spins while CTRL_MOTO is high (or PWM sets its speed). Keep the head''s window clear. The real unit has two small 1.25 mm connectors; here they end in one 7-pin header plug. Wiring only: it does not scan in the simulator. Wiring only ₹8,316 · 170g" [ref=e749] [cursor=pointer]':
+          - img "Slamtec RPLIDAR A1 (A1M8) 360-degree laser scanner" [ref=e750]
+          - generic [ref=e751]: Slamtec RPLIDAR A1 (A1M8) 360-degree laser scanner
+          - generic [ref=e756]: "2D laser range scanner: 360 degrees at about 5.5 turns a second, 0.15-12 m, 8000 samples a second, sent over a 3.3 V UART at 115200 baud. The scan core takes 4.9-5.5 V (about 100 mA); the belt motor takes 5-9 V on 5V_MOTO and spins while CTRL_MOTO is high (or PWM sets its speed). Keep the head's window clear. The real unit has two small 1.25 mm connectors; here they end in one 7-pin header plug. Wiring only: it does not scan in the simulator."
+          - generic [ref=e757]:
+            - generic [ref=e758]: Wiring only
+            - generic [ref=e759]: ₹8,316 · 170g
+        - button "1.3-inch SH1106 OLED (I2C) 1.3-inch SH1106 OLED (I2C) Blue four-pin module with a white 128 × 64 OLED. Wiring only. The screen stays dark. Wiring only ₹378 · 6g" [ref=e760] [cursor=pointer]:
+          - img "1.3-inch SH1106 OLED (I2C)" [ref=e761]
+          - generic [ref=e762]: 1.3-inch SH1106 OLED (I2C)
+          - generic [ref=e767]: Blue four-pin module with a white 128 × 64 OLED. Wiring only. The screen stays dark.
+          - generic [ref=e768]:
+            - generic [ref=e769]: Wiring only
+            - generic [ref=e770]: ₹378 · 6g
+        - button "FC-51 IR Obstacle Sensor Module FC-51 IR Obstacle Sensor Module Short-range infrared obstacle detector with LM393 comparator and threshold trimmer (3.3-5 V supply, active-LOW OUT). Wiring only ₹126 · 4.5g" [ref=e771] [cursor=pointer]:
+          - img "FC-51 IR Obstacle Sensor Module" [ref=e772]
+          - generic [ref=e773]: FC-51 IR Obstacle Sensor Module
+          - generic [ref=e778]: Short-range infrared obstacle detector with LM393 comparator and threshold trimmer (3.3-5 V supply, active-LOW OUT).
+          - generic [ref=e779]:
+            - generic [ref=e780]: Wiring only
+            - generic [ref=e781]: ₹126 · 4.5g
+        - 'button "VL53L1X Time-of-Flight Sensor (Pololu #3415) VL53L1X Time-of-Flight Sensor (Pololu #3415) Pololu #3415 4 m laser time-of-flight ranging breakout with 2.8 V LDO and I2C level shifters (I2C 0x29; XSHUT/GPIO1 are 3.3 V unshifted). Wiring only ₹1,172 · 0.5g" [ref=e782] [cursor=pointer]':
+          - 'img "VL53L1X Time-of-Flight Sensor (Pololu #3415)" [ref=e783]'
+          - generic [ref=e784]: "VL53L1X Time-of-Flight Sensor (Pololu #3415)"
+          - generic [ref=e789]: "Pololu #3415 4 m laser time-of-flight ranging breakout with 2.8 V LDO and I2C level shifters (I2C 0x29; XSHUT/GPIO1 are 3.3 V unshifted)."
+          - generic [ref=e790]:
+            - generic [ref=e791]: Wiring only
+            - generic [ref=e792]: ₹1,172 · 0.5g
+        - 'button "BNO055 9-DOF Absolute Orientation IMU (Adafruit #2472) BNO055 9-DOF Absolute Orientation IMU (Adafruit #2472) Adafruit #2472 Rev C 9-axis absolute orientation IMU with onboard quaternion fusion, 3.3 V LDO and 5 V-tolerant SDA/SCL/RST. Wiring only ₹2,516 · 3g" [ref=e793] [cursor=pointer]':
+          - 'img "BNO055 9-DOF Absolute Orientation IMU (Adafruit #2472)" [ref=e794]'
+          - generic [ref=e795]: "BNO055 9-DOF Absolute Orientation IMU (Adafruit #2472)"
+          - generic [ref=e800]: "Adafruit #2472 Rev C 9-axis absolute orientation IMU with onboard quaternion fusion, 3.3 V LDO and 5 V-tolerant SDA/SCL/RST."
+          - generic [ref=e801]:
+            - generic [ref=e802]: Wiring only
+            - generic [ref=e803]: ₹2,516 · 3g
+        - button "MPU-9250 9-DOF IMU Breakout (GY-9250) MPU-9250 9-DOF IMU Breakout (GY-9250) GY-9250 9-axis gyro, accelerometer and magnetometer breakout with onboard 3.3 V LDO (all logic pins are 3.3 V max). Wiring only ₹664 · 2.8g" [ref=e804] [cursor=pointer]:
+          - img "MPU-9250 9-DOF IMU Breakout (GY-9250)" [ref=e805]
+          - generic [ref=e806]: MPU-9250 9-DOF IMU Breakout (GY-9250)
+          - generic [ref=e811]: GY-9250 9-axis gyro, accelerometer and magnetometer breakout with onboard 3.3 V LDO (all logic pins are 3.3 V max).
+          - generic [ref=e812]:
+            - generic [ref=e813]: Wiring only
+            - generic [ref=e814]: ₹664 · 2.8g
+        - button "QMC5883L 3-Axis Compass Breakout (GY-271) QMC5883L 3-Axis Compass Breakout (GY-271) GY-271 3-axis magnetometer breakout with onboard 3.3 V LDO on VCC (I2C 0x0D; SCL/SDA/DRDY are 3.3 V max). Wiring only ₹185 · 1.5g" [ref=e815] [cursor=pointer]:
+          - img "QMC5883L 3-Axis Compass Breakout (GY-271)" [ref=e816]
+          - generic [ref=e817]: QMC5883L 3-Axis Compass Breakout (GY-271)
+          - generic [ref=e822]: GY-271 3-axis magnetometer breakout with onboard 3.3 V LDO on VCC (I2C 0x0D; SCL/SDA/DRDY are 3.3 V max).
+          - generic [ref=e823]:
+            - generic [ref=e824]: Wiring only
+            - generic [ref=e825]: ₹185 · 1.5g
+        - button "DS18B20 Waterproof Temperature Probe DS18B20 Waterproof Temperature Probe Stainless-steel 1-Wire digital temperature sensor probe (3.0-5.5 V; requires external 4.7 kOhm pull-up on DQ). Wiring only ₹294 · 22g" [ref=e826] [cursor=pointer]:
+          - img "DS18B20 Waterproof Temperature Probe" [ref=e827]
+          - generic [ref=e828]: DS18B20 Waterproof Temperature Probe
+          - generic [ref=e833]: Stainless-steel 1-Wire digital temperature sensor probe (3.0-5.5 V; requires external 4.7 kOhm pull-up on DQ).
+          - generic [ref=e834]:
+            - generic [ref=e835]: Wiring only
+            - generic [ref=e836]: ₹294 · 22g
+        - button "BMP280 Barometric Pressure Sensor (3.3 V) BMP280 Barometric Pressure Sensor (3.3 V) GY-BMP280-3.3 barometric pressure and temperature breakout without onboard regulator (strictly 1.71-3.6 V on all pins). Wiring only ₹210 · 1.2g" [ref=e837] [cursor=pointer]:
+          - img "BMP280 Barometric Pressure Sensor (3.3 V)" [ref=e838]
+          - generic [ref=e839]: BMP280 Barometric Pressure Sensor (3.3 V)
+          - generic [ref=e844]: GY-BMP280-3.3 barometric pressure and temperature breakout without onboard regulator (strictly 1.71-3.6 V on all pins).
+          - generic [ref=e845]:
+            - generic [ref=e846]: Wiring only
+            - generic [ref=e847]: ₹210 · 1.2g
+        - button "LDR Photoresistor Light Module (LM393) LDR Photoresistor Light Module (LM393) GL5528 CdS photoresistor module with LM393 comparator, threshold trimmer, analog AO and digital DO outputs (3.3-5 V). Wiring only ₹118 · 4g" [ref=e848] [cursor=pointer]:
+          - img "LDR Photoresistor Light Module (LM393)" [ref=e849]
+          - generic [ref=e850]: LDR Photoresistor Light Module (LM393)
+          - generic [ref=e855]: GL5528 CdS photoresistor module with LM393 comparator, threshold trimmer, analog AO and digital DO outputs (3.3-5 V).
+          - generic [ref=e856]:
+            - generic [ref=e857]: Wiring only
+            - generic [ref=e858]: ₹118 · 4g
+        - button "BH1750 Ambient Light Sensor (GY-302) BH1750 Ambient Light Sensor (GY-302) GY-302 digital lux sensor with onboard 3.3 V LDO on VCC (I2C 0x23/0x5C; SCL/SDA/ADDR are 3.3 V unshifted). Wiring only ₹202 · 1.5g" [ref=e859] [cursor=pointer]:
+          - img "BH1750 Ambient Light Sensor (GY-302)" [ref=e860]
+          - generic [ref=e861]: BH1750 Ambient Light Sensor (GY-302)
+          - generic [ref=e866]: GY-302 digital lux sensor with onboard 3.3 V LDO on VCC (I2C 0x23/0x5C; SCL/SDA/ADDR are 3.3 V unshifted).
+          - generic [ref=e867]:
+            - generic [ref=e868]: Wiring only
+            - generic [ref=e869]: ₹202 · 1.5g
+        - button "Sharp GP2Y0A21YK0F IR Distance (10-80 cm) Sharp GP2Y0A21YK0F IR Distance (10-80 cm) Sharp analog triangulation infrared proximity sensor (10-80 cm range, 4.5-5.5 V supply, rear 3-pin JST-PH pigtail). Wiring only ₹714 · 3.6g" [ref=e870] [cursor=pointer]:
+          - img "Sharp GP2Y0A21YK0F IR Distance (10-80 cm)" [ref=e871]
+          - generic [ref=e872]: Sharp GP2Y0A21YK0F IR Distance (10-80 cm)
+          - generic [ref=e877]: Sharp analog triangulation infrared proximity sensor (10-80 cm range, 4.5-5.5 V supply, rear 3-pin JST-PH pigtail).
+          - generic [ref=e878]:
+            - generic [ref=e879]: Wiring only
+            - generic [ref=e880]: ₹714 · 3.6g
+        - button "MQ-2 Flammable Gas & Smoke Sensor MQ-2 Flammable Gas & Smoke Sensor Tin-oxide combustible gas and smoke sensor (LPG, methane, propane, CO) with LM393 comparator and internal ~150 mA 5 V heater. Wiring only ₹235 · 8.5g" [ref=e881] [cursor=pointer]:
+          - img "MQ-2 Flammable Gas & Smoke Sensor" [ref=e882]
+          - generic [ref=e883]: MQ-2 Flammable Gas & Smoke Sensor
+          - generic [ref=e888]: Tin-oxide combustible gas and smoke sensor (LPG, methane, propane, CO) with LM393 comparator and internal ~150 mA 5 V heater.
+          - generic [ref=e889]:
+            - generic [ref=e890]: Wiring only
+            - generic [ref=e891]: ₹235 · 8.5g
+        - button "Capacitive Soil Moisture Sensor v1.2 Capacitive Soil Moisture Sensor v1.2 Corrosion-resistant capacitive soil moisture probe with NE555/TL555 oscillator and 3.3 V LDO (3.3-5.5 V supply, analog output). Wiring only ₹168 · 9.5g" [ref=e892] [cursor=pointer]:
+          - img "Capacitive Soil Moisture Sensor v1.2" [ref=e893]
+          - generic [ref=e894]: Capacitive Soil Moisture Sensor v1.2
+          - generic [ref=e899]: Corrosion-resistant capacitive soil moisture probe with NE555/TL555 oscillator and 3.3 V LDO (3.3-5.5 V supply, analog output).
+          - generic [ref=e900]:
+            - generic [ref=e901]: Wiring only
+            - generic [ref=e902]: ₹168 · 9.5g
+        - button "Raindrop Sensor Module (FC-37 + YL-38) Raindrop Sensor Module (FC-37 + YL-38) Nickel-plated raindrop sensing plate paired with YL-38 LM393 comparator board (3.3-5 V, analog AO and threshold-trimmed DO). Wiring only ₹160 · 14g" [ref=e903] [cursor=pointer]:
+          - img "Raindrop Sensor Module (FC-37 + YL-38)" [ref=e904]
+          - generic [ref=e905]: Raindrop Sensor Module (FC-37 + YL-38)
+          - generic [ref=e910]: Nickel-plated raindrop sensing plate paired with YL-38 LM393 comparator board (3.3-5 V, analog AO and threshold-trimmed DO).
+          - generic [ref=e911]:
+            - generic [ref=e912]: Wiring only
+            - generic [ref=e913]: ₹160 · 14g
+        - button "HX711 Load Cell Amplifier + TAL220 Bar HX711 Load Cell Amplifier + TAL220 Bar 24-bit Wheatstone bridge ADC wired to a TAL220 aluminium parallel-beam load cell (2.6-5.5 V supply, DT/SCK two-wire interface). Wiring only ₹412 · 34g" [ref=e914] [cursor=pointer]:
+          - img "HX711 Load Cell Amplifier + TAL220 Bar" [ref=e915]
+          - generic [ref=e916]: HX711 Load Cell Amplifier + TAL220 Bar
+          - generic [ref=e921]: 24-bit Wheatstone bridge ADC wired to a TAL220 aluminium parallel-beam load cell (2.6-5.5 V supply, DT/SCK two-wire interface).
+          - generic [ref=e922]:
+            - generic [ref=e923]: Wiring only
+            - generic [ref=e924]: ₹412 · 34g
+        - button "INA219 I2C High-Side Current Sensor (GY-219) INA219 I2C High-Side Current Sensor (GY-219) Bidirectional high-side DC current and power monitor (0.1 Ohm shunt, 0-26 V bus range, 3.0-5.5 V I2C logic, addr 0x40). Wiring only ₹328 · 3.5g" [ref=e925] [cursor=pointer]:
+          - img "INA219 I2C High-Side Current Sensor (GY-219)" [ref=e926]
+          - generic [ref=e927]: INA219 I2C High-Side Current Sensor (GY-219)
+          - generic [ref=e932]: Bidirectional high-side DC current and power monitor (0.1 Ohm shunt, 0-26 V bus range, 3.0-5.5 V I2C logic, addr 0x40).
+          - generic [ref=e933]:
+            - generic [ref=e934]: Wiring only
+            - generic [ref=e935]: ₹328 · 3.5g
+        - button "ACS712 Hall Current Sensor Module (5 A) ACS712 Hall Current Sensor Module (5 A) Isolated Hall-effect bidirectional current sensor (5 A variant, 185 mV/A, 5 V logic header and 5.08 mm IP+/IP- screw terminals). Wiring only ₹185 · 3g" [ref=e936] [cursor=pointer]:
+          - img "ACS712 Hall Current Sensor Module (5 A)" [ref=e937]
+          - generic [ref=e938]: ACS712 Hall Current Sensor Module (5 A)
+          - generic [ref=e943]: Isolated Hall-effect bidirectional current sensor (5 A variant, 185 mV/A, 5 V logic header and 5.08 mm IP+/IP- screw terminals).
+          - generic [ref=e944]:
+            - generic [ref=e945]: Wiring only
+            - generic [ref=e946]: ₹185 · 3g
+        - button "A3144 Hall Magnetic Switch Module (KY-003) A3144 Hall Magnetic Switch Module (KY-003) Unipolar digital Hall-effect magnetic field switch with indicator LED and pull-up resistor (4.5-5.5 V module rating). Wiring only ₹101 · 2g" [ref=e947] [cursor=pointer]:
+          - img "A3144 Hall Magnetic Switch Module (KY-003)" [ref=e948]
+          - generic [ref=e949]: A3144 Hall Magnetic Switch Module (KY-003)
+          - generic [ref=e954]: Unipolar digital Hall-effect magnetic field switch with indicator LED and pull-up resistor (4.5-5.5 V module rating).
+          - generic [ref=e955]:
+            - generic [ref=e956]: Wiring only
+            - generic [ref=e957]: ₹101 · 2g
+        - button "KY-038 Microphone Sound Sensor Module KY-038 Microphone Sound Sensor Module Electret microphone module with LM393 comparator, multi-turn 3296W threshold trimmer, analog AO and digital DO outputs (3.3-5 V). Wiring only ₹126 · 5g" [ref=e958] [cursor=pointer]:
+          - img "KY-038 Microphone Sound Sensor Module" [ref=e959]
+          - generic [ref=e960]: KY-038 Microphone Sound Sensor Module
+          - generic [ref=e965]: Electret microphone module with LM393 comparator, multi-turn 3296W threshold trimmer, analog AO and digital DO outputs (3.3-5 V).
+          - generic [ref=e966]:
+            - generic [ref=e967]: Wiring only
+            - generic [ref=e968]: ₹126 · 5g
+        - button "VS1838B 38 kHz IR Receiver Module (KY-022) VS1838B 38 kHz IR Receiver Module (KY-022) 38 kHz modulated infrared remote receiver with shielded dome, status LED and active-LOW demodulated output (2.7-5.5 V). Wiring only ₹109 · 2.5g" [ref=e969] [cursor=pointer]:
+          - img "VS1838B 38 kHz IR Receiver Module (KY-022)" [ref=e970]
+          - generic [ref=e971]: VS1838B 38 kHz IR Receiver Module (KY-022)
+          - generic [ref=e976]: 38 kHz modulated infrared remote receiver with shielded dome, status LED and active-LOW demodulated output (2.7-5.5 V).
+          - generic [ref=e977]:
+            - generic [ref=e978]: Wiring only
+            - generic [ref=e979]: ₹109 · 2.5g
+        - button "1S 18650 Li-ion Cell in Holder (3.7 V) 1S 18650 Li-ion Cell in Holder (3.7 V) Single-cell 18650 lithium-ion cradle with unbranded cell (3.7 V nominal, 4.2 V charged) and red/black wire leads. Wiring only ₹462 · 55g" [ref=e980] [cursor=pointer]:
+          - img "1S 18650 Li-ion Cell in Holder (3.7 V)" [ref=e981]
+          - generic [ref=e982]: 1S 18650 Li-ion Cell in Holder (3.7 V)
+          - generic [ref=e987]: Single-cell 18650 lithium-ion cradle with unbranded cell (3.7 V nominal, 4.2 V charged) and red/black wire leads.
+          - generic [ref=e988]:
+            - generic [ref=e989]: Wiring only
+            - generic [ref=e990]: ₹462 · 55g
+        - button "9 V Battery with Snap Clip (PP3) 9 V Battery with Snap Clip (PP3) Unbranded 9 V rectangular battery fitted with molded vinyl T-snap clip and red/black tinned wire leads. Wiring only ₹252 · 45g" [ref=e991] [cursor=pointer]:
+          - img "9 V Battery with Snap Clip (PP3)" [ref=e992]
+          - generic [ref=e993]: 9 V Battery with Snap Clip (PP3)
+          - generic [ref=e998]: Unbranded 9 V rectangular battery fitted with molded vinyl T-snap clip and red/black tinned wire leads.
+          - generic [ref=e999]:
+            - generic [ref=e1000]: Wiring only
+            - generic [ref=e1001]: ₹252 · 45g
+        - button "LM7805 5 V Linear Regulator (TO-220) LM7805 5 V Linear Regulator (TO-220) Fixed +5.0 V linear voltage regulator in TO-220 package (7-35 V input, ~1 A with heat sink; IN / GND / OUT front left-to-right). Wiring only ₹63 · 2g" [ref=e1002] [cursor=pointer]:
+          - img "LM7805 5 V Linear Regulator (TO-220)" [ref=e1003]
+          - generic [ref=e1004]: LM7805 5 V Linear Regulator (TO-220)
+          - generic [ref=e1009]: Fixed +5.0 V linear voltage regulator in TO-220 package (7-35 V input, ~1 A with heat sink; IN / GND / OUT front left-to-right).
+          - generic [ref=e1010]:
+            - generic [ref=e1011]: Wiring only
+            - generic [ref=e1012]: ₹63 · 2g
+        - button "MP1584EN Mini Buck Converter (set to 5.0 V) MP1584EN Mini Buck Converter (set to 5.0 V) Compact 3 A step-down DC-DC converter (4.5-28 V input, 0.8-20 V trimmer adjustable; shown set to 5.0 V). Wiring only ₹151 · 2.5g" [ref=e1013] [cursor=pointer]:
+          - img "MP1584EN Mini Buck Converter (set to 5.0 V)" [ref=e1014]
+          - generic [ref=e1015]: MP1584EN Mini Buck Converter (set to 5.0 V)
+          - generic [ref=e1020]: Compact 3 A step-down DC-DC converter (4.5-28 V input, 0.8-20 V trimmer adjustable; shown set to 5.0 V).
+          - generic [ref=e1021]:
+            - generic [ref=e1022]: Wiring only
+            - generic [ref=e1023]: ₹151 · 2.5g
+        - button "5.5 x 2.1 mm DC Barrel Jack Adapter 5.5 x 2.1 mm DC Barrel Jack Adapter Coaxial 5.5 x 2.1 mm DC barrel socket molded onto a 2-pin 5.0 mm green screw terminal block (center-positive + / -). Wiring only ₹92 · 7g" [ref=e1024] [cursor=pointer]:
+          - img "5.5 x 2.1 mm DC Barrel Jack Adapter" [ref=e1025]
+          - generic [ref=e1026]: 5.5 x 2.1 mm DC Barrel Jack Adapter
+          - generic [ref=e1031]: Coaxial 5.5 x 2.1 mm DC barrel socket molded onto a 2-pin 5.0 mm green screw terminal block (center-positive + / -).
+          - generic [ref=e1032]:
+            - generic [ref=e1033]: Wiring only
+            - generic [ref=e1034]: ₹92 · 7g
+        - button "RCWL-0516 Microwave Radar Motion Sensor RCWL-0516 Microwave Radar Motion Sensor 3.2 GHz Doppler radar motion detector with planar PCB antenna, onboard 3.3 V output and wide 4-28 V input range. Wiring only ₹134 · 2.2g" [ref=e1035] [cursor=pointer]:
+          - img "RCWL-0516 Microwave Radar Motion Sensor" [ref=e1036]
+          - generic [ref=e1037]: RCWL-0516 Microwave Radar Motion Sensor
+          - generic [ref=e1042]: 3.2 GHz Doppler radar motion detector with planar PCB antenna, onboard 3.3 V output and wide 4-28 V input range.
+          - generic [ref=e1043]:
+            - generic [ref=e1044]: Wiring only
+            - generic [ref=e1045]: ₹134 · 2.2g
+        - button "AM312 Mini PIR Motion Sensor AM312 Mini PIR Motion Sensor Compact passive infrared human motion detector with Fresnel lens dome and on-board 3.3 V regulator (2.7-12 V input, 3.3 V trigger out). Wiring only ₹151 · 2g" [ref=e1046] [cursor=pointer]:
+          - img "AM312 Mini PIR Motion Sensor" [ref=e1047]
+          - generic [ref=e1048]: AM312 Mini PIR Motion Sensor
+          - generic [ref=e1053]: Compact passive infrared human motion detector with Fresnel lens dome and on-board 3.3 V regulator (2.7-12 V input, 3.3 V trigger out).
+          - generic [ref=e1054]:
+            - generic [ref=e1055]: Wiring only
+            - generic [ref=e1056]: ₹151 · 2g
+        - button "JSN-SR04T V3.0 Waterproof Ultrasonic Module JSN-SR04T V3.0 Waterproof Ultrasonic Module Single-transducer sealed 23 mm waterproof ultrasonic ranging probe wired to the JSN-SR04T V3.0 driver PCB (3.0-5.5 V, TRIG/ECHO). Wiring only ₹462 · 45g" [ref=e1057] [cursor=pointer]:
+          - img "JSN-SR04T V3.0 Waterproof Ultrasonic Module" [ref=e1058]
+          - generic [ref=e1059]: JSN-SR04T V3.0 Waterproof Ultrasonic Module
+          - generic [ref=e1064]: Single-transducer sealed 23 mm waterproof ultrasonic ranging probe wired to the JSN-SR04T V3.0 driver PCB (3.0-5.5 V, TRIG/ECHO).
+          - generic [ref=e1065]:
+            - generic [ref=e1066]: Wiring only
+            - generic [ref=e1067]: ₹462 · 45g
+        - button "Benewake TF-Luna Single-Point LiDAR Benewake TF-Luna Single-Point LiDAR Compact 0.2-8 m ToF LiDAR rangefinder with dual coated optical lenses and 6-wire UART/I2C harness (5 V supply, 3.3 V logic). Wiring only ₹2,016 · 5g" [ref=e1068] [cursor=pointer]:
+          - img "Benewake TF-Luna Single-Point LiDAR" [ref=e1069]
+          - generic [ref=e1070]: Benewake TF-Luna Single-Point LiDAR
+          - generic [ref=e1075]: Compact 0.2-8 m ToF LiDAR rangefinder with dual coated optical lenses and 6-wire UART/I2C harness (5 V supply, 3.3 V logic).
+          - generic [ref=e1076]:
+            - generic [ref=e1077]: Wiring only
+            - generic [ref=e1078]: ₹2,016 · 5g
+        - button "ADXL345 3-Axis Accelerometer Breakout (GY-291) ADXL345 3-Axis Accelerometer Breakout (GY-291) 3-axis digital MEMS accelerometer on GY-291 carrier with 3.3 V LDO on VCC and 3.3 V direct pull-ups on I2C/SPI signal pins. Wiring only ₹202 · 2g" [ref=e1079] [cursor=pointer]:
+          - img "ADXL345 3-Axis Accelerometer Breakout (GY-291)" [ref=e1080]
+          - generic [ref=e1081]: ADXL345 3-Axis Accelerometer Breakout (GY-291)
+          - generic [ref=e1086]: 3-axis digital MEMS accelerometer on GY-291 carrier with 3.3 V LDO on VCC and 3.3 V direct pull-ups on I2C/SPI signal pins.
+          - generic [ref=e1087]:
+            - generic [ref=e1088]: Wiring only
+            - generic [ref=e1089]: ₹202 · 2g
+        - button "SW-420 Vibration Sensor Module (FC-01) SW-420 Vibration Sensor Module (FC-01) Normally-closed spring vibration switch with LM393 comparator and 3362 threshold trimmer producing a digital DO shock trigger (3.3-5 V). Wiring only ₹118 · 4g" [ref=e1090] [cursor=pointer]:
+          - img "SW-420 Vibration Sensor Module (FC-01)" [ref=e1091]
+          - generic [ref=e1092]: SW-420 Vibration Sensor Module (FC-01)
+          - generic [ref=e1097]: Normally-closed spring vibration switch with LM393 comparator and 3362 threshold trimmer producing a digital DO shock trigger (3.3-5 V).
+          - generic [ref=e1098]:
+            - generic [ref=e1099]: Wiring only
+            - generic [ref=e1100]: ₹118 · 4g
+        - button "AHT20 Temperature & Humidity Breakout (Adafruit 4566) AHT20 Temperature & Humidity Breakout (Adafruit 4566) Digital I2C (0x38) temperature and relative-humidity sensor on 25.4 x 17.7 mm STEMMA QT carrier with native 2.0-5.5 V supply and I2C tolerance. Wiring only ₹378 · 2g" [ref=e1101] [cursor=pointer]:
+          - img "AHT20 Temperature & Humidity Breakout (Adafruit 4566)" [ref=e1102]
+          - generic [ref=e1103]: AHT20 Temperature & Humidity Breakout (Adafruit 4566)
+          - generic [ref=e1108]: Digital I2C (0x38) temperature and relative-humidity sensor on 25.4 x 17.7 mm STEMMA QT carrier with native 2.0-5.5 V supply and I2C tolerance.
+          - generic [ref=e1109]:
+            - generic [ref=e1110]: Wiring only
+            - generic [ref=e1111]: ₹378 · 2g
+        - button "MLX90614 Non-Contact IR Thermometer (GY-906) MLX90614 Non-Contact IR Thermometer (GY-906) TO-39 infrared thermopile temperature sensor on GY-906 carrier (I2C 0x5A, 3.3-5 V VIN via LDO, 3.3 V direct pull-ups on SCL/SDA). Wiring only ₹798 · 2.5g" [ref=e1112] [cursor=pointer]:
+          - img "MLX90614 Non-Contact IR Thermometer (GY-906)" [ref=e1113]
+          - generic [ref=e1114]: MLX90614 Non-Contact IR Thermometer (GY-906)
+          - generic [ref=e1119]: TO-39 infrared thermopile temperature sensor on GY-906 carrier (I2C 0x5A, 3.3-5 V VIN via LDO, 3.3 V direct pull-ups on SCL/SDA).
+          - generic [ref=e1120]:
+            - generic [ref=e1121]: Wiring only
+            - generic [ref=e1122]: ₹798 · 2.5g
+        - button "MAX6675 K-Type Thermocouple Module + M6 Probe (HW-550) MAX6675 K-Type Thermocouple Module + M6 Probe (HW-550) Cold-junction-compensated K-type thermocouple digitizer (0-1024 C, read-only SPI) pre-wired to a braided stainless M6 threaded probe. Wiring only ₹378 · 22g" [ref=e1123] [cursor=pointer]:
+          - img "MAX6675 K-Type Thermocouple Module + M6 Probe (HW-550)" [ref=e1124]
+          - generic [ref=e1125]: MAX6675 K-Type Thermocouple Module + M6 Probe (HW-550)
+          - generic [ref=e1130]: Cold-junction-compensated K-type thermocouple digitizer (0-1024 C, read-only SPI) pre-wired to a braided stainless M6 threaded probe.
+          - generic [ref=e1131]:
+            - generic [ref=e1132]: Wiring only
+            - generic [ref=e1133]: ₹378 · 22g
+        - button "TCS3200 RGB Color Sensor Module (GY-31) TCS3200 RGB Color Sensor Module (GY-31) Programmable color light-to-frequency photodiode array with optical lens shroud, four white illumination LEDs and dual 5-pin headers (2.7-5.5 V). Wiring only ₹294 · 5g" [ref=e1134] [cursor=pointer]:
+          - img "TCS3200 RGB Color Sensor Module (GY-31)" [ref=e1135]
+          - generic [ref=e1136]: TCS3200 RGB Color Sensor Module (GY-31)
+          - generic [ref=e1141]: Programmable color light-to-frequency photodiode array with optical lens shroud, four white illumination LEDs and dual 5-pin headers (2.7-5.5 V).
+          - generic [ref=e1142]:
+            - generic [ref=e1143]: Wiring only
+            - generic [ref=e1144]: ₹294 · 5g
+        - button "MQ-135 Air Quality Gas Sensor Module (FC-22) MQ-135 Air Quality Gas Sensor Module (FC-22) SnO2 air-quality sensor sensitive to NH3, NOx, benzene, smoke and CO2 on FC-22 comparator board (~150 mA heater at 5 V, AO + DO outputs). Wiring only ₹210 · 7g" [ref=e1145] [cursor=pointer]:
+          - img "MQ-135 Air Quality Gas Sensor Module (FC-22)" [ref=e1146]
+          - generic [ref=e1147]: MQ-135 Air Quality Gas Sensor Module (FC-22)
+          - generic [ref=e1152]: SnO2 air-quality sensor sensitive to NH3, NOx, benzene, smoke and CO2 on FC-22 comparator board (~150 mA heater at 5 V, AO + DO outputs).
+          - generic [ref=e1153]:
+            - generic [ref=e1154]: Wiring only
+            - generic [ref=e1155]: ₹210 · 7g
+        - button "CCS811 TVOC / eCO2 Air Quality Breakout (CJMCU-811, 3.3 V) CCS811 TVOC / eCO2 Air Quality Breakout (CJMCU-811, 3.3 V) Digital metal-oxide gas sensor computing eCO2 and TVOC over I2C (0x5A/0x5B). Strictly 1.8-3.3 V (no onboard regulator or level shifter). Wiring only ₹714 · 2g" [ref=e1156] [cursor=pointer]:
+          - img "CCS811 TVOC / eCO2 Air Quality Breakout (CJMCU-811, 3.3 V)" [ref=e1157]
+          - generic [ref=e1158]: CCS811 TVOC / eCO2 Air Quality Breakout (CJMCU-811, 3.3 V)
+          - generic [ref=e1163]: Digital metal-oxide gas sensor computing eCO2 and TVOC over I2C (0x5A/0x5B). Strictly 1.8-3.3 V (no onboard regulator or level shifter).
+          - generic [ref=e1164]:
+            - generic [ref=e1165]: Wiring only
+            - generic [ref=e1166]: ₹714 · 2g
+        - button "FSR 402 Round Force-Sensing Resistor FSR 402 Round Force-Sensing Resistor Thin polymer thick-film resistive force sensor (12.7 mm active circle, 56.3 mm tail) whose resistance drops under applied force. Wiring only ₹546 · 0.5g" [ref=e1167] [cursor=pointer]:
+          - img "FSR 402 Round Force-Sensing Resistor" [ref=e1168]
+          - generic [ref=e1169]: FSR 402 Round Force-Sensing Resistor
+          - generic [ref=e1174]: Thin polymer thick-film resistive force sensor (12.7 mm active circle, 56.3 mm tail) whose resistance drops under applied force.
+          - generic [ref=e1175]:
+            - generic [ref=e1176]: Wiring only
+            - generic [ref=e1177]: ₹546 · 0.5g
+        - button "INMP441 Omnidirectional I2S MEMS Microphone (3.3 V) INMP441 Omnidirectional I2S MEMS Microphone (3.3 V) Round 14 mm breakout carrying the 24-bit digital I2S MEMS microphone with high SNR (strictly 1.62-3.6 V logic and supply). Wiring only ₹235 · 1g" [ref=e1178] [cursor=pointer]:
+          - img "INMP441 Omnidirectional I2S MEMS Microphone (3.3 V)" [ref=e1179]
+          - generic [ref=e1180]: INMP441 Omnidirectional I2S MEMS Microphone (3.3 V)
+          - generic [ref=e1185]: Round 14 mm breakout carrying the 24-bit digital I2S MEMS microphone with high SNR (strictly 1.62-3.6 V logic and supply).
+          - generic [ref=e1186]:
+            - generic [ref=e1187]: Wiring only
+            - generic [ref=e1188]: ₹235 · 1g
+        - button "3S 2200 mAh 11.1 V LiPo Battery Pack (XT60) 3S 2200 mAh 11.1 V LiPo Battery Pack (XT60) Unbranded 3S1P 11.1 V nominal (12.6 V max) 2200 mAh / 24.4 Wh soft-case LiPo pack with 12 AWG leads, XT60 connector and 4-pin balance plug. Wiring only ₹1,596 · 170g" [ref=e1189] [cursor=pointer]:
+          - img "3S 2200 mAh 11.1 V LiPo Battery Pack (XT60)" [ref=e1190]
+          - generic [ref=e1191]: 3S 2200 mAh 11.1 V LiPo Battery Pack (XT60)
+          - generic [ref=e1196]: Unbranded 3S1P 11.1 V nominal (12.6 V max) 2200 mAh / 24.4 Wh soft-case LiPo pack with 12 AWG leads, XT60 connector and 4-pin balance plug.
+          - generic [ref=e1197]:
+            - generic [ref=e1198]: Wiring only
+            - generic [ref=e1199]: ₹1,596 · 170g
+        - button "3S 25 A Li-ion BMS Board with Balance (HX-3S-FL25A-A) 3S 25 A Li-ion BMS Board with Balance (HX-3S-FL25A-A) 3S 11.1/12.6 V 25 A lithium-ion battery management and cell-balancing PCB (HX-3S-FL25A-A) with B-/B1/B2/B+ cell pads and P-/P+ output pads. Wiring only ₹269 · 12g" [ref=e1200] [cursor=pointer]:
+          - img "3S 25 A Li-ion BMS Board with Balance (HX-3S-FL25A-A)" [ref=e1201]
+          - generic [ref=e1202]: 3S 25 A Li-ion BMS Board with Balance (HX-3S-FL25A-A)
+          - generic [ref=e1207]: 3S 11.1/12.6 V 25 A lithium-ion battery management and cell-balancing PCB (HX-3S-FL25A-A) with B-/B1/B2/B+ cell pads and P-/P+ output pads.
+          - generic [ref=e1208]:
+            - generic [ref=e1209]: Wiring only
+            - generic [ref=e1210]: ₹269 · 12g
+        - 'button "Resistor 220 Ohm (1/4 W) Resistor 220 Ohm (1/4 W) Axial 220 ohm 1/4 W carbon-film resistor (red-red-brown-gold, 5%): standard LED current-limiting resistor for 3.3 V and 5 V logic. Wiring only ₹4 · 1g" [ref=e1211] [cursor=pointer]':
+          - img "Resistor 220 Ohm (1/4 W)" [ref=e1212]
+          - generic [ref=e1213]: Resistor 220 Ohm (1/4 W)
+          - generic [ref=e1218]: "Axial 220 ohm 1/4 W carbon-film resistor (red-red-brown-gold, 5%): standard LED current-limiting resistor for 3.3 V and 5 V logic."
+          - generic [ref=e1219]:
+            - generic [ref=e1220]: Wiring only
+            - generic [ref=e1221]: ₹4 · 1g
+        - button "1N5819 Schottky Diode (DO-41) 1N5819 Schottky Diode (DO-41) 1 A, 40 V Schottky barrier diode (DO-41 / DO-204AL) with low forward drop (~0.45 V) for reverse-polarity protection and fast flyback clamping. The grey band marks the cathode. Wiring only ₹7 · 0.4g" [ref=e1222] [cursor=pointer]:
+          - img "1N5819 Schottky Diode (DO-41)" [ref=e1223]
+          - generic [ref=e1224]: 1N5819 Schottky Diode (DO-41)
+          - generic [ref=e1229]: 1 A, 40 V Schottky barrier diode (DO-41 / DO-204AL) with low forward drop (~0.45 V) for reverse-polarity protection and fast flyback clamping. The grey band marks the cathode.
+          - generic [ref=e1230]:
+            - generic [ref=e1231]: Wiring only
+            - generic [ref=e1232]: ₹7 · 0.4g
+        - 'button "4-Channel BSS138 Logic Level Shifter 4-Channel BSS138 Logic Level Shifter Bi-directional 4-channel MOSFET level converter (SparkFun BOB-12009 layout): translates I2C, UART and digital signals between LV (1.8-3.6 V) and HV (2.8-5.5 V) rails. Wiring only ₹210 · 1.2g" [ref=e1233] [cursor=pointer]':
+          - img "4-Channel BSS138 Logic Level Shifter" [ref=e1234]
+          - generic [ref=e1235]: 4-Channel BSS138 Logic Level Shifter
+          - generic [ref=e1240]: "Bi-directional 4-channel MOSFET level converter (SparkFun BOB-12009 layout): translates I2C, UART and digital signals between LV (1.8-3.6 V) and HV (2.8-5.5 V) rails."
+          - generic [ref=e1241]:
+            - generic [ref=e1242]: Wiring only
+            - generic [ref=e1243]: ₹210 · 1.2g
+        - button "SN74HC595N 8-Bit Shift Register (DIP-16) SN74HC595N 8-Bit Shift Register (DIP-16) 8-bit serial-in, parallel-out shift register with output latch (TI PDIP-16, 2.0-6.0 V). Expands three microcontroller GPIOs into eight digital outputs; loose legs take soldered leads. Wiring only ₹34 · 1g" [ref=e1244] [cursor=pointer]:
+          - img "SN74HC595N 8-Bit Shift Register (DIP-16)" [ref=e1245]
+          - generic [ref=e1246]: SN74HC595N 8-Bit Shift Register (DIP-16)
+          - generic [ref=e1251]: 8-bit serial-in, parallel-out shift register with output latch (TI PDIP-16, 2.0-6.0 V). Expands three microcontroller GPIOs into eight digital outputs; loose legs take soldered leads.
+          - generic [ref=e1252]:
+            - generic [ref=e1253]: Wiring only
+            - generic [ref=e1254]: ₹34 · 1g
+        - button "ADS1115 16-Bit 4-Ch I2C ADC Breakout ADS1115 16-Bit 4-Ch I2C ADC Breakout 16-bit 4-channel I2C analog-to-digital converter with programmable gain amplifier (generic blue GY-ADS1115 10-pin board, 2.0-5.5 V). Wiring only ₹210 · 2g" [ref=e1255] [cursor=pointer]:
+          - img "ADS1115 16-Bit 4-Ch I2C ADC Breakout" [ref=e1256]
+          - generic [ref=e1257]: ADS1115 16-Bit 4-Ch I2C ADC Breakout
+          - generic [ref=e1262]: 16-bit 4-channel I2C analog-to-digital converter with programmable gain amplifier (generic blue GY-ADS1115 10-pin board, 2.0-5.5 V).
+          - generic [ref=e1263]:
+            - generic [ref=e1264]: Wiring only
+            - generic [ref=e1265]: ₹210 · 2g
+        - button "DRV8825 Stepper Motor Driver Carrier DRV8825 Stepper Motor Driver Carrier Pololu-footprint bipolar stepper driver carrier (8.2-45 V motor supply, up to 1/32 microstepping, 2.2 A peak). Pin names sit under the real board and appear on hover. Wiring only ₹168 · 1.6g" [ref=e1266] [cursor=pointer]:
+          - img "DRV8825 Stepper Motor Driver Carrier" [ref=e1267]
+          - generic [ref=e1268]: DRV8825 Stepper Motor Driver Carrier
+          - generic [ref=e1273]: Pololu-footprint bipolar stepper driver carrier (8.2-45 V motor supply, up to 1/32 microstepping, 2.2 A peak). Pin names sit under the real board and appear on hover.
+          - generic [ref=e1274]:
+            - generic [ref=e1275]: Wiring only
+            - generic [ref=e1276]: ₹168 · 1.6g
+        - button "TMC2209 SilentStepStick Stepper Driver TMC2209 SilentStepStick Stepper Driver Ultra-quiet StealthChop2 / UART bipolar stepper driver on the standard 16-pin StepStick footprint (4.75-28 V motor rail, 3.3-5 V VIO logic). Wiring only ₹378 · 1.8g" [ref=e1277] [cursor=pointer]:
+          - img "TMC2209 SilentStepStick Stepper Driver" [ref=e1278]
+          - generic [ref=e1279]: TMC2209 SilentStepStick Stepper Driver
+          - generic [ref=e1284]: Ultra-quiet StealthChop2 / UART bipolar stepper driver on the standard 16-pin StepStick footprint (4.75-28 V motor rail, 3.3-5 V VIO logic).
+          - generic [ref=e1285]:
+            - generic [ref=e1286]: Wiring only
+            - generic [ref=e1287]: ₹378 · 1.8g
+        - button "L9110S Dual H-Bridge Motor Driver L9110S Dual H-Bridge Motor Driver Compact dual-channel DC motor / 4-wire stepper driver module (2.5-12 V, 800 mA per channel) with 6-pin control header and dual screw terminals. Wiring only ₹126 · 5.5g" [ref=e1288] [cursor=pointer]:
+          - img "L9110S Dual H-Bridge Motor Driver" [ref=e1289]
+          - generic [ref=e1290]: L9110S Dual H-Bridge Motor Driver
+          - generic [ref=e1295]: Compact dual-channel DC motor / 4-wire stepper driver module (2.5-12 V, 800 mA per channel) with 6-pin control header and dual screw terminals.
+          - generic [ref=e1296]:
+            - generic [ref=e1297]: Wiring only
+            - generic [ref=e1298]: ₹126 · 5.5g
+        - button "Dual MOSFET PWM Trigger Module (AOD4184) Dual MOSFET PWM Trigger Module (AOD4184) Dual parallel N-channel AOD4184 low-side PWM switch module (5-36 V load, up to 15 A continuous, 3.3-20 V trigger). VIN+ is tied to OUT+; GND is tied to VIN-. Wiring only ₹101 · 6g" [ref=e1299] [cursor=pointer]:
+          - img "Dual MOSFET PWM Trigger Module (AOD4184)" [ref=e1300]
+          - generic [ref=e1301]: Dual MOSFET PWM Trigger Module (AOD4184)
+          - generic [ref=e1306]: Dual parallel N-channel AOD4184 low-side PWM switch module (5-36 V load, up to 15 A continuous, 3.3-20 V trigger). VIN+ is tied to OUT+; GND is tied to VIN-.
+          - generic [ref=e1307]:
+            - generic [ref=e1308]: Wiring only
+            - generic [ref=e1309]: ₹101 · 6g
+        - button "KY-040 Rotary Encoder Module (EC11) KY-040 Rotary Encoder Module (EC11) 20-detent incremental rotary encoder module (EC11) with integrated push switch and onboard 10 kOhm pull-ups (3.3-5 V). Wiring only ₹126 · 10g" [ref=e1310] [cursor=pointer]:
+          - img "KY-040 Rotary Encoder Module (EC11)" [ref=e1311]
+          - generic [ref=e1312]: KY-040 Rotary Encoder Module (EC11)
+          - generic [ref=e1317]: 20-detent incremental rotary encoder module (EC11) with integrated push switch and onboard 10 kOhm pull-ups (3.3-5 V).
+          - generic [ref=e1318]:
+            - generic [ref=e1319]: Wiring only
+            - generic [ref=e1320]: ₹126 · 10g
+        - button "4x4 Membrane Matrix Keypad 4x4 Membrane Matrix Keypad 16-key self-adhesive membrane keypad (69 x 76 mm, 1-3/A..*/0/#/D) with ribbon cable ending in an 8-way 2.54 mm female header (R1-R4, C1-C4). Wiring only ₹151 · 7g" [ref=e1321] [cursor=pointer]:
+          - img "4x4 Membrane Matrix Keypad" [ref=e1322]
+          - generic [ref=e1323]: 4x4 Membrane Matrix Keypad
+          - generic [ref=e1328]: 16-key self-adhesive membrane keypad (69 x 76 mm, 1-3/A..*/0/#/D) with ribbon cable ending in an 8-way 2.54 mm female header (R1-R4, C1-C4).
+          - generic [ref=e1329]:
+            - generic [ref=e1330]: Wiring only
+            - generic [ref=e1331]: ₹151 · 7g
+        - button "TTP223 Capacitive Touch Switch Module TTP223 Capacitive Touch Switch Module Single-channel red mini capacitive touch sensor breakout (11 x 15 mm, 2.0-5.5 V) with configurable A/B latch and active-level jumpers. Wiring only ₹42 · 1g" [ref=e1332] [cursor=pointer]:
+          - img "TTP223 Capacitive Touch Switch Module" [ref=e1333]
+          - generic [ref=e1334]: TTP223 Capacitive Touch Switch Module
+          - generic [ref=e1339]: Single-channel red mini capacitive touch sensor breakout (11 x 15 mm, 2.0-5.5 V) with configurable A/B latch and active-level jumpers.
+          - generic [ref=e1340]:
+            - generic [ref=e1341]: Wiring only
+            - generic [ref=e1342]: ₹42 · 1g
+        - button "KW11-3Z Roller-Lever Micro Limit Switch KW11-3Z Roller-Lever Micro Limit Switch SPDT snap-action micro limit switch with roller hinge lever and three flat solder tabs (COM, NO, NC). Shown at rest (COM closed to NC). Wiring only ₹50 · 2g" [ref=e1343] [cursor=pointer]:
+          - img "KW11-3Z Roller-Lever Micro Limit Switch" [ref=e1344]
+          - generic [ref=e1345]: KW11-3Z Roller-Lever Micro Limit Switch
+          - generic [ref=e1350]: SPDT snap-action micro limit switch with roller hinge lever and three flat solder tabs (COM, NO, NC). Shown at rest (COM closed to NC).
+          - generic [ref=e1351]:
+            - generic [ref=e1352]: Wiring only
+            - generic [ref=e1353]: ₹50 · 2g
+        - button "SPDT Slide Switch (SS12D00G3) SPDT Slide Switch (SS12D00G3) Miniature vertical SPDT slide switch (2.54 mm pitch, 3 mm handle) with three legs bent into feet. Shown switched to terminal A (A-COM closed). Wiring only ₹17 · 0.5g" [ref=e1354] [cursor=pointer]:
+          - img "SPDT Slide Switch (SS12D00G3)" [ref=e1355]
+          - generic [ref=e1356]: SPDT Slide Switch (SS12D00G3)
+          - generic [ref=e1361]: Miniature vertical SPDT slide switch (2.54 mm pitch, 3 mm handle) with three legs bent into feet. Shown switched to terminal A (A-COM closed).
+          - generic [ref=e1362]:
+            - generic [ref=e1363]: Wiring only
+            - generic [ref=e1364]: ₹17 · 0.5g
+        - button "21-Key NEC IR Remote Control 21-Key NEC IR Remote Control Hand-held 21-key 38 kHz NEC infrared transmitter (86 x 40 x 6.5 mm, CR2025 cell) used with VS1838B / KY-022 IR receivers. Wireless (no pins). Mechanical ₹126 · 15g" [ref=e1365] [cursor=pointer]:
+          - img "21-Key NEC IR Remote Control" [ref=e1366]
+          - generic [ref=e1367]: 21-Key NEC IR Remote Control
+          - generic [ref=e1372]: Hand-held 21-key 38 kHz NEC infrared transmitter (86 x 40 x 6.5 mm, CR2025 cell) used with VS1838B / KY-022 IR receivers. Wireless (no pins).
+          - generic [ref=e1373]:
+            - generic [ref=e1374]: Mechanical
+            - generic [ref=e1375]: ₹126 · 15g
+        - button "10 kOhm Trimmer Potentiometer (3362P) 10 kOhm Trimmer Potentiometer (3362P) Single-turn 10 kOhm blue PCB trimmer potentiometer (Bourns 3362P style, 6.6 mm square) with three legs formed at 2.54 mm pitch. Wiring only ₹21 · 0.5g" [ref=e1376] [cursor=pointer]:
+          - img "10 kOhm Trimmer Potentiometer (3362P)" [ref=e1377]
+          - generic [ref=e1378]: 10 kOhm Trimmer Potentiometer (3362P)
+          - generic [ref=e1383]: Single-turn 10 kOhm blue PCB trimmer potentiometer (Bourns 3362P style, 6.6 mm square) with three legs formed at 2.54 mm pitch.
+          - generic [ref=e1384]:
+            - generic [ref=e1385]: Wiring only
+            - generic [ref=e1386]: ₹21 · 0.5g
+        - button "5mm RGB LED (Common Cathode) 5mm RGB LED (Common Cathode) 5 mm clear/frosted 4-leg common-cathode RGB LED (R, GND, G, B). The common cathode leg is visibly the longest; each anode needs a current-limiting resistor. Wiring only ₹17 · 0.4g" [ref=e1387] [cursor=pointer]:
+          - img "5mm RGB LED (Common Cathode)" [ref=e1388]
+          - generic [ref=e1389]: 5mm RGB LED (Common Cathode)
+          - generic [ref=e1394]: 5 mm clear/frosted 4-leg common-cathode RGB LED (R, GND, G, B). The common cathode leg is visibly the longest; each anode needs a current-limiting resistor.
+          - generic [ref=e1395]:
+            - generic [ref=e1396]: Wiring only
+            - generic [ref=e1397]: ₹17 · 0.4g
+        - button "0.56\" 1-Digit 7-Segment Display (5161AS, CC) 0.56\" 1-Digit 7-Segment Display (5161AS, CC) 0.56-inch single-digit common-cathode 7-segment LED display with decimal point (5161AS, 10 loose pins at 2.54 mm pitch, 15.24 mm row spacing). CC1 and CC2 are joined internally. Wiring only ₹42 · 2g" [ref=e1398] [cursor=pointer]:
+          - img "0.56\" 1-Digit 7-Segment Display (5161AS, CC)" [ref=e1399]
+          - generic [ref=e1400]: 0.56" 1-Digit 7-Segment Display (5161AS, CC)
+          - generic [ref=e1405]: 0.56-inch single-digit common-cathode 7-segment LED display with decimal point (5161AS, 10 loose pins at 2.54 mm pitch, 15.24 mm row spacing). CC1 and CC2 are joined internally.
+          - generic [ref=e1406]:
+            - generic [ref=e1407]: Wiring only
+            - generic [ref=e1408]: ₹42 · 2g
+        - button "MFRC522 13.56 MHz RFID Reader Module MFRC522 13.56 MHz RFID Reader Module 13.56 MHz SPI RFID reader/writer board (60 x 40 mm blue PCB with etched loop antenna). Requires a strict 3.3 V supply (max 3.6 V). Wiring only ₹210 · 10g" [ref=e1409] [cursor=pointer]:
+          - img "MFRC522 13.56 MHz RFID Reader Module" [ref=e1410]
+          - generic [ref=e1411]: MFRC522 13.56 MHz RFID Reader Module
+          - generic [ref=e1416]: 13.56 MHz SPI RFID reader/writer board (60 x 40 mm blue PCB with etched loop antenna). Requires a strict 3.3 V supply (max 3.6 V).
+          - generic [ref=e1417]:
+            - generic [ref=e1418]: Wiring only
+            - generic [ref=e1419]: ₹210 · 10g
+        - button "HM-10 Bluetooth 4.0 BLE Serial Module HM-10 Bluetooth 4.0 BLE Serial Module CC2541 BLE 4.0 UART module on a 6-pin base board (3.6-6 V VCC through onboard 3.3 V regulator; 3.3 V logic on RXD/TXD). Wiring only ₹378 · 4g" [ref=e1420] [cursor=pointer]:
+          - img "HM-10 Bluetooth 4.0 BLE Serial Module" [ref=e1421]
+          - generic [ref=e1422]: HM-10 Bluetooth 4.0 BLE Serial Module
+          - generic [ref=e1427]: CC2541 BLE 4.0 UART module on a 6-pin base board (3.6-6 V VCC through onboard 3.3 V regulator; 3.3 V logic on RXD/TXD).
+          - generic [ref=e1428]:
+            - generic [ref=e1429]: Wiring only
+            - generic [ref=e1430]: ₹378 · 4g
+        - button "LoRa Ra-02 (SX1278) 433 MHz Module LoRa Ra-02 (SX1278) 433 MHz Module Ai-Thinker Ra-02 (SX1278) 433 MHz LoRa transceiver on a 2.54 mm breadboard adapter with IPEX jack and helical brass spring antenna. Strictly 3.3 V supply and SPI (max 3.6 V). Wiring only ₹420 · 5g" [ref=e1431] [cursor=pointer]:
+          - img "LoRa Ra-02 (SX1278) 433 MHz Module" [ref=e1432]
+          - generic [ref=e1433]: LoRa Ra-02 (SX1278) 433 MHz Module
+          - generic [ref=e1438]: Ai-Thinker Ra-02 (SX1278) 433 MHz LoRa transceiver on a 2.54 mm breadboard adapter with IPEX jack and helical brass spring antenna. Strictly 3.3 V supply and SPI (max 3.6 V).
+          - generic [ref=e1439]:
+            - generic [ref=e1440]: Wiring only
+            - generic [ref=e1441]: ₹420 · 5g
+        - button "433 MHz ASK RF TX/RX Pair (FS1000A + XY-MK-5V) 433 MHz ASK RF TX/RX Pair (FS1000A + XY-MK-5V) Matched 433 MHz ASK transmitter (FS1000A, 3-12 V) and super-regenerative receiver (XY-MK-5V, 5 V) placed side by side as one bench pair. Wiring only ₹151 · 6g" [ref=e1442] [cursor=pointer]:
+          - img "433 MHz ASK RF TX/RX Pair (FS1000A + XY-MK-5V)" [ref=e1443]
+          - generic [ref=e1444]: 433 MHz ASK RF TX/RX Pair (FS1000A + XY-MK-5V)
+          - generic [ref=e1449]: Matched 433 MHz ASK transmitter (FS1000A, 3-12 V) and super-regenerative receiver (XY-MK-5V, 5 V) placed side by side as one bench pair.
+          - generic [ref=e1450]:
+            - generic [ref=e1451]: Wiring only
+            - generic [ref=e1452]: ₹151 · 6g
+        - button "FT232RL Mini-USB to TTL Serial Adapter FT232RL Mini-USB to TTL Serial Adapter Red FT232RL Mini-USB UART adapter with 3.3 V / 5 V voltage selector jumper set to 3.3 V (VCC outputs 3.3 V). Wiring only ₹210 · 5g" [ref=e1453] [cursor=pointer]:
+          - img "FT232RL Mini-USB to TTL Serial Adapter" [ref=e1454]
+          - generic [ref=e1455]: FT232RL Mini-USB to TTL Serial Adapter
+          - generic [ref=e1460]: Red FT232RL Mini-USB UART adapter with 3.3 V / 5 V voltage selector jumper set to 3.3 V (VCC outputs 3.3 V).
+          - generic [ref=e1461]:
+            - generic [ref=e1462]: Wiring only
+            - generic [ref=e1463]: ₹210 · 5g
+        - 'button "Metal Ball Caster Wheel (1/2\") Metal Ball Caster Wheel (1/2\") Pololu #953 style 12.7 mm (1/2\") chrome steel ball caster in a black ABS retainer housing with two M2 mounting holes spaced 14.7 mm apart. Mechanical ₹210 · 8g" [ref=e1464] [cursor=pointer]':
+          - img "Metal Ball Caster Wheel (1/2\")" [ref=e1465]
+          - generic [ref=e1466]: Metal Ball Caster Wheel (1/2")
+          - generic [ref=e1471]: "Pololu #953 style 12.7 mm (1/2\") chrome steel ball caster in a black ABS retainer housing with two M2 mounting holes spaced 14.7 mm apart."
+          - generic [ref=e1472]:
+            - generic [ref=e1473]: Mechanical
+            - generic [ref=e1474]: ₹210 · 8g
+        - button "ULN2003 Darlington Transistor Array Breakout ULN2003 Darlington Transistor Array Breakout Standalone blue ULN2003APG 4-channel Darlington sink driver board with phase LEDs A-D, 5-12 V power header + jumper, and 5-pin JST XH output header. Wiring only ₹101 · 6g" [ref=e1475] [cursor=pointer]:
+          - img "ULN2003 Darlington Transistor Array Breakout" [ref=e1476]
+          - generic [ref=e1477]: ULN2003 Darlington Transistor Array Breakout
+          - generic [ref=e1482]: Standalone blue ULN2003APG 4-channel Darlington sink driver board with phase LEDs A-D, 5-12 V power header + jumper, and 5-pin JST XH output header.
+          - generic [ref=e1483]:
+            - generic [ref=e1484]: Wiring only
+            - generic [ref=e1485]: ₹101 · 6g
+        - button "MTS-102 SPDT Mini Toggle Switch MTS-102 SPDT Mini Toggle Switch Panel-mount MTS-102 SPDT miniature toggle switch with M6 bushing, hex nut, chrome bat lever (shown switched to A), and three flat solder lugs. Wiring only ₹67 · 5.5g" [ref=e1486] [cursor=pointer]:
+          - img "MTS-102 SPDT Mini Toggle Switch" [ref=e1487]
+          - generic [ref=e1488]: MTS-102 SPDT Mini Toggle Switch
+          - generic [ref=e1493]: Panel-mount MTS-102 SPDT miniature toggle switch with M6 bushing, hex nut, chrome bat lever (shown switched to A), and three flat solder lugs.
+          - generic [ref=e1494]:
+            - generic [ref=e1495]: Wiring only
+            - generic [ref=e1496]: ₹67 · 5.5g
+        - button "4-Position DIP Switch (Through-Hole) 4-Position DIP Switch (Through-Hole) Red 4-position CTS 206-4 style slide DIP switch (2.54 mm pitch, 7.62 mm row spacing, all 4 switches shown OFF). Wiring only ₹34 · 1.2g" [ref=e1497] [cursor=pointer]:
+          - img "4-Position DIP Switch (Through-Hole)" [ref=e1498]
+          - generic [ref=e1499]: 4-Position DIP Switch (Through-Hole)
+          - generic [ref=e1504]: Red 4-position CTS 206-4 style slide DIP switch (2.54 mm pitch, 7.62 mm row spacing, all 4 switches shown OFF).
+          - generic [ref=e1505]:
+            - generic [ref=e1506]: Wiring only
+            - generic [ref=e1507]: ₹34 · 1.2g
+        - button "Magnetic Reed Switch Sensor Module (LM393) Magnetic Reed Switch Sensor Module (LM393) 32 x 14 mm blue LM393 comparator board with glass-encapsulated normally-open magnetic reed switch, threshold trimmer, and digital/analog outputs (3.3-5 V). Wiring only ₹101 · 3.5g" [ref=e1508] [cursor=pointer]:
+          - img "Magnetic Reed Switch Sensor Module (LM393)" [ref=e1509]
+          - generic [ref=e1510]: Magnetic Reed Switch Sensor Module (LM393)
+          - generic [ref=e1515]: 32 x 14 mm blue LM393 comparator board with glass-encapsulated normally-open magnetic reed switch, threshold trimmer, and digital/analog outputs (3.3-5 V).
+          - generic [ref=e1516]:
+            - generic [ref=e1517]: Wiring only
+            - generic [ref=e1518]: ₹101 · 3.5g
+        - button "MPR121 12-Key Capacitive Touch Breakout MPR121 12-Key Capacitive Touch Breakout Black 12-channel I2C capacitive touch controller breakout (Adafruit 1982 layout) with onboard 3.3 V regulator and 5 V level-shifted I2C. Wiring only ₹668 · 2.5g" [ref=e1519] [cursor=pointer]:
+          - img "MPR121 12-Key Capacitive Touch Breakout" [ref=e1520]
+          - generic [ref=e1521]: MPR121 12-Key Capacitive Touch Breakout
+          - generic [ref=e1526]: Black 12-channel I2C capacitive touch controller breakout (Adafruit 1982 layout) with onboard 3.3 V regulator and 5 V level-shifted I2C.
+          - generic [ref=e1527]:
+            - generic [ref=e1528]: Wiring only
+            - generic [ref=e1529]: ₹668 · 2.5g
+        - 'button "10-Segment LED Bar Graph (Red, 20-Pin DIP) 10-Segment LED Bar Graph (Red, 20-Pin DIP) Broadcom HDSP-48xx style 10-segment red LED bar graph display (25.4 x 10.16 mm, 20 loose DIP legs: anodes A1-A10 west, cathodes K1-K10 east). Wiring only ₹76 · 3g" [ref=e1530] [cursor=pointer]':
+          - img "10-Segment LED Bar Graph (Red, 20-Pin DIP)" [ref=e1531]
+          - generic [ref=e1532]: 10-Segment LED Bar Graph (Red, 20-Pin DIP)
+          - generic [ref=e1537]: "Broadcom HDSP-48xx style 10-segment red LED bar graph display (25.4 x 10.16 mm, 20 loose DIP legs: anodes A1-A10 west, cathodes K1-K10 east)."
+          - generic [ref=e1538]:
+            - generic [ref=e1539]: Wiring only
+            - generic [ref=e1540]: ₹76 · 3g
+        - button "nRF24L01+ PA+LNA 2.4 GHz Transceiver (SMA) nRF24L01+ PA+LNA 2.4 GHz Transceiver (SMA) Long-range 2.4 GHz SPI transceiver with RF shield can, PA+LNA front-end, and external SMA whip antenna. Supply strictly 1.9-3.6 V; SPI pins tolerate 5 V. Wiring only ₹378 · 14g" [ref=e1541] [cursor=pointer]:
+          - img "nRF24L01+ PA+LNA 2.4 GHz Transceiver (SMA)" [ref=e1542]
+          - generic [ref=e1543]: nRF24L01+ PA+LNA 2.4 GHz Transceiver (SMA)
+          - generic [ref=e1548]: Long-range 2.4 GHz SPI transceiver with RF shield can, PA+LNA front-end, and external SMA whip antenna. Supply strictly 1.9-3.6 V; SPI pins tolerate 5 V.
+          - generic [ref=e1549]:
+            - generic [ref=e1550]: Wiring only
+            - generic [ref=e1551]: ₹378 · 14g
+        - button "HC-12 433 MHz UART RF Transceiver HC-12 433 MHz UART RF Transceiver SI4463 + STM8S003 433 MHz transparent serial radio module with helical brass spring antenna (3.2-5.5 V supply, AT command SET pin). Wiring only ₹378 · 3.5g" [ref=e1552] [cursor=pointer]:
+          - img "HC-12 433 MHz UART RF Transceiver" [ref=e1553]
+          - generic [ref=e1554]: HC-12 433 MHz UART RF Transceiver
+          - generic [ref=e1559]: SI4463 + STM8S003 433 MHz transparent serial radio module with helical brass spring antenna (3.2-5.5 V supply, AT command SET pin).
+          - generic [ref=e1560]:
+            - generic [ref=e1561]: Wiring only
+            - generic [ref=e1562]: ₹378 · 3.5g
+        - button "PN532 NFC RFID Module V3 (Red) PN532 NFC RFID Module V3 (Red) 13.56 MHz NFC/RFID reader-writer (Elechouse V3 red board) with etched loop antenna and DIP mode switch (shown in I2C mode; supports I2C, HSU, and SPI). Wiring only ₹546 · 8g" [ref=e1563] [cursor=pointer]:
+          - img "PN532 NFC RFID Module V3 (Red)" [ref=e1564]
+          - generic [ref=e1565]: PN532 NFC RFID Module V3 (Red)
+          - generic [ref=e1570]: 13.56 MHz NFC/RFID reader-writer (Elechouse V3 red board) with etched loop antenna and DIP mode switch (shown in I2C mode; supports I2C, HSU, and SPI).
+          - generic [ref=e1571]:
+            - generic [ref=e1572]: Wiring only
+            - generic [ref=e1573]: ₹546 · 8g
+        - button "MCP2515 + TJA1050 CAN Bus Module MCP2515 + TJA1050 CAN Bus Module SPI-to-CAN 2.0B controller (MCP2515, 8 MHz crystal) + TJA1050 high-speed CAN transceiver with J1 120 ohm termination jumper and CANH/CANL screw terminal (5 V). Wiring only ₹210 · 8.5g" [ref=e1574] [cursor=pointer]:
+          - img "MCP2515 + TJA1050 CAN Bus Module" [ref=e1575]
+          - generic [ref=e1576]: MCP2515 + TJA1050 CAN Bus Module
+          - generic [ref=e1581]: SPI-to-CAN 2.0B controller (MCP2515, 8 MHz crystal) + TJA1050 high-speed CAN transceiver with J1 120 ohm termination jumper and CANH/CANL screw terminal (5 V).
+          - generic [ref=e1582]:
+            - generic [ref=e1583]: Wiring only
+            - generic [ref=e1584]: ₹210 · 8.5g
+        - button "MAX485 TTL-to-RS485 Transceiver Module MAX485 TTL-to-RS485 Transceiver Module Half-duplex 5 V RS-485 transceiver module (SOIC-8 MAX485) with west TTL control pins, east power/bus header, and 2-pin 5.08 mm A/B screw terminal. Wiring only ₹101 · 5g" [ref=e1585] [cursor=pointer]:
+          - img "MAX485 TTL-to-RS485 Transceiver Module" [ref=e1586]
+          - generic [ref=e1587]: MAX485 TTL-to-RS485 Transceiver Module
+          - generic [ref=e1592]: Half-duplex 5 V RS-485 transceiver module (SOIC-8 MAX485) with west TTL control pins, east power/bus header, and 2-pin 5.08 mm A/B screw terminal.
+          - generic [ref=e1593]:
+            - generic [ref=e1594]: Wiring only
+            - generic [ref=e1595]: ₹101 · 5g
+        - button "W5500 SPI Hardware Ethernet Module W5500 SPI Hardware Ethernet Module WIZnet W5500 hardwired TCP/IP SPI Ethernet module (55 x 28 mm blue board) with shielded RJ45 MagJack, 25 MHz crystal, and onboard AMS1117-3.3 regulator. 5 V tolerant SPI. Wiring only ₹462 · 16g" [ref=e1596] [cursor=pointer]:
+          - img "W5500 SPI Hardware Ethernet Module" [ref=e1597]
+          - generic [ref=e1598]: W5500 SPI Hardware Ethernet Module
+          - generic [ref=e1603]: WIZnet W5500 hardwired TCP/IP SPI Ethernet module (55 x 28 mm blue board) with shielded RJ45 MagJack, 25 MHz crystal, and onboard AMS1117-3.3 regulator. 5 V tolerant SPI.
+          - generic [ref=e1604]:
+            - generic [ref=e1605]: Wiring only
+            - generic [ref=e1606]: ₹462 · 16g
+        - button "PCF8574 8-Bit I2C I/O Expander Module PCF8574 8-Bit I2C I/O Expander Module Red PCF8574T 8-bit quasi-bidirectional I2C GPIO expander (2.5-6 V) with daisy-chain I2C pass-through headers, A0-A2 address jumpers, and P0-P7 + INT. Wiring only ₹151 · 4.5g" [ref=e1607] [cursor=pointer]:
+          - img "PCF8574 8-Bit I2C I/O Expander Module" [ref=e1608]
+          - generic [ref=e1609]: PCF8574 8-Bit I2C I/O Expander Module
+          - generic [ref=e1614]: Red PCF8574T 8-bit quasi-bidirectional I2C GPIO expander (2.5-6 V) with daisy-chain I2C pass-through headers, A0-A2 address jumpers, and P0-P7 + INT.
+          - generic [ref=e1615]:
+            - generic [ref=e1616]: Wiring only
+            - generic [ref=e1617]: ₹151 · 4.5g
+        - button "CD74HC4067 16-Channel Analog/Digital Mux Breakout CD74HC4067 16-Channel Analog/Digital Mux Breakout 16-channel bi-directional CMOS analog/digital multiplexer breakout (2.0-6.0 V, 16 channel pins C0-C15 + S0-S3 select, EN, and common SIG). Wiring only ₹126 · 3.5g" [ref=e1618] [cursor=pointer]:
+          - img "CD74HC4067 16-Channel Analog/Digital Mux Breakout" [ref=e1619]
+          - generic [ref=e1620]: CD74HC4067 16-Channel Analog/Digital Mux Breakout
+          - generic [ref=e1625]: 16-channel bi-directional CMOS analog/digital multiplexer breakout (2.0-6.0 V, 16 channel pins C0-C15 + S0-S3 select, EN, and common SIG).
+          - generic [ref=e1626]:
+            - generic [ref=e1627]: Wiring only
+            - generic [ref=e1628]: ₹126 · 3.5g
+        - 'button "PC817 1-Channel Optocoupler Isolation Module PC817 1-Channel Optocoupler Isolation Module Galvanically isolated 1-channel PC817 phototransistor coupler module: 3.3-5 V isolated input (IN+/IN-) switching a 1.8-24 V output stage (VCC/OUT/GND). Wiring only ₹101 · 5.5g" [ref=e1629] [cursor=pointer]':
+          - img "PC817 1-Channel Optocoupler Isolation Module" [ref=e1630]
+          - generic [ref=e1631]: PC817 1-Channel Optocoupler Isolation Module
+          - generic [ref=e1636]: "Galvanically isolated 1-channel PC817 phototransistor coupler module: 3.3-5 V isolated input (IN+/IN-) switching a 1.8-24 V output stage (VCC/OUT/GND)."
+          - generic [ref=e1637]:
+            - generic [ref=e1638]: Wiring only
+            - generic [ref=e1639]: ₹101 · 5.5g
+        - button "2-Pin Screw Terminal Block (5.08 mm) 2-Pin Screw Terminal Block (5.08 mm) Standalone blue KF301 2-way 5.08 mm pitch PCB screw terminal block (300 V / 10 A rated). Wiring only ₹17 · 2.5g" [ref=e1640] [cursor=pointer]:
+          - img "2-Pin Screw Terminal Block (5.08 mm)" [ref=e1641]
+          - generic [ref=e1642]: 2-Pin Screw Terminal Block (5.08 mm)
+          - generic [ref=e1647]: Standalone blue KF301 2-way 5.08 mm pitch PCB screw terminal block (300 V / 10 A rated).
+          - generic [ref=e1648]:
+            - generic [ref=e1649]: Wiring only
+            - generic [ref=e1650]: ₹17 · 2.5g
+        - button "HC-SR04 Ultrasonic Sensor Mounting Bracket HC-SR04 Ultrasonic Sensor Mounting Bracket Blue acrylic L-mounting bracket sized to match the HC-SR04 (two 16.5 mm transducer cutouts at 26.0 mm pitch, four M1.6 sensor holes, two M3 base holes). Mechanical ₹84 · 5g" [ref=e1651] [cursor=pointer]:
+          - img "HC-SR04 Ultrasonic Sensor Mounting Bracket" [ref=e1652]
+          - generic [ref=e1653]: HC-SR04 Ultrasonic Sensor Mounting Bracket
+          - generic [ref=e1658]: Blue acrylic L-mounting bracket sized to match the HC-SR04 (two 16.5 mm transducer cutouts at 26.0 mm pitch, four M1.6 sensor holes, two M3 base holes).
+          - generic [ref=e1659]:
+            - generic [ref=e1660]: Mechanical
+            - generic [ref=e1661]: ₹84 · 5g
+        - button "SIM800L Mini GSM/GPRS Cellular Module SIM800L Mini GSM/GPRS Cellular Module Red quad-band SIM800L GSM/GPRS module with underside micro-SIM tray, IPEX socket, and helical brass spring antenna. Supply strictly 3.4-4.4 V (3.7-4.2 V Li-ion, 2 A TX bursts); 2.8-3.3 V UART logic. Wiring only ₹546 · 5g" [ref=e1662] [cursor=pointer]:
+          - img "SIM800L Mini GSM/GPRS Cellular Module" [ref=e1663]
+          - generic [ref=e1664]: SIM800L Mini GSM/GPRS Cellular Module
+          - generic [ref=e1669]: Red quad-band SIM800L GSM/GPRS module with underside micro-SIM tray, IPEX socket, and helical brass spring antenna. Supply strictly 3.4-4.4 V (3.7-4.2 V Li-ion, 2 A TX bursts); 2.8-3.3 V UART logic.
+          - generic [ref=e1670]:
+            - generic [ref=e1671]: Wiring only
+            - generic [ref=e1672]: ₹546 · 5g
+        - 'button "10 mm coin vibration motor (3 V) 10 mm coin vibration motor (3 V) Flat coin ERM motor, 10 x 2.7 mm, rated 3 V (2.5-3.5 V), about 60-85 mA. Drive it through a transistor with a diode across it, not straight from a pin. Red is +, blue is -. Wiring only: it does not buzz in the simulator. Wiring only ₹67 · 1g" [ref=e1673] [cursor=pointer]':
+          - img "10 mm coin vibration motor (3 V)" [ref=e1674]
+          - generic [ref=e1675]: 10 mm coin vibration motor (3 V)
+          - generic [ref=e1680]: "Flat coin ERM motor, 10 x 2.7 mm, rated 3 V (2.5-3.5 V), about 60-85 mA. Drive it through a transistor with a diode across it, not straight from a pin. Red is +, blue is -. Wiring only: it does not buzz in the simulator."
+          - generic [ref=e1681]:
+            - generic [ref=e1682]: Wiring only
+            - generic [ref=e1683]: ₹67 · 1g
+        - 'button "DFPlayer Mini MP3 player (DFRobot DFR0299) DFPlayer Mini MP3 player (DFRobot DFR0299) Plays MP3 and WAV files from a microSD card, controlled over a 9600-baud 3.3 V UART (put 1 kOhm in series with RX from a 5 V board), two trigger inputs or resistor-ladder keys. 3.2-5 V. Drives a speaker up to 3 W on SPK1/SPK2 or line out on DAC_L/DAC_R; BUSY is low while playing. Wiring only: no sound in the simulator. Wiring only ₹252 · 2g" [ref=e1684] [cursor=pointer]':
+          - img "DFPlayer Mini MP3 player (DFRobot DFR0299)" [ref=e1685]
+          - generic [ref=e1686]: DFPlayer Mini MP3 player (DFRobot DFR0299)
+          - generic [ref=e1691]: "Plays MP3 and WAV files from a microSD card, controlled over a 9600-baud 3.3 V UART (put 1 kOhm in series with RX from a 5 V board), two trigger inputs or resistor-ladder keys. 3.2-5 V. Drives a speaker up to 3 W on SPK1/SPK2 or line out on DAC_L/DAC_R; BUSY is low while playing. Wiring only: no sound in the simulator."
+          - generic [ref=e1692]:
+            - generic [ref=e1693]: Wiring only
+            - generic [ref=e1694]: ₹252 · 2g
+        - 'button "1-channel solid-state relay module (Omron G3MB-202P) 1-channel solid-state relay module (Omron G3MB-202P) Switches an AC load of 100-240 V at up to 2 A (zero-cross, with a 2 A fuse); not for DC loads, which it may not switch off. Powered from 4-6 V on DC+ / DC-; CH1 LOW turns it on (active low), and a 3.3 V board may not pull it fully off. Mains on the screw terminal is dangerous: keep it away from the bench wiring. Wiring only. Wiring only ₹252 · 13g" [ref=e1695] [cursor=pointer]':
+          - img "1-channel solid-state relay module (Omron G3MB-202P)" [ref=e1696]
+          - generic [ref=e1697]: 1-channel solid-state relay module (Omron G3MB-202P)
+          - generic [ref=e1702]: "Switches an AC load of 100-240 V at up to 2 A (zero-cross, with a 2 A fuse); not for DC loads, which it may not switch off. Powered from 4-6 V on DC+ / DC-; CH1 LOW turns it on (active low), and a 3.3 V board may not pull it fully off. Mains on the screw terminal is dangerous: keep it away from the bench wiring. Wiring only."
+          - generic [ref=e1703]:
+            - generic [ref=e1704]: Wiring only
+            - generic [ref=e1705]: ₹252 · 13g
+        - 'button "Nokia 5110 LCD, 84 x 48 (PCD8544, red board) Nokia 5110 LCD, 84 x 48 (PCD8544, red board) Monochrome 84 x 48 graphic LCD with a blue backlight on SPI (RST, CE, DC, DIN, CLK). Rated as a 3.3 V module: some red boards take 5 V, many do not, so use level shifting from a 5 V board. LIGHT to GND turns the backlight on. Wiring only: the screen stays blank. Wiring only ₹252 · 9g" [ref=e1706] [cursor=pointer]':
+          - img "Nokia 5110 LCD, 84 x 48 (PCD8544, red board)" [ref=e1707]
+          - generic [ref=e1708]: Nokia 5110 LCD, 84 x 48 (PCD8544, red board)
+          - generic [ref=e1713]: "Monochrome 84 x 48 graphic LCD with a blue backlight on SPI (RST, CE, DC, DIN, CLK). Rated as a 3.3 V module: some red boards take 5 V, many do not, so use level shifting from a 5 V board. LIGHT to GND turns the backlight on. Wiring only: the screen stays blank."
+          - generic [ref=e1714]:
+            - generic [ref=e1715]: Wiring only
+            - generic [ref=e1716]: ₹252 · 9g
+        - 'button "Push-pull solenoid JF-0530B, 5 V Push-pull solenoid JF-0530B, 5 V Open-frame solenoid: the coil pulls the 6 mm plunger in (about 10 mm stroke, about 5 N at full current) and the spring pushes it back. 5 V coil drawing roughly an amp: switch it with a MOSFET and put a diode across it, and only power it for a few seconds at a time. The leads have no polarity. Wiring only: the plunger does not move in the simulator. Wiring only ₹336 · 27g" [ref=e1717] [cursor=pointer]':
+          - img "Push-pull solenoid JF-0530B, 5 V" [ref=e1718]
+          - generic [ref=e1719]: Push-pull solenoid JF-0530B, 5 V
+          - generic [ref=e1724]: "Open-frame solenoid: the coil pulls the 6 mm plunger in (about 10 mm stroke, about 5 N at full current) and the spring pushes it back. 5 V coil drawing roughly an amp: switch it with a MOSFET and put a diode across it, and only power it for a few seconds at a time. The leads have no polarity. Wiring only: the plunger does not move in the simulator."
+          - generic [ref=e1725]:
+            - generic [ref=e1726]: Wiring only
+            - generic [ref=e1727]: ₹336 · 27g
+        - button "BTS7960 43 A H-bridge motor driver (IBT-2) BTS7960 43 A H-bridge motor driver (IBT-2) One big brushed DC motor at 6-27 V, up to 43 A peak (the chips limit it there). RPWM drives forward, LPWM reverse; R_EN and L_EN must be HIGH for each side to work. R_IS / L_IS give a small current proportional to the load (put 1 kOhm to GND). VCC is the 3.3-5 V logic supply; GND is joined to B- on the board. Wiring only. Wiring only ₹504 · 66g" [ref=e1728] [cursor=pointer]:
+          - img "BTS7960 43 A H-bridge motor driver (IBT-2)" [ref=e1729]
+          - generic [ref=e1730]: BTS7960 43 A H-bridge motor driver (IBT-2)
+          - generic [ref=e1735]: One big brushed DC motor at 6-27 V, up to 43 A peak (the chips limit it there). RPWM drives forward, LPWM reverse; R_EN and L_EN must be HIGH for each side to work. R_IS / L_IS give a small current proportional to the load (put 1 kOhm to GND). VCC is the 3.3-5 V logic supply; GND is joined to B- on the board. Wiring only.
+          - generic [ref=e1736]:
+            - generic [ref=e1737]: Wiring only
+            - generic [ref=e1738]: ₹504 · 66g
+        - button "Cytron MDD10A dual 10 A motor driver (Rev2.0) Cytron MDD10A dual 10 A motor driver (Rev2.0) Two brushed DC motors at 5-30 V, 10 A each continuous (30 A for up to 10 s). Each motor takes a DIR and a PWM input (3.3 V or 5 V logic, up to 20 kHz); PWM LOW stops it. Test buttons on the board drive each motor by hand. Use a battery, not a bench supply, for motors. Wiring only. Wiring only ₹1,176 · 55g" [ref=e1739] [cursor=pointer]:
+          - img "Cytron MDD10A dual 10 A motor driver (Rev2.0)" [ref=e1740]
+          - generic [ref=e1741]: Cytron MDD10A dual 10 A motor driver (Rev2.0)
+          - generic [ref=e1746]: Two brushed DC motors at 5-30 V, 10 A each continuous (30 A for up to 10 s). Each motor takes a DIR and a PWM input (3.3 V or 5 V logic, up to 20 kHz); PWM LOW stops it. Test buttons on the board drive each motor by hand. Use a battery, not a bench supply, for motors. Wiring only.
+          - generic [ref=e1747]:
+            - generic [ref=e1748]: Wiring only
+            - generic [ref=e1749]: ₹1,176 · 55g
+        - 'button "30 A brushless ESC with 5 V BEC (2-4S, SimonK) 30 A brushless ESC with 5 V BEC (2-4S, SimonK) Runs one brushless motor from a 2-4S LiPo (7.4-16.8 V), 30 A continuous, 35 A for 10 s. Controlled like a servo: 50-490 Hz pulses of 1-2 ms on the signal wire, after the arming beeps. The red wire of the servo lead is a 5 V 2 A BEC output: do not join it to another 5 V supply. Swap any two motor leads to reverse the motor. Wiring only. Wiring only ₹1,008 · 24g" [ref=e1750] [cursor=pointer]':
+          - img "30 A brushless ESC with 5 V BEC (2-4S, SimonK)" [ref=e1751]
+          - generic [ref=e1752]: 30 A brushless ESC with 5 V BEC (2-4S, SimonK)
+          - generic [ref=e1757]: "Runs one brushless motor from a 2-4S LiPo (7.4-16.8 V), 30 A continuous, 35 A for 10 s. Controlled like a servo: 50-490 Hz pulses of 1-2 ms on the signal wire, after the arming beeps. The red wire of the servo lead is a 5 V 2 A BEC output: do not join it to another 5 V supply. Swap any two motor leads to reverse the motor. Wiring only."
+          - generic [ref=e1758]:
+            - generic [ref=e1759]: Wiring only
+            - generic [ref=e1760]: ₹1,008 · 24g
+        - 'button "40 x 40 x 10 mm cooling fan, 5 V (4010) 40 x 40 x 10 mm cooling fan, 5 V (4010) Brushless 5 V fan, about 0.14 A and 5000 rpm, two wires (no speed signal). Red to +5 V, black to GND; switch it with a transistor or MOSFET from a pin, not straight from the pin. Mount with four screws 32 mm apart. Wiring only: the blades do not turn in the simulator. Wiring only ₹210 · 14g" [ref=e1761] [cursor=pointer]':
+          - img "40 x 40 x 10 mm cooling fan, 5 V (4010)" [ref=e1762]
+          - generic [ref=e1763]: 40 x 40 x 10 mm cooling fan, 5 V (4010)
+          - generic [ref=e1768]: "Brushless 5 V fan, about 0.14 A and 5000 rpm, two wires (no speed signal). Red to +5 V, black to GND; switch it with a transistor or MOSFET from a pin, not straight from the pin. Mount with four screws 32 mm apart. Wiring only: the blades do not turn in the simulator."
+          - generic [ref=e1769]:
+            - generic [ref=e1770]: Wiring only
+            - generic [ref=e1771]: ₹210 · 14g
+        - 'button "Mini submersible water pump, 3-5 V (JT-DC3W) Mini submersible water pump, 3-5 V (JT-DC3W) Small horizontal pump for 7.5 mm tubing, 80-120 L/h, lifts water up to about 0.4-1.1 m, 130-220 mA at 3-5 V. Use it under water only (running dry wears it out). Switch it with a transistor, MOSFET or relay, with a diode across it. Red is +. Wiring only: no water moves in the simulator. Wiring only ₹168 · 30g" [ref=e1772] [cursor=pointer]':
+          - img "Mini submersible water pump, 3-5 V (JT-DC3W)" [ref=e1773]
+          - generic [ref=e1774]: Mini submersible water pump, 3-5 V (JT-DC3W)
+          - generic [ref=e1779]: "Small horizontal pump for 7.5 mm tubing, 80-120 L/h, lifts water up to about 0.4-1.1 m, 130-220 mA at 3-5 V. Use it under water only (running dry wears it out). Switch it with a transistor, MOSFET or relay, with a diode across it. Red is +. Wiring only: no water moves in the simulator."
+          - generic [ref=e1780]:
+            - generic [ref=e1781]: Wiring only
+            - generic [ref=e1782]: ₹168 · 30g
+        - 'button "DS3218 20 kg digital servo (DSSERVO, IP66) DS3218 20 kg digital servo (DSSERVO, IP66) Standard-size metal-gear digital servo, 18 kg-cm at 5 V and 21.5 kg-cm at 6.8 V, 180 degrees for 500-2500 us pulses at 50-330 Hz. Same three wires as the MG996R. Stalled it draws up to about 2.2 A: give it its own 5-6.8 V supply with a common GND, not 2S LiPo directly. Wiring only: the horn does not move in the simulator. Wiring only ₹1,008 · 60g" [ref=e1783] [cursor=pointer]':
+          - img "DS3218 20 kg digital servo (DSSERVO, IP66)" [ref=e1784]
+          - generic [ref=e1785]: DS3218 20 kg digital servo (DSSERVO, IP66)
+          - generic [ref=e1790]: "Standard-size metal-gear digital servo, 18 kg-cm at 5 V and 21.5 kg-cm at 6.8 V, 180 degrees for 500-2500 us pulses at 50-330 Hz. Same three wires as the MG996R. Stalled it draws up to about 2.2 A: give it its own 5-6.8 V supply with a common GND, not 2S LiPo directly. Wiring only: the horn does not move in the simulator."
+          - generic [ref=e1791]:
+            - generic [ref=e1792]: Wiring only
+            - generic [ref=e1793]: ₹1,008 · 60g
+        - 'button "PAM8403 stereo amplifier + 40 mm 3 W 8 ohm speaker PAM8403 stereo amplifier + 40 mm 3 W 8 ohm speaker A 2 x 3 W class-D amplifier board (2.5-5.5 V, volume knob) with a 40 mm 8 ohm speaker soldered to its left output; the right output R+/R- is free for a second speaker. Feed audio into L or R against G (a DAC pin, or a PWM pin through a divider). Never join an output to GND or the two minus outputs together. Wiring only: no sound in the simulator. Wiring only ₹252 · 22g" [ref=e1794] [cursor=pointer]':
+          - img "PAM8403 stereo amplifier + 40 mm 3 W 8 ohm speaker" [ref=e1795]
+          - generic [ref=e1796]: PAM8403 stereo amplifier + 40 mm 3 W 8 ohm speaker
+          - generic [ref=e1801]: "A 2 x 3 W class-D amplifier board (2.5-5.5 V, volume knob) with a 40 mm 8 ohm speaker soldered to its left output; the right output R+/R- is free for a second speaker. Feed audio into L or R against G (a DAC pin, or a PWM pin through a divider). Never join an output to GND or the two minus outputs together. Wiring only: no sound in the simulator."
+          - generic [ref=e1802]:
+            - generic [ref=e1803]: Wiring only
+            - generic [ref=e1804]: ₹252 · 22g
+        - 'button "MAX7219 4-in-1 LED matrix, 32 x 8 (FC-16) MAX7219 4-in-1 LED matrix, 32 x 8 (FC-16) Four 8 x 8 red matrices, each with its own MAX7219, chained into one 32 x 8 display on DIN / CS / CLK (MD_Parola, MD_MAX72XX, LedControl). 5 V; up to about 320 mA with every LED lit, so feed long chains from their own 5 V. The east pins chain to the next module. Wiring only: the LEDs stay dark. Wiring only ₹504 · 40g" [ref=e1805] [cursor=pointer]':
+          - img "MAX7219 4-in-1 LED matrix, 32 x 8 (FC-16)" [ref=e1806]
+          - generic [ref=e1807]: MAX7219 4-in-1 LED matrix, 32 x 8 (FC-16)
+          - generic [ref=e1812]: "Four 8 x 8 red matrices, each with its own MAX7219, chained into one 32 x 8 display on DIN / CS / CLK (MD_Parola, MD_MAX72XX, LedControl). 5 V; up to about 320 mA with every LED lit, so feed long chains from their own 5 V. The east pins chain to the next module. Wiring only: the LEDs stay dark."
+          - generic [ref=e1813]:
+            - generic [ref=e1814]: Wiring only
+            - generic [ref=e1815]: ₹504 · 40g
+        - 'button "1.28\" round TFT, 240 x 240 (GC9A01, round board) 1.28\" round TFT, 240 x 240 (GC9A01, round board) Round IPS colour screen, 32.4 mm across, on 4-wire SPI (SCL, SDA, DC, CS, RST) with the GC9A01 driver (TFT_eSPI, Adafruit GC9A01A). VCC takes 3-5 V on this board, but the GC9A01 is a 3.3 V chip: drive the signal pins at 3.3 V (an ESP32 or Pico directly, a level shifter from a 5 V board). The backlight is always on. Wiring only: the screen stays blank. Wiring only ₹336 · 8g" [ref=e1816] [cursor=pointer]':
+          - img "1.28\" round TFT, 240 x 240 (GC9A01, round board)" [ref=e1817]
+          - generic [ref=e1818]: 1.28" round TFT, 240 x 240 (GC9A01, round board)
+          - generic [ref=e1823]: "Round IPS colour screen, 32.4 mm across, on 4-wire SPI (SCL, SDA, DC, CS, RST) with the GC9A01 driver (TFT_eSPI, Adafruit GC9A01A). VCC takes 3-5 V on this board, but the GC9A01 is a 3.3 V chip: drive the signal pins at 3.3 V (an ESP32 or Pico directly, a level shifter from a 5 V board). The backlight is always on. Wiring only: the screen stays blank."
+          - generic [ref=e1824]:
+            - generic [ref=e1825]: Wiring only
+            - generic [ref=e1826]: ₹336 · 8g
+        - 'button "2.9\" e-paper module, 296 x 128 (Waveshare, black and white) 2.9\" e-paper module, 296 x 128 (Waveshare, black and white) Black-and-white e-ink panel that keeps its picture with the power off; a full refresh takes about 3 s, a partial one 0.6 s. SPI (DIN, CLK, CS, DC) plus RST and BUSY (high while it is busy: wait for it). The Waveshare board takes 3.3 V or 5 V. Wiring only: the panel stays blank. Wiring only ₹1,344 · 15g" [ref=e1827] [cursor=pointer]':
+          - img "2.9\" e-paper module, 296 x 128 (Waveshare, black and white)" [ref=e1828]
+          - generic [ref=e1829]: 2.9" e-paper module, 296 x 128 (Waveshare, black and white)
+          - generic [ref=e1834]: "Black-and-white e-ink panel that keeps its picture with the power off; a full refresh takes about 3 s, a partial one 0.6 s. SPI (DIN, CLK, CS, DC) plus RST and BUSY (high while it is busy: wait for it). The Waveshare board takes 3.3 V or 5 V. Wiring only: the panel stays blank."
+          - generic [ref=e1835]:
+            - generic [ref=e1836]: Wiring only
+            - generic [ref=e1837]: ₹1,344 · 15g
+        - button "ESP32 DevKit V1 ESP32 DevKit V1 Dual-core Wi-Fi MCU (3.3 V logic, 5 V VIN). Runs RoboForge virtual HAL sketches. Virtual sketch HAL ₹672 · 12g" [ref=e1838] [cursor=pointer]:
+          - img "ESP32 DevKit V1" [ref=e1839]
+          - generic [ref=e1840]: ESP32 DevKit V1
+          - generic [ref=e1845]: Dual-core Wi-Fi MCU (3.3 V logic, 5 V VIN). Runs RoboForge virtual HAL sketches.
+          - generic [ref=e1846]:
+            - generic "Arduino C++ subset and explicit HAL calls. CPU instructions and radio are outside this model." [ref=e1847]: Virtual sketch HAL
+            - generic [ref=e1848]: ₹672 · 12g
+        - button "F7 FC + 45A 4-in-1 ESC Stack F7 FC + 45A 4-in-1 ESC Stack 30.5x30.5 mm drone flight controller + 4-in-1 BLHeli32 ESC stack (3S–6S LiPo, 5V BEC). Quad drive model ₹5,712 · 24g" [ref=e1849] [cursor=pointer]:
+          - img "F7 FC + 45A 4-in-1 ESC Stack" [ref=e1850]
+          - generic [ref=e1851]: F7 FC + 45A 4-in-1 ESC Stack
+          - generic [ref=e1856]: 30.5x30.5 mm drone flight controller + 4-in-1 BLHeli32 ESC stack (3S–6S LiPo, 5V BEC).
+          - generic [ref=e1857]:
+            - generic "The arena drives the four-motor model. Flight-controller firmware and ESC protocol are outside this model." [ref=e1858]: Quad drive model
+            - generic [ref=e1859]: ₹5,712 · 24g
+        - button "DRV8833 Dual Motor Driver DRV8833 Dual Motor Driver Dual H-Bridge DC driver (2.7–10.8 V VM, 1.5 A/ch). Drives left and right motors via PWM. Motor output behavior ₹294 · 6g" [ref=e1860] [cursor=pointer]:
+          - img "DRV8833 Dual Motor Driver" [ref=e1861]
+          - generic [ref=e1862]: DRV8833 Dual Motor Driver
+          - generic [ref=e1867]: Dual H-Bridge DC driver (2.7–10.8 V VM, 1.5 A/ch). Drives left and right motors via PWM.
+          - generic [ref=e1868]:
+            - generic "GPIO duty and direction drive the motor model." [ref=e1869]: Motor output behavior
+            - generic [ref=e1870]: ₹294 · 6g
+        - button "MPU6050 6-Axis IMU MPU6050 6-Axis IMU I2C gyro + accelerometer (3.3 V power, AD0 to GND). Provides live heading yaw & rate. Synthetic yaw ₹269 · 3g" [ref=e1871] [cursor=pointer]:
+          - img "MPU6050 6-Axis IMU" [ref=e1872]
+          - generic [ref=e1873]: MPU6050 6-Axis IMU
+          - generic [ref=e1878]: I2C gyro + accelerometer (3.3 V power, AD0 to GND). Provides live heading yaw & rate.
+          - generic [ref=e1879]:
+            - generic "The virtual IMU helper reports simulated yaw and yaw rate." [ref=e1880]: Synthetic yaw
+            - generic [ref=e1881]: ₹269 · 3g
+        - button "HC-SR04 Ultrasonic Sensor HC-SR04 Ultrasonic Sensor Forward rangefinder (2–400 cm). 5 V ECHO requires a resistor divider into 3.3 V ESP32 pins. Synthetic range ₹210 · 9g" [ref=e1882] [cursor=pointer]:
+          - img "HC-SR04 Ultrasonic Sensor" [ref=e1883]
+          - generic [ref=e1884]: HC-SR04 Ultrasonic Sensor
+          - generic [ref=e1889]: Forward rangefinder (2–400 cm). 5 V ECHO requires a resistor divider into 3.3 V ESP32 pins.
+          - generic [ref=e1890]:
+            - generic "Distance comes from the bench input or the arena ray model." [ref=e1891]: Synthetic range
+            - generic [ref=e1892]: ₹210 · 9g
+        - button "0.96\" OLED I2C Display 0.96\" OLED I2C Display 128x64 SSD1306 I2C screen at address 0x3C (yellow top band, blue below). Shows what the sketch draws with the Adafruit_SSD1306 library, or the oled.println() shortcut. Display library behavior ₹378 · 5g" [ref=e1893] [cursor=pointer]:
+          - img "0.96\" OLED I2C Display" [ref=e1894]
+          - generic [ref=e1895]: 0.96" OLED I2C Display
+          - generic [ref=e1900]: 128x64 SSD1306 I2C screen at address 0x3C (yellow top band, blue below). Shows what the sketch draws with the Adafruit_SSD1306 library, or the oled.println() shortcut.
+          - generic [ref=e1901]:
+            - generic "Supported Adafruit_SSD1306 and Adafruit_GFX calls draw to a framebuffer." [ref=e1902]: Display library behavior
+            - generic [ref=e1903]: ₹378 · 5g
+        - 'button "16x2 Character LCD (I2C backpack) 16x2 Character LCD (I2C backpack) HD44780 1602 LCD, blue with white backlight, on a PCF8574T I2C backpack at 0x27. Made for 5 V. Drive it with LiquidCrystal_I2C: lcd.init(), lcd.backlight(), lcd.print(). Display library behavior ₹269 · 35g" [ref=e1904] [cursor=pointer]':
+          - img "16x2 Character LCD (I2C backpack)" [ref=e1905]
+          - generic [ref=e1906]: 16x2 Character LCD (I2C backpack)
+          - generic [ref=e1911]: "HD44780 1602 LCD, blue with white backlight, on a PCF8574T I2C backpack at 0x27. Made for 5 V. Drive it with LiquidCrystal_I2C: lcd.init(), lcd.backlight(), lcd.print()."
+          - generic [ref=e1912]:
+            - generic "Supported LiquidCrystal_I2C calls drive the character buffer." [ref=e1913]: Display library behavior
+            - generic [ref=e1914]: ₹269 · 35g
+        - button "20x4 Character LCD (I2C backpack) 20x4 Character LCD (I2C backpack) HD44780 2004 LCD, blue with white backlight, on a PCF8574T I2C backpack at 0x27. Made for 5 V. Rows 0-3; text past column 19 of row 0 continues on row 2, as on the real controller. Display library behavior ₹462 · 62g" [ref=e1915] [cursor=pointer]:
+          - img "20x4 Character LCD (I2C backpack)" [ref=e1916]
+          - generic [ref=e1917]: 20x4 Character LCD (I2C backpack)
+          - generic [ref=e1922]: HD44780 2004 LCD, blue with white backlight, on a PCF8574T I2C backpack at 0x27. Made for 5 V. Rows 0-3; text past column 19 of row 0 continues on row 2, as on the real controller.
+          - generic [ref=e1923]:
+            - generic "Supported LiquidCrystal_I2C calls drive the character buffer." [ref=e1924]: Display library behavior
+            - generic [ref=e1925]: ₹462 · 62g
+        - button "ESP32-CAM (GC2145) ESP32-CAM (GC2145) Wi-Fi camera board (5 V & GND only). Unlocks live First-Person Rover Camera PiP in Arena. Synthetic camera view ₹798 · 11g" [ref=e1926] [cursor=pointer]:
+          - img "ESP32-CAM (GC2145)" [ref=e1927]
+          - generic [ref=e1928]: ESP32-CAM (GC2145)
+          - generic [ref=e1933]: Wi-Fi camera board (5 V & GND only). Unlocks live First-Person Rover Camera PiP in Arena.
+          - generic [ref=e1934]:
+            - generic "Power enables an arena view. Camera firmware and Wi-Fi are outside this model." [ref=e1935]: Synthetic camera view
+            - generic [ref=e1936]: ₹798 · 11g
+        - button "Tactile Push Button (6mm) Tactile Push Button (6mm) Momentary switch — click in 3D while running to trigger digitalRead() on its wired GPIO. Switch input behavior ₹13 · 1g" [ref=e1937] [cursor=pointer]:
+          - img "Tactile Push Button (6mm)" [ref=e1938]
+          - generic [ref=e1939]: Tactile Push Button (6mm)
+          - generic [ref=e1944]: Momentary switch — click in 3D while running to trigger digitalRead() on its wired GPIO.
+          - generic [ref=e1945]:
+            - generic "Press and release feed a virtual GPIO input." [ref=e1946]: Switch input behavior
+            - generic [ref=e1947]: ₹13 · 1g
+        - button "TT DC Gearmotor + Wheel TT DC Gearmotor + Wheel 6 V brushed gearmotor with 65 mm treaded tire. Spins visually on bench and drives rover in Arena. Wheel drive behavior ₹336 · 48g" [ref=e1948] [cursor=pointer]:
+          - img "TT DC Gearmotor + Wheel" [ref=e1949]
+          - generic [ref=e1950]: TT DC Gearmotor + Wheel
+          - generic [ref=e1955]: 6 V brushed gearmotor with 65 mm treaded tire. Spins visually on bench and drives rover in Arena.
+          - generic [ref=e1956]:
+            - generic "Speed and direction respond to the driver and arena settings." [ref=e1957]: Wheel drive behavior
+            - generic [ref=e1958]: ₹336 · 48g
+        - button "2207 1950KV Motor + 5\" Prop 2207 1950KV Motor + 5\" Prop Brushless FPV motor with visible copper stator, blue M5 locknut & 5\" 3-blade prop. Propeller drive behavior ₹1,386 · 34g" [ref=e1959] [cursor=pointer]:
+          - img "2207 1950KV Motor + 5\" Prop" [ref=e1960]
+          - generic [ref=e1961]: 2207 1950KV Motor + 5" Prop
+          - generic [ref=e1966]: Brushless FPV motor with visible copper stator, blue M5 locknut & 5" 3-blade prop.
+          - generic [ref=e1967]:
+            - generic "Propeller state follows the quad model. Bench thrust and loaded current are estimates." [ref=e1968]: Propeller drive behavior
+            - generic [ref=e1969]: ₹1,386 · 34g
+        - button "2S Li-Ion Pack (7.4V 2200mAh) 2S Li-Ion Pack (7.4V 2200mAh) 2-cell 18650 pack (7.4 V nominal). Wire through LM2596 buck before 5 V electronics. Wiring only ₹1,008 · 95g" [ref=e1970] [cursor=pointer]:
+          - img "2S Li-Ion Pack (7.4V 2200mAh)" [ref=e1971]
+          - generic [ref=e1972]: 2S Li-Ion Pack (7.4V 2200mAh)
+          - generic [ref=e1977]: 2-cell 18650 pack (7.4 V nominal). Wire through LM2596 buck before 5 V electronics.
+          - generic [ref=e1978]:
+            - generic [ref=e1979]: Wiring only
+            - generic [ref=e1980]: ₹1,008 · 95g
+        - button "6S LiPo 1100mAh (22.2V XT60) 6S LiPo 1100mAh (22.2V XT60) High-discharge 6S 100C FPV flight pack with yellow XT60 connector and battery strap. Wiring only ₹2,352 · 195g" [ref=e1981] [cursor=pointer]:
+          - img "6S LiPo 1100mAh (22.2V XT60)" [ref=e1982]
+          - generic [ref=e1983]: 6S LiPo 1100mAh (22.2V XT60)
+          - generic [ref=e1988]: High-discharge 6S 100C FPV flight pack with yellow XT60 connector and battery strap.
+          - generic [ref=e1989]:
+            - generic [ref=e1990]: Wiring only
+            - generic [ref=e1991]: ₹2,352 · 195g
+        - button "LM2596 Buck Converter (5.2V) LM2596 Buck Converter (5.2V) Step-down regulator set to 5.2 V output (up to 3 A) from the 2S Li-ion pack. Wiring only ₹185 · 12g" [ref=e1992] [cursor=pointer]:
+          - img "LM2596 Buck Converter (5.2V)" [ref=e1993]
+          - generic [ref=e1994]: LM2596 Buck Converter (5.2V)
+          - generic [ref=e1999]: Step-down regulator set to 5.2 V output (up to 3 A) from the 2S Li-ion pack.
+          - generic [ref=e2000]:
+            - generic [ref=e2001]: Wiring only
+            - generic [ref=e2002]: ₹185 · 12g
+        - button "Resistor 10 kOhm (1/4W) Resistor 10 kOhm (1/4W) Axial 10 kOhm resistor for LED current limiting or HC-SR04 5V->3.3V ECHO voltage divider. Wiring only ₹4 · 1g" [ref=e2003] [cursor=pointer]:
+          - img "Resistor 10 kOhm (1/4W)" [ref=e2004]
+          - generic [ref=e2005]: Resistor 10 kOhm (1/4W)
+          - generic [ref=e2010]: Axial 10 kOhm resistor for LED current limiting or HC-SR04 5V->3.3V ECHO voltage divider.
+          - generic [ref=e2011]:
+            - generic [ref=e2012]: Wiring only
+            - generic [ref=e2013]: ₹4 · 1g
+        - button "5mm Status LED 5mm Status LED Visual indicator LED. Glows proportionally to GPIO PWM; requires a series resistor. LED output behavior ₹8 · 1g" [ref=e2014] [cursor=pointer]:
+          - img "5mm Status LED" [ref=e2015]
+          - generic [ref=e2016]: 5mm Status LED
+          - generic [ref=e2021]: Visual indicator LED. Glows proportionally to GPIO PWM; requires a series resistor.
+          - generic [ref=e2022]:
+            - generic "Brightness follows the virtual pin state." [ref=e2023]: LED output behavior
+            - generic [ref=e2024]: ₹8 · 1g
+        - 'button "Solder Splice (heat-shrink) Solder Splice (heat-shrink) Joins several wires into one: the jumpers are soldered together and covered with heat-shrink. Use it to share a signal or a supply (I2C, 3V3, GND), since a header pin takes only one jumper. Wiring only ₹4 · 0.3g" [ref=e2025] [cursor=pointer]':
+          - img "Solder Splice (heat-shrink)" [ref=e2026]
+          - generic [ref=e2027]: Solder Splice (heat-shrink)
+          - generic [ref=e2032]: "Joins several wires into one: the jumpers are soldered together and covered with heat-shrink. Use it to share a signal or a supply (I2C, 3V3, GND), since a header pin takes only one jumper."
+          - generic [ref=e2033]:
+            - generic [ref=e2034]: Wiring only
+            - generic [ref=e2035]: ₹4 · 0.3g
+        - button "1000uF 16V Electrolytic Cap 1000uF 16V Electrolytic Cap Bulk decoupling capacitor across DRV8833 VM/GND to suppress motor startup brownouts. Wiring only ₹29 · 4g" [ref=e2036] [cursor=pointer]:
+          - img "1000uF 16V Electrolytic Cap" [ref=e2037]
+          - generic [ref=e2038]: 1000uF 16V Electrolytic Cap
+          - generic [ref=e2043]: Bulk decoupling capacitor across DRV8833 VM/GND to suppress motor startup brownouts.
+          - generic [ref=e2044]:
+            - generic [ref=e2045]: Wiring only
+            - generic [ref=e2046]: ₹29 · 4g
+        - button "2WD Carbon Rover Chassis Deck 2WD Carbon Rover Chassis Deck 3 mm twill carbon 2WD deck with TT motor brackets, M3 hole grid, slots and red anodised standoffs. Mechanical ₹1,176 · 115g" [ref=e2047] [cursor=pointer]:
+          - img "2WD Carbon Rover Chassis Deck" [ref=e2048]
+          - generic [ref=e2049]: 2WD Carbon Rover Chassis Deck
+          - generic [ref=e2054]: 3 mm twill carbon 2WD deck with TT motor brackets, M3 hole grid, slots and red anodised standoffs.
+          - generic [ref=e2055]:
+            - generic [ref=e2056]: Mechanical
+            - generic [ref=e2057]: ₹1,176 · 115g
+        - button "5-Inch Carbon Freestyle X-Frame 5-Inch Carbon Freestyle X-Frame True-X 5-inch carbon-fiber quadcopter frame with red anodized aluminum standoffs & top plate. Mechanical ₹3,528 · 118g" [ref=e2058] [cursor=pointer]:
+          - img "5-Inch Carbon Freestyle X-Frame" [ref=e2059]
+          - generic [ref=e2060]: 5-Inch Carbon Freestyle X-Frame
+          - generic [ref=e2065]: True-X 5-inch carbon-fiber quadcopter frame with red anodized aluminum standoffs & top plate.
+          - generic [ref=e2066]:
+            - generic [ref=e2067]: Mechanical
+            - generic [ref=e2068]: ₹3,528 · 118g
+        - button "5.8GHz FPV Antenna + TPU Mount 5.8GHz FPV Antenna + TPU Mount Circularly polarized pagoda VTX antenna in a 3D-printed bright orange TPU tail mount. Wiring only ₹1,218 · 11g" [ref=e2069] [cursor=pointer]:
+          - img "5.8GHz FPV Antenna + TPU Mount" [ref=e2070]
+          - generic [ref=e2071]: 5.8GHz FPV Antenna + TPU Mount
+          - generic [ref=e2076]: Circularly polarized pagoda VTX antenna in a 3D-printed bright orange TPU tail mount.
+          - generic [ref=e2077]:
+            - generic [ref=e2078]: Wiring only
+            - generic [ref=e2079]: ₹1,218 · 11g
+    - generic [ref=e2080]:
+      - toolbar "CAD Workbench Tools" [ref=e2081]:
+        - button "Box" [ref=e2082] [cursor=pointer]
+        - button "Cylinder" [ref=e2088] [cursor=pointer]
+        - button "Standoff" [ref=e2093] [cursor=pointer]
+        - button "CF Plate" [ref=e2097] [cursor=pointer]
+        - button "Select" [ref=e2104] [cursor=pointer]
+        - button "Wire" [ref=e2108] [cursor=pointer]
+        - button "Move" [ref=e2116] [cursor=pointer]
+        - button "Lift" [ref=e2125] [cursor=pointer]
+        - button "Turn" [ref=e2132] [cursor=pointer]
+        - button "+15°" [disabled] [ref=e2138]
+        - button "Copy" [disabled] [ref=e2143]
+        - button "Delete" [disabled] [ref=e2148]
+        - button "Measure" [ref=e2157] [cursor=pointer]
+        - button "CoM" [ref=e2165] [cursor=pointer]
+      - generic [ref=e2173]:
+        - generic [ref=e2176]:
+          - button "Browser 20 items" [ref=e2178] [cursor=pointer]:
+            - strong [ref=e2185]: Browser
+            - generic [ref=e2186]: 20 items
+          - generic [ref=e2189]:
+            - generic [ref=e2190]:
+              - generic [ref=e2191]: HC-SR04 TARGET
+              - generic [ref=e2192]: 85 cm
+            - slider [ref=e2193]: "85"
+        - generic "3D Orientation Gizmo (click to reset Isometric view)" [ref=e2195] [cursor=pointer]:
+          - img [ref=e2196]: XYZ
+        - generic [ref=e2203]:
+          - button "Iso" [ref=e2204] [cursor=pointer]
+          - button "Top" [ref=e2205] [cursor=pointer]
+          - button "Front" [ref=e2206] [cursor=pointer]
+          - button "Right" [ref=e2207] [cursor=pointer]
+          - button "Fit" [ref=e2208] [cursor=pointer]
+          - button "Mat" [ref=e2209] [cursor=pointer]
+          - button "Zoom out" [ref=e2210] [cursor=pointer]
+          - button "Zoom in" [ref=e2213] [cursor=pointer]
+    - region "Project tools" [ref=e2217]:
+      - separator "Resize the side panel" [ref=e2218]
+      - group "Project panels" [ref=e2219]:
+        - button "Inspect" [pressed] [ref=e2220] [cursor=pointer]
+        - button "Design" [ref=e2223] [cursor=pointer]
+        - button "Code" [ref=e2230] [cursor=pointer]
+        - button "Serial" [ref=e2235] [cursor=pointer]
+        - button "Scope" [ref=e2239] [cursor=pointer]
+        - button "Map" [ref=e2242] [cursor=pointer]
+        - button "Twin" [ref=e2247] [cursor=pointer]
+      - generic [ref=e2258]:
+        - group [ref=e2259]:
+          - generic "Wire by pin" [ref=e2260]
+          - option "Choose a part" [selected]
+          - option "ESP32 Main"
+          - option "DRV8833 Driver"
+          - option "MPU6050 IMU"
+          - option "0.96\" OLED"
+          - option "HC-SR04 Front"
+          - option "R1 10k (ECHO)"
+          - option "R2 10k (GND)"
+          - option "2S Li-Ion 7.4V"
+          - option "LM2596 5.2V"
+          - option "1000uF Bulk Cap"
+          - option "Left Motor"
+          - option "Right Motor"
+          - option "ESP32-CAM"
+          - option "R3 LED Res"
+          - option "Status LED"
+          - option "Splice 3V3"
+          - option "Splice GND"
+          - option "Splice SDA"
+          - option "Splice SCL"
+          - option "Choose a pin" [selected]
+          - option "Choose a part" [selected]
+          - option "ESP32 Main"
+          - option "DRV8833 Driver"
+          - option "MPU6050 IMU"
+          - option "0.96\" OLED"
+          - option "HC-SR04 Front"
+          - option "R1 10k (ECHO)"
+          - option "R2 10k (GND)"
+          - option "2S Li-Ion 7.4V"
+          - option "LM2596 5.2V"
+          - option "1000uF Bulk Cap"
+          - option "Left Motor"
+          - option "Right Motor"
+          - option "ESP32-CAM"
+          - option "R3 LED Res"
+          - option "Status LED"
+          - option "Splice 3V3"
+          - option "Splice GND"
+          - option "Splice SDA"
+          - option "Splice SCL"
+          - option "Choose a pin" [selected]
+        - generic [ref=e2261]: Select a part or a wire on the 3D bench to inspect cable cut-length, color, mm coordinates, or pins.
+        - generic [ref=e2262]:
+          - button "Circuit checks All clear" [ref=e2263] [cursor=pointer]:
+            - generic [ref=e2264]: Circuit checks
+            - generic [ref=e2267]: All clear
+          - generic [ref=e2268]: No electrical rule issues found. Verify physically with a multimeter before powering hardware.
+  - contentinfo [ref=e2274]:
+    - generic [ref=e2275]:
+      - generic [ref=e2276]:
+        - text: Units
+        - strong [ref=e2277]: mm
+      - generic [ref=e2278]:
+        - text: Snap
+        - strong [ref=e2279]: "1"
+      - generic [ref=e2280]:
+        - text: Turn
+        - strong [ref=e2281]: 15°
+      - generic [ref=e2282]: X 0.0 · Y 0.0
+      - generic [ref=e2283]:
+        - text: Parts
+        - strong [ref=e2284]: "20"
+      - generic [ref=e2285]: Nothing selected
+    - generic [ref=e2286]:
+      - generic [ref=e2287]:
+        - text: Mass
+        - strong [ref=e2288]: 373 g
+      - generic [ref=e2289]:
+        - text: Est.
+        - strong [ref=e2290]: ₹5,729
+      - generic [ref=e2291]: No problems
+```
+
+# Test source
+
+```ts
+  1   | import AxeBuilder from '@axe-core/playwright';
+  2   | import { expect, test, type Page } from '@playwright/test';
+  3   | import { STUDIO_PRESETS } from '../src/catalog/presets';
+  4   | 
+  5   | function observePage(page: Page) {
+  6   |   const issues: string[] = [];
+  7   |   page.on('console', (message) => {
+  8   |     if (message.type() === 'error') issues.push(`console: ${message.text()}`);
+  9   |   });
+  10  |   page.on('pageerror', (error) => issues.push(`page: ${error.message}`));
+  11  |   page.on('requestfailed', (request) => {
+  12  |     const error = request.failure()?.errorText ?? '';
+  13  |     if (!/ABORT|CANCEL/i.test(error)) issues.push(`request: ${new URL(request.url()).pathname} ${error}`);
+  14  |   });
+  15  |   page.on('response', (response) => {
+  16  |     if (response.status() >= 400) issues.push(`http: ${new URL(response.url()).pathname} ${response.status()}`);
+  17  |   });
+  18  |   return issues;
+  19  | }
+  20  | 
+  21  | test('@e2e landing can launch the bench and the emergency stop remains available', async ({ page, browser }, info) => {
+  22  |   const issues = observePage(page);
+  23  |   await page.goto('/');
+  24  |   const launch = page.getByRole('button', { name: 'Open Studio', exact: true }).first();
+  25  |   await expect(launch).toBeVisible();
+  26  |   await launch.focus();
+  27  |   await page.keyboard.press('Enter');
+  28  |   await expect(page.getByLabel('Starter Preset')).toBeVisible();
+  29  |   await expect(page.locator('.toolbar .btn-estop')).toBeInViewport();
+  30  |   await info.attach('browser', { body: browser.version(), contentType: 'text/plain' });
+  31  |   expect(issues).toEqual([]);
+  32  | });
+  33  | 
+  34  | test('@e2e every preset can be opened and fitted', async ({ page }, info) => {
+  35  |   test.setTimeout(240_000);
+  36  |   const issues = observePage(page);
+  37  |   await page.goto('/#app');
+  38  |   const preset = page.getByLabel('Starter Preset');
+  39  |   const confirm = page.getByRole('button', { name: 'Replace my build' });
+  40  |   const fit = page.getByRole('button', { name: 'Fit', exact: true });
+  41  |   const canvas = page.locator('.viewport-canvas canvas').first();
+  42  |   const fallback = page.getByRole('region', { name: '3D graphics fallback' });
+  43  |   const rendering = [];
+  44  |   for (const { id } of STUDIO_PRESETS) {
+  45  |     if (await preset.inputValue() !== id) {
+  46  |       await preset.selectOption(id);
+  47  |       await expect.poll(async () => (await preset.inputValue()) === id || (await confirm.isVisible())).toBe(true);
+  48  |       if (await confirm.isVisible()) await confirm.click();
+  49  |     }
+  50  |     await expect(preset).toHaveValue(id);
+  51  |     await expect(canvas.or(fallback).first()).toBeVisible();
+  52  |     if (await fallback.isVisible()) {
+  53  |       expect(info.project.name).not.toBe('chromium');
+  54  |       await expect(fallback.getByRole('button', { name: 'Retry 3D' })).toBeVisible();
+  55  |       rendering.push({ preset: id, renderer: 'fallback' });
+  56  |     } else {
+  57  |       await fit.click({ timeout: 15_000 });
+  58  |       await expect(canvas).toBeVisible();
+  59  |       rendering.push({ preset: id, renderer: 'webgl' });
+  60  |     }
+  61  |     if (info.project.name === 'chromium') await page.screenshot({ path: info.outputPath(`preset-${id}.png`) });
+  62  |   }
+  63  |   await info.attach('preset-renderers', { body: JSON.stringify(rendering, null, 2), contentType: 'application/json' });
+  64  |   expect(issues).toEqual([]);
+  65  | });
+  66  | 
+  67  | const viewports = [
+  68  |   [320, 568], [360, 800], [390, 844], [430, 932], [768, 1024],
+  69  |   [820, 1180], [1024, 768], [1280, 800], [1440, 900], [1920, 1080],
+  70  | ] as const;
+  71  | 
+  72  | test('@visual viewport and theme matrix preserves emergency stop and avoids document overflow', async ({ page }, info) => {
+  73  |   test.setTimeout(240_000);
+  74  |   const issues = observePage(page);
+  75  |   await page.goto('/#app');
+  76  |   await expect(page.getByLabel('Starter Preset')).toBeVisible();
+  77  |   const themeToggle = page.getByRole('button', { name: 'Toggle Light or Dark Theme' });
+  78  |   const emergencyStop = page.getByRole('button', { name: 'E-STOP', exact: true });
+  79  |   const measurements = [];
+  80  |   for (const theme of ['light', 'dark']) {
+  81  |     for (const [width, height] of viewports) {
+  82  |       await page.setViewportSize({ width, height });
+  83  |       const dimensions = await page.evaluate(() => ({
+  84  |         width: innerWidth,
+  85  |         scrollWidth: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+  86  |       }));
+  87  |       const stop = await emergencyStop.boundingBox();
+  88  |       const emergencyVisible = stop !== null && stop.x >= 0 && stop.y >= 0 && stop.x + stop.width <= width + 1 && stop.y + stop.height <= height + 1;
+  89  |       measurements.push({ ...dimensions, height, theme, emergencyVisible });
+  90  |       if (info.project.name === 'chromium') await page.screenshot({ path: info.outputPath(`${width}x${height}-${theme}.png`) });
+  91  |     }
+  92  |     if (theme === 'light') await themeToggle.click();
+  93  |   }
+  94  |   await info.attach('viewport-matrix', { body: JSON.stringify(measurements, null, 2), contentType: 'application/json' });
+> 95  |   expect(issues).toEqual([]);
+      |                  ^ Error: expect(received).toEqual(expected) // deep equality
+  96  |   expect(measurements.filter(({ scrollWidth, width, emergencyVisible }) => scrollWidth > width + 1 || !emergencyVisible)).toEqual([]);
+  97  | });
+  98  | 
+  99  | test('@visual landing and bench accessibility', async ({ page }, info) => {
+  100 |   const findings = [];
+  101 |   for (const route of ['/', '/#app']) {
+  102 |     await page.goto(route);
+  103 |     if (route === '/') await expect(page.getByRole('button', { name: 'Open Studio' }).first()).toBeVisible();
+  104 |     else await expect(page.getByLabel('Starter Preset')).toBeVisible();
+  105 |     const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+  106 |     findings.push(...result.violations.map(({ id, impact, nodes }) => ({ route, id, impact, targets: nodes.map(({ target }) => target) })));
+  107 |   }
+  108 |   await info.attach('axe', { body: JSON.stringify(findings, null, 2), contentType: 'application/json' });
+  109 |   expect(findings.filter(({ impact }) => impact === 'critical' || impact === 'serious')).toEqual([]);
+  110 | });
+  111 | 
+  112 | test('@perf initial landing and studio render timings', async ({ page, browser }, info) => {
+  113 |   const issues = observePage(page);
+  114 |   const measurements = [];
+  115 |   for (const [route, ready] of [
+  116 |     ['/', page.getByRole('button', { name: 'Open Studio', exact: true }).first()],
+  117 |     ['/#app', page.getByLabel('Starter Preset')],
+  118 |   ] as const) {
+  119 |     const start = performance.now();
+  120 |     await page.goto(route);
+  121 |     await expect(ready).toBeVisible();
+  122 |     measurements.push({ route, timeToControlMs: Math.round(performance.now() - start) });
+  123 |   }
+  124 |   await info.attach('load-timings', {
+  125 |     body: JSON.stringify({ browser: browser.version(), platform: process.platform, measurements }, null, 2),
+  126 |     contentType: 'application/json',
+  127 |   });
+  128 |   expect(issues).toEqual([]);
+  129 | });
+  130 | 
+```

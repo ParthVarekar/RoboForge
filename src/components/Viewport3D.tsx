@@ -18,7 +18,7 @@ import type {
   DroneFlightInput,
 } from '../engine/arenaPhysics';
 import type { ActuatorFrame } from '../engine/actuators';
-import type { CircuitAnalysis, MotorDriveOutput } from '../engine/circuit';
+import type { CircuitAnalysis, MeasuredWireRoutes, MotorDriveOutput } from '../engine/circuit';
 import type { DisplayBench } from '../engine/displays/panels';
 import { paintDisplays } from '../viewport/displayPainter';
 import { PART_DRAG_TYPE } from './PartsPanel';
@@ -44,6 +44,7 @@ import type { StudioViewMode } from './Toolbar';
 
 export interface Viewport3DProps {
   mode: StudioViewMode;
+  compactDockOpen: boolean;
   theme: 'light' | 'dark';
   tool: WorkbenchTool;
   showMat: boolean;
@@ -66,7 +67,7 @@ export interface Viewport3DProps {
   livePinPwmRef: React.MutableRefObject<ReadonlyMap<number, number>>;
   /** What the servos, buzzers and relays are doing (from the sketch and the wiring). */
   liveActuatorsRef: React.MutableRefObject<ActuatorFrame>;
-  /** The air a DHT22 measures, set with its card. */
+  /** The air sampled by the bench DHT sensors. */
   benchAir: { tempC: number; humidity: number };
   onBenchAirChange: (air: { tempC: number; humidity: number }) => void;
   soundOn: boolean;
@@ -93,6 +94,7 @@ export interface Viewport3DProps {
   onCancelArenaTool: () => void;
   onResetRover: () => void;
   onSyncLiveFrame: () => void;
+  onRoutesMeasured: (routes: MeasuredWireRoutes) => void;
 }
 
 /**
@@ -102,6 +104,7 @@ export interface Viewport3DProps {
  */
 export function Viewport3D({
   mode,
+  compactDockOpen,
   theme,
   tool,
   showMat,
@@ -146,7 +149,10 @@ export function Viewport3D({
   onCancelArenaTool,
   onResetRover,
   onSyncLiveFrame,
+  onRoutesMeasured,
 }: Viewport3DProps): React.ReactElement {
+  const compactDockRef = useRef(compactDockOpen);
+  compactDockRef.current = compactDockOpen;
   const hostRef = useRef<HTMLDivElement | null>(null);
   const benchSceneRef = useRef<WorkbenchScene | null>(null);
   /** The bench build as it was when the arena opened, so the arena drives the same model. */
@@ -206,10 +212,30 @@ export function Viewport3D({
     onSyncLiveFrame,
   };
 
+  const [graphicsUnavailable, setGraphicsUnavailable] = useState(false);
+  const [graphicsAttempt, setGraphicsAttempt] = useState(0);
   useEffect(() => {
     const container = hostRef.current;
     if (!container) return;
+    setGraphicsUnavailable(false);
+    function handleLost(event: Event) {
+      event.preventDefault();
+      setGraphicsUnavailable(true);
+    }
+    function handleRestored() {
+      setGraphicsUnavailable(false);
+    }
+    const observeContext = () => {
+      const canvas = container.querySelector('canvas');
+      canvas?.addEventListener('webglcontextlost', handleLost);
+      canvas?.addEventListener('webglcontextrestored', handleRestored);
+      return () => {
+        canvas?.removeEventListener('webglcontextlost', handleLost);
+        canvas?.removeEventListener('webglcontextrestored', handleRestored);
+      };
+    };
 
+    try {
     if (mode === 'workbench') {
       const bench = new WorkbenchScene(container, project, analysis, theme, {
         onSelectComponent: (id) => callbacksRef.current.onSelectComponent(id),
@@ -224,6 +250,7 @@ export function Viewport3D({
         onCameraAzimuthChange: (az, pol) => setGizmoAngles({ az, pol }),
         onButtonPress: (cid, pressed) => callbacksRef.current.onButtonPress(cid, pressed),
         onWireRefused: (text) => showWireNoticeRef.current(text),
+        onRoutesMeasured,
       });
       bench.setTool(tool);
       bench.setShowMat(showMat);
@@ -235,8 +262,10 @@ export function Viewport3D({
 
       const ro = new ResizeObserver(() => bench.resize());
       ro.observe(container);
+      const disconnectContext = observeContext();
       return () => {
         ro.disconnect();
+        disconnectContext();
         setHoverPin(null);
         setPendingWire(null);
         setMeasureRes(null);
@@ -261,14 +290,20 @@ export function Viewport3D({
 
     const ro = new ResizeObserver(() => arena.resize());
     ro.observe(container);
+    const disconnectContext = observeContext();
     return () => {
       ro.disconnect();
+      disconnectContext();
       arena.dispose();
       arenaSceneRef.current = null;
     };
+    } catch {
+      container.replaceChildren();
+      setGraphicsUnavailable(true);
+    }
     // Intentionally recreate WebGL context only on mode change; incremental sync effects run below
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode]);
+  }, [mode, graphicsAttempt]);
 
   useEffect(() => {
     benchSceneRef.current?.syncProject(project, analysis);
@@ -362,6 +397,8 @@ export function Viewport3D({
     let rafId = 0;
     let lastTime = performance.now();
     let lastHudUpdate = 0;
+    let wasVisible = true;
+    const phoneLayout = window.matchMedia('(max-width: 767px)');
 
     const tick = (now: number) => {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
@@ -369,10 +406,11 @@ export function Viewport3D({
 
       callbacksRef.current.onSyncLiveFrame();
 
+      const visible = !phoneLayout.matches || !compactDockRef.current;
       if (mode === 'workbench' && benchSceneRef.current) {
         benchSceneRef.current.updateLiveState(livePinPwmRef.current, liveMotorsRef.current, liveActuatorsRef.current);
-        paintDisplays(benchSceneRef.current.displaySurfaces(), displays, now);
-        benchSceneRef.current.render(dt);
+        const displaysChanged = visible && paintDisplays(benchSceneRef.current.displaySurfaces(), displays, now);
+        benchSceneRef.current.render(dt, { visible, displaysChanged: displaysChanged || (visible && !wasVisible) });
       } else if (mode === 'arena' && arenaSceneRef.current) {
         let tel: ArenaTelemetry;
         if (vehicleMode === 'drone') {
@@ -404,14 +442,17 @@ export function Viewport3D({
         const ledPin = analysis.sensors.ledPins[0]?.gpio ?? 4;
         const ledPwm = analysis.sensors.esp32Powered ? (livePinPwmRef.current.get(ledPin) ?? 0) : 0;
         const mappedPoints = physicsRef.current.getOccupancyGrid().mappedPoints;
-        paintDisplays(vehicleSnapshotRef.current?.displays ?? [], displays, now);
-        arenaSceneRef.current.render(dt, physicsRef.current.getRoverPose(), tel, ledPwm, mappedPoints);
+        if (visible) {
+          paintDisplays(vehicleSnapshotRef.current?.displays ?? [], displays, now);
+          arenaSceneRef.current.render(dt, physicsRef.current.getRoverPose(), tel, ledPwm, mappedPoints);
+        }
 
         if (now - lastHudUpdate > 85) {
           lastHudUpdate = now;
           setArenaHud(tel);
         }
       }
+      wasVisible = visible;
       rafId = requestAnimationFrame(tick);
     };
 
@@ -436,8 +477,8 @@ export function Viewport3D({
   };
 
   const hasUltrasonic = project.components.some((c) => c.kind === 'hcsr04');
-  const hasDht = project.components.some((c) => c.kind === 'dht22');
-  const hasSoundParts = project.components.some((c) => c.kind === 'buzzer_active' || c.kind === 'relay_1ch');
+  const hasDht = project.components.some((c) => c.kind === 'dht11' || c.kind === 'dht22');
+  const hasSoundParts = project.components.some((c) => c.kind === 'buzzer_active' || c.kind === 'buzzer_passive' || c.kind === 'relay_1ch');
   const camFeedEnabled = analysis.sensors.camPowered || vehicleMode === 'drone';
 
   return (
@@ -463,6 +504,22 @@ export function Viewport3D({
           if (at) onDropPart(kind as ComponentKind, at);
         }}
       />
+
+      {graphicsUnavailable ? (
+        <section className="graphics-fallback" aria-label="3D graphics fallback">
+          <h2>3D graphics unavailable</h2>
+          <p>Use Parts and Inspect to edit the project and connect pins.</p>
+          <button type="button" className="btn" onClick={() => setGraphicsAttempt((attempt) => attempt + 1)}>Retry 3D</button>
+          {mode === 'workbench' && (
+            <ul>
+              {project.components.map((part) => (
+                <li key={part.id}><button type="button" className="btn" onClick={() => onSelectComponent(part.id)}>{part.label}</button></li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : (
+      <>
 
       {/* Top-Left Collapsible Browser Tree + Active Tool Prompts */}
       <div className="hud-top-left">
@@ -576,6 +633,7 @@ export function Viewport3D({
             </div>
             <input
               type="range"
+              aria-label="Ultrasonic target distance in centimeters"
               min={5}
               max={250}
               value={benchDistanceCm}
@@ -588,14 +646,14 @@ export function Viewport3D({
         {mode === 'workbench' && hasDht && (
           <div className="float-card" style={{ padding: '6px 9px', width: 185 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, fontWeight: 700, color: 'var(--accent-strong)' }}>
-              <span>DHT22 AIR</span>
+              <span>BENCH AIR</span>
               <span style={{ fontFamily: 'var(--font-mono)' }}>
                 {benchAir.tempC.toFixed(1)} °C · {Math.round(benchAir.humidity)} %
               </span>
             </div>
             <input
               type="range"
-              aria-label="Air temperature for the DHT22 (degrees C)"
+              aria-label="Bench air temperature (degrees Celsius)"
               min={-10}
               max={50}
               step={0.5}
@@ -605,7 +663,7 @@ export function Viewport3D({
             />
             <input
               type="range"
-              aria-label="Relative humidity for the DHT22 (%)"
+              aria-label="Bench relative humidity (%)"
               min={0}
               max={100}
               step={1}
@@ -814,6 +872,8 @@ export function Viewport3D({
         <div className="wire-notice" role="status">
           {wireNotice}
         </div>
+      )}
+      </>
       )}
     </div>
   );

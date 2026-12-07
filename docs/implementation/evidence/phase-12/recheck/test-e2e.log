@@ -1,0 +1,113 @@
+
+Running 18 tests using 1 worker
+
+  ok  1 [chromium] › e2e\compact.spec.ts:5:1 › @e2e compact touch workspace can add a part and open the sketch editor (12.5s)
+  ok  2 [chromium] › e2e\compact.spec.ts:18:1 › @e2e no WebGL offers a fallback with project controls (11.5s)
+  ok  3 [chromium] › e2e\production.spec.ts:15:1 › @e2e production sketch runs in WASM and stops under the app CSP (3.0s)
+  ok  4 [chromium] › e2e\production.spec.ts:32:1 › @e2e IndexedDB saves a local project and reload restores the part (2.4s)
+  ok  5 [chromium] › e2e\studio.spec.ts:21:1 › @e2e landing can launch the bench and the emergency stop remains available (12.6s)
+  ok  6 [chromium] › e2e\studio.spec.ts:34:1 › @e2e every preset can be opened and fitted (1.6m)
+  ok  7 [firefox] › e2e\compact.spec.ts:5:1 › @e2e compact touch workspace can add a part and open the sketch editor (9.0s)
+  ok  8 [firefox] › e2e\compact.spec.ts:18:1 › @e2e no WebGL offers a fallback with project controls (809ms)
+  ok  9 [firefox] › e2e\production.spec.ts:15:1 › @e2e production sketch runs in WASM and stops under the app CSP (2.8s)
+  ok 10 [firefox] › e2e\production.spec.ts:32:1 › @e2e IndexedDB saves a local project and reload restores the part (1.4s)
+  x  11 [firefox] › e2e\studio.spec.ts:21:1 › @e2e landing can launch the bench and the emergency stop remains available (8.2s)
+  x  12 [firefox] › e2e\studio.spec.ts:34:1 › @e2e every preset can be opened and fitted (23.6s)
+  ok 13 [webkit] › e2e\compact.spec.ts:5:1 › @e2e compact touch workspace can add a part and open the sketch editor (7.1s)
+  ok 14 [webkit] › e2e\compact.spec.ts:18:1 › @e2e no WebGL offers a fallback with project controls (1.6s)
+  ok 15 [webkit] › e2e\production.spec.ts:15:1 › @e2e production sketch runs in WASM and stops under the app CSP (3.5s)
+  ok 16 [webkit] › e2e\production.spec.ts:32:1 › @e2e IndexedDB saves a local project and reload restores the part (2.7s)
+  ok 17 [webkit] › e2e\studio.spec.ts:21:1 › @e2e landing can launch the bench and the emergency stop remains available (7.3s)
+  ok 18 [webkit] › e2e\studio.spec.ts:34:1 › @e2e every preset can be opened and fitted (22.2s)
+
+
+  1) [firefox] › e2e\studio.spec.ts:21:1 › @e2e landing can launch the bench and the emergency stop remains available 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "console: [JavaScript Error: \"Content-Security-Policy: The page’s settings blocked a JavaScript eval (script-src) from being executed because it violates the following directive: “script-src 'self' 'wasm-unsafe-eval'” (Missing 'unsafe-eval')\" {file: \"http://127.0.0.1:8076/assets/index-iVuHwMdE.js\" line: 66}]",
+    + ]
+
+      29 |   await expect(page.locator('.toolbar .btn-estop')).toBeInViewport();
+      30 |   await info.attach('browser', { body: browser.version(), contentType: 'text/plain' });
+    > 31 |   expect(issues).toEqual([]);
+         |                  ^
+      32 | });
+      33 |
+      34 | test('@e2e every preset can be opened and fitted', async ({ page }, info) => {
+        at C:\Users\tawde\OneDrive\Desktop\RoboForge\e2e\studio.spec.ts:31:18
+
+    attachment #1: browser (text/plain) ────────────────────────────────────────────────────────────
+    157.0
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-12\recheck\test-e2e\studio--e2e-landing-can-la-f33a6-ency-stop-remains-available-firefox\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: docs\implementation\evidence\phase-12\recheck\test-e2e\studio--e2e-landing-can-la-f33a6-ency-stop-remains-available-firefox\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-12\recheck\test-e2e\studio--e2e-landing-can-la-f33a6-ency-stop-remains-available-firefox\trace.zip
+    Usage:
+
+        npx playwright show-trace docs\implementation\evidence\phase-12\recheck\test-e2e\studio--e2e-landing-can-la-f33a6-ency-stop-remains-available-firefox\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [firefox] › e2e\studio.spec.ts:34:1 › @e2e every preset can be opened and fitted ──────────────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "console: [JavaScript Error: \"Content-Security-Policy: The page’s settings blocked a JavaScript eval (script-src) from being executed because it violates the following directive: “script-src 'self' 'wasm-unsafe-eval'” (Missing 'unsafe-eval')\" {file: \"http://127.0.0.1:8076/assets/index-iVuHwMdE.js\" line: 66}]",
+    + ]
+
+      62 |   }
+      63 |   await info.attach('preset-renderers', { body: JSON.stringify(rendering, null, 2), contentType: 'application/json' });
+    > 64 |   expect(issues).toEqual([]);
+         |                  ^
+      65 | });
+      66 |
+      67 | const viewports = [
+        at C:\Users\tawde\OneDrive\Desktop\RoboForge\e2e\studio.spec.ts:64:18
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-12\recheck\test-e2e\studio--e2e-every-preset-can-be-opened-and-fitted-firefox\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: docs\implementation\evidence\phase-12\recheck\test-e2e\studio--e2e-every-preset-can-be-opened-and-fitted-firefox\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-12\recheck\test-e2e\studio--e2e-every-preset-can-be-opened-and-fitted-firefox\trace.zip
+    Usage:
+
+        npx playwright show-trace docs\implementation\evidence\phase-12\recheck\test-e2e\studio--e2e-every-preset-can-be-opened-and-fitted-firefox\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [firefox] › e2e\studio.spec.ts:21:1 › @e2e landing can launch the bench and the emergency stop remains available 
+    [firefox] › e2e\studio.spec.ts:34:1 › @e2e every preset can be opened and fitted ───────────────
+  16 passed (4.0m)
+
+$ playwright test --grep @e2e
+[WebServer] $ bun server/index.ts
+(node:87976) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:57536) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31400) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:93864) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+error: script "test:e2e" exited with code 1

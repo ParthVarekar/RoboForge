@@ -1,10 +1,9 @@
 // How smooth the bench stays with many pins: puts each part kind alone on the bench, then measures the frame time
 // while idle and while the mouse sweeps across the part (each move raycasts every pin target for the hover).
-// Usage: node scripts/checks/pin_speed.cjs <kind> [kind ...]. Needs the dev server on http://127.0.0.1:8070, or on the
-// address in STUDIO_URL. Headless Chrome numbers are a comparison between parts, not what a user's screen shows.
-const path = require('path');
-const { chromium } = require(path.join(process.env.APPDATA, 'npm/node_modules/@playwright/mcp/node_modules/playwright'));
-const BASE = (process.env.STUDIO_URL || 'http://127.0.0.1:8070').replace(/\/+$/, '');
+// Usage: node scripts/checks/pin_speed.cjs <kind> [kind ...]. Needs the dev server on the app dev URL, or on the
+// address in BASE_URL. Headless Chrome numbers are a comparison between parts, not what a user's screen shows.
+const { launchBrowser, BASE_URL } = require('./browser.cjs');
+const BASE = BASE_URL;
 
 const kinds = process.argv.slice(2);
 if (!kinds.length) {
@@ -35,11 +34,7 @@ async function frames(page, ms, during) {
 }
 
 (async () => {
-  const browser = await chromium.launch({
-    headless: true,
-    executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
-    args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'],
-  });
+  const browser = await launchBrowser();
   const page = await browser.newPage({ viewport: { width: 1200, height: 860 } });
   const errors = [];
   page.on('pageerror', (e) => errors.push(`pageerror: ${e}`));

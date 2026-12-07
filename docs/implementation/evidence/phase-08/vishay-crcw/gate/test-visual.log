@@ -1,0 +1,36 @@
+$ playwright test --grep @visual
+
+Running 24 tests using 1 worker
+
+(node:31932) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 [chromium] › e2e\darkTheme.spec.ts:4:1 › @visual dark workbench accessibility (9.9s)
+  ok  2 [chromium] › e2e\studio.spec.ts:77:49 › @visual light viewport matrix preserves emergency stop and avoids document overflow (1.1m)
+  ok  3 [chromium] › e2e\studio.spec.ts:77:49 › @visual dark viewport matrix preserves emergency stop and avoids document overflow (1.2m)
+  ok  4 [chromium] › e2e\studio.spec.ts:104:1 › @visual landing and bench accessibility (9.7s)
+  ok  5 [chromium] › e2e\workflows.spec.ts:85:3 › @visual DHT11 V1.3 renders a catalog thumbnail or reports unavailable graphics (8.9s)
+  ok  6 [chromium] › e2e\workflows.spec.ts:85:3 › @visual FS90R V1.0 renders a catalog thumbnail or reports unavailable graphics (11.5s)
+  ok  7 [chromium] › e2e\workflows.spec.ts:85:3 › @visual Murata PKM13EPYH4000-A0 renders a catalog thumbnail or reports unavailable graphics (10.5s)
+  ok  8 [chromium] › e2e\workflows.spec.ts:110:1 › @visual the Vishay CRCW expansion renders each package and places the exact catalog variants (35.3s)
+(node:91548) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  9 [firefox] › e2e\darkTheme.spec.ts:4:1 › @visual dark workbench accessibility (7.8s)
+  ok 10 [firefox] › e2e\studio.spec.ts:77:49 › @visual light viewport matrix preserves emergency stop and avoids document overflow (7.5s)
+  ok 11 [firefox] › e2e\studio.spec.ts:77:49 › @visual dark viewport matrix preserves emergency stop and avoids document overflow (8.2s)
+  ok 12 [firefox] › e2e\studio.spec.ts:104:1 › @visual landing and bench accessibility (7.2s)
+  ok 13 [firefox] › e2e\workflows.spec.ts:85:3 › @visual DHT11 V1.3 renders a catalog thumbnail or reports unavailable graphics (4.4s)
+  ok 14 [firefox] › e2e\workflows.spec.ts:85:3 › @visual FS90R V1.0 renders a catalog thumbnail or reports unavailable graphics (4.2s)
+  ok 15 [firefox] › e2e\workflows.spec.ts:85:3 › @visual Murata PKM13EPYH4000-A0 renders a catalog thumbnail or reports unavailable graphics (4.3s)
+  ok 16 [firefox] › e2e\workflows.spec.ts:110:1 › @visual the Vishay CRCW expansion renders each package and places the exact catalog variants (7.5s)
+(node:52048) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 17 [webkit] › e2e\darkTheme.spec.ts:4:1 › @visual dark workbench accessibility (6.5s)
+  ok 18 [webkit] › e2e\studio.spec.ts:77:49 › @visual light viewport matrix preserves emergency stop and avoids document overflow (7.4s)
+  ok 19 [webkit] › e2e\studio.spec.ts:77:49 › @visual dark viewport matrix preserves emergency stop and avoids document overflow (7.3s)
+  ok 20 [webkit] › e2e\studio.spec.ts:104:1 › @visual landing and bench accessibility (6.9s)
+  ok 21 [webkit] › e2e\workflows.spec.ts:85:3 › @visual DHT11 V1.3 renders a catalog thumbnail or reports unavailable graphics (4.4s)
+  ok 22 [webkit] › e2e\workflows.spec.ts:85:3 › @visual FS90R V1.0 renders a catalog thumbnail or reports unavailable graphics (4.4s)
+  ok 23 [webkit] › e2e\workflows.spec.ts:85:3 › @visual Murata PKM13EPYH4000-A0 renders a catalog thumbnail or reports unavailable graphics (4.9s)
+  ok 24 [webkit] › e2e\workflows.spec.ts:110:1 › @visual the Vishay CRCW expansion renders each package and places the exact catalog variants (8.9s)
+
+  24 passed (5.6m)

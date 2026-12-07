@@ -1,23 +1,19 @@
 // Do the wiring points sit on drawn geometry? For every pin of every part, casts a short ray from just outside the
 // pin tip back along the pin's direction and reports pins with nothing drawn there (a jumper would float in the air).
 // Much faster than jumper_every_pin.cjs (one page load for all parts); that script stays the visual check.
-// Usage: node scripts/checks/part_pin_check.cjs <kind|lane:A|lane:B|lane:C|lane:D|all> [...]
-// Needs the dev server on http://127.0.0.1:8070, or on the address in STUDIO_URL.
-const path = require('path');
-const { chromium } = require(path.join(process.env.APPDATA, 'npm/node_modules/@playwright/mcp/node_modules/playwright'));
-const BASE = (process.env.STUDIO_URL || 'http://127.0.0.1:8070').replace(/\/+$/, '');
+// Usage: node scripts/checks/part_pin_check.cjs <kind|prefix:prefix|lane:A|lane:B|lane:C|lane:D|all> [...]
+// Needs the dev server on the app dev URL, or at BASE_URL.
+const { launchBrowser, BASE_URL } = require('./browser.cjs');
+const BASE = BASE_URL;
 
 const args = process.argv.slice(2);
 if (!args.length) {
-  console.log('usage: node scripts/checks/part_pin_check.cjs <kind|lane:A|lane:B|lane:C|lane:D|all> [...]');
+  console.log('usage: node scripts/checks/part_pin_check.cjs <kind|prefix:prefix|lane:A|lane:B|lane:C|lane:D|all> [...]');
   process.exit(2);
 }
 
 (async () => {
-  const browser = await chromium.launch({
-    headless: true,
-    executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
-  });
+  const browser = await launchBrowser();
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(`pageerror: ${e}`));
@@ -39,6 +35,11 @@ if (!args.length) {
     for (const a of wanted) {
       if (a === 'all') kinds.push(...ComponentKindSchema.options);
       else if (a.startsWith('lane:')) kinds.push(...(lanes[a.slice(5)] ?? []));
+      else if (a.startsWith('prefix:')) {
+        const matches = ComponentKindSchema.options.filter((kind) => kind.startsWith(a.slice(7)));
+        if (!matches.length || a === 'prefix:') throw new Error(`Unknown part prefix ${a.slice(7)}`);
+        kinds.push(...matches);
+      }
       else kinds.push(a);
     }
     const ray = new THREE.Raycaster();
@@ -88,6 +89,7 @@ if (!args.length) {
   for (const m of report.misses) console.log(`  ${m}`);
   await browser.close();
   console.log(errors.length ? `console problems:\n  ${errors.join('\n  ')}` : 'console: clean');
+  if (report.misses.length || errors.length) process.exitCode = 1;
 })().catch((e) => {
   console.error(e);
   process.exit(1);

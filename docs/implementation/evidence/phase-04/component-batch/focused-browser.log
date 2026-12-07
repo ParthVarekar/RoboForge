@@ -1,0 +1,11 @@
+[WebServer] $ bun server/index.ts
+
+Running 3 tests using 1 worker
+
+(node:83092) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [chromium] › e2e\workflows.spec.ts:57:1 › @e2e the no-key design assistant verifies and builds an offline request (14.2s)
+  ok 2 [chromium] › e2e\workflows.spec.ts:85:3 › @visual FS90R V1.0 renders a catalog thumbnail or reports unavailable graphics (14.5s)
+  ok 3 [chromium] › e2e\workflows.spec.ts:85:3 › @visual Murata PKM13EPYH4000-A0 renders a catalog thumbnail or reports unavailable graphics (13.6s)
+
+  3 passed (46.5s)

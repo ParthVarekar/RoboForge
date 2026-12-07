@@ -1,0 +1,100 @@
+[
+  {
+    "outcome": "failed",
+    "browser": "156.0.8078.4",
+    "platform": "win32",
+    "osRelease": "10.0.26300",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12500H",
+    "profile": {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "cpu": 1,
+      "latencyMs": 20,
+      "downloadMbit": 12,
+      "uploadMbit": 4,
+      "lcpMs": 2500
+    },
+    "runs": [
+      {
+        "lcpMs": 860,
+        "cls": 0,
+        "timeToActionMs": 1509
+      },
+      {
+        "lcpMs": 1812,
+        "cls": 0,
+        "timeToActionMs": 1314
+      },
+      {
+        "lcpMs": 2980,
+        "cls": 0,
+        "timeToActionMs": 1361
+      }
+    ],
+    "summary": {
+      "lcpMs": {
+        "p50": 1812,
+        "p95": 2980
+      },
+      "cls": {
+        "p50": 0,
+        "p95": 0
+      },
+      "timeToActionMs": {
+        "p50": 1361,
+        "p95": 1509
+      }
+    }
+  },
+  {
+    "outcome": "failed",
+    "browser": "156.0.8078.4",
+    "platform": "win32",
+    "osRelease": "10.0.26300",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12500H",
+    "profile": {
+      "name": "phone emulation",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "cpu": 3,
+      "latencyMs": 60,
+      "downloadMbit": 4,
+      "uploadMbit": 2,
+      "lcpMs": 3000
+    },
+    "runs": [
+      {
+        "lcpMs": 2280,
+        "cls": 0,
+        "timeToActionMs": 4914
+      },
+      {
+        "lcpMs": 2676,
+        "cls": 0,
+        "timeToActionMs": 5544
+      },
+      {
+        "lcpMs": 2312,
+        "cls": 0,
+        "timeToActionMs": 3915
+      }
+    ],
+    "summary": {
+      "lcpMs": {
+        "p50": 2312,
+        "p95": 2676
+      },
+      "cls": {
+        "p50": 0,
+        "p95": 0
+      },
+      "timeToActionMs": {
+        "p50": 4914,
+        "p95": 5544
+      }
+    }
+  }
+]

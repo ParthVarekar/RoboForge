@@ -1,0 +1,10 @@
+$ vitest run partsLibrary expansion
+
+ RUN  v4.1.12 C:/Users/tawde/OneDrive/Desktop/RoboForge
+
+
+ Test Files  6 passed (6)
+      Tests  84 passed (84)
+   Start at  22:25:27
+   Duration  6.07s (transform 18.05s, setup 0ms, import 25.08s, tests 1.28s, environment 1ms)
+

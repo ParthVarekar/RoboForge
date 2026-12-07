@@ -1,0 +1,947 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--grep",
+      "@visual"
+    ],
+    "configFile": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\playwright.config.ts",
+    "rootDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/docs/implementation/evidence/phase-12/supervised/test-visual",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      },
+      {
+        "outputDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/docs/implementation/evidence/phase-12/supervised/test-visual",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "firefox",
+        "name": "firefox",
+        "testDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      },
+      {
+        "outputDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/docs/implementation/evidence/phase-12/supervised/test-visual",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "webkit",
+        "name": "webkit",
+        "testDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-12\\supervised\\test-visual",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium",
+        "testDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "snapshotDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 90000,
+        "use": {
+          "baseURL": "http://127.0.0.1:8082/",
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "browserName": "chromium",
+          "launchOptions": {
+            "args": [
+              "--use-angle=swiftshader",
+              "--enable-unsafe-swiftshader"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-12\\supervised\\test-visual",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "firefox",
+        "testDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "snapshotDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 90000,
+        "use": {
+          "baseURL": "http://127.0.0.1:8082/",
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "browserName": "firefox"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "firefox"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-12\\supervised\\test-visual",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "webkit",
+        "testDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "snapshotDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 90000,
+        "use": {
+          "baseURL": "http://127.0.0.1:8082/",
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "browserName": "webkit"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "webkit"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "docs\\implementation\\evidence\\phase-12\\supervised\\test-visual/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "darkTheme.spec.ts",
+      "file": "darkTheme.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "@visual dark workbench accessibility",
+          "ok": false,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 11870,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  -  1\u001b[39m\n\u001b[31m+ Received  + 78\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   Object {\u001b[39m\n\u001b[31m+     \"id\": \"color-contrast\",\u001b[39m\n\u001b[31m+     \"impact\": \"serious\",\u001b[39m\n\u001b[31m+     \"nodes\": Array [\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 1.14 (foreground color: #000000, background color: #0d1424, font size: 10.1pt (13.5px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".brand > span:nth-child(2)\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".segmented > .active[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".toolbar-actions > .btn-accent.btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \"div[aria-label=\\\"Parts library panels\\\"] > .active.tab-btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".btn-accent.btn-sm.btn\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 3.44 (foreground color: #0284c7, background color: #132d44, font size: 7.1pt (9.5px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".active.cad-tool-btn[type=\\\"button\\\"] > span\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".float-card:nth-child(2) > div > span:nth-child(1)\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".float-card:nth-child(2) > div > span:nth-child(2)\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 3.44 (foreground color: #0284c7, background color: #132d44, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".active.cam-btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \"div[aria-label=\\\"Project panels\\\"] > .active.tab-btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+     ],\u001b[39m\n\u001b[31m+   },\u001b[39m\n\u001b[31m+ ]\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  -  1\u001b[39m\n\u001b[31m+ Received  + 78\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   Object {\u001b[39m\n\u001b[31m+     \"id\": \"color-contrast\",\u001b[39m\n\u001b[31m+     \"impact\": \"serious\",\u001b[39m\n\u001b[31m+     \"nodes\": Array [\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 1.14 (foreground color: #000000, background color: #0d1424, font size: 10.1pt (13.5px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".brand > span:nth-child(2)\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".segmented > .active[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".toolbar-actions > .btn-accent.btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \"div[aria-label=\\\"Parts library panels\\\"] > .active.tab-btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".btn-accent.btn-sm.btn\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 3.44 (foreground color: #0284c7, background color: #132d44, font size: 7.1pt (9.5px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".active.cad-tool-btn[type=\\\"button\\\"] > span\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".float-card:nth-child(2) > div > span:nth-child(1)\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".float-card:nth-child(2) > div > span:nth-child(2)\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 3.44 (foreground color: #0284c7, background color: #132d44, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".active.cam-btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \"div[aria-label=\\\"Project panels\\\"] > .active.tab-btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+     ],\u001b[39m\n\u001b[31m+   },\u001b[39m\n\u001b[31m+ ]\u001b[39m\n    at C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\darkTheme.spec.ts:15:90",
+                    "location": {
+                      "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\darkTheme.spec.ts",
+                      "column": 90,
+                      "line": 15
+                    },
+                    "snippet": "  13 |   }));\n  14 |   await info.attach('axe-dark', { body: JSON.stringify(findings, null, 2), contentType: 'application/json' });\n> 15 |   expect(findings.filter(({ impact }) => impact === 'critical' || impact === 'serious')).toEqual([]);\n     |                                                                                          ^\n  16 | });\n  17 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\darkTheme.spec.ts",
+                        "column": 90,
+                        "line": 15
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  -  1\u001b[39m\n\u001b[31m+ Received  + 78\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   Object {\u001b[39m\n\u001b[31m+     \"id\": \"color-contrast\",\u001b[39m\n\u001b[31m+     \"impact\": \"serious\",\u001b[39m\n\u001b[31m+     \"nodes\": Array [\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 1.14 (foreground color: #000000, background color: #0d1424, font size: 10.1pt (13.5px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".brand > span:nth-child(2)\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".segmented > .active[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".toolbar-actions > .btn-accent.btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \"div[aria-label=\\\"Parts library panels\\\"] > .active.tab-btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".btn-accent.btn-sm.btn\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 3.44 (foreground color: #0284c7, background color: #132d44, font size: 7.1pt (9.5px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".active.cad-tool-btn[type=\\\"button\\\"] > span\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".float-card:nth-child(2) > div > span:nth-child(1)\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".float-card:nth-child(2) > div > span:nth-child(2)\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 3.44 (foreground color: #0284c7, background color: #132d44, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".active.cam-btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \"div[aria-label=\\\"Project panels\\\"] > .active.tab-btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+     ],\u001b[39m\n\u001b[31m+   },\u001b[39m\n\u001b[31m+ ]\u001b[39m\n\n  13 |   }));\n  14 |   await info.attach('axe-dark', { body: JSON.stringify(findings, null, 2), contentType: 'application/json' });\n> 15 |   expect(findings.filter(({ impact }) => impact === 'critical' || impact === 'serious')).toEqual([]);\n     |                                                                                          ^\n  16 | });\n  17 |\n    at C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\darkTheme.spec.ts:15:90"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:35:49.423Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "axe-dark",
+                      "contentType": "application/json",
+                      "body": "WwogIHsKICAgICJpZCI6ICJjb2xvci1jb250cmFzdCIsCiAgICAiaW1wYWN0IjogInNlcmlvdXMiLAogICAgIm5vZGVzIjogWwogICAgICB7CiAgICAgICAgInRhcmdldCI6IFsKICAgICAgICAgICIuYnJhbmQgPiBzcGFuOm50aC1jaGlsZCgyKSIKICAgICAgICBdLAogICAgICAgICJmYWlsdXJlU3VtbWFyeSI6ICJGaXggYW55IG9mIHRoZSBmb2xsb3dpbmc6XG4gIEVsZW1lbnQgaGFzIGluc3VmZmljaWVudCBjb2xvciBjb250cmFzdCBvZiAxLjE0IChmb3JlZ3JvdW5kIGNvbG9yOiAjMDAwMDAwLCBiYWNrZ3JvdW5kIGNvbG9yOiAjMGQxNDI0LCBmb250IHNpemU6IDEwLjFwdCAoMTMuNXB4KSwgZm9udCB3ZWlnaHQ6IGJvbGQpLiBFeHBlY3RlZCBjb250cmFzdCByYXRpbyBvZiA0LjU6MSIKICAgICAgfSwKICAgICAgewogICAgICAgICJ0YXJnZXQiOiBbCiAgICAgICAgICAiLnNlZ21lbnRlZCA+IC5hY3RpdmVbdHlwZT1cImJ1dHRvblwiXSIKICAgICAgICBdLAogICAgICAgICJmYWlsdXJlU3VtbWFyeSI6ICJGaXggYW55IG9mIHRoZSBmb2xsb3dpbmc6XG4gIEVsZW1lbnQgaGFzIGluc3VmZmljaWVudCBjb2xvciBjb250cmFzdCBvZiA0LjA5IChmb3JlZ3JvdW5kIGNvbG9yOiAjZmZmZmZmLCBiYWNrZ3JvdW5kIGNvbG9yOiAjMDI4NGM3LCBmb250IHNpemU6IDguNnB0ICgxMS41cHgpLCBmb250IHdlaWdodDogbm9ybWFsKS4gRXhwZWN0ZWQgY29udHJhc3QgcmF0aW8gb2YgNC41OjEiCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAidGFyZ2V0IjogWwogICAgICAgICAgIi50b29sYmFyLWFjdGlvbnMgPiAuYnRuLWFjY2VudC5idG5bdHlwZT1cImJ1dHRvblwiXSIKICAgICAgICBdLAogICAgICAgICJmYWlsdXJlU3VtbWFyeSI6ICJGaXggYW55IG9mIHRoZSBmb2xsb3dpbmc6XG4gIEVsZW1lbnQgaGFzIGluc3VmZmljaWVudCBjb2xvciBjb250cmFzdCBvZiA0LjA5IChmb3JlZ3JvdW5kIGNvbG9yOiAjZmZmZmZmLCBiYWNrZ3JvdW5kIGNvbG9yOiAjMDI4NGM3LCBmb250IHNpemU6IDguNnB0ICgxMS41cHgpLCBmb250IHdlaWdodDogbm9ybWFsKS4gRXhwZWN0ZWQgY29udHJhc3QgcmF0aW8gb2YgNC41OjEiCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAidGFyZ2V0IjogWwogICAgICAgICAgImRpdlthcmlhLWxhYmVsPVwiUGFydHMgbGlicmFyeSBwYW5lbHNcIl0gPiAuYWN0aXZlLnRhYi1idG5bdHlwZT1cImJ1dHRvblwiXSIKICAgICAgICBdLAogICAgICAgICJmYWlsdXJlU3VtbWFyeSI6ICJGaXggYW55IG9mIHRoZSBmb2xsb3dpbmc6XG4gIEVsZW1lbnQgaGFzIGluc3VmZmljaWVudCBjb2xvciBjb250cmFzdCBvZiA0LjQ4IChmb3JlZ3JvdW5kIGNvbG9yOiAjMDI4NGM3LCBiYWNrZ3JvdW5kIGNvbG9yOiAjMGQxNDI0LCBmb250IHNpemU6IDguNnB0ICgxMS41cHgpLCBmb250IHdlaWdodDogbm9ybWFsKS4gRXhwZWN0ZWQgY29udHJhc3QgcmF0aW8gb2YgNC41OjEiCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAidGFyZ2V0IjogWwogICAgICAgICAgIi5idG4tYWNjZW50LmJ0bi1zbS5idG4iCiAgICAgICAgXSwKICAgICAgICAiZmFpbHVyZVN1bW1hcnkiOiAiRml4IGFueSBvZiB0aGUgZm9sbG93aW5nOlxuICBFbGVtZW50IGhhcyBpbnN1ZmZpY2llbnQgY29sb3IgY29udHJhc3Qgb2YgNC4wOSAoZm9yZWdyb3VuZCBjb2xvcjogI2ZmZmZmZiwgYmFja2dyb3VuZCBjb2xvcjogIzAyODRjNywgZm9udCBzaXplOiA4LjNwdCAoMTFweCksIGZvbnQgd2VpZ2h0OiBub3JtYWwpLiBFeHBlY3RlZCBjb250cmFzdCByYXRpbyBvZiA0LjU6MSIKICAgICAgfSwKICAgICAgewogICAgICAgICJ0YXJnZXQiOiBbCiAgICAgICAgICAiLmFjdGl2ZS5jYWQtdG9vbC1idG5bdHlwZT1cImJ1dHRvblwiXSA+IHNwYW4iCiAgICAgICAgXSwKICAgICAgICAiZmFpbHVyZVN1bW1hcnkiOiAiRml4IGFueSBvZiB0aGUgZm9sbG93aW5nOlxuICBFbGVtZW50IGhhcyBpbnN1ZmZpY2llbnQgY29sb3IgY29udHJhc3Qgb2YgMy40NCAoZm9yZWdyb3VuZCBjb2xvcjogIzAyODRjNywgYmFja2dyb3VuZCBjb2xvcjogIzEzMmQ0NCwgZm9udCBzaXplOiA3LjFwdCAoOS41cHgpLCBmb250IHdlaWdodDogYm9sZCkuIEV4cGVjdGVkIGNvbnRyYXN0IHJhdGlvIG9mIDQuNToxIgogICAgICB9LAogICAgICB7CiAgICAgICAgInRhcmdldCI6IFsKICAgICAgICAgICIuZmxvYXQtY2FyZDpudGgtY2hpbGQoMikgPiBkaXYgPiBzcGFuOm50aC1jaGlsZCgxKSIKICAgICAgICBdLAogICAgICAgICJmYWlsdXJlU3VtbWFyeSI6ICJGaXggYW55IG9mIHRoZSBmb2xsb3dpbmc6XG4gIEVsZW1lbnQgaGFzIGluc3VmZmljaWVudCBjb2xvciBjb250cmFzdCBvZiA0LjQ4IChmb3JlZ3JvdW5kIGNvbG9yOiAjMDI4NGM3LCBiYWNrZ3JvdW5kIGNvbG9yOiAjMGQxNDI0LCBmb250IHNpemU6IDcuNXB0ICgxMHB4KSwgZm9udCB3ZWlnaHQ6IGJvbGQpLiBFeHBlY3RlZCBjb250cmFzdCByYXRpbyBvZiA0LjU6MSIKICAgICAgfSwKICAgICAgewogICAgICAgICJ0YXJnZXQiOiBbCiAgICAgICAgICAiLmZsb2F0LWNhcmQ6bnRoLWNoaWxkKDIpID4gZGl2ID4gc3BhbjpudGgtY2hpbGQoMikiCiAgICAgICAgXSwKICAgICAgICAiZmFpbHVyZVN1bW1hcnkiOiAiRml4IGFueSBvZiB0aGUgZm9sbG93aW5nOlxuICBFbGVtZW50IGhhcyBpbnN1ZmZpY2llbnQgY29sb3IgY29udHJhc3Qgb2YgNC40OCAoZm9yZWdyb3VuZCBjb2xvcjogIzAyODRjNywgYmFja2dyb3VuZCBjb2xvcjogIzBkMTQyNCwgZm9udCBzaXplOiA3LjVwdCAoMTBweCksIGZvbnQgd2VpZ2h0OiBib2xkKS4gRXhwZWN0ZWQgY29udHJhc3QgcmF0aW8gb2YgNC41OjEiCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAidGFyZ2V0IjogWwogICAgICAgICAgIi5hY3RpdmUuY2FtLWJ0blt0eXBlPVwiYnV0dG9uXCJdIgogICAgICAgIF0sCiAgICAgICAgImZhaWx1cmVTdW1tYXJ5IjogIkZpeCBhbnkgb2YgdGhlIGZvbGxvd2luZzpcbiAgRWxlbWVudCBoYXMgaW5zdWZmaWNpZW50IGNvbG9yIGNvbnRyYXN0IG9mIDMuNDQgKGZvcmVncm91bmQgY29sb3I6ICMwMjg0YzcsIGJhY2tncm91bmQgY29sb3I6ICMxMzJkNDQsIGZvbnQgc2l6ZTogOC4zcHQgKDExcHgpLCBmb250IHdlaWdodDogbm9ybWFsKS4gRXhwZWN0ZWQgY29udHJhc3QgcmF0aW8gb2YgNC41OjEiCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAidGFyZ2V0IjogWwogICAgICAgICAgImRpdlthcmlhLWxhYmVsPVwiUHJvamVjdCBwYW5lbHNcIl0gPiAuYWN0aXZlLnRhYi1idG5bdHlwZT1cImJ1dHRvblwiXSIKICAgICAgICBdLAogICAgICAgICJmYWlsdXJlU3VtbWFyeSI6ICJGaXggYW55IG9mIHRoZSBmb2xsb3dpbmc6XG4gIEVsZW1lbnQgaGFzIGluc3VmZmljaWVudCBjb2xvciBjb250cmFzdCBvZiA0LjQ4IChmb3JlZ3JvdW5kIGNvbG9yOiAjMDI4NGM3LCBiYWNrZ3JvdW5kIGNvbG9yOiAjMGQxNDI0LCBmb250IHNpemU6IDguNnB0ICgxMS41cHgpLCBmb250IHdlaWdodDogbm9ybWFsKS4gRXhwZWN0ZWQgY29udHJhc3QgcmF0aW8gb2YgNC41OjEiCiAgICAgIH0KICAgIF0KICB9Cl0="
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-12\\supervised\\test-visual\\darkTheme--visual-dark-workbench-accessibility-chromium\\test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-12\\supervised\\test-visual\\darkTheme--visual-dark-workbench-accessibility-chromium\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-12\\supervised\\test-visual\\darkTheme--visual-dark-workbench-accessibility-chromium\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\darkTheme.spec.ts",
+                    "column": 90,
+                    "line": 15
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "47b5bc2d3148c9e4feb7-b01b8ab1094bab77dbb4",
+          "file": "darkTheme.spec.ts",
+          "line": 4,
+          "column": 1
+        },
+        {
+          "title": "@visual dark workbench accessibility",
+          "ok": false,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox",
+              "projectName": "firefox",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 16730,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  -  1\u001b[39m\n\u001b[31m+ Received  + 78\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   Object {\u001b[39m\n\u001b[31m+     \"id\": \"color-contrast\",\u001b[39m\n\u001b[31m+     \"impact\": \"serious\",\u001b[39m\n\u001b[31m+     \"nodes\": Array [\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 1.14 (foreground color: #000000, background color: #0d1424, font size: 10.1pt (13.5px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".brand > span:nth-child(2)\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".segmented > .active[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".toolbar-actions > .btn-accent.btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \"div[aria-label=\\\"Parts library panels\\\"] > .active.tab-btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".btn-accent.btn-sm.btn\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 3.44 (foreground color: #0284c7, background color: #132d44, font size: 7.1pt (9.5px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".active.cad-tool-btn[type=\\\"button\\\"] > span\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".float-card:nth-child(2) > div > span:nth-child(1)\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".float-card:nth-child(2) > div > span:nth-child(2)\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 3.44 (foreground color: #0284c7, background color: #132d44, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".active.cam-btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \"div[aria-label=\\\"Project panels\\\"] > .active.tab-btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+     ],\u001b[39m\n\u001b[31m+   },\u001b[39m\n\u001b[31m+ ]\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  -  1\u001b[39m\n\u001b[31m+ Received  + 78\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   Object {\u001b[39m\n\u001b[31m+     \"id\": \"color-contrast\",\u001b[39m\n\u001b[31m+     \"impact\": \"serious\",\u001b[39m\n\u001b[31m+     \"nodes\": Array [\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 1.14 (foreground color: #000000, background color: #0d1424, font size: 10.1pt (13.5px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".brand > span:nth-child(2)\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".segmented > .active[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".toolbar-actions > .btn-accent.btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \"div[aria-label=\\\"Parts library panels\\\"] > .active.tab-btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".btn-accent.btn-sm.btn\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 3.44 (foreground color: #0284c7, background color: #132d44, font size: 7.1pt (9.5px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".active.cad-tool-btn[type=\\\"button\\\"] > span\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".float-card:nth-child(2) > div > span:nth-child(1)\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".float-card:nth-child(2) > div > span:nth-child(2)\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 3.44 (foreground color: #0284c7, background color: #132d44, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".active.cam-btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \"div[aria-label=\\\"Project panels\\\"] > .active.tab-btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+     ],\u001b[39m\n\u001b[31m+   },\u001b[39m\n\u001b[31m+ ]\u001b[39m\n    at C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\darkTheme.spec.ts:15:90",
+                    "location": {
+                      "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\darkTheme.spec.ts",
+                      "column": 90,
+                      "line": 15
+                    },
+                    "snippet": "  13 |   }));\n  14 |   await info.attach('axe-dark', { body: JSON.stringify(findings, null, 2), contentType: 'application/json' });\n> 15 |   expect(findings.filter(({ impact }) => impact === 'critical' || impact === 'serious')).toEqual([]);\n     |                                                                                          ^\n  16 | });\n  17 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\darkTheme.spec.ts",
+                        "column": 90,
+                        "line": 15
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  -  1\u001b[39m\n\u001b[31m+ Received  + 78\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   Object {\u001b[39m\n\u001b[31m+     \"id\": \"color-contrast\",\u001b[39m\n\u001b[31m+     \"impact\": \"serious\",\u001b[39m\n\u001b[31m+     \"nodes\": Array [\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 1.14 (foreground color: #000000, background color: #0d1424, font size: 10.1pt (13.5px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".brand > span:nth-child(2)\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".segmented > .active[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".toolbar-actions > .btn-accent.btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \"div[aria-label=\\\"Parts library panels\\\"] > .active.tab-btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".btn-accent.btn-sm.btn\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 3.44 (foreground color: #0284c7, background color: #132d44, font size: 7.1pt (9.5px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".active.cad-tool-btn[type=\\\"button\\\"] > span\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".float-card:nth-child(2) > div > span:nth-child(1)\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".float-card:nth-child(2) > div > span:nth-child(2)\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 3.44 (foreground color: #0284c7, background color: #132d44, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".active.cam-btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \"div[aria-label=\\\"Project panels\\\"] > .active.tab-btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+     ],\u001b[39m\n\u001b[31m+   },\u001b[39m\n\u001b[31m+ ]\u001b[39m\n\n  13 |   }));\n  14 |   await info.attach('axe-dark', { body: JSON.stringify(findings, null, 2), contentType: 'application/json' });\n> 15 |   expect(findings.filter(({ impact }) => impact === 'critical' || impact === 'serious')).toEqual([]);\n     |                                                                                          ^\n  16 | });\n  17 |\n    at C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\darkTheme.spec.ts:15:90"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:39:31.051Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "axe-dark",
+                      "contentType": "application/json",
+                      "body": "WwogIHsKICAgICJpZCI6ICJjb2xvci1jb250cmFzdCIsCiAgICAiaW1wYWN0IjogInNlcmlvdXMiLAogICAgIm5vZGVzIjogWwogICAgICB7CiAgICAgICAgInRhcmdldCI6IFsKICAgICAgICAgICIuYnJhbmQgPiBzcGFuOm50aC1jaGlsZCgyKSIKICAgICAgICBdLAogICAgICAgICJmYWlsdXJlU3VtbWFyeSI6ICJGaXggYW55IG9mIHRoZSBmb2xsb3dpbmc6XG4gIEVsZW1lbnQgaGFzIGluc3VmZmljaWVudCBjb2xvciBjb250cmFzdCBvZiAxLjE0IChmb3JlZ3JvdW5kIGNvbG9yOiAjMDAwMDAwLCBiYWNrZ3JvdW5kIGNvbG9yOiAjMGQxNDI0LCBmb250IHNpemU6IDEwLjFwdCAoMTMuNXB4KSwgZm9udCB3ZWlnaHQ6IGJvbGQpLiBFeHBlY3RlZCBjb250cmFzdCByYXRpbyBvZiA0LjU6MSIKICAgICAgfSwKICAgICAgewogICAgICAgICJ0YXJnZXQiOiBbCiAgICAgICAgICAiLnNlZ21lbnRlZCA+IC5hY3RpdmVbdHlwZT1cImJ1dHRvblwiXSIKICAgICAgICBdLAogICAgICAgICJmYWlsdXJlU3VtbWFyeSI6ICJGaXggYW55IG9mIHRoZSBmb2xsb3dpbmc6XG4gIEVsZW1lbnQgaGFzIGluc3VmZmljaWVudCBjb2xvciBjb250cmFzdCBvZiA0LjA5IChmb3JlZ3JvdW5kIGNvbG9yOiAjZmZmZmZmLCBiYWNrZ3JvdW5kIGNvbG9yOiAjMDI4NGM3LCBmb250IHNpemU6IDguNnB0ICgxMS41cHgpLCBmb250IHdlaWdodDogbm9ybWFsKS4gRXhwZWN0ZWQgY29udHJhc3QgcmF0aW8gb2YgNC41OjEiCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAidGFyZ2V0IjogWwogICAgICAgICAgIi50b29sYmFyLWFjdGlvbnMgPiAuYnRuLWFjY2VudC5idG5bdHlwZT1cImJ1dHRvblwiXSIKICAgICAgICBdLAogICAgICAgICJmYWlsdXJlU3VtbWFyeSI6ICJGaXggYW55IG9mIHRoZSBmb2xsb3dpbmc6XG4gIEVsZW1lbnQgaGFzIGluc3VmZmljaWVudCBjb2xvciBjb250cmFzdCBvZiA0LjA5IChmb3JlZ3JvdW5kIGNvbG9yOiAjZmZmZmZmLCBiYWNrZ3JvdW5kIGNvbG9yOiAjMDI4NGM3LCBmb250IHNpemU6IDguNnB0ICgxMS41cHgpLCBmb250IHdlaWdodDogbm9ybWFsKS4gRXhwZWN0ZWQgY29udHJhc3QgcmF0aW8gb2YgNC41OjEiCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAidGFyZ2V0IjogWwogICAgICAgICAgImRpdlthcmlhLWxhYmVsPVwiUGFydHMgbGlicmFyeSBwYW5lbHNcIl0gPiAuYWN0aXZlLnRhYi1idG5bdHlwZT1cImJ1dHRvblwiXSIKICAgICAgICBdLAogICAgICAgICJmYWlsdXJlU3VtbWFyeSI6ICJGaXggYW55IG9mIHRoZSBmb2xsb3dpbmc6XG4gIEVsZW1lbnQgaGFzIGluc3VmZmljaWVudCBjb2xvciBjb250cmFzdCBvZiA0LjQ4IChmb3JlZ3JvdW5kIGNvbG9yOiAjMDI4NGM3LCBiYWNrZ3JvdW5kIGNvbG9yOiAjMGQxNDI0LCBmb250IHNpemU6IDguNnB0ICgxMS41cHgpLCBmb250IHdlaWdodDogbm9ybWFsKS4gRXhwZWN0ZWQgY29udHJhc3QgcmF0aW8gb2YgNC41OjEiCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAidGFyZ2V0IjogWwogICAgICAgICAgIi5idG4tYWNjZW50LmJ0bi1zbS5idG4iCiAgICAgICAgXSwKICAgICAgICAiZmFpbHVyZVN1bW1hcnkiOiAiRml4IGFueSBvZiB0aGUgZm9sbG93aW5nOlxuICBFbGVtZW50IGhhcyBpbnN1ZmZpY2llbnQgY29sb3IgY29udHJhc3Qgb2YgNC4wOSAoZm9yZWdyb3VuZCBjb2xvcjogI2ZmZmZmZiwgYmFja2dyb3VuZCBjb2xvcjogIzAyODRjNywgZm9udCBzaXplOiA4LjNwdCAoMTFweCksIGZvbnQgd2VpZ2h0OiBub3JtYWwpLiBFeHBlY3RlZCBjb250cmFzdCByYXRpbyBvZiA0LjU6MSIKICAgICAgfSwKICAgICAgewogICAgICAgICJ0YXJnZXQiOiBbCiAgICAgICAgICAiLmFjdGl2ZS5jYWQtdG9vbC1idG5bdHlwZT1cImJ1dHRvblwiXSA+IHNwYW4iCiAgICAgICAgXSwKICAgICAgICAiZmFpbHVyZVN1bW1hcnkiOiAiRml4IGFueSBvZiB0aGUgZm9sbG93aW5nOlxuICBFbGVtZW50IGhhcyBpbnN1ZmZpY2llbnQgY29sb3IgY29udHJhc3Qgb2YgMy40NCAoZm9yZWdyb3VuZCBjb2xvcjogIzAyODRjNywgYmFja2dyb3VuZCBjb2xvcjogIzEzMmQ0NCwgZm9udCBzaXplOiA3LjFwdCAoOS41cHgpLCBmb250IHdlaWdodDogYm9sZCkuIEV4cGVjdGVkIGNvbnRyYXN0IHJhdGlvIG9mIDQuNToxIgogICAgICB9LAogICAgICB7CiAgICAgICAgInRhcmdldCI6IFsKICAgICAgICAgICIuZmxvYXQtY2FyZDpudGgtY2hpbGQoMikgPiBkaXYgPiBzcGFuOm50aC1jaGlsZCgxKSIKICAgICAgICBdLAogICAgICAgICJmYWlsdXJlU3VtbWFyeSI6ICJGaXggYW55IG9mIHRoZSBmb2xsb3dpbmc6XG4gIEVsZW1lbnQgaGFzIGluc3VmZmljaWVudCBjb2xvciBjb250cmFzdCBvZiA0LjQ4IChmb3JlZ3JvdW5kIGNvbG9yOiAjMDI4NGM3LCBiYWNrZ3JvdW5kIGNvbG9yOiAjMGQxNDI0LCBmb250IHNpemU6IDcuNXB0ICgxMHB4KSwgZm9udCB3ZWlnaHQ6IGJvbGQpLiBFeHBlY3RlZCBjb250cmFzdCByYXRpbyBvZiA0LjU6MSIKICAgICAgfSwKICAgICAgewogICAgICAgICJ0YXJnZXQiOiBbCiAgICAgICAgICAiLmZsb2F0LWNhcmQ6bnRoLWNoaWxkKDIpID4gZGl2ID4gc3BhbjpudGgtY2hpbGQoMikiCiAgICAgICAgXSwKICAgICAgICAiZmFpbHVyZVN1bW1hcnkiOiAiRml4IGFueSBvZiB0aGUgZm9sbG93aW5nOlxuICBFbGVtZW50IGhhcyBpbnN1ZmZpY2llbnQgY29sb3IgY29udHJhc3Qgb2YgNC40OCAoZm9yZWdyb3VuZCBjb2xvcjogIzAyODRjNywgYmFja2dyb3VuZCBjb2xvcjogIzBkMTQyNCwgZm9udCBzaXplOiA3LjVwdCAoMTBweCksIGZvbnQgd2VpZ2h0OiBib2xkKS4gRXhwZWN0ZWQgY29udHJhc3QgcmF0aW8gb2YgNC41OjEiCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAidGFyZ2V0IjogWwogICAgICAgICAgIi5hY3RpdmUuY2FtLWJ0blt0eXBlPVwiYnV0dG9uXCJdIgogICAgICAgIF0sCiAgICAgICAgImZhaWx1cmVTdW1tYXJ5IjogIkZpeCBhbnkgb2YgdGhlIGZvbGxvd2luZzpcbiAgRWxlbWVudCBoYXMgaW5zdWZmaWNpZW50IGNvbG9yIGNvbnRyYXN0IG9mIDMuNDQgKGZvcmVncm91bmQgY29sb3I6ICMwMjg0YzcsIGJhY2tncm91bmQgY29sb3I6ICMxMzJkNDQsIGZvbnQgc2l6ZTogOC4zcHQgKDExcHgpLCBmb250IHdlaWdodDogbm9ybWFsKS4gRXhwZWN0ZWQgY29udHJhc3QgcmF0aW8gb2YgNC41OjEiCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAidGFyZ2V0IjogWwogICAgICAgICAgImRpdlthcmlhLWxhYmVsPVwiUHJvamVjdCBwYW5lbHNcIl0gPiAuYWN0aXZlLnRhYi1idG5bdHlwZT1cImJ1dHRvblwiXSIKICAgICAgICBdLAogICAgICAgICJmYWlsdXJlU3VtbWFyeSI6ICJGaXggYW55IG9mIHRoZSBmb2xsb3dpbmc6XG4gIEVsZW1lbnQgaGFzIGluc3VmZmljaWVudCBjb2xvciBjb250cmFzdCBvZiA0LjQ4IChmb3JlZ3JvdW5kIGNvbG9yOiAjMDI4NGM3LCBiYWNrZ3JvdW5kIGNvbG9yOiAjMGQxNDI0LCBmb250IHNpemU6IDguNnB0ICgxMS41cHgpLCBmb250IHdlaWdodDogbm9ybWFsKS4gRXhwZWN0ZWQgY29udHJhc3QgcmF0aW8gb2YgNC41OjEiCiAgICAgIH0KICAgIF0KICB9Cl0="
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-12\\supervised\\test-visual\\darkTheme--visual-dark-workbench-accessibility-firefox\\test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-12\\supervised\\test-visual\\darkTheme--visual-dark-workbench-accessibility-firefox\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-12\\supervised\\test-visual\\darkTheme--visual-dark-workbench-accessibility-firefox\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\darkTheme.spec.ts",
+                    "column": 90,
+                    "line": 15
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "47b5bc2d3148c9e4feb7-96f05fb2b1f4ff33f188",
+          "file": "darkTheme.spec.ts",
+          "line": 4,
+          "column": 1
+        },
+        {
+          "title": "@visual dark workbench accessibility",
+          "ok": false,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit",
+              "projectName": "webkit",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 19064,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  -  1\u001b[39m\n\u001b[31m+ Received  + 78\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   Object {\u001b[39m\n\u001b[31m+     \"id\": \"color-contrast\",\u001b[39m\n\u001b[31m+     \"impact\": \"serious\",\u001b[39m\n\u001b[31m+     \"nodes\": Array [\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 1.11 (foreground color: #030407, background color: #0d1424, font size: 10.1pt (13.5px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".brand > span:nth-child(2)\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".segmented > .active[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".toolbar-actions > .btn-accent.btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \"div[aria-label=\\\"Parts library panels\\\"] > .active.tab-btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".btn-accent.btn-sm.btn\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 3.44 (foreground color: #0284c7, background color: #132d44, font size: 7.1pt (9.5px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".active.cad-tool-btn[type=\\\"button\\\"] > span\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".float-card:nth-child(2) > div > span:nth-child(1)\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".float-card:nth-child(2) > div > span:nth-child(2)\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 3.44 (foreground color: #0284c7, background color: #132d44, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".active.cam-btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \"div[aria-label=\\\"Project panels\\\"] > .active.tab-btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+     ],\u001b[39m\n\u001b[31m+   },\u001b[39m\n\u001b[31m+ ]\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  -  1\u001b[39m\n\u001b[31m+ Received  + 78\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   Object {\u001b[39m\n\u001b[31m+     \"id\": \"color-contrast\",\u001b[39m\n\u001b[31m+     \"impact\": \"serious\",\u001b[39m\n\u001b[31m+     \"nodes\": Array [\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 1.11 (foreground color: #030407, background color: #0d1424, font size: 10.1pt (13.5px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".brand > span:nth-child(2)\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".segmented > .active[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".toolbar-actions > .btn-accent.btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \"div[aria-label=\\\"Parts library panels\\\"] > .active.tab-btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".btn-accent.btn-sm.btn\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 3.44 (foreground color: #0284c7, background color: #132d44, font size: 7.1pt (9.5px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".active.cad-tool-btn[type=\\\"button\\\"] > span\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".float-card:nth-child(2) > div > span:nth-child(1)\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".float-card:nth-child(2) > div > span:nth-child(2)\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 3.44 (foreground color: #0284c7, background color: #132d44, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".active.cam-btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \"div[aria-label=\\\"Project panels\\\"] > .active.tab-btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+     ],\u001b[39m\n\u001b[31m+   },\u001b[39m\n\u001b[31m+ ]\u001b[39m\n    at C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\darkTheme.spec.ts:15:90",
+                    "location": {
+                      "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\darkTheme.spec.ts",
+                      "column": 90,
+                      "line": 15
+                    },
+                    "snippet": "  13 |   }));\n  14 |   await info.attach('axe-dark', { body: JSON.stringify(findings, null, 2), contentType: 'application/json' });\n> 15 |   expect(findings.filter(({ impact }) => impact === 'critical' || impact === 'serious')).toEqual([]);\n     |                                                                                          ^\n  16 | });\n  17 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\darkTheme.spec.ts",
+                        "column": 90,
+                        "line": 15
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  -  1\u001b[39m\n\u001b[31m+ Received  + 78\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   Object {\u001b[39m\n\u001b[31m+     \"id\": \"color-contrast\",\u001b[39m\n\u001b[31m+     \"impact\": \"serious\",\u001b[39m\n\u001b[31m+     \"nodes\": Array [\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 1.11 (foreground color: #030407, background color: #0d1424, font size: 10.1pt (13.5px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".brand > span:nth-child(2)\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".segmented > .active[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".toolbar-actions > .btn-accent.btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \"div[aria-label=\\\"Parts library panels\\\"] > .active.tab-btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".btn-accent.btn-sm.btn\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 3.44 (foreground color: #0284c7, background color: #132d44, font size: 7.1pt (9.5px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".active.cad-tool-btn[type=\\\"button\\\"] > span\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".float-card:nth-child(2) > div > span:nth-child(1)\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".float-card:nth-child(2) > div > span:nth-child(2)\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 3.44 (foreground color: #0284c7, background color: #132d44, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \".active.cam-btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"failureSummary\": \"Fix any of the following:\u001b[39m\n\u001b[31m+   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1\",\u001b[39m\n\u001b[31m+         \"target\": Array [\u001b[39m\n\u001b[31m+           \"div[aria-label=\\\"Project panels\\\"] > .active.tab-btn[type=\\\"button\\\"]\",\u001b[39m\n\u001b[31m+         ],\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+     ],\u001b[39m\n\u001b[31m+   },\u001b[39m\n\u001b[31m+ ]\u001b[39m\n\n  13 |   }));\n  14 |   await info.attach('axe-dark', { body: JSON.stringify(findings, null, 2), contentType: 'application/json' });\n> 15 |   expect(findings.filter(({ impact }) => impact === 'critical' || impact === 'serious')).toEqual([]);\n     |                                                                                          ^\n  16 | });\n  17 |\n    at C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\darkTheme.spec.ts:15:90"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:40:45.685Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "axe-dark",
+                      "contentType": "application/json",
+                      "body": "WwogIHsKICAgICJpZCI6ICJjb2xvci1jb250cmFzdCIsCiAgICAiaW1wYWN0IjogInNlcmlvdXMiLAogICAgIm5vZGVzIjogWwogICAgICB7CiAgICAgICAgInRhcmdldCI6IFsKICAgICAgICAgICIuYnJhbmQgPiBzcGFuOm50aC1jaGlsZCgyKSIKICAgICAgICBdLAogICAgICAgICJmYWlsdXJlU3VtbWFyeSI6ICJGaXggYW55IG9mIHRoZSBmb2xsb3dpbmc6XG4gIEVsZW1lbnQgaGFzIGluc3VmZmljaWVudCBjb2xvciBjb250cmFzdCBvZiAxLjExIChmb3JlZ3JvdW5kIGNvbG9yOiAjMDMwNDA3LCBiYWNrZ3JvdW5kIGNvbG9yOiAjMGQxNDI0LCBmb250IHNpemU6IDEwLjFwdCAoMTMuNXB4KSwgZm9udCB3ZWlnaHQ6IGJvbGQpLiBFeHBlY3RlZCBjb250cmFzdCByYXRpbyBvZiA0LjU6MSIKICAgICAgfSwKICAgICAgewogICAgICAgICJ0YXJnZXQiOiBbCiAgICAgICAgICAiLnNlZ21lbnRlZCA+IC5hY3RpdmVbdHlwZT1cImJ1dHRvblwiXSIKICAgICAgICBdLAogICAgICAgICJmYWlsdXJlU3VtbWFyeSI6ICJGaXggYW55IG9mIHRoZSBmb2xsb3dpbmc6XG4gIEVsZW1lbnQgaGFzIGluc3VmZmljaWVudCBjb2xvciBjb250cmFzdCBvZiA0LjA5IChmb3JlZ3JvdW5kIGNvbG9yOiAjZmZmZmZmLCBiYWNrZ3JvdW5kIGNvbG9yOiAjMDI4NGM3LCBmb250IHNpemU6IDguNnB0ICgxMS41cHgpLCBmb250IHdlaWdodDogbm9ybWFsKS4gRXhwZWN0ZWQgY29udHJhc3QgcmF0aW8gb2YgNC41OjEiCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAidGFyZ2V0IjogWwogICAgICAgICAgIi50b29sYmFyLWFjdGlvbnMgPiAuYnRuLWFjY2VudC5idG5bdHlwZT1cImJ1dHRvblwiXSIKICAgICAgICBdLAogICAgICAgICJmYWlsdXJlU3VtbWFyeSI6ICJGaXggYW55IG9mIHRoZSBmb2xsb3dpbmc6XG4gIEVsZW1lbnQgaGFzIGluc3VmZmljaWVudCBjb2xvciBjb250cmFzdCBvZiA0LjA5IChmb3JlZ3JvdW5kIGNvbG9yOiAjZmZmZmZmLCBiYWNrZ3JvdW5kIGNvbG9yOiAjMDI4NGM3LCBmb250IHNpemU6IDguNnB0ICgxMS41cHgpLCBmb250IHdlaWdodDogbm9ybWFsKS4gRXhwZWN0ZWQgY29udHJhc3QgcmF0aW8gb2YgNC41OjEiCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAidGFyZ2V0IjogWwogICAgICAgICAgImRpdlthcmlhLWxhYmVsPVwiUGFydHMgbGlicmFyeSBwYW5lbHNcIl0gPiAuYWN0aXZlLnRhYi1idG5bdHlwZT1cImJ1dHRvblwiXSIKICAgICAgICBdLAogICAgICAgICJmYWlsdXJlU3VtbWFyeSI6ICJGaXggYW55IG9mIHRoZSBmb2xsb3dpbmc6XG4gIEVsZW1lbnQgaGFzIGluc3VmZmljaWVudCBjb2xvciBjb250cmFzdCBvZiA0LjQ4IChmb3JlZ3JvdW5kIGNvbG9yOiAjMDI4NGM3LCBiYWNrZ3JvdW5kIGNvbG9yOiAjMGQxNDI0LCBmb250IHNpemU6IDguNnB0ICgxMS41cHgpLCBmb250IHdlaWdodDogbm9ybWFsKS4gRXhwZWN0ZWQgY29udHJhc3QgcmF0aW8gb2YgNC41OjEiCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAidGFyZ2V0IjogWwogICAgICAgICAgIi5idG4tYWNjZW50LmJ0bi1zbS5idG4iCiAgICAgICAgXSwKICAgICAgICAiZmFpbHVyZVN1bW1hcnkiOiAiRml4IGFueSBvZiB0aGUgZm9sbG93aW5nOlxuICBFbGVtZW50IGhhcyBpbnN1ZmZpY2llbnQgY29sb3IgY29udHJhc3Qgb2YgNC4wOSAoZm9yZWdyb3VuZCBjb2xvcjogI2ZmZmZmZiwgYmFja2dyb3VuZCBjb2xvcjogIzAyODRjNywgZm9udCBzaXplOiA4LjNwdCAoMTFweCksIGZvbnQgd2VpZ2h0OiBub3JtYWwpLiBFeHBlY3RlZCBjb250cmFzdCByYXRpbyBvZiA0LjU6MSIKICAgICAgfSwKICAgICAgewogICAgICAgICJ0YXJnZXQiOiBbCiAgICAgICAgICAiLmFjdGl2ZS5jYWQtdG9vbC1idG5bdHlwZT1cImJ1dHRvblwiXSA+IHNwYW4iCiAgICAgICAgXSwKICAgICAgICAiZmFpbHVyZVN1bW1hcnkiOiAiRml4IGFueSBvZiB0aGUgZm9sbG93aW5nOlxuICBFbGVtZW50IGhhcyBpbnN1ZmZpY2llbnQgY29sb3IgY29udHJhc3Qgb2YgMy40NCAoZm9yZWdyb3VuZCBjb2xvcjogIzAyODRjNywgYmFja2dyb3VuZCBjb2xvcjogIzEzMmQ0NCwgZm9udCBzaXplOiA3LjFwdCAoOS41cHgpLCBmb250IHdlaWdodDogYm9sZCkuIEV4cGVjdGVkIGNvbnRyYXN0IHJhdGlvIG9mIDQuNToxIgogICAgICB9LAogICAgICB7CiAgICAgICAgInRhcmdldCI6IFsKICAgICAgICAgICIuZmxvYXQtY2FyZDpudGgtY2hpbGQoMikgPiBkaXYgPiBzcGFuOm50aC1jaGlsZCgxKSIKICAgICAgICBdLAogICAgICAgICJmYWlsdXJlU3VtbWFyeSI6ICJGaXggYW55IG9mIHRoZSBmb2xsb3dpbmc6XG4gIEVsZW1lbnQgaGFzIGluc3VmZmljaWVudCBjb2xvciBjb250cmFzdCBvZiA0LjQ4IChmb3JlZ3JvdW5kIGNvbG9yOiAjMDI4NGM3LCBiYWNrZ3JvdW5kIGNvbG9yOiAjMGQxNDI0LCBmb250IHNpemU6IDcuNXB0ICgxMHB4KSwgZm9udCB3ZWlnaHQ6IGJvbGQpLiBFeHBlY3RlZCBjb250cmFzdCByYXRpbyBvZiA0LjU6MSIKICAgICAgfSwKICAgICAgewogICAgICAgICJ0YXJnZXQiOiBbCiAgICAgICAgICAiLmZsb2F0LWNhcmQ6bnRoLWNoaWxkKDIpID4gZGl2ID4gc3BhbjpudGgtY2hpbGQoMikiCiAgICAgICAgXSwKICAgICAgICAiZmFpbHVyZVN1bW1hcnkiOiAiRml4IGFueSBvZiB0aGUgZm9sbG93aW5nOlxuICBFbGVtZW50IGhhcyBpbnN1ZmZpY2llbnQgY29sb3IgY29udHJhc3Qgb2YgNC40OCAoZm9yZWdyb3VuZCBjb2xvcjogIzAyODRjNywgYmFja2dyb3VuZCBjb2xvcjogIzBkMTQyNCwgZm9udCBzaXplOiA3LjVwdCAoMTBweCksIGZvbnQgd2VpZ2h0OiBib2xkKS4gRXhwZWN0ZWQgY29udHJhc3QgcmF0aW8gb2YgNC41OjEiCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAidGFyZ2V0IjogWwogICAgICAgICAgIi5hY3RpdmUuY2FtLWJ0blt0eXBlPVwiYnV0dG9uXCJdIgogICAgICAgIF0sCiAgICAgICAgImZhaWx1cmVTdW1tYXJ5IjogIkZpeCBhbnkgb2YgdGhlIGZvbGxvd2luZzpcbiAgRWxlbWVudCBoYXMgaW5zdWZmaWNpZW50IGNvbG9yIGNvbnRyYXN0IG9mIDMuNDQgKGZvcmVncm91bmQgY29sb3I6ICMwMjg0YzcsIGJhY2tncm91bmQgY29sb3I6ICMxMzJkNDQsIGZvbnQgc2l6ZTogOC4zcHQgKDExcHgpLCBmb250IHdlaWdodDogbm9ybWFsKS4gRXhwZWN0ZWQgY29udHJhc3QgcmF0aW8gb2YgNC41OjEiCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAidGFyZ2V0IjogWwogICAgICAgICAgImRpdlthcmlhLWxhYmVsPVwiUHJvamVjdCBwYW5lbHNcIl0gPiAuYWN0aXZlLnRhYi1idG5bdHlwZT1cImJ1dHRvblwiXSIKICAgICAgICBdLAogICAgICAgICJmYWlsdXJlU3VtbWFyeSI6ICJGaXggYW55IG9mIHRoZSBmb2xsb3dpbmc6XG4gIEVsZW1lbnQgaGFzIGluc3VmZmljaWVudCBjb2xvciBjb250cmFzdCBvZiA0LjQ4IChmb3JlZ3JvdW5kIGNvbG9yOiAjMDI4NGM3LCBiYWNrZ3JvdW5kIGNvbG9yOiAjMGQxNDI0LCBmb250IHNpemU6IDguNnB0ICgxMS41cHgpLCBmb250IHdlaWdodDogbm9ybWFsKS4gRXhwZWN0ZWQgY29udHJhc3QgcmF0aW8gb2YgNC41OjEiCiAgICAgIH0KICAgIF0KICB9Cl0="
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-12\\supervised\\test-visual\\darkTheme--visual-dark-workbench-accessibility-webkit\\test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-12\\supervised\\test-visual\\darkTheme--visual-dark-workbench-accessibility-webkit\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-12\\supervised\\test-visual\\darkTheme--visual-dark-workbench-accessibility-webkit\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\darkTheme.spec.ts",
+                    "column": 90,
+                    "line": 15
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "47b5bc2d3148c9e4feb7-aeaa37b6f8082b28538c",
+          "file": "darkTheme.spec.ts",
+          "line": 4,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "studio.spec.ts",
+      "file": "studio.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "@visual light viewport matrix preserves emergency stop and avoids document overflow",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 84436,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:36:03.093Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "viewport-matrix",
+                      "contentType": "application/json",
+                      "body": "WwogIHsKICAgICJ3aWR0aCI6IDMyMCwKICAgICJzY3JvbGxXaWR0aCI6IDMyMCwKICAgICJoZWlnaHQiOiA1NjgsCiAgICAidGhlbWUiOiAibGlnaHQiLAogICAgImVtZXJnZW5jeVZpc2libGUiOiB0cnVlCiAgfSwKICB7CiAgICAid2lkdGgiOiAzNjAsCiAgICAic2Nyb2xsV2lkdGgiOiAzNjAsCiAgICAiaGVpZ2h0IjogODAwLAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMzkwLAogICAgInNjcm9sbFdpZHRoIjogMzkwLAogICAgImhlaWdodCI6IDg0NCwKICAgICJ0aGVtZSI6ICJsaWdodCIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDQzMCwKICAgICJzY3JvbGxXaWR0aCI6IDQzMCwKICAgICJoZWlnaHQiOiA5MzIsCiAgICAidGhlbWUiOiAibGlnaHQiLAogICAgImVtZXJnZW5jeVZpc2libGUiOiB0cnVlCiAgfSwKICB7CiAgICAid2lkdGgiOiA3NjgsCiAgICAic2Nyb2xsV2lkdGgiOiA3NjgsCiAgICAiaGVpZ2h0IjogMTAyNCwKICAgICJ0aGVtZSI6ICJsaWdodCIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDgyMCwKICAgICJzY3JvbGxXaWR0aCI6IDgyMCwKICAgICJoZWlnaHQiOiAxMTgwLAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTAyNCwKICAgICJzY3JvbGxXaWR0aCI6IDEwMjQsCiAgICAiaGVpZ2h0IjogNzY4LAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTI4MCwKICAgICJzY3JvbGxXaWR0aCI6IDEyODAsCiAgICAiaGVpZ2h0IjogODAwLAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTQ0MCwKICAgICJzY3JvbGxXaWR0aCI6IDE0NDAsCiAgICAiaGVpZ2h0IjogOTAwLAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTkyMCwKICAgICJzY3JvbGxXaWR0aCI6IDE5MjAsCiAgICAiaGVpZ2h0IjogMTA4MCwKICAgICJ0aGVtZSI6ICJsaWdodCIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9Cl0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-4bc181309fb5815836d7",
+          "file": "studio.spec.ts",
+          "line": 72,
+          "column": 49
+        },
+        {
+          "title": "@visual dark viewport matrix preserves emergency stop and avoids document overflow",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 87996,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:37:27.756Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "viewport-matrix",
+                      "contentType": "application/json",
+                      "body": "WwogIHsKICAgICJ3aWR0aCI6IDMyMCwKICAgICJzY3JvbGxXaWR0aCI6IDMyMCwKICAgICJoZWlnaHQiOiA1NjgsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDM2MCwKICAgICJzY3JvbGxXaWR0aCI6IDM2MCwKICAgICJoZWlnaHQiOiA4MDAsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDM5MCwKICAgICJzY3JvbGxXaWR0aCI6IDM5MCwKICAgICJoZWlnaHQiOiA4NDQsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDQzMCwKICAgICJzY3JvbGxXaWR0aCI6IDQzMCwKICAgICJoZWlnaHQiOiA5MzIsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDc2OCwKICAgICJzY3JvbGxXaWR0aCI6IDc2OCwKICAgICJoZWlnaHQiOiAxMDI0LAogICAgInRoZW1lIjogImRhcmsiLAogICAgImVtZXJnZW5jeVZpc2libGUiOiB0cnVlCiAgfSwKICB7CiAgICAid2lkdGgiOiA4MjAsCiAgICAic2Nyb2xsV2lkdGgiOiA4MjAsCiAgICAiaGVpZ2h0IjogMTE4MCwKICAgICJ0aGVtZSI6ICJkYXJrIiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTAyNCwKICAgICJzY3JvbGxXaWR0aCI6IDEwMjQsCiAgICAiaGVpZ2h0IjogNzY4LAogICAgInRoZW1lIjogImRhcmsiLAogICAgImVtZXJnZW5jeVZpc2libGUiOiB0cnVlCiAgfSwKICB7CiAgICAid2lkdGgiOiAxMjgwLAogICAgInNjcm9sbFdpZHRoIjogMTI4MCwKICAgICJoZWlnaHQiOiA4MDAsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDE0NDAsCiAgICAic2Nyb2xsV2lkdGgiOiAxNDQwLAogICAgImhlaWdodCI6IDkwMCwKICAgICJ0aGVtZSI6ICJkYXJrIiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTkyMCwKICAgICJzY3JvbGxXaWR0aCI6IDE5MjAsCiAgICAiaGVpZ2h0IjogMTA4MCwKICAgICJ0aGVtZSI6ICJkYXJrIiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0KXQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-db53272bbf44c1e12b00",
+          "file": "studio.spec.ts",
+          "line": 72,
+          "column": 49
+        },
+        {
+          "title": "@visual landing and bench accessibility",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13815,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:38:55.768Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "axe",
+                      "contentType": "application/json",
+                      "body": "W10="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-61bb2018399d45d30f44",
+          "file": "studio.spec.ts",
+          "line": 99,
+          "column": 1
+        },
+        {
+          "title": "@visual light viewport matrix preserves emergency stop and avoids document overflow",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox",
+              "projectName": "firefox",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 17284,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:39:52.991Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "viewport-matrix",
+                      "contentType": "application/json",
+                      "body": "WwogIHsKICAgICJ3aWR0aCI6IDMyMCwKICAgICJzY3JvbGxXaWR0aCI6IDMyMCwKICAgICJoZWlnaHQiOiA1NjgsCiAgICAidGhlbWUiOiAibGlnaHQiLAogICAgImVtZXJnZW5jeVZpc2libGUiOiB0cnVlCiAgfSwKICB7CiAgICAid2lkdGgiOiAzNjAsCiAgICAic2Nyb2xsV2lkdGgiOiAzNjAsCiAgICAiaGVpZ2h0IjogODAwLAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMzkwLAogICAgInNjcm9sbFdpZHRoIjogMzkwLAogICAgImhlaWdodCI6IDg0NCwKICAgICJ0aGVtZSI6ICJsaWdodCIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDQzMCwKICAgICJzY3JvbGxXaWR0aCI6IDQzMCwKICAgICJoZWlnaHQiOiA5MzIsCiAgICAidGhlbWUiOiAibGlnaHQiLAogICAgImVtZXJnZW5jeVZpc2libGUiOiB0cnVlCiAgfSwKICB7CiAgICAid2lkdGgiOiA3NjgsCiAgICAic2Nyb2xsV2lkdGgiOiA3NjgsCiAgICAiaGVpZ2h0IjogMTAyNCwKICAgICJ0aGVtZSI6ICJsaWdodCIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDgyMCwKICAgICJzY3JvbGxXaWR0aCI6IDgyMCwKICAgICJoZWlnaHQiOiAxMTgwLAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTAyNCwKICAgICJzY3JvbGxXaWR0aCI6IDEwMjQsCiAgICAiaGVpZ2h0IjogNzY4LAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTI4MCwKICAgICJzY3JvbGxXaWR0aCI6IDEyODAsCiAgICAiaGVpZ2h0IjogODAwLAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTQ0MCwKICAgICJzY3JvbGxXaWR0aCI6IDE0NDAsCiAgICAiaGVpZ2h0IjogOTAwLAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTkyMCwKICAgICJzY3JvbGxXaWR0aCI6IDE5MjAsCiAgICAiaGVpZ2h0IjogMTA4MCwKICAgICJ0aGVtZSI6ICJsaWdodCIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9Cl0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-cdd4b808463656a00c25",
+          "file": "studio.spec.ts",
+          "line": 72,
+          "column": 49
+        },
+        {
+          "title": "@visual dark viewport matrix preserves emergency stop and avoids document overflow",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox",
+              "projectName": "firefox",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12469,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:40:12.788Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "viewport-matrix",
+                      "contentType": "application/json",
+                      "body": "WwogIHsKICAgICJ3aWR0aCI6IDMyMCwKICAgICJzY3JvbGxXaWR0aCI6IDMyMCwKICAgICJoZWlnaHQiOiA1NjgsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDM2MCwKICAgICJzY3JvbGxXaWR0aCI6IDM2MCwKICAgICJoZWlnaHQiOiA4MDAsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDM5MCwKICAgICJzY3JvbGxXaWR0aCI6IDM5MCwKICAgICJoZWlnaHQiOiA4NDQsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDQzMCwKICAgICJzY3JvbGxXaWR0aCI6IDQzMCwKICAgICJoZWlnaHQiOiA5MzIsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDc2OCwKICAgICJzY3JvbGxXaWR0aCI6IDc2OCwKICAgICJoZWlnaHQiOiAxMDI0LAogICAgInRoZW1lIjogImRhcmsiLAogICAgImVtZXJnZW5jeVZpc2libGUiOiB0cnVlCiAgfSwKICB7CiAgICAid2lkdGgiOiA4MjAsCiAgICAic2Nyb2xsV2lkdGgiOiA4MjAsCiAgICAiaGVpZ2h0IjogMTE4MCwKICAgICJ0aGVtZSI6ICJkYXJrIiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTAyNCwKICAgICJzY3JvbGxXaWR0aCI6IDEwMjQsCiAgICAiaGVpZ2h0IjogNzY4LAogICAgInRoZW1lIjogImRhcmsiLAogICAgImVtZXJnZW5jeVZpc2libGUiOiB0cnVlCiAgfSwKICB7CiAgICAid2lkdGgiOiAxMjgwLAogICAgInNjcm9sbFdpZHRoIjogMTI4MCwKICAgICJoZWlnaHQiOiA4MDAsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDE0NDAsCiAgICAic2Nyb2xsV2lkdGgiOiAxNDQwLAogICAgImhlaWdodCI6IDkwMCwKICAgICJ0aGVtZSI6ICJkYXJrIiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTkyMCwKICAgICJzY3JvbGxXaWR0aCI6IDE5MjAsCiAgICAiaGVpZ2h0IjogMTA4MCwKICAgICJ0aGVtZSI6ICJkYXJrIiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0KXQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-486b2c43c8e43a3012c5",
+          "file": "studio.spec.ts",
+          "line": 72,
+          "column": 49
+        },
+        {
+          "title": "@visual landing and bench accessibility",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox",
+              "projectName": "firefox",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11733,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:40:25.279Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "axe",
+                      "contentType": "application/json",
+                      "body": "W10="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-e06b11b69e1e33cde86f",
+          "file": "studio.spec.ts",
+          "line": 99,
+          "column": 1
+        },
+        {
+          "title": "@visual light viewport matrix preserves emergency stop and avoids document overflow",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit",
+              "projectName": "webkit",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 22097,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:41:07.523Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "viewport-matrix",
+                      "contentType": "application/json",
+                      "body": "WwogIHsKICAgICJ3aWR0aCI6IDMyMCwKICAgICJzY3JvbGxXaWR0aCI6IDMyMCwKICAgICJoZWlnaHQiOiA1NjgsCiAgICAidGhlbWUiOiAibGlnaHQiLAogICAgImVtZXJnZW5jeVZpc2libGUiOiB0cnVlCiAgfSwKICB7CiAgICAid2lkdGgiOiAzNjAsCiAgICAic2Nyb2xsV2lkdGgiOiAzNjAsCiAgICAiaGVpZ2h0IjogODAwLAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMzkwLAogICAgInNjcm9sbFdpZHRoIjogMzkwLAogICAgImhlaWdodCI6IDg0NCwKICAgICJ0aGVtZSI6ICJsaWdodCIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDQzMCwKICAgICJzY3JvbGxXaWR0aCI6IDQzMCwKICAgICJoZWlnaHQiOiA5MzIsCiAgICAidGhlbWUiOiAibGlnaHQiLAogICAgImVtZXJnZW5jeVZpc2libGUiOiB0cnVlCiAgfSwKICB7CiAgICAid2lkdGgiOiA3NjgsCiAgICAic2Nyb2xsV2lkdGgiOiA3NjgsCiAgICAiaGVpZ2h0IjogMTAyNCwKICAgICJ0aGVtZSI6ICJsaWdodCIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDgyMCwKICAgICJzY3JvbGxXaWR0aCI6IDgyMCwKICAgICJoZWlnaHQiOiAxMTgwLAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTAyNCwKICAgICJzY3JvbGxXaWR0aCI6IDEwMjQsCiAgICAiaGVpZ2h0IjogNzY4LAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTI4MCwKICAgICJzY3JvbGxXaWR0aCI6IDEyODAsCiAgICAiaGVpZ2h0IjogODAwLAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTQ0MCwKICAgICJzY3JvbGxXaWR0aCI6IDE0NDAsCiAgICAiaGVpZ2h0IjogOTAwLAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTkyMCwKICAgICJzY3JvbGxXaWR0aCI6IDE5MjAsCiAgICAiaGVpZ2h0IjogMTA4MCwKICAgICJ0aGVtZSI6ICJsaWdodCIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9Cl0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-8cecc66a13626bd5f4bf",
+          "file": "studio.spec.ts",
+          "line": 72,
+          "column": 49
+        },
+        {
+          "title": "@visual dark viewport matrix preserves emergency stop and avoids document overflow",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit",
+              "projectName": "webkit",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 22050,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:41:29.836Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "viewport-matrix",
+                      "contentType": "application/json",
+                      "body": "WwogIHsKICAgICJ3aWR0aCI6IDMyMCwKICAgICJzY3JvbGxXaWR0aCI6IDMyMCwKICAgICJoZWlnaHQiOiA1NjgsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDM2MCwKICAgICJzY3JvbGxXaWR0aCI6IDM2MCwKICAgICJoZWlnaHQiOiA4MDAsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDM5MCwKICAgICJzY3JvbGxXaWR0aCI6IDM5MCwKICAgICJoZWlnaHQiOiA4NDQsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDQzMCwKICAgICJzY3JvbGxXaWR0aCI6IDQzMCwKICAgICJoZWlnaHQiOiA5MzIsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDc2OCwKICAgICJzY3JvbGxXaWR0aCI6IDc2OCwKICAgICJoZWlnaHQiOiAxMDI0LAogICAgInRoZW1lIjogImRhcmsiLAogICAgImVtZXJnZW5jeVZpc2libGUiOiB0cnVlCiAgfSwKICB7CiAgICAid2lkdGgiOiA4MjAsCiAgICAic2Nyb2xsV2lkdGgiOiA4MjAsCiAgICAiaGVpZ2h0IjogMTE4MCwKICAgICJ0aGVtZSI6ICJkYXJrIiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTAyNCwKICAgICJzY3JvbGxXaWR0aCI6IDEwMjQsCiAgICAiaGVpZ2h0IjogNzY4LAogICAgInRoZW1lIjogImRhcmsiLAogICAgImVtZXJnZW5jeVZpc2libGUiOiB0cnVlCiAgfSwKICB7CiAgICAid2lkdGgiOiAxMjgwLAogICAgInNjcm9sbFdpZHRoIjogMTI4MCwKICAgICJoZWlnaHQiOiA4MDAsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDE0NDAsCiAgICAic2Nyb2xsV2lkdGgiOiAxNDQwLAogICAgImhlaWdodCI6IDkwMCwKICAgICJ0aGVtZSI6ICJkYXJrIiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTkyMCwKICAgICJzY3JvbGxXaWR0aCI6IDE5MjAsCiAgICAiaGVpZ2h0IjogMTA4MCwKICAgICJ0aGVtZSI6ICJkYXJrIiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0KXQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-afdf7b67e28dbd36673a",
+          "file": "studio.spec.ts",
+          "line": 72,
+          "column": 49
+        },
+        {
+          "title": "@visual landing and bench accessibility",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit",
+              "projectName": "webkit",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 18187,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:41:51.903Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "axe",
+                      "contentType": "application/json",
+                      "body": "W10="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-b962413af91a1e9314bf",
+          "file": "studio.spec.ts",
+          "line": 99,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "workflows.spec.ts",
+      "file": "workflows.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "@visual DHT11 V1.3 renders a catalog thumbnail or reports unavailable graphics",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 16235,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:39:09.633Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "26aa48cee8983222f549-8ec4b7e329f39c05847d",
+          "file": "workflows.spec.ts",
+          "line": 77,
+          "column": 1
+        },
+        {
+          "title": "@visual DHT11 V1.3 renders a catalog thumbnail or reports unavailable graphics",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox",
+              "projectName": "firefox",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6510,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:40:37.055Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "26aa48cee8983222f549-820d542727fbcdf22957",
+          "file": "workflows.spec.ts",
+          "line": 77,
+          "column": 1
+        },
+        {
+          "title": "@visual DHT11 V1.3 renders a catalog thumbnail or reports unavailable graphics",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit",
+              "projectName": "webkit",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 15447,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T07:42:10.138Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "26aa48cee8983222f549-52f5b76bae91aa93523a",
+          "file": "workflows.spec.ts",
+          "line": 77,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-07T07:35:48.361Z",
+    "duration": 397922.104,
+    "expected": 12,
+    "skipped": 0,
+    "unexpected": 3,
+    "flaky": 0
+  }
+}

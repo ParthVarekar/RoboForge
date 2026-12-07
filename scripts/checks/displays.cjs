@@ -1,24 +1,20 @@
 // Display check: loads the Display Lab and the rover, runs their sketches and captures the OLED and LCD screens.
-// Usage: node scripts/checks/displays.cjs <outDir>   (dev server on 127.0.0.1:8070; CHROME_PATH overrides Chrome)
+// Usage: node scripts/checks/displays.cjs <outDir>   (dev server on the app dev URL; CHROME_PATH overrides Chrome)
 const path = require('path');
 const fs = require('fs');
-const { chromium } = require(path.join(process.env.APPDATA, 'npm/node_modules/@playwright/mcp/node_modules/playwright'));
+const { launchBrowser, STUDIO_URL } = require('./browser.cjs');
 const OUT = process.argv[2] || './displayshots';
 const wait = (page, ms) => page.waitForTimeout(ms);
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const browser = await chromium.launch({
-    headless: true,
-    executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
-    args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'],
-  });
+  const browser = await launchBrowser();
   const errors = [];
   const page = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1.5 });
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('dialog', (d) => d.accept());
-  await page.goto('http://127.0.0.1:8070/#app', { waitUntil: 'networkidle' });
+  await page.goto(STUDIO_URL, { waitUntil: 'networkidle' });
   await page.evaluate(() => localStorage.clear());
   await page.reload({ waitUntil: 'networkidle' });
   await wait(page, 2500);

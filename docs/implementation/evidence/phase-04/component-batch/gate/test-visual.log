@@ -1,0 +1,33 @@
+$ playwright test --grep @visual
+
+Running 21 tests using 1 worker
+
+(node:42548) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 [chromium] › e2e\darkTheme.spec.ts:4:1 › @visual dark workbench accessibility (10.5s)
+  ok  2 [chromium] › e2e\studio.spec.ts:77:49 › @visual light viewport matrix preserves emergency stop and avoids document overflow (1.2m)
+  ok  3 [chromium] › e2e\studio.spec.ts:77:49 › @visual dark viewport matrix preserves emergency stop and avoids document overflow (1.2m)
+  ok  4 [chromium] › e2e\studio.spec.ts:104:1 › @visual landing and bench accessibility (9.7s)
+  ok  5 [chromium] › e2e\workflows.spec.ts:85:3 › @visual DHT11 V1.3 renders a catalog thumbnail or reports unavailable graphics (9.3s)
+  ok  6 [chromium] › e2e\workflows.spec.ts:85:3 › @visual FS90R V1.0 renders a catalog thumbnail or reports unavailable graphics (11.1s)
+  ok  7 [chromium] › e2e\workflows.spec.ts:85:3 › @visual Murata PKM13EPYH4000-A0 renders a catalog thumbnail or reports unavailable graphics (10.9s)
+(node:87900) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  8 [firefox] › e2e\darkTheme.spec.ts:4:1 › @visual dark workbench accessibility (8.5s)
+  ok  9 [firefox] › e2e\studio.spec.ts:77:49 › @visual light viewport matrix preserves emergency stop and avoids document overflow (7.9s)
+  ok 10 [firefox] › e2e\studio.spec.ts:77:49 › @visual dark viewport matrix preserves emergency stop and avoids document overflow (7.1s)
+  ok 11 [firefox] › e2e\studio.spec.ts:104:1 › @visual landing and bench accessibility (41.2s)
+  ok 12 [firefox] › e2e\workflows.spec.ts:85:3 › @visual DHT11 V1.3 renders a catalog thumbnail or reports unavailable graphics (10.5s)
+  ok 13 [firefox] › e2e\workflows.spec.ts:85:3 › @visual FS90R V1.0 renders a catalog thumbnail or reports unavailable graphics (10.9s)
+  ok 14 [firefox] › e2e\workflows.spec.ts:85:3 › @visual Murata PKM13EPYH4000-A0 renders a catalog thumbnail or reports unavailable graphics (11.6s)
+(node:3980) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 15 [webkit] › e2e\darkTheme.spec.ts:4:1 › @visual dark workbench accessibility (7.1s)
+  ok 16 [webkit] › e2e\studio.spec.ts:77:49 › @visual light viewport matrix preserves emergency stop and avoids document overflow (7.1s)
+  ok 17 [webkit] › e2e\studio.spec.ts:77:49 › @visual dark viewport matrix preserves emergency stop and avoids document overflow (7.1s)
+  ok 18 [webkit] › e2e\studio.spec.ts:104:1 › @visual landing and bench accessibility (6.5s)
+  ok 19 [webkit] › e2e\workflows.spec.ts:85:3 › @visual DHT11 V1.3 renders a catalog thumbnail or reports unavailable graphics (4.1s)
+  ok 20 [webkit] › e2e\workflows.spec.ts:85:3 › @visual FS90R V1.0 renders a catalog thumbnail or reports unavailable graphics (4.1s)
+  ok 21 [webkit] › e2e\workflows.spec.ts:85:3 › @visual Murata PKM13EPYH4000-A0 renders a catalog thumbnail or reports unavailable graphics (4.2s)
+
+  21 passed (5.8m)

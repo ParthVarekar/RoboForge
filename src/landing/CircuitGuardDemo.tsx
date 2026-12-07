@@ -77,7 +77,7 @@ export function CircuitGuardDemo({ onOpenFaultLab }: CircuitGuardDemoProps): Rea
   const isInputOnly = scenarioId === 'input_only';
 
   return (
-    <section id="wiring" className="lp-section lp-section-carbon">
+    <section className="lp-section lp-section-carbon">
       <div className="lp-container">
         <h2 className="lp-h2">Catch wiring faults before power hits the board</h2>
         <p className="lp-body">

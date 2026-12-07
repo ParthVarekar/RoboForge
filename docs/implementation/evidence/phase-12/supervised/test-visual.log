@@ -1,0 +1,366 @@
+$ playwright test --grep @visual
+
+Running 15 tests using 1 worker
+
+(node:3396) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   1 [chromium] › e2e\darkTheme.spec.ts:4:1 › @visual dark workbench accessibility (11.9s)
+(node:71820) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  2 [chromium] › e2e\studio.spec.ts:72:49 › @visual light viewport matrix preserves emergency stop and avoids document overflow (1.4m)
+  ok  3 [chromium] › e2e\studio.spec.ts:72:49 › @visual dark viewport matrix preserves emergency stop and avoids document overflow (1.5m)
+  ok  4 [chromium] › e2e\studio.spec.ts:99:1 › @visual landing and bench accessibility (13.8s)
+  ok  5 [chromium] › e2e\workflows.spec.ts:77:1 › @visual DHT11 V1.3 renders a catalog thumbnail or reports unavailable graphics (16.2s)
+(node:39280) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   6 [firefox] › e2e\darkTheme.spec.ts:4:1 › @visual dark workbench accessibility (16.7s)
+(node:49688) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  7 [firefox] › e2e\studio.spec.ts:72:49 › @visual light viewport matrix preserves emergency stop and avoids document overflow (17.3s)
+  ok  8 [firefox] › e2e\studio.spec.ts:72:49 › @visual dark viewport matrix preserves emergency stop and avoids document overflow (12.5s)
+  ok  9 [firefox] › e2e\studio.spec.ts:99:1 › @visual landing and bench accessibility (11.7s)
+  ok 10 [firefox] › e2e\workflows.spec.ts:77:1 › @visual DHT11 V1.3 renders a catalog thumbnail or reports unavailable graphics (6.5s)
+(node:61944) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  11 [webkit] › e2e\darkTheme.spec.ts:4:1 › @visual dark workbench accessibility (19.1s)
+(node:68952) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 12 [webkit] › e2e\studio.spec.ts:72:49 › @visual light viewport matrix preserves emergency stop and avoids document overflow (22.1s)
+  ok 13 [webkit] › e2e\studio.spec.ts:72:49 › @visual dark viewport matrix preserves emergency stop and avoids document overflow (22.1s)
+  ok 14 [webkit] › e2e\studio.spec.ts:99:1 › @visual landing and bench accessibility (18.2s)
+  ok 15 [webkit] › e2e\workflows.spec.ts:77:1 › @visual DHT11 V1.3 renders a catalog thumbnail or reports unavailable graphics (15.4s)
+
+
+  1) [chromium] › e2e\darkTheme.spec.ts:4:1 › @visual dark workbench accessibility ─────────────────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 78
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "id": "color-contrast",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 1.14 (foreground color: #000000, background color: #0d1424, font size: 10.1pt (13.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           ".brand > span:nth-child(2)",
+    +         ],
+    +       },
+    +       Object {
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           ".segmented > .active[type=\"button\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           ".toolbar-actions > .btn-accent.btn[type=\"button\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           "div[aria-label=\"Parts library panels\"] > .active.tab-btn[type=\"button\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           ".btn-accent.btn-sm.btn",
+    +         ],
+    +       },
+    +       Object {
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 3.44 (foreground color: #0284c7, background color: #132d44, font size: 7.1pt (9.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           ".active.cad-tool-btn[type=\"button\"] > span",
+    +         ],
+    +       },
+    +       Object {
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           ".float-card:nth-child(2) > div > span:nth-child(1)",
+    +         ],
+    +       },
+    +       Object {
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           ".float-card:nth-child(2) > div > span:nth-child(2)",
+    +         ],
+    +       },
+    +       Object {
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 3.44 (foreground color: #0284c7, background color: #132d44, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           ".active.cam-btn[type=\"button\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           "div[aria-label=\"Project panels\"] > .active.tab-btn[type=\"button\"]",
+    +         ],
+    +       },
+    +     ],
+    +   },
+    + ]
+
+      13 |   }));
+      14 |   await info.attach('axe-dark', { body: JSON.stringify(findings, null, 2), contentType: 'application/json' });
+    > 15 |   expect(findings.filter(({ impact }) => impact === 'critical' || impact === 'serious')).toEqual([]);
+         |                                                                                          ^
+      16 | });
+      17 |
+        at C:\Users\tawde\OneDrive\Desktop\RoboForge\e2e\darkTheme.spec.ts:15:90
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-12\supervised\test-visual\darkTheme--visual-dark-workbench-accessibility-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: docs\implementation\evidence\phase-12\supervised\test-visual\darkTheme--visual-dark-workbench-accessibility-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-12\supervised\test-visual\darkTheme--visual-dark-workbench-accessibility-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace docs\implementation\evidence\phase-12\supervised\test-visual\darkTheme--visual-dark-workbench-accessibility-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [firefox] › e2e\darkTheme.spec.ts:4:1 › @visual dark workbench accessibility ──────────────────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 78
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "id": "color-contrast",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 1.14 (foreground color: #000000, background color: #0d1424, font size: 10.1pt (13.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           ".brand > span:nth-child(2)",
+    +         ],
+    +       },
+    +       Object {
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           ".segmented > .active[type=\"button\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           ".toolbar-actions > .btn-accent.btn[type=\"button\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           "div[aria-label=\"Parts library panels\"] > .active.tab-btn[type=\"button\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           ".btn-accent.btn-sm.btn",
+    +         ],
+    +       },
+    +       Object {
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 3.44 (foreground color: #0284c7, background color: #132d44, font size: 7.1pt (9.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           ".active.cad-tool-btn[type=\"button\"] > span",
+    +         ],
+    +       },
+    +       Object {
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           ".float-card:nth-child(2) > div > span:nth-child(1)",
+    +         ],
+    +       },
+    +       Object {
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           ".float-card:nth-child(2) > div > span:nth-child(2)",
+    +         ],
+    +       },
+    +       Object {
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 3.44 (foreground color: #0284c7, background color: #132d44, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           ".active.cam-btn[type=\"button\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           "div[aria-label=\"Project panels\"] > .active.tab-btn[type=\"button\"]",
+    +         ],
+    +       },
+    +     ],
+    +   },
+    + ]
+
+      13 |   }));
+      14 |   await info.attach('axe-dark', { body: JSON.stringify(findings, null, 2), contentType: 'application/json' });
+    > 15 |   expect(findings.filter(({ impact }) => impact === 'critical' || impact === 'serious')).toEqual([]);
+         |                                                                                          ^
+      16 | });
+      17 |
+        at C:\Users\tawde\OneDrive\Desktop\RoboForge\e2e\darkTheme.spec.ts:15:90
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-12\supervised\test-visual\darkTheme--visual-dark-workbench-accessibility-firefox\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: docs\implementation\evidence\phase-12\supervised\test-visual\darkTheme--visual-dark-workbench-accessibility-firefox\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-12\supervised\test-visual\darkTheme--visual-dark-workbench-accessibility-firefox\trace.zip
+    Usage:
+
+        npx playwright show-trace docs\implementation\evidence\phase-12\supervised\test-visual\darkTheme--visual-dark-workbench-accessibility-firefox\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [webkit] › e2e\darkTheme.spec.ts:4:1 › @visual dark workbench accessibility ───────────────────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 78
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "id": "color-contrast",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 1.11 (foreground color: #030407, background color: #0d1424, font size: 10.1pt (13.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           ".brand > span:nth-child(2)",
+    +         ],
+    +       },
+    +       Object {
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           ".segmented > .active[type=\"button\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           ".toolbar-actions > .btn-accent.btn[type=\"button\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           "div[aria-label=\"Parts library panels\"] > .active.tab-btn[type=\"button\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.09 (foreground color: #ffffff, background color: #0284c7, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           ".btn-accent.btn-sm.btn",
+    +         ],
+    +       },
+    +       Object {
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 3.44 (foreground color: #0284c7, background color: #132d44, font size: 7.1pt (9.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           ".active.cad-tool-btn[type=\"button\"] > span",
+    +         ],
+    +       },
+    +       Object {
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           ".float-card:nth-child(2) > div > span:nth-child(1)",
+    +         ],
+    +       },
+    +       Object {
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           ".float-card:nth-child(2) > div > span:nth-child(2)",
+    +         ],
+    +       },
+    +       Object {
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 3.44 (foreground color: #0284c7, background color: #132d44, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           ".active.cam-btn[type=\"button\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.48 (foreground color: #0284c7, background color: #0d1424, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           "div[aria-label=\"Project panels\"] > .active.tab-btn[type=\"button\"]",
+    +         ],
+    +       },
+    +     ],
+    +   },
+    + ]
+
+      13 |   }));
+      14 |   await info.attach('axe-dark', { body: JSON.stringify(findings, null, 2), contentType: 'application/json' });
+    > 15 |   expect(findings.filter(({ impact }) => impact === 'critical' || impact === 'serious')).toEqual([]);
+         |                                                                                          ^
+      16 | });
+      17 |
+        at C:\Users\tawde\OneDrive\Desktop\RoboForge\e2e\darkTheme.spec.ts:15:90
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-12\supervised\test-visual\darkTheme--visual-dark-workbench-accessibility-webkit\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: docs\implementation\evidence\phase-12\supervised\test-visual\darkTheme--visual-dark-workbench-accessibility-webkit\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-12\supervised\test-visual\darkTheme--visual-dark-workbench-accessibility-webkit\trace.zip
+    Usage:
+
+        npx playwright show-trace docs\implementation\evidence\phase-12\supervised\test-visual\darkTheme--visual-dark-workbench-accessibility-webkit\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    [chromium] › e2e\darkTheme.spec.ts:4:1 › @visual dark workbench accessibility ──────────────────
+    [firefox] › e2e\darkTheme.spec.ts:4:1 › @visual dark workbench accessibility ───────────────────
+    [webkit] › e2e\darkTheme.spec.ts:4:1 › @visual dark workbench accessibility ────────────────────
+  12 passed (6.6m)
+error: script "test:visual" exited with code 1

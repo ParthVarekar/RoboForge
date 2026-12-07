@@ -1,7 +1,11 @@
-import { BUZZER_MODULE, RELAY_1CH, WS2812_STICK } from '../../catalog/moduleGeometry';
+import * as THREE from 'three';
+import { BUZZER_MODULE, PKM13EPYH4000, RELAY_1CH, WS2812_STICK, pkm13PinTip } from '../../catalog/moduleGeometry';
 import { chipPassive, diodeSma, ledSmd, sot23 } from '../kit/packages';
+import { MM } from '../kit/pcb';
+import { PBR, plastic } from '../kit/pbr';
 import { buzzer12, relaySrd, screwTerminal, ws2812 } from '../kit/thruhole';
 import { moduleBoard, tinnedPads } from './moduleKit';
+import { cyl } from './shapes';
 import type { PartBuilder } from './types';
 
 /* ================================================================== active buzzer (KY-012) */
@@ -18,6 +22,34 @@ export const buildBuzzerActive: PartBuilder = ({ group }) => {
     },
   });
   return { soundBody: buzzer12(group, { at: board.at(9.25, 5.9), sealed: true }) };
+};
+
+/** Murata external-drive piezo, built upright with the untrimmed through-hole leads. */
+export const buildBuzzerPassive: PartBuilder = ({ group }) => {
+  const g = PKM13EPYH4000;
+  const body = new THREE.Group();
+  body.position.y = (g.leadLengthMm + g.standoffMm) * MM;
+  const radius = g.diameterMm / 2;
+  const height = g.heightMm;
+  // The undimensioned sound port and edge round are approximated from the drawing.
+  const profile = [[0, 0], [radius, 0], [radius, height - 0.45], [radius - 0.35, height],
+    [1.05, height], [1.05, height - 1.8], [0, height - 1.8]] as const;
+  const shell = new THREE.Mesh(
+    new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r * MM, y * MM)), 48),
+    plastic(0x18191c, 0.58),
+  );
+  shell.castShadow = true;
+  shell.receiveShadow = true;
+  body.add(shell);
+  group.add(body);
+  for (let index = 0; index < g.pins.length; index += 1) {
+    const [x, , z] = pkm13PinTip(index);
+    const leg = g.leadLengthMm * MM;
+    const stand = g.standoffMm * MM;
+    group.add(cyl(g.leadDiameterMm * MM / 2, leg, PBR.tin(), x, leg / 2, z, 16));
+    group.add(cyl(1.25 * MM, stand, PBR.steelDark(), x, leg + stand / 2, z, 20));
+  }
+  return { soundBody: body };
 };
 
 /* ================================================================== 1-channel relay */

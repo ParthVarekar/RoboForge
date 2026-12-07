@@ -1,0 +1,30 @@
+
+ RUN  v2.1.9 C:/Users/tawde/OneDrive/Desktop/RoboForge
+
+ ✓ src/engine/__tests__/wireDeckRouter.test.ts (13 tests) 129ms
+ ✓ src/engine/__tests__/wireRope.test.ts (8 tests) 447ms
+ ✓ src/engine/__tests__/arenaPhysics.test.ts (5 tests) 173ms
+ ✓ src/engine/__tests__/circuit.test.ts (8 tests) 40ms
+ ✓ src/engine/__tests__/runtime.test.ts (5 tests) 234ms
+ ✓ src/engine/__tests__/design.test.ts (15 tests) 355ms
+ ✓ src/engine/__tests__/actuators.test.ts (10 tests) 635ms
+ ✓ src/engine/__tests__/displays.test.ts (17 tests) 717ms
+ ✓ src/engine/__tests__/roomMapper.test.ts (3 tests) 752ms
+   ✓ Autonomous 360-deg Room Mapper > explores and maps the default 2-bag 3D Arena with zero collisions 352ms
+ ✓ src/engine/__tests__/pinCapacity.test.ts (5 tests) 21ms
+ ✓ src/engine/__tests__/sketchTranspiler.test.ts (23 tests) 1022ms
+ ✓ src/engine/__tests__/expansion/outputs.test.ts (4 tests) 10ms
+ ✓ src/engine/__tests__/expansion/outputs2.test.ts (12 tests) 20ms
+ ✓ src/engine/__tests__/expansion/sensors.test.ts (10 tests) 35ms
+ ✓ src/engine/__tests__/expansion/inputs.test.ts (19 tests) 37ms
+ ✓ src/engine/__tests__/expansion/platforms.test.ts (25 tests) 45ms
+ ✓ src/engine/__tests__/partsLibrary.test.ts (11 tests) 380ms
+   ✓ extended parts library > gives every part unique pins with labels, inside (or just outside) its footprint 355ms
+
+ Test Files  17 passed (17)
+      Tests  193 passed (193)
+   Start at  02:07:54
+   Duration  3.52s (transform 4.98s, setup 0ms, collect 22.47s, tests 5.05s, environment 6ms, prepare 3.92s)
+
+
+$ vitest run

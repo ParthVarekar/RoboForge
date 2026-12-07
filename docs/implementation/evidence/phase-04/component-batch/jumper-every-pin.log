@@ -1,0 +1,3 @@
+ok servo_fs90r 3 pins {"header":3} 2 wires
+ok buzzer_passive 2 pins {"lead":2} 1 wires
+console: clean

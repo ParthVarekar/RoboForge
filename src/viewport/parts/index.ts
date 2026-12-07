@@ -5,17 +5,23 @@ import { buildCadBox, buildCadCylinder, buildCadPlate, buildCadStandoff, buildCh
 import { buildLcd1602, buildLcd2004 } from './displays';
 import { buildDrv8833, buildEsp32Cam, buildHcsr04, buildMpu6050, buildOled } from './modules';
 import { buildBattery2s, buildBrushless2207, buildLipo6s, buildLm2596, buildTtMotor } from './power';
-import { buildN20, buildServoMg996r, buildServoSg90, buildStepper28byj48 } from './actuatorsExtra';
-import { buildBuzzerActive, buildRelay1ch, buildWs2812Stick8 } from './outputsExtra';
+import { buildN20, buildServoFs90r, buildServoMg996r, buildServoSg90, buildStepper28byj48 } from './actuatorsExtra';
+import { buildBuzzerActive, buildBuzzerPassive, buildRelay1ch, buildWs2812Stick8 } from './outputsExtra';
 import { buildA4988, buildAms1117, buildBattery4aa, buildL298n, buildMt3608, buildRockerSwitch, buildTb6612, buildTp4056 } from './powerExtra';
 import { buildArduinoLeonardo, buildArduinoMega, buildArduinoUno } from './arduinoBoards';
 import { buildArduinoNano, buildDs3231, buildHc05, buildMicrosd, buildNrf24, buildRpiPico } from './controllersExtra';
 import { buildCap100nf, buildDiode1n4007, buildMosfetIrlz44n, buildNpn2n2222 } from './discretesExtra';
 import { buildJoystick, buildMax7219, buildPot10k, buildTm1637 } from './inputsExtra';
 import { buildBme280, buildPirHcsr501, buildVl53l0x } from './sensorsExtra2';
-import { buildDht22, buildGpsNeo6m, buildLineTcrt5000 } from './sensorsExtra';
+import { buildDht11, buildDht22, buildGpsNeo6m, buildLineTcrt5000 } from './sensorsExtra';
 import { EXPANSION_BUILDERS } from './expansion';
 import type { PartBuilder } from './types';
+import { CRCW_BUILDERS } from './vishayCrcw';
+import { AXIAL_BUILDERS } from './vishayAxial';
+import { TDK_CHIP_BUILDERS } from './tdkChips';
+import { SOURCED_DISCRETE_BUILDERS } from './sourcedDiscretes';
+import { PDIP8_BUILDERS } from './pdip8';
+import { buildPca9685 } from './pca9685';
 
 export type { PartBuildContext, PartBuildResult, PartBuilder } from './types';
 
@@ -25,6 +31,12 @@ export type { PartBuildContext, PartBuildResult, PartBuilder } from './types';
  */
 export const PART_BUILDERS: Record<ComponentKind, PartBuilder> = {
   ...EXPANSION_BUILDERS,
+  ...CRCW_BUILDERS,
+  ...AXIAL_BUILDERS,
+  ...TDK_CHIP_BUILDERS,
+  ...SOURCED_DISCRETE_BUILDERS,
+  ...PDIP8_BUILDERS,
+  pca9685: buildPca9685,
   esp32_devkit: buildEsp32Devkit,
   fc_esc_stack: buildFcStack,
   drv8833: buildDrv8833,
@@ -54,11 +66,14 @@ export const PART_BUILDERS: Record<ComponentKind, PartBuilder> = {
   // extended library (moduleGeometry.ts / partsCatalogExtra.ts)
   servo_sg90: buildServoSg90,
   servo_mg996r: buildServoMg996r,
+  servo_fs90r: buildServoFs90r,
   stepper_28byj48: buildStepper28byj48,
   n20_motor: buildN20,
   buzzer_active: buildBuzzerActive,
+  buzzer_passive: buildBuzzerPassive,
   relay_1ch: buildRelay1ch,
   dht22: buildDht22,
+  dht11: buildDht11,
   gps_neo6m: buildGpsNeo6m,
   line_tcrt5000: buildLineTcrt5000,
   ws2812_stick8: buildWs2812Stick8,

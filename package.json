@@ -8,22 +8,39 @@
     "dev": "vite --port 8060 --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --port 8060 --host 127.0.0.1",
-    "lint": "eslint src",
+    "start": "bun server/index.ts",
+    "lint": "eslint src server vite.config.ts vitest.config.ts playwright.config.ts e2e scripts/checks/*.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:e2e": "playwright test --grep @e2e",
+    "test:catalog": "vitest run partsLibrary expansion vishayCrcw diyCatalog",
+    "test:visual": "playwright test --grep @visual",
+    "test:perf": "bun scripts/checks/bundleBudget.ts && playwright test --project=chromium --grep @perf",
+    "test:security": "bun audit --audit-level high",
+    "catalog:inventory": "bun scripts/checks/catalog-inventory.ts",
+    "catalog:normalize": "bun scripts/checks/catalog-snapshot.ts normalize",
+    "catalog:validate": "bun scripts/checks/catalog-snapshot.ts validate",
+    "catalog:report": "bun scripts/checks/catalog-snapshot.ts report",
+    "catalog:diff": "bun scripts/checks/catalog-snapshot.ts diff",
+    "check:all": "bun scripts/checks/verify.ts"
   },
   "dependencies": {
+    "acorn": "8.19.0",
     "cannon-es": "^0.20.0",
     "lucide-react": "^0.468.0",
     "monaco-editor": "^0.52.2",
+    "quickjs-emscripten": "0.32.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "three": "^0.170.0",
-    "zod": "^3.24.1"
+    "zod": "4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "^9.17.0",
+    "@playwright/test": "1.64.1",
+    "@types/node": "22.20.7",
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
     "@types/three": "^0.170.0",
@@ -34,6 +51,9 @@
     "typescript": "^5.7.2",
     "typescript-eslint": "^8.19.1",
     "vite": "^6.0.6",
-    "vitest": "^2.1.8"
+    "vitest": "4.1.12"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.2"
   }
 }

@@ -2,7 +2,7 @@
 // finished bench, and list page errors. Usage: node scripts/checks/design_flow.cjs <outDir> ["request text"] [--video]
 const path = require('path');
 const fs = require('fs');
-const { chromium } = require(path.join(process.env.APPDATA, 'npm/node_modules/@playwright/mcp/node_modules/playwright'));
+const { launchBrowser, BASE_URL, STUDIO_URL } = require('./browser.cjs');
 
 const OUT = process.argv[2] || './design_flow';
 const REQUEST = process.argv[3] && !process.argv[3].startsWith('--') ? process.argv[3] : 'A rover that avoids walls and shows the distance on a screen';
@@ -11,15 +11,15 @@ const wait = (page, ms) => page.waitForTimeout(ms);
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+  const browser = await launchBrowser();
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 }, ...(VIDEO ? { recordVideo: { dir: path.join(OUT, 'video'), size: { width: 1600, height: 900 } } } : {}) });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto('http://127.0.0.1:8070/', { waitUntil: 'networkidle' });
+  await page.goto(BASE_URL, { waitUntil: 'networkidle' });
   await page.evaluate(() => localStorage.clear());
-  await page.goto('http://127.0.0.1:8070/#app', { waitUntil: 'networkidle' });
+  await page.goto(STUDIO_URL, { waitUntil: 'networkidle' });
   await wait(page, 2500);
 
   await page.getByRole('button', { name: /Design/ }).first().click();

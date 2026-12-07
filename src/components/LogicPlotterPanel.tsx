@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import type React from 'react';
 import type { SignalSample } from '../engine/runtime';
+import { scopeCsv } from '../engine/projectExports';
+import { downloadText } from './download';
 
 export interface LogicPlotterPanelProps {
   getSamples: () => readonly SignalSample[];
@@ -71,11 +73,13 @@ export function LogicPlotterPanel({
             ctx.fillText(`${ch.label}: ${lastVal.toFixed(1)} ${ch.unit}`, 8, top + 15);
 
             if (samples.length > 1) {
+              const start = samples[0]!.timeMs;
+              const span = Math.max(1, samples[samples.length - 1]!.timeMs - start);
               ctx.strokeStyle = ch.color;
               ctx.lineWidth = 2;
               ctx.beginPath();
               samples.forEach((s, i) => {
-                const x = (i / Math.max(1, samples.length - 1)) * (w - 16) + 8;
+                const x = ((s.timeMs - start) / span) * (w - 16) + 8;
                 const norm = (ch.read(s) - ch.min) / (ch.max - ch.min);
                 const clamped = Math.max(0, Math.min(1, norm));
                 const y = top + rowH - 10 - clamped * (rowH - 28);
@@ -104,12 +108,15 @@ export function LogicPlotterPanel({
           </span>
         </div>
         <div className="part-meta">
-          Real-time PWM duty, HC-SR04 echo distance, and MPU6050 yaw trace directly from the running sketch.
+          Sampled PWM duty, distance and yaw. Transitions between samples are outside this trace.
         </div>
+        <button type="button" className="btn btn-sm" onClick={() => downloadText('roboforge-scope.csv', scopeCsv(getSamples()), 'text/csv')}>Download scope CSV</button>
       </div>
 
       <canvas
         ref={canvasRef}
+        role="img"
+        aria-label="Scope traces for the two PWM outputs, distance, and yaw"
         width={360}
         height={380}
         style={{

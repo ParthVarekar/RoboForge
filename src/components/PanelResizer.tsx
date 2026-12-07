@@ -1,4 +1,5 @@
 import type React from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 /** The side panel's width the user dragged to, kept between visits (absent: the layout's own width). */
 const RIGHT_PANEL_KEY = 'roboforge.rightPanelWidth';
@@ -41,6 +42,23 @@ function limitWidth(handle: HTMLElement, width: number): number {
  * narrower, double-click it to go back to the default width; with the keyboard, focus it and use the arrow keys.
  */
 export function PanelResizer({ onResize }: { onResize: (width: number | null) => void }): React.ReactElement {
+  const element = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(RIGHT_PANEL_MIN);
+  const [maxWidth, setMaxWidth] = useState(RIGHT_PANEL_MIN);
+  useEffect(() => {
+    const handle = element.current;
+    const panel = handle?.parentElement;
+    if (!handle || !panel) return;
+    const update = () => {
+      setWidth(Math.round(panel.getBoundingClientRect().width));
+      setMaxWidth(limitWidth(handle, Number.MAX_SAFE_INTEGER));
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(panel);
+    if (panel.parentElement) observer.observe(panel.parentElement);
+    update();
+    return () => observer.disconnect();
+  }, []);
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
     const handle = e.currentTarget;
@@ -81,10 +99,15 @@ export function PanelResizer({ onResize }: { onResize: (width: number | null) =>
 
   return (
     <div
+      ref={element}
       className="panel-resizer"
       role="separator"
       aria-orientation="vertical"
       aria-label="Resize the side panel"
+      aria-controls="studio-project-tools"
+      aria-valuemin={RIGHT_PANEL_MIN}
+      aria-valuemax={maxWidth}
+      aria-valuenow={Math.min(maxWidth, Math.max(RIGHT_PANEL_MIN, width))}
       title="Drag to resize the panel. Double-click to reset."
       tabIndex={0}
       onPointerDown={onPointerDown}

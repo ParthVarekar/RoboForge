@@ -1,0 +1,1 @@
+$ bun scripts/checks/catalog-inventory.ts "docs/implementation/evidence/phase-08/broad-catalog/inventory.json"

@@ -1,0 +1,82 @@
+[
+  {
+    "name": "install",
+    "command": "bun install --frozen-lockfile",
+    "started": "2026-12-06T20:37:33.387Z",
+    "durationMs": 271,
+    "exitCode": 0,
+    "log": "install.log"
+  },
+  {
+    "name": "typecheck",
+    "command": "bun run typecheck",
+    "started": "2026-12-06T20:37:33.658Z",
+    "durationMs": 11560,
+    "exitCode": 2,
+    "log": "typecheck.log"
+  },
+  {
+    "name": "lint",
+    "command": "bun run lint",
+    "started": "2026-12-06T20:37:45.218Z",
+    "durationMs": 8937,
+    "exitCode": 1,
+    "log": "lint.log"
+  },
+  {
+    "name": "test",
+    "command": "bun run test",
+    "started": "2026-12-06T20:37:54.155Z",
+    "durationMs": 4215,
+    "exitCode": 0,
+    "log": "test.log"
+  },
+  {
+    "name": "build",
+    "command": "bun run build",
+    "started": "2026-12-06T20:37:58.370Z",
+    "durationMs": 29064,
+    "exitCode": 0,
+    "log": "build.log"
+  },
+  {
+    "name": "test:catalog",
+    "command": "bun run test:catalog",
+    "started": "2026-12-06T20:38:27.434Z",
+    "durationMs": 4004,
+    "exitCode": 0,
+    "log": "test-catalog.log"
+  },
+  {
+    "name": "test:e2e",
+    "command": "bun run test:e2e",
+    "started": "2026-12-06T20:38:31.438Z",
+    "durationMs": 899453,
+    "exitCode": 1,
+    "log": "test-e2e.log"
+  },
+  {
+    "name": "test:visual",
+    "command": "bun run test:visual",
+    "started": "2026-12-06T20:53:30.891Z",
+    "durationMs": 754195,
+    "exitCode": 1,
+    "log": "test-visual.log"
+  },
+  {
+    "name": "test:perf",
+    "command": "bun run test:perf",
+    "started": "2026-12-06T21:06:05.086Z",
+    "durationMs": 28021,
+    "exitCode": 0,
+    "log": "test-perf.log"
+  },
+  {
+    "name": "test:security",
+    "command": "bun run test:security",
+    "started": "2026-12-06T21:06:33.107Z",
+    "durationMs": 1158,
+    "exitCode": 0,
+    "log": "test-security.log"
+  }
+]

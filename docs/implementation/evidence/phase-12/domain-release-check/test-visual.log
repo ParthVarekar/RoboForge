@@ -1,0 +1,27 @@
+$ playwright test --grep @visual
+
+Running 15 tests using 1 worker
+
+(node:84956) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 [chromium] › e2e\darkTheme.spec.ts:4:1 › @visual dark workbench accessibility (14.2s)
+  ok  2 [chromium] › e2e\studio.spec.ts:72:49 › @visual light viewport matrix preserves emergency stop and avoids document overflow (1.6m)
+  ok  3 [chromium] › e2e\studio.spec.ts:72:49 › @visual dark viewport matrix preserves emergency stop and avoids document overflow (1.5m)
+  ok  4 [chromium] › e2e\studio.spec.ts:99:1 › @visual landing and bench accessibility (14.5s)
+  ok  5 [chromium] › e2e\workflows.spec.ts:77:1 › @visual DHT11 V1.3 renders a catalog thumbnail or reports unavailable graphics (13.3s)
+(node:61684) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  6 [firefox] › e2e\darkTheme.spec.ts:4:1 › @visual dark workbench accessibility (14.3s)
+  ok  7 [firefox] › e2e\studio.spec.ts:72:49 › @visual light viewport matrix preserves emergency stop and avoids document overflow (12.3s)
+  ok  8 [firefox] › e2e\studio.spec.ts:72:49 › @visual dark viewport matrix preserves emergency stop and avoids document overflow (13.9s)
+  ok  9 [firefox] › e2e\studio.spec.ts:99:1 › @visual landing and bench accessibility (13.9s)
+  ok 10 [firefox] › e2e\workflows.spec.ts:77:1 › @visual DHT11 V1.3 renders a catalog thumbnail or reports unavailable graphics (10.5s)
+(node:14604) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 11 [webkit] › e2e\darkTheme.spec.ts:4:1 › @visual dark workbench accessibility (19.3s)
+  ok 12 [webkit] › e2e\studio.spec.ts:72:49 › @visual light viewport matrix preserves emergency stop and avoids document overflow (21.6s)
+  ok 13 [webkit] › e2e\studio.spec.ts:72:49 › @visual dark viewport matrix preserves emergency stop and avoids document overflow (23.0s)
+  ok 14 [webkit] › e2e\studio.spec.ts:99:1 › @visual landing and bench accessibility (19.2s)
+  ok 15 [webkit] › e2e\workflows.spec.ts:77:1 › @visual DHT11 V1.3 renders a catalog thumbnail or reports unavailable graphics (14.5s)
+
+  15 passed (6.7m)

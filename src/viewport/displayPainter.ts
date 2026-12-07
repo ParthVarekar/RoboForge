@@ -151,7 +151,8 @@ function paintKey(panel: DisplayPanel | undefined, nowMs: number): string {
 }
 
 /** Repaints every screen whose panel changed since it was last painted. Cheap when nothing changed. */
-export function paintDisplays(surfaces: readonly PlacedDisplaySurface[], bench: DisplayBench | null, nowMs: number): void {
+export function paintDisplays(surfaces: readonly PlacedDisplaySurface[], bench: DisplayBench | null, nowMs: number): boolean {
+  let changed = false;
   for (const { componentId, surface } of surfaces) {
     const panel = bench?.panel(componentId);
     const key = paintKey(panel, nowMs);
@@ -166,5 +167,7 @@ export function paintDisplays(surfaces: readonly PlacedDisplaySurface[], bench: 
       surface.material.emissiveIntensity = lcd?.powered && lcd.backlight ? 1.15 : 0.45;
     }
     surface.texture.needsUpdate = true;
+    changed = true;
   }
+  return changed;
 }

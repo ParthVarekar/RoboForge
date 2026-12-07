@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { AXIAL_LEAD_END, TO220_FEET, TO92_FEET } from '../../catalog/moduleGeometry';
+import { MCC_DO41 } from '../../catalog/sourcedDiscretes';
 import { labelTexture } from '../kit/boardArt';
 import { leadTube, v3 } from '../kit/leads';
 import { PBR, markShared, plastic } from '../kit/pbr';
@@ -61,6 +62,16 @@ export const buildDiode1n4007: PartBuilder = ({ group }) => {
   }
   group.add(cylAlong('x', 1.37 * MM, 0.9 * MM, plastic(0xa9adb3, 0.45), 1.75 * MM, y, 0, 32));
   group.add(cylAlong('x', 0.4 * MM, AXIAL_LEAD_END * 2, PBR.tin(), 0, y, 0, 10));
+};
+
+export const buildMccRectifier: PartBuilder = ({ instance, group }) => {
+  const { body, diameter, span, leadDiameter } = MCC_DO41;
+  const r = diameter * MM / 2;
+  const marking = instance.kind.slice(4, -2).toUpperCase();
+  const shell = new THREE.MeshPhysicalMaterial({ map: axialPrint(marking), roughness: 0.45, clearcoat: 0.3 });
+  group.add(cylAlong('x', r, body * MM, shell, 0, r, 0));
+  group.add(cylAlong('x', r + 0.015 * MM, body * 0.17 * MM, plastic(0xa9adb3, 0.45), body * 0.32 * MM, r, 0));
+  group.add(cylAlong('x', leadDiameter * MM / 2, span * MM, PBR.tin(), 0, r, 0));
 };
 
 /** 2N2222A (TO-92) standing, flat face toward the south, legs E-B-C bent into feet. */

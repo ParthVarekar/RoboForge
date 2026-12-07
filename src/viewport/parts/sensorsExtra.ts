@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { DHT22, GPS_NEO6M, LINE_TCRT5000 } from '../../catalog/moduleGeometry';
+import { DHT11, DHT22, GPS_NEO6M, LINE_TCRT5000, dht11PinTip } from '../../catalog/moduleGeometry';
 import { leadTube, v3 } from '../kit/leads';
 import { chipPassive, ledSmd, shieldCan, soic, sot23 } from '../kit/packages';
 import { PBR, plastic, siliconeJacket } from '../kit/pbr';
@@ -8,6 +8,43 @@ import { patchAntenna, trimpot3362 } from '../kit/thruhole';
 import { moduleBoard } from './moduleKit';
 import { box, cyl, extrudeMm, roundedRectPath, sideLabel, topLabel } from './shapes';
 import type { PartBuilder } from './types';
+
+/** Four straight leads and the six rows of vents shown in the Aosong V1.3 drawing. */
+export const buildDht11: PartBuilder = ({ group }) => {
+  const { widthMm, heightMm, depthMm, leadLengthMm, leadWidthMm, leadDepthMm } = DHT11;
+  const caseMaterial = plastic(0x43a6d8, 0.55, 0.1);
+  const ventBacking = plastic(0x173b49, 0.85);
+  const thickness = 0.6;
+  const y = leadLengthMm * MM;
+  const centerY = y + heightMm * MM / 2;
+  const face = new THREE.Shape();
+  roundedRectPath(face, -widthMm / 2, 0, widthMm, heightMm, 0.45);
+  for (const [row, columns] of [5, 3, 5, 5, 3, 3].entries()) {
+    for (let column = 0; column < columns; column += 1) {
+      const hole = new THREE.Path();
+      const x = (column - (columns - 1) / 2) * 2.32;
+      roundedRectPath(hole, x - 0.7, 2.0 + row * 2.35, 1.4, 1.4, 0.13);
+      face.holes.push(hole);
+    }
+  }
+  const grille = new THREE.Mesh(extrudeMm(face, thickness, 0), caseMaterial);
+  grille.position.set(0, y, (depthMm / 2 - thickness) * MM);
+  grille.castShadow = true;
+  group.add(grille);
+  const w = widthMm * MM;
+  const h = heightMm * MM;
+  const d = depthMm * MM;
+  const shell = thickness * MM;
+  group.add(box(w, h, shell, caseMaterial, 0, centerY, (-d + shell) / 2));
+  group.add(box(w, shell, d - shell, caseMaterial, 0, y + shell / 2, shell / 2));
+  group.add(box(w, shell, d - shell, caseMaterial, 0, y + h - shell / 2, shell / 2));
+  for (const sign of [-1, 1]) group.add(box(shell, h, d - shell, caseMaterial, sign * (w - shell) / 2, centerY, shell / 2));
+  group.add(box(w - 2 * shell, h - 2 * shell, shell, ventBacking, 0, centerY, d / 2 - 3 * shell));
+  for (const [index] of DHT11.pins.entries()) {
+    const [x, , z] = dht11PinTip(index);
+    group.add(box(leadWidthMm * MM, y, leadDepthMm * MM, PBR.tin(), x, y / 2, z));
+  }
+};
 
 /* ================================================================== DHT22 / AM2302 */
 

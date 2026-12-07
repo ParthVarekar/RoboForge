@@ -1,0 +1,6 @@
+part,quantity,variant_id,unit_mass_g,catalog_unit_estimate_usd,price_observed_on,revision,datasheet
+"ESP32 DevKit V1",1,"esp32_devkit",12,8.00,,"",""
+"2S Li-Ion Pack (7.4V 2200mAh)",1,"battery_2s_2200",95,12.00,,"",""
+"Vishay CRCW060310R2FKEA · 10.2 Ω",1,"vishay_crcw060310r2fkea",0.002,,,"20035 · 2026-04-14","https://www.vishay.com/docs/20035/dcrcwe3.pdf"
+"Vishay CRCW0805562RFKEA · 562 Ω",1,"vishay_crcw0805562rfkea",0.0055,,,"20035 · 2026-04-14","https://www.vishay.com/docs/20035/dcrcwe3.pdf"
+"Vishay CRCW12061M00FKEA · 1 MΩ",1,"vishay_crcw12061m00fkea",0.01,,,"20035 · 2026-04-14","https://www.vishay.com/docs/20035/dcrcwe3.pdf"

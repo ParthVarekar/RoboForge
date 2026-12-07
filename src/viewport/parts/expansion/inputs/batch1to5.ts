@@ -68,8 +68,8 @@ import type { PartBuilder } from '../../types';
 
 /* ================================================================== Batch 1 builders */
 
-const buildResistor220: PartBuilder = ({ group }) => {
-  axialResistor(group, { ohms: 220, ...RESISTOR_220 });
+const buildResistor220: PartBuilder = ({ group, instance }) => {
+  axialResistor(group, { ohms: instance.parameters?.resistanceOhms ?? 220, ...RESISTOR_220 });
 };
 
 const buildDiode1n5819: PartBuilder = ({ group }) => {

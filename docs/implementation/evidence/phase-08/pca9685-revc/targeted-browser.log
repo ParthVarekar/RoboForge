@@ -1,0 +1,15 @@
+[WebServer] $ bun server/index.ts
+
+Running 3 tests using 1 worker
+
+(node:18308) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [chromium] › e2e\workflows.spec.ts:86:3 › @visual Adafruit PCA9685 Rev C renders a catalog thumbnail or reports unavailable graphics (21.7s)
+(node:77868) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 2 [firefox] › e2e\workflows.spec.ts:86:3 › @visual Adafruit PCA9685 Rev C renders a catalog thumbnail or reports unavailable graphics (25.9s)
+(node:48024) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 3 [webkit] › e2e\workflows.spec.ts:86:3 › @visual Adafruit PCA9685 Rev C renders a catalog thumbnail or reports unavailable graphics (29.7s)
+
+  3 passed (1.5m)

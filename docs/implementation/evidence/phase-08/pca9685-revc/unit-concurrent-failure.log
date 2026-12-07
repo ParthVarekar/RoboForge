@@ -1,0 +1,43 @@
+$ vitest run
+
+ RUN  v4.1.12 C:/Users/tawde/OneDrive/Desktop/RoboForge
+
+ ❯ src/engine/__tests__/roomMapper.test.ts (3 tests | 2 failed) 16607ms
+     × explores and maps the default 2-bag 3D Arena with zero collisions 6246ms
+     × explores and maps a crowded 4-obstacle 3D Arena with zero collisions 5490ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/engine/__tests__/roomMapper.test.ts > Autonomous 360-deg Room Mapper > explores and maps the default 2-bag 3D Arena with zero collisions
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/engine/__tests__/roomMapper.test.ts:75:3
+     73|
+     74| describe('Autonomous 360-deg Room Mapper', () => {
+     75|   it('explores and maps the default 2-bag 3D Arena with zero collision…
+       |   ^
+     76|     const res = await runMappedSimulation(DEFAULT_ARENA_OBSTACLES, 28_…
+     77|     expect(res.errors).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/engine/__tests__/roomMapper.test.ts > Autonomous 360-deg Room Mapper > explores and maps a crowded 4-obstacle 3D Arena with zero collisions
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/engine/__tests__/roomMapper.test.ts:84:3
+     82|   });
+     83|
+     84|   it('explores and maps a crowded 4-obstacle 3D Arena with zero collis…
+       |   ^
+     85|     const crowded: ArenaObstacle[] = [
+     86|       ...DEFAULT_ARENA_OBSTACLES,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 26 passed (27)
+      Tests  2 failed | 307 passed (309)
+   Start at  23:37:17
+   Duration  24.63s (transform 78.55s, setup 0ms, import 165.98s, tests 72.18s, environment 9ms)
+
+error: script "test" exited with code 1

@@ -47,6 +47,7 @@ export function buildRoboForgeBridgeSpec(
     projectName: project.name,
     parts: project.components.map((c) => {
       const spec = getPartSpec(c.kind);
+      if (spec.massGrams === null) throw new Error(`Bridge v1 requires a documented mass for ${spec.name}.`);
       return {
         roboforgePartId: spec.roboforgePartId,
         kind: c.kind,

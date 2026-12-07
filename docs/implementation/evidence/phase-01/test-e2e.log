@@ -1,0 +1,204 @@
+
+Running 6 tests using 1 worker
+
+  x  1 [chromium] › e2e\studio.spec.ts:21:1 › @e2e landing can launch the bench and the emergency stop remains available (56.7s)
+  x  2 [chromium] › e2e\studio.spec.ts:34:1 › @e2e every preset can be opened and fitted (4.1m)
+  x  3 [firefox] › e2e\studio.spec.ts:21:1 › @e2e landing can launch the bench and the emergency stop remains available (46.7s)
+  x  4 [firefox] › e2e\studio.spec.ts:34:1 › @e2e every preset can be opened and fitted (4.1m)
+  ok 5 [webkit] › e2e\studio.spec.ts:21:1 › @e2e landing can launch the bench and the emergency stop remains available (28.2s)
+  x  6 [webkit] › e2e\studio.spec.ts:34:1 › @e2e every preset can be opened and fitted (4.1m)
+
+
+  1) [chromium] › e2e\studio.spec.ts:21:1 › @e2e landing can launch the bench and the emergency stop remains available 
+
+    Error: expect(locator).toBeInViewport() failed
+
+    Locator: getByRole('button', { name: 'E-STOP', exact: true })
+    Expected: in viewport
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeInViewport" getByRole('button', { name: 'E-STOP', exact: true }) with timeout 15000ms
+      - waiting for getByRole('button', { name: 'E-STOP', exact: true })
+        - waiting for navigation to finish...
+        - navigated to "http://127.0.0.1:8070/#app?preset=roboforge_rover&mode=workbench"
+
+
+      27 |   await page.keyboard.press('Enter');
+      28 |   await expect(page.getByLabel('Starter Preset')).toBeVisible();
+    > 29 |   await expect(page.getByRole('button', { name: 'E-STOP', exact: true })).toBeInViewport();
+         |                                                                           ^
+      30 |   await info.attach('browser', { body: browser.version(), contentType: 'text/plain' });
+      31 |   expect(issues).toEqual([]);
+      32 | });
+        at C:\Users\tawde\OneDrive\Desktop\RoboForge\e2e\studio.spec.ts:29:75
+
+    Error Context: docs\implementation\evidence\phase-01\test-e2e\studio--e2e-landing-can-la-f33a6-ency-stop-remains-available-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-01\test-e2e\studio--e2e-landing-can-la-f33a6-ency-stop-remains-available-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace docs\implementation\evidence\phase-01\test-e2e\studio--e2e-landing-can-la-f33a6-ency-stop-remains-available-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › e2e\studio.spec.ts:34:1 › @e2e every preset can be opened and fitted ─────────────
+
+    Test timeout of 240000ms exceeded.
+
+    Error: locator.click: Test timeout of 240000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Replace my build' })
+
+
+      42 |     if (await preset.inputValue() !== id) {
+      43 |       await preset.selectOption(id);
+    > 44 |       await expect.poll(async () => (await preset.inputValue()) === id || (await confirm.isVisible())).toBe(true);
+         |                     ^
+      45 |       if (await confirm.isVisible()) await confirm.click();
+      46 |     }
+      47 |     await expect(preset).toHaveValue(id);
+        at C:\Users\tawde\OneDrive\Desktop\RoboForge\e2e\studio.spec.ts:44:21
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-01\test-e2e\studio--e2e-every-preset-can-be-opened-and-fitted-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: docs\implementation\evidence\phase-01\test-e2e\studio--e2e-every-preset-can-be-opened-and-fitted-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-01\test-e2e\studio--e2e-every-preset-can-be-opened-and-fitted-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace docs\implementation\evidence\phase-01\test-e2e\studio--e2e-every-preset-can-be-opened-and-fitted-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [firefox] › e2e\studio.spec.ts:21:1 › @e2e landing can launch the bench and the emergency stop remains available 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByLabel('Starter Preset')
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByLabel('Starter Preset') with timeout 15000ms
+      - waiting for getByLabel('Starter Preset')
+
+
+      26 |   await launch.focus();
+      27 |   await page.keyboard.press('Enter');
+    > 28 |   await expect(page.getByLabel('Starter Preset')).toBeVisible();
+         |                                                   ^
+      29 |   await expect(page.getByRole('button', { name: 'E-STOP', exact: true })).toBeInViewport();
+      30 |   await info.attach('browser', { body: browser.version(), contentType: 'text/plain' });
+      31 |   expect(issues).toEqual([]);
+        at C:\Users\tawde\OneDrive\Desktop\RoboForge\e2e\studio.spec.ts:28:51
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-01\test-e2e\studio--e2e-landing-can-la-f33a6-ency-stop-remains-available-firefox\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: docs\implementation\evidence\phase-01\test-e2e\studio--e2e-landing-can-la-f33a6-ency-stop-remains-available-firefox\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-01\test-e2e\studio--e2e-landing-can-la-f33a6-ency-stop-remains-available-firefox\trace.zip
+    Usage:
+
+        npx playwright show-trace docs\implementation\evidence\phase-01\test-e2e\studio--e2e-landing-can-la-f33a6-ency-stop-remains-available-firefox\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [firefox] › e2e\studio.spec.ts:34:1 › @e2e every preset can be opened and fitted ──────────────
+
+    Test timeout of 240000ms exceeded.
+
+    Error: locator.click: Test timeout of 240000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Replace my build' })
+
+
+      42 |     if (await preset.inputValue() !== id) {
+      43 |       await preset.selectOption(id);
+    > 44 |       await expect.poll(async () => (await preset.inputValue()) === id || (await confirm.isVisible())).toBe(true);
+         |                     ^
+      45 |       if (await confirm.isVisible()) await confirm.click();
+      46 |     }
+      47 |     await expect(preset).toHaveValue(id);
+        at C:\Users\tawde\OneDrive\Desktop\RoboForge\e2e\studio.spec.ts:44:21
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-01\test-e2e\studio--e2e-every-preset-can-be-opened-and-fitted-firefox\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: docs\implementation\evidence\phase-01\test-e2e\studio--e2e-every-preset-can-be-opened-and-fitted-firefox\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-01\test-e2e\studio--e2e-every-preset-can-be-opened-and-fitted-firefox\trace.zip
+    Usage:
+
+        npx playwright show-trace docs\implementation\evidence\phase-01\test-e2e\studio--e2e-every-preset-can-be-opened-and-fitted-firefox\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [webkit] › e2e\studio.spec.ts:34:1 › @e2e every preset can be opened and fitted ───────────────
+
+    Test timeout of 240000ms exceeded.
+
+    Error: locator.click: Test timeout of 240000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Replace my build' })
+        - waiting for navigation to finish...
+        - navigated to "http://127.0.0.1:8070/#app"
+
+
+      42 |     if (await preset.inputValue() !== id) {
+      43 |       await preset.selectOption(id);
+    > 44 |       await expect.poll(async () => (await preset.inputValue()) === id || (await confirm.isVisible())).toBe(true);
+         |                     ^
+      45 |       if (await confirm.isVisible()) await confirm.click();
+      46 |     }
+      47 |     await expect(preset).toHaveValue(id);
+        at C:\Users\tawde\OneDrive\Desktop\RoboForge\e2e\studio.spec.ts:44:21
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-01\test-e2e\studio--e2e-every-preset-can-be-opened-and-fitted-webkit\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: docs\implementation\evidence\phase-01\test-e2e\studio--e2e-every-preset-can-be-opened-and-fitted-webkit\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-01\test-e2e\studio--e2e-every-preset-can-be-opened-and-fitted-webkit\trace.zip
+    Usage:
+
+        npx playwright show-trace docs\implementation\evidence\phase-01\test-e2e\studio--e2e-every-preset-can-be-opened-and-fitted-webkit\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5 failed
+    [chromium] › e2e\studio.spec.ts:21:1 › @e2e landing can launch the bench and the emergency stop remains available 
+    [chromium] › e2e\studio.spec.ts:34:1 › @e2e every preset can be opened and fitted ──────────────
+    [firefox] › e2e\studio.spec.ts:21:1 › @e2e landing can launch the bench and the emergency stop remains available 
+    [firefox] › e2e\studio.spec.ts:34:1 › @e2e every preset can be opened and fitted ───────────────
+    [webkit] › e2e\studio.spec.ts:34:1 › @e2e every preset can be opened and fitted ────────────────
+  1 passed (15.0m)
+
+$ playwright test --grep @e2e
+[WebServer] $ vite --port 8060 --host 127.0.0.1 --port "8070"
+[WebServer] (node:82168) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+(node:45980) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42616) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:50664) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:36440) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4896) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+error: script "test:e2e" exited with code 1

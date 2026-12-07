@@ -1,0 +1,37 @@
+
+ RUN  v4.1.12 C:/Users/tawde/OneDrive/Desktop/RoboForge
+
+ ❯ src/engine/__tests__/diyCatalog.test.ts (10 tests | 1 failed) 1315ms
+     × indexes licensed supplier records by maker, family, MPN and SKU without creating substitute models 20ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/engine/__tests__/diyCatalog.test.ts > DIY catalog and project layouts > indexes licensed supplier records by maker, family, MPN and SKU without creating substitute models
+AssertionError: expected { …(7) } to match object { name: 'Teltonika RUT955', …(1) }
+(5 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "name": "Teltonika RUT955",
+-   "url": "https://thingsboard.io/iot-hub/devices/teltonika-rut955/",
++   "url": "https://thingsboard.io/iot-hub/devices/teltonika-rut955-and-siemens-logo/",
+  }
+
+ ❯ src/engine/__tests__/diyCatalog.test.ts:61:77
+     59|     expect(searchComponentReferences('3M5607CT-ND', 'Connectors')[0]).…
+     60|     expect(searchComponentReferences('IoT Hub gateway')).toContainEqua…
+     61|     expect(searchComponentReferences('Teltonika RUT955', 'IoT Devices'…
+       |                                                                             ^
+     62|     expect(findComponentReferences('Layout with a 2908-05WB-MG and NE5…
+     63|     expect(findComponentReferences('Layout with a 1N4001-TP.')).toEqua…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 14 passed (15)
+   Start at  00:16:00
+   Duration  4.79s (transform 2.74s, setup 0ms, import 4.34s, tests 1.94s, environment 1ms)
+

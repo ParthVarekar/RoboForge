@@ -1,0 +1,6 @@
+bun audit v1.4.5 (a7733435c)
+
+
+$ bun audit --audit-level high
+error: POST https://registry.npmjs.org/-/npm/v1/security/advisories/bulk - DNSResolveFailed
+error: script "test:security" exited with code 1

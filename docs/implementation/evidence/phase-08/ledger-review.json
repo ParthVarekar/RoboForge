@@ -1,0 +1,12 @@
+{
+  "roadmap": 16,
+  "topLevel": 897,
+  "nested": 14,
+  "dispositions": {
+    "new_verified": 7,
+    "pending": 917,
+    "quarantined": 3
+  },
+  "uniqueIds": true,
+  "invalidCanonicalIds": []
+}

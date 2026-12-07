@@ -1,0 +1,368 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--project=chromium",
+      "--grep",
+      "@perf"
+    ],
+    "configFile": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\playwright.config.ts",
+    "rootDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/docs/implementation/evidence/phase-12/lazy-startup/perf",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      },
+      {
+        "outputDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/docs/implementation/evidence/phase-12/lazy-startup/perf",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "firefox",
+        "name": "firefox",
+        "testDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/e2e",
+        "testIgnore": [
+          "**/performance.spec.ts"
+        ],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      },
+      {
+        "outputDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/docs/implementation/evidence/phase-12/lazy-startup/perf",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "webkit",
+        "name": "webkit",
+        "testDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/e2e",
+        "testIgnore": [
+          "**/performance.spec.ts"
+        ],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-12\\lazy-startup\\perf",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium",
+        "testDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "snapshotDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 90000,
+        "use": {
+          "baseURL": "http://127.0.0.1:8085/",
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "browserName": "chromium",
+          "launchOptions": {
+            "args": [
+              "--use-angle=swiftshader",
+              "--enable-unsafe-swiftshader"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "docs/implementation/evidence/phase-12/lazy-startup/perf/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": {
+      "command": "bun run start",
+      "env": {
+        "PORT": "8085",
+        "ROBOFORGE_ENABLE_REMOTE_AI": "0"
+      },
+      "url": "http://127.0.0.1:8085/",
+      "timeout": 90000,
+      "reuseExistingServer": false
+    }
+  },
+  "suites": [
+    {
+      "title": "performance.spec.ts",
+      "file": "performance.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "@perf cold landing and launch budgets on desktop",
+          "ok": false,
+          "tags": [
+            "perf"
+          ],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 28744,
+                  "error": {
+                    "message": "Error: landing LCP p95\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2500\u001b[39m\nReceived:    \u001b[31m2980\u001b[39m",
+                    "stack": "Error: landing LCP p95\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2500\u001b[39m\nReceived:    \u001b[31m2980\u001b[39m\n    at C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\performance.spec.ts:96:55",
+                    "location": {
+                      "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\performance.spec.ts",
+                      "column": 55,
+                      "line": 96
+                    },
+                    "snippet": "  94 |       contentType: 'application/json',\n  95 |     });\n> 96 |     expect.soft(summary.lcpMs.p95, 'landing LCP p95').toBeLessThanOrEqual(profile.lcpMs);\n     |                                                       ^\n  97 |     expect.soft(summary.cls.p95, 'landing CLS p95').toBeLessThanOrEqual(0.1);\n  98 |     expect.soft(summary.timeToActionMs.p95, 'time from app navigation to actionable E-STOP p95').toBeLessThanOrEqual(5_000);\n  99 |   });"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\performance.spec.ts",
+                        "column": 55,
+                        "line": 96
+                      },
+                      "message": "Error: landing LCP p95\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2500\u001b[39m\nReceived:    \u001b[31m2980\u001b[39m\n\n  94 |       contentType: 'application/json',\n  95 |     });\n> 96 |     expect.soft(summary.lcpMs.p95, 'landing LCP p95').toBeLessThanOrEqual(profile.lcpMs);\n     |                                                       ^\n  97 |     expect.soft(summary.cls.p95, 'landing CLS p95').toBeLessThanOrEqual(0.1);\n  98 |     expect.soft(summary.timeToActionMs.p95, 'time from app navigation to actionable E-STOP p95').toBeLessThanOrEqual(5_000);\n  99 |   });\n    at C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\performance.spec.ts:96:55"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T08:02:38.964Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "profile-metrics",
+                      "contentType": "application/json",
+                      "body": "ewogICJicm93c2VyIjogIjE1Ni4wLjgwNzguNCIsCiAgInBsYXRmb3JtIjogIndpbjMyIiwKICAib3NSZWxlYXNlIjogIjEwLjAuMjYzMDAiLAogICJjcHUiOiAiMTJ0aCBHZW4gSW50ZWwoUikgQ29yZShUTSkgaTUtMTI1MDBIIiwKICAicHJvZmlsZSI6IHsKICAgICJuYW1lIjogImRlc2t0b3AiLAogICAgIndpZHRoIjogMTI4MCwKICAgICJoZWlnaHQiOiA4MDAsCiAgICAiZHByIjogMSwKICAgICJjcHUiOiAxLAogICAgImxhdGVuY3lNcyI6IDIwLAogICAgImRvd25sb2FkTWJpdCI6IDEyLAogICAgInVwbG9hZE1iaXQiOiA0LAogICAgImxjcE1zIjogMjUwMAogIH0sCiAgInJ1bnMiOiBbCiAgICB7CiAgICAgICJsY3BNcyI6IDg2MCwKICAgICAgImNscyI6IDAsCiAgICAgICJ0aW1lVG9BY3Rpb25NcyI6IDE1MDkKICAgIH0sCiAgICB7CiAgICAgICJsY3BNcyI6IDE4MTIsCiAgICAgICJjbHMiOiAwLAogICAgICAidGltZVRvQWN0aW9uTXMiOiAxMzE0CiAgICB9LAogICAgewogICAgICAibGNwTXMiOiAyOTgwLAogICAgICAiY2xzIjogMCwKICAgICAgInRpbWVUb0FjdGlvbk1zIjogMTM2MQogICAgfQogIF0sCiAgInN1bW1hcnkiOiB7CiAgICAibGNwTXMiOiB7CiAgICAgICJwNTAiOiAxODEyLAogICAgICAicDk1IjogMjk4MAogICAgfSwKICAgICJjbHMiOiB7CiAgICAgICJwNTAiOiAwLAogICAgICAicDk1IjogMAogICAgfSwKICAgICJ0aW1lVG9BY3Rpb25NcyI6IHsKICAgICAgInA1MCI6IDEzNjEsCiAgICAgICJwOTUiOiAxNTA5CiAgICB9CiAgfQp9"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-12\\lazy-startup\\perf\\performance--perf-cold-landing-and-launch-budgets-on-desktop-chromium\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-12\\lazy-startup\\perf\\performance--perf-cold-landing-and-launch-budgets-on-desktop-chromium\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\performance.spec.ts",
+                    "column": 55,
+                    "line": 96
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "b15d6361b2fc38288977-c5c4a94a248f258cb44d",
+          "file": "performance.spec.ts",
+          "line": 37,
+          "column": 3
+        },
+        {
+          "title": "@perf cold landing and launch budgets on phone emulation",
+          "ok": false,
+          "tags": [
+            "perf"
+          ],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 41898,
+                  "error": {
+                    "message": "Error: time from app navigation to actionable E-STOP p95\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m5000\u001b[39m\nReceived:    \u001b[31m5544\u001b[39m",
+                    "stack": "Error: time from app navigation to actionable E-STOP p95\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m5000\u001b[39m\nReceived:    \u001b[31m5544\u001b[39m\n    at C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\performance.spec.ts:98:98",
+                    "location": {
+                      "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\performance.spec.ts",
+                      "column": 98,
+                      "line": 98
+                    },
+                    "snippet": "   96 |     expect.soft(summary.lcpMs.p95, 'landing LCP p95').toBeLessThanOrEqual(profile.lcpMs);\n   97 |     expect.soft(summary.cls.p95, 'landing CLS p95').toBeLessThanOrEqual(0.1);\n>  98 |     expect.soft(summary.timeToActionMs.p95, 'time from app navigation to actionable E-STOP p95').toBeLessThanOrEqual(5_000);\n      |                                                                                                  ^\n   99 |   });\n  100 | }\n  101 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\performance.spec.ts",
+                        "column": 98,
+                        "line": 98
+                      },
+                      "message": "Error: time from app navigation to actionable E-STOP p95\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m5000\u001b[39m\nReceived:    \u001b[31m5544\u001b[39m\n\n   96 |     expect.soft(summary.lcpMs.p95, 'landing LCP p95').toBeLessThanOrEqual(profile.lcpMs);\n   97 |     expect.soft(summary.cls.p95, 'landing CLS p95').toBeLessThanOrEqual(0.1);\n>  98 |     expect.soft(summary.timeToActionMs.p95, 'time from app navigation to actionable E-STOP p95').toBeLessThanOrEqual(5_000);\n      |                                                                                                  ^\n   99 |   });\n  100 | }\n  101 |\n    at C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\performance.spec.ts:98:98"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T08:03:10.859Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "profile-metrics",
+                      "contentType": "application/json",
+                      "body": "ewogICJicm93c2VyIjogIjE1Ni4wLjgwNzguNCIsCiAgInBsYXRmb3JtIjogIndpbjMyIiwKICAib3NSZWxlYXNlIjogIjEwLjAuMjYzMDAiLAogICJjcHUiOiAiMTJ0aCBHZW4gSW50ZWwoUikgQ29yZShUTSkgaTUtMTI1MDBIIiwKICAicHJvZmlsZSI6IHsKICAgICJuYW1lIjogInBob25lIGVtdWxhdGlvbiIsCiAgICAid2lkdGgiOiAzOTAsCiAgICAiaGVpZ2h0IjogODQ0LAogICAgImRwciI6IDIsCiAgICAiY3B1IjogMywKICAgICJsYXRlbmN5TXMiOiA2MCwKICAgICJkb3dubG9hZE1iaXQiOiA0LAogICAgInVwbG9hZE1iaXQiOiAyLAogICAgImxjcE1zIjogMzAwMAogIH0sCiAgInJ1bnMiOiBbCiAgICB7CiAgICAgICJsY3BNcyI6IDIyODAsCiAgICAgICJjbHMiOiAwLAogICAgICAidGltZVRvQWN0aW9uTXMiOiA0OTE0CiAgICB9LAogICAgewogICAgICAibGNwTXMiOiAyNjc2LAogICAgICAiY2xzIjogMCwKICAgICAgInRpbWVUb0FjdGlvbk1zIjogNTU0NAogICAgfSwKICAgIHsKICAgICAgImxjcE1zIjogMjMxMiwKICAgICAgImNscyI6IDAsCiAgICAgICJ0aW1lVG9BY3Rpb25NcyI6IDM5MTUKICAgIH0KICBdLAogICJzdW1tYXJ5IjogewogICAgImxjcE1zIjogewogICAgICAicDUwIjogMjMxMiwKICAgICAgInA5NSI6IDI2NzYKICAgIH0sCiAgICAiY2xzIjogewogICAgICAicDUwIjogMCwKICAgICAgInA5NSI6IDAKICAgIH0sCiAgICAidGltZVRvQWN0aW9uTXMiOiB7CiAgICAgICJwNTAiOiA0OTE0LAogICAgICAicDk1IjogNTU0NAogICAgfQogIH0KfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-12\\lazy-startup\\perf\\performance--perf-cold-lan-e8caf--budgets-on-phone-emulation-chromium\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-12\\lazy-startup\\perf\\performance--perf-cold-lan-e8caf--budgets-on-phone-emulation-chromium\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\performance.spec.ts",
+                    "column": 98,
+                    "line": 98
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "b15d6361b2fc38288977-86ab23dbae9b0c439ea5",
+          "file": "performance.spec.ts",
+          "line": 37,
+          "column": 3
+        }
+      ]
+    },
+    {
+      "title": "studio.spec.ts",
+      "file": "studio.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "@perf initial landing and studio render timings",
+          "ok": true,
+          "tags": [
+            "perf"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14607,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T08:03:57.059Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "load-timings",
+                      "contentType": "application/json",
+                      "body": "ewogICJicm93c2VyIjogIjE1Ni4wLjgwNzguNCIsCiAgInBsYXRmb3JtIjogIndpbjMyIiwKICAibWVhc3VyZW1lbnRzIjogWwogICAgewogICAgICAicm91dGUiOiAiLyIsCiAgICAgICJ0aW1lVG9Db250cm9sTXMiOiA0NzYKICAgIH0sCiAgICB7CiAgICAgICJyb3V0ZSI6ICIvI2FwcCIsCiAgICAgICJ0aW1lVG9Db250cm9sTXMiOiA4Nzk2CiAgICB9CiAgXQp9"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-4182f6d08120a4fbe7c9",
+          "file": "studio.spec.ts",
+          "line": 117,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-07T08:02:35.146Z",
+    "duration": 102453.53099999999,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}

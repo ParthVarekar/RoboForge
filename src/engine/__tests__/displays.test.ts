@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { createPresetProject } from '../../catalog/presets';
 import { createActuatorLibraries } from '../actuatorLibs';
 import { analyzeCircuit } from '../circuit';
@@ -7,8 +7,10 @@ import { createDisplayLibraries } from '../displays/libraries';
 import { DisplayBench, Hd44780Panel, type I2cDeviceWiring, type Ssd1306Panel } from '../displays/panels';
 import { HAL_CLASSES, halEntry } from '../halApi';
 import { decodeSketchText } from '../printFormat';
-import { VirtualEsp32Runtime, type SerialEntry } from '../runtime';
+import { preloadSketchRuntime, VirtualEsp32Runtime, type SerialEntry } from '../runtime';
 import { transpileArduinoSketch } from '../sketchTranspiler';
+
+beforeAll(async () => { await preloadSketchRuntime(); });
 
 const OLED: I2cDeviceWiring = { componentId: 'oled_1', kind: 'oled_ssd1306', address: 0x3c, powered: true, supplyV: 3.3, sdaGpio: 32, sclGpio: 33 };
 const LCD: I2cDeviceWiring = { componentId: 'lcd_1', kind: 'lcd1602_i2c', address: 0x27, powered: true, supplyV: 5.2, sdaGpio: 32, sclGpio: 33 };
@@ -24,6 +26,7 @@ async function run(sketch: string, bench: DisplayBench): Promise<{ log: SerialEn
   const log: SerialEntry[] = [];
   const errors: string[] = [];
   let t = 0;
+  let delays = 0;
   const rt = new VirtualEsp32Runtime({
     isEsp32Powered: () => true,
     isMpuReady: () => true,
@@ -39,14 +42,12 @@ async function run(sketch: string, bench: DisplayBench): Promise<{ log: SerialEn
       nowMs: () => t,
       sleep: async (ms) => {
         t += ms;
-        await new Promise((r) => setTimeout(r, 0));
+        if (ms > 0 && ++delays === 4) rt.stop();
       },
     },
   });
   const res = rt.start(sketch);
   if (!res.ok) throw new Error(res.error);
-  await new Promise((r) => setTimeout(r, 30));
-  rt.stop();
   await rt.waitUntilStopped();
   return { log, errors };
 }

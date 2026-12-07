@@ -1,0 +1,103 @@
+vite v6.4.6 building for production...
+transforming...
+✓ 2774 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                               1.19 kB │ gzip:     0.64 kB
+dist/assets/codicon-DCmgc-ay.ttf             80.34 kB
+dist/assets/editor.worker-BCzxt1at.js       232.35 kB
+dist/assets/index-_gLgDtBy.css              164.38 kB │ gzip:    27.42 kB
+dist/assets/azcli-BaLxmfj-.js                 1.09 kB │ gzip:     0.46 kB
+dist/assets/javascript-CVeuFVUM.js            1.19 kB │ gzip:     0.62 kB
+dist/assets/ini-Drc7WvVn.js                   1.35 kB │ gzip:     0.68 kB
+dist/assets/csp-5Rap-vPy.js                   1.67 kB │ gzip:     0.66 kB
+dist/assets/pla-B03wrqEc.js                   1.93 kB │ gzip:     0.79 kB
+dist/assets/scheme-Bio4gycK.js                2.01 kB │ gzip:     0.96 kB
+dist/assets/flow9-i9-g7ZhI.js                 2.06 kB │ gzip:     1.00 kB
+dist/assets/sb-CDntyWJ8.js                    2.08 kB │ gzip:     0.97 kB
+dist/assets/bat-CFOPXBzS.js                   2.09 kB │ gzip:     1.01 kB
+dist/assets/dockerfile-Zznr-cwX.js            2.12 kB │ gzip:     0.82 kB
+dist/assets/pascaligo-Bc-ZgV77.js             2.25 kB │ gzip:     1.05 kB
+dist/assets/lua-nf6ki56Z.js                   2.37 kB │ gzip:     1.07 kB
+dist/assets/cameligo-BFG1Mk7z.js              2.43 kB │ gzip:     1.10 kB
+dist/assets/graphql-Cg7bfA9N.js               2.51 kB │ gzip:     1.17 kB
+dist/assets/objective-c-B5zXfXm9.js           2.65 kB │ gzip:     1.20 kB
+dist/assets/xml-DA0ppyBr.js                   2.67 kB │ gzip:     1.11 kB
+dist/assets/lexon-YWi4-JPR.js                 2.68 kB │ gzip:     1.07 kB
+dist/assets/bicep-BfEKNvv3.js                 2.78 kB │ gzip:     1.11 kB
+dist/assets/sparql-DHaeiCBh.js                2.80 kB │ gzip:     1.30 kB
+dist/assets/mips-B_c3zf-v.js                  2.83 kB │ gzip:     1.22 kB
+dist/assets/go-Cphgjts3.js                    2.90 kB │ gzip:     1.29 kB
+dist/assets/sophia-C5WLch3f.js                3.01 kB │ gzip:     1.35 kB
+dist/assets/typespec-D-MeaMDU.js              3.04 kB │ gzip:     1.23 kB
+dist/assets/m3-Cpb6xl2v.js                    3.06 kB │ gzip:     1.47 kB
+dist/assets/fsharp-CzKuDChf.js                3.23 kB │ gzip:     1.46 kB
+dist/assets/pascal-CXOwvkN_.js                3.24 kB │ gzip:     1.54 kB
+dist/assets/shell-CX-rkNHf.js                 3.32 kB │ gzip:     1.35 kB
+dist/assets/r-CdQndTaG.js                     3.38 kB │ gzip:     1.42 kB
+dist/assets/qsharp-DXyYeYxl.js                3.44 kB │ gzip:     1.56 kB
+dist/assets/java-B_fMsGYe.js                  3.47 kB │ gzip:     1.55 kB
+dist/assets/powershell-Dd3NCNK9.js            3.52 kB │ gzip:     1.53 kB
+dist/assets/cypher-DrQuvNYM.js                3.63 kB │ gzip:     1.58 kB
+dist/assets/kotlin-BSkB5QuD.js                3.69 kB │ gzip:     1.63 kB
+dist/assets/redis-CVwtpugi.js                 3.80 kB │ gzip:     1.64 kB
+dist/assets/tcl-DnHyzjbg.js                   3.82 kB │ gzip:     1.52 kB
+dist/assets/coffee-CDGzqUPQ.js                3.84 kB │ gzip:     1.45 kB
+dist/assets/hcl-0cvrggvQ.js                   3.84 kB │ gzip:     1.64 kB
+dist/assets/markdown-DSZPf7rp.js              4.03 kB │ gzip:     1.53 kB
+dist/assets/restructuredtext-DfzH4Xui.js      4.14 kB │ gzip:     1.52 kB
+dist/assets/less-BsTHnhdd.js                  4.14 kB │ gzip:     1.57 kB
+dist/assets/apex-DyP6w7ZV.js                  4.20 kB │ gzip:     1.91 kB
+dist/assets/liquid-BK-JRqNV.js                4.22 kB │ gzip:     1.81 kB
+dist/assets/yaml-CU8wf-8H.js                  4.27 kB │ gzip:     1.67 kB
+dist/assets/rust-D5C2fndG.js                  4.41 kB │ gzip:     1.97 kB
+dist/assets/python-B-Jy7D_Q.js                4.45 kB │ gzip:     1.83 kB
+dist/assets/dart-CFKIUWau.js                  4.50 kB │ gzip:     1.80 kB
+dist/assets/css-D3h14YRZ.js                   4.76 kB │ gzip:     1.53 kB
+dist/assets/csharp-dUCx_-0o.js                4.77 kB │ gzip:     1.87 kB
+dist/assets/pug-BaJupSGV.js                   5.07 kB │ gzip:     1.80 kB
+dist/assets/mdx-Cyzi1ghg.js                   5.12 kB │ gzip:     1.59 kB
+dist/assets/msdax-rUNN04Wq.js                 5.16 kB │ gzip:     2.11 kB
+dist/assets/html-VLbgZzg3.js                  5.27 kB │ gzip:     1.54 kB
+dist/assets/swift-DwJ7jVG9.js                 5.42 kB │ gzip:     2.22 kB
+dist/assets/cpp-CLLBncYj.js                   5.55 kB │ gzip:     2.24 kB
+dist/assets/ecl-Ce3n6wWz.js                   5.59 kB │ gzip:     2.38 kB
+dist/assets/typescript-DYeDXMd6.js            5.67 kB │ gzip:     2.32 kB
+dist/assets/vb-DgyLZaXg.js                    6.04 kB │ gzip:     2.21 kB
+dist/assets/twig-CPajHgWi.js                  6.22 kB │ gzip:     1.68 kB
+dist/assets/scss-4Ik7cdeQ.js                  6.66 kB │ gzip:     1.90 kB
+dist/assets/handlebars-1IgJiPSf.js            7.03 kB │ gzip:     1.76 kB
+dist/assets/julia-Bqgm2twL.js                 7.40 kB │ gzip:     2.80 kB
+dist/assets/scala-BoFRg7Ot.js                 7.56 kB │ gzip:     2.25 kB
+dist/assets/wgsl-BIv9DU6q.js                  7.59 kB │ gzip:     2.89 kB
+dist/assets/st-pnP8ivHi.js                    7.65 kB │ gzip:     2.39 kB
+dist/assets/systemverilog-B9Xyijhd.js         7.85 kB │ gzip:     2.91 kB
+dist/assets/postiats-BKlk5iyT.js              8.10 kB │ gzip:     2.59 kB
+dist/assets/php-CpIb_Oan.js                   8.27 kB │ gzip:     2.22 kB
+dist/assets/perl-CwNk8-XU.js                  8.50 kB │ gzip:     3.29 kB
+dist/assets/ruby-Cp1zYvxS.js                  8.75 kB │ gzip:     2.73 kB
+dist/assets/razor-DwR7vsBO.js                 9.03 kB │ gzip:     2.44 kB
+dist/assets/protobuf-COyEY5Pt.js              9.29 kB │ gzip:     2.22 kB
+dist/assets/clojure-DTECt2xU.js               9.89 kB │ gzip:     3.76 kB
+dist/assets/elixir-deUWdS0T.js               10.50 kB │ gzip:     2.68 kB
+dist/assets/sql-CCSDG5nI.js                  10.54 kB │ gzip:     4.01 kB
+dist/assets/mysql-DDwshQtU.js                11.52 kB │ gzip:     4.22 kB
+dist/assets/redshift-25W9uPmb.js             12.05 kB │ gzip:     4.48 kB
+dist/assets/pgsql-tGk8EFnU.js                13.71 kB │ gzip:     4.65 kB
+dist/assets/abap-BrgZPUOV.js                 14.41 kB │ gzip:     5.46 kB
+dist/assets/freemarker2-CWniKWe5.js          16.35 kB │ gzip:     4.30 kB
+dist/assets/powerquery-Bhzvs7bI.js           17.19 kB │ gzip:     5.00 kB
+dist/assets/solidity-Tw7wswEv.js             18.84 kB │ gzip:     4.62 kB
+dist/assets/tsMode-Bv86Uuev.js               22.86 kB │ gzip:     6.52 kB
+dist/assets/cssMode-C21OMaY3.js              32.36 kB │ gzip:     8.79 kB
+dist/assets/htmlMode-DLtWukeC.js             32.91 kB │ gzip:     8.92 kB
+dist/assets/jsonMode-CaP2_WY7.js             41.78 kB │ gzip:    12.13 kB
+dist/assets/index-DozQ-p3j.js             5,176.42 kB │ gzip: 1,400.72 kB
+✓ built in 18.74s
+
+$ tsc --noEmit && vite build
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.

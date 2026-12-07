@@ -1,0 +1,10 @@
+$ vitest run partsLibrary expansion vishayCrcw
+
+ RUN  v4.1.12 C:/Users/tawde/OneDrive/Desktop/RoboForge
+
+
+ Test Files  7 passed (7)
+      Tests  90 passed (90)
+   Start at  23:12:10
+   Duration  7.72s (transform 25.93s, setup 0ms, import 37.06s, tests 2.09s, environment 3ms)
+

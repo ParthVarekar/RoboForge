@@ -3,7 +3,7 @@ import { createPresetProject } from '../../catalog/presets';
 import type { ComponentInstance, ComponentKind, StudioProject, Vec3, WireConnection, WirePinRef } from '../../schema/projectSchema';
 import { pinCapacity } from '../pinCapacity';
 import { partLabel } from './offline';
-import { PLATFORM_INFO, type BuildPlan, type PlanPart } from './plan';
+import { isAutomaticPart, isPlatformPart, PLATFORM_INFO, type BuildPlan, type PlanPart } from './plan';
 import { starterSketch, type SketchSpec } from './sketch';
 import { formatInr, INR_PER_USD, toInr } from '../currency';
 
@@ -27,8 +27,8 @@ export interface BomLine {
   kind: ComponentKind;
   name: string;
   qty: number;
-  unitPriceUsd: number;
-  massGrams: number;
+  unitPriceUsd: number | null;
+  massGrams: number | null;
   why: string;
   source: 'asked' | 'platform' | 'needed';
 }
@@ -44,7 +44,7 @@ export interface AssembledBuild {
   bom: BomLine[];
   pins: PinLine[];
   notes: string[];
-  dropped: Array<{ kind: string; reason: string }>;
+  dropped: Array<{ kind: ComponentKind; reason: string }>;
 }
 
 /* ------------------------------------------------------------------ footprints and placement */
@@ -171,6 +171,56 @@ const COLOR = { v5: '#ef4444', gnd: '#1e293b', v33: '#f43f5e', sda: '#3b82f6', s
 const ref = (componentId: string, pinId: string): WirePinRef => ({ componentId, pinId });
 
 export function assemble(plan: BuildPlan): AssembledBuild {
+  const automatic = plan.parts.filter(({ kind }) => isAutomaticPart(plan.platform, kind));
+  const manual = plan.parts.filter(({ kind }) => !isAutomaticPart(plan.platform, kind) && !isPlatformPart(plan.platform, kind));
+  const build: AssembledBuild = plan.platform === 'layout'
+    ? { project: { ...createPresetProject('blank_bench'), name: plan.title, description: plan.summary, components: [], wires: [], code: '' },
+        steps: [], bom: [], pins: [], notes: ['Parts layout for manual wiring.'], dropped: [] }
+    : assembleAutomatic({ ...plan, parts: automatic });
+  for (const drop of build.dropped) {
+    const request = automatic.find(({ kind }) => kind === drop.kind);
+    if (!request) continue;
+    manual.push({ ...request, qty: 1 });
+    build.notes.push(`${getPartSpec(drop.kind).shortName} staged because ${drop.reason}.`);
+  }
+  if (manual.length === 0) return build;
+
+  // Stage parts with no wiring recipe on the mat beyond the automatic build's footprint.
+  const startX = build.project.components.length === 0 ? -10
+    : Math.max(...build.project.components.map(({ kind, position, rotationY }) => footprint(kind, position, rotationY).x1)) + 2;
+  let x = startX;
+  let z = -10;
+  let rowDepth = 0;
+  let number = 0;
+  for (const part of manual) {
+    const spec = getPartSpec(part.kind);
+    const { x0, x1, z0, z1 } = footprint(part.kind, [0, 0, 0], 0);
+    const width = x1 - x0;
+    const depth = z1 - z0;
+    for (let index = 0; index < part.qty; index += 1) {
+      if (x > startX && x + width > startX + 24) {
+        x = startX;
+        z += rowDepth + 1;
+        rowDepth = 0;
+      }
+      const id = `staged_${++number}`;
+      const label = part.qty > 1 ? `${spec.shortName} ${index + 1}` : spec.shortName;
+      build.project.components.push({ id, kind: part.kind, label, position: [x - x0, 0, z - z0], rotationY: 0 });
+      build.steps.push({ type: 'part', id, label });
+      x += width + 1;
+      rowDepth = Math.max(rowDepth, depth);
+    }
+    const bom = build.bom.find(({ kind }) => kind === part.kind);
+    if (bom) bom.qty += part.qty;
+    else build.bom.push({ kind: part.kind, name: spec.name, qty: part.qty, unitPriceUsd: spec.unitPriceUsd, massGrams: spec.massGrams, source: 'asked', why: part.role || 'Manual layout' });
+  }
+  build.steps = [...build.steps.filter(({ type }) => type === 'part'), ...build.steps.filter(({ type }) => type === 'wire')];
+  build.dropped = [];
+  build.notes.push(`Staged for manual wiring and setup: ${[...new Set(manual.map(({ kind }) => getPartSpec(kind).shortName))].join(', ')}.`);
+  return build;
+}
+
+function assembleAutomatic(plan: BuildPlan): AssembledBuild {
   if (plan.platform === 'drone') return assembleDrone(plan);
 
   const rover = plan.platform === 'rover';
@@ -181,7 +231,7 @@ export function assemble(plan: BuildPlan): AssembledBuild {
   const bom = new Map<string, BomLine>();
   const pins: PinLine[] = [];
   const notes: string[] = [];
-  const dropped: Array<{ kind: string; reason: string }> = [];
+  const dropped: AssembledBuild['dropped'] = [];
   let wireNo = 0;
   let signalColor = 0;
 
@@ -570,11 +620,17 @@ function assembleDrone(plan: BuildPlan): AssembledBuild {
   };
 }
 
+export function designBomTotals(bom: readonly BomLine[]) {
+  return {
+    cost: bom.every((line) => line.unitPriceUsd !== null) ? bom.reduce((sum, line) => sum + (line.unitPriceUsd ?? 0) * line.qty, 0) : null,
+    mass: bom.every((line) => line.massGrams !== null) ? bom.reduce((sum, line) => sum + (line.massGrams ?? 0) * line.qty, 0) : null,
+  };
+}
+
 /** The parts list as Markdown (for "Export parts list"). */
 export function bomMarkdown(build: AssembledBuild): string {
-  const rows = build.bom.map((b) => `| ${b.qty} | ${b.name} | ${formatInr(b.unitPriceUsd * b.qty)} | ${b.massGrams * b.qty} g | ${b.why} |`);
-  const cost = build.bom.reduce((s, b) => s + b.unitPriceUsd * b.qty, 0);
-  const mass = build.bom.reduce((s, b) => s + b.massGrams * b.qty, 0);
+  const rows = build.bom.map((b) => `| ${b.qty} | ${b.name} | ${b.unitPriceUsd === null ? 'Unknown' : formatInr(b.unitPriceUsd * b.qty)} | ${b.massGrams === null ? 'Unknown' : `${b.massGrams * b.qty} g`} | ${b.why} |`);
+  const { cost, mass } = designBomTotals(build.bom);
   return [
     `# ${build.project.name}`,
     '',
@@ -583,7 +639,7 @@ export function bomMarkdown(build: AssembledBuild): string {
     '| Qty | Part | Cost | Mass | Why |',
     '| --- | --- | --- | --- | --- |',
     ...rows,
-    `| | **Total** | **${formatInr(cost)}** | **${mass} g** | |`,
+    `| | **Total** | **${cost === null ? 'Unknown' : formatInr(cost)}** | **${mass === null ? 'Unknown' : `${mass} g`}** | |`,
     '',
     '## Pins',
     '',
@@ -595,5 +651,5 @@ export function bomMarkdown(build: AssembledBuild): string {
 
 export function bomCsv(build: AssembledBuild): string {
   const q = (s: string) => `"${s.replace(/"/g, '""')}"`;
-  return ['qty,part,unit_price_inr,mass_g,why', ...build.bom.map((b) => [b.qty, q(b.name), toInr(b.unitPriceUsd), b.massGrams, q(b.why)].join(','))].join('\n');
+  return ['qty,part,unit_price_inr,mass_g,why', ...build.bom.map((b) => [b.qty, q(b.name), b.unitPriceUsd === null ? '' : toInr(b.unitPriceUsd), b.massGrams, q(b.why)].join(','))].join('\n');
 }

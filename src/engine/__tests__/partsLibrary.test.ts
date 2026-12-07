@@ -1,12 +1,21 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { Box3, ConeGeometry, Group, Mesh, Vector3 } from 'three';
+import { DHT11, FS90R, PKM13EPYH4000 } from '../../catalog/moduleGeometry';
 import { PARTS_CATALOG, getPinSpec } from '../../catalog/partsCatalog';
 import { EXPANSION_PARTS } from '../../catalog/expansion';
 import { EXTRA_PARTS } from '../../catalog/partsCatalogExtra';
 import { createPresetProject } from '../../catalog/presets';
 import { ComponentKindSchema, type ComponentKind, type StudioProject } from '../../schema/projectSchema';
 import { PART_BUILDERS } from '../../viewport/parts';
+import { disposeObject } from '../../viewport/kit/pbr';
 import { analyzeCircuit } from '../circuit';
 import { pinCapacity, pinRefusal } from '../pinCapacity';
+
+// The geometry gate runs without a DOM. Playwright covers rendered label textures.
+vi.mock(import('../../viewport/kit/boardArt'), async (importOriginal) => {
+  const { CanvasTexture } = await import('three');
+  return { ...await importOriginal(), labelTexture: () => new CanvasTexture({} as HTMLCanvasElement) };
+});
 
 type End = readonly [string, string];
 
@@ -64,6 +73,64 @@ describe('extended parts library', () => {
         if (pin.role === 'power_out') expect(typeof pin.nominalVoltage, `${kind}.${pin.id} nominal voltage`).toBe('number');
         if (pin.role === 'power_in') expect(pin.maxVoltage, `${kind}.${pin.id} rating`).toBeTypeOf('number');
       }
+    }
+  });
+
+  it('locates the four DHT11 leads within the documented V1.3 outline', () => {
+    const spec = PARTS_CATALOG.dht11;
+    const group = new Group();
+    try {
+      PART_BUILDERS.dht11({
+        instance: { id: 'sensor', label: 'DHT11', kind: 'dht11', position: [0, 0, 0], rotationY: 0 },
+        group, spec, size: spec.sizeCm,
+      });
+      expect(spec.variantSource).toMatchObject({ manufacturer: 'Aosong', revision: 'V1.3_20170331', datasheet: DHT11.source });
+      expect(spec.pins.map(({ id }) => id)).toEqual(['VCC', 'DATA', 'NC', 'GND']);
+      const bounds = new Box3().setFromObject(group);
+      const size = bounds.getSize(new Vector3()).toArray();
+      for (const [index, cm] of spec.sizeCm.entries()) expect(size[index]).toBeCloseTo(cm, 4);
+      const leads = group.children.filter((child) => child instanceof Mesh &&
+        Math.abs(new Box3().setFromObject(child).min.y) < 1e-7).map((child) => new Box3().setFromObject(child));
+      expect(leads).toHaveLength(4);
+      for (const pin of spec.pins) {
+        const tip = new Vector3(...pin.localPos).add(new Vector3(0, 1e-6, 0));
+        expect(leads.filter((lead) => lead.containsPoint(tip)), pin.id).toHaveLength(1);
+      }
+      expect(spec.massGrams).toBeNull();
+      expect(spec.unitPriceUsd).toBeNull();
+    } finally {
+      disposeObject(group);
+    }
+  });
+
+  it.each([
+    { kind: 'servo_fs90r', source: FS90R.source, pins: ['GND', 'VCC', 'SIG'], size: [6.815, 3.07, 1.21] },
+    { kind: 'buzzer_passive', source: PKM13EPYH4000.source, pins: ['DRIVE', 'RETURN'], size: [1.26, 2.98, 1.26] },
+  ] as const)('locates the $kind terminals on its rendered model', ({ kind, source, pins, size }) => {
+    const spec = PARTS_CATALOG[kind];
+    const group = new Group();
+    try {
+      PART_BUILDERS[kind]({
+        instance: { id: kind, label: spec.shortName, kind, position: [0, 0, 0], rotationY: 0 },
+        group, spec, size: spec.sizeCm,
+      });
+      expect(spec.variantSource?.datasheet).toBe(source);
+      expect(spec.pins.map(({ id }) => id)).toEqual(pins);
+      expect(spec.unitPriceUsd).toBeNull();
+      const bounds = new Box3().setFromObject(group).getSize(new Vector3()).toArray();
+      for (const [index, cm] of size.entries()) {
+        expect(spec.sizeCm[index]).toBeCloseTo(cm, 4);
+        expect(bounds[index]).toBeCloseTo(cm, 2);
+      }
+      const metalTips = group.children.filter((child) => child instanceof Mesh &&
+        (kind === 'buzzer_passive' || child.geometry instanceof ConeGeometry))
+        .map((child) => new Box3().setFromObject(child).expandByScalar(1e-6));
+      for (const pin of spec.pins) {
+        const tip = new Vector3(...pin.localPos);
+        expect(metalTips.filter((candidate) => candidate.containsPoint(tip)), pin.id).toHaveLength(1);
+      }
+    } finally {
+      disposeObject(group);
     }
   });
 

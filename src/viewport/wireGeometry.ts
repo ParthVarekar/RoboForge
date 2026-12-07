@@ -201,6 +201,8 @@ export function buildWireGroup(path: readonly V3[], fromWorld: THREE.Vector3, to
       'centripetal',
     );
     const segments = Math.max(24, Math.min(420, path.length * 4));
+    const contactCm = fromWorld.distanceTo(curve.getPoint(0)) + toWorld.distanceTo(curve.getPoint(1));
+    let cableCm = curve.getLength();
     if (opts.isEscPhase) {
       // three phase wires twisted loosely along the run, one turn every ~3 cm
       const frames = curve.computeFrenetFrames(segments, false);
@@ -219,12 +221,14 @@ export function buildWireGroup(path: readonly V3[], fromWorld: THREE.Vector3, to
           pts.push(p);
         }
         const strand = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+        cableCm = Math.max(cableCm, strand.getLength());
         group.add(tag(new THREE.Mesh(new THREE.TubeGeometry(strand, segments, opts.selected ? 0.06 : 0.048, 8, false), jacket(strandColors[k]!, opts.selected))));
       }
     } else {
       const radius = wireRadius(opts.isPower, false) * (opts.selected ? 1.3 : 1);
       group.add(tag(new THREE.Mesh(new THREE.TubeGeometry(curve, segments, radius, 10, false), jacket(opts.color, opts.selected))));
     }
+    group.userData.routedLengthMm = (cableCm + contactCm) * 10;
   }
 
   // adhesive cable clips at the tie points the wire was routed through by hand

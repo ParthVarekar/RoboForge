@@ -1,0 +1,611 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--grep",
+      "@visual"
+    ],
+    "configFile": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\playwright.config.ts",
+    "rootDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/docs/implementation/evidence/phase-01/test-visual",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      },
+      {
+        "outputDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/docs/implementation/evidence/phase-01/test-visual",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "firefox",
+        "name": "firefox",
+        "testDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      },
+      {
+        "outputDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/docs/implementation/evidence/phase-01/test-visual",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "webkit",
+        "name": "webkit",
+        "testDir": "C:/Users/tawde/OneDrive/Desktop/RoboForge/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-01\\test-visual",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium",
+        "testDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "snapshotDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 90000,
+        "use": {
+          "baseURL": "http://127.0.0.1:8070/",
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "browserName": "chromium",
+          "launchOptions": {
+            "args": [
+              "--use-angle=swiftshader",
+              "--enable-unsafe-swiftshader"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-01\\test-visual",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "firefox",
+        "testDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "snapshotDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 90000,
+        "use": {
+          "baseURL": "http://127.0.0.1:8070/",
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "browserName": "firefox"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "firefox"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-01\\test-visual",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "webkit",
+        "testDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "snapshotDir": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 90000,
+        "use": {
+          "baseURL": "http://127.0.0.1:8070/",
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "browserName": "webkit"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "webkit"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "docs\\implementation\\evidence\\phase-01\\test-visual/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": {
+      "command": "bun run dev --port 8070",
+      "url": "http://127.0.0.1:8070/",
+      "timeout": 90000,
+      "reuseExistingServer": false
+    }
+  },
+  "suites": [
+    {
+      "title": "studio.spec.ts",
+      "file": "studio.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "@visual viewport and theme matrix preserves emergency stop and avoids document overflow",
+          "ok": false,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "timedOut",
+                  "duration": 240777,
+                  "error": {
+                    "message": "\u001b[31mTest timeout of 240000ms exceeded.\u001b[39m",
+                    "stack": "\u001b[31mTest timeout of 240000ms exceeded.\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "\u001b[31mTest timeout of 240000ms exceeded.\u001b[39m"
+                    },
+                    {
+                      "location": {
+                        "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts",
+                        "column": 40,
+                        "line": 75
+                      },
+                      "message": "Error: locator.boundingBox: Test timeout of 240000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'E-STOP', exact: true })\u001b[22m\n\n\n  73 |   test.setTimeout(240_000);\n  74 |   const issues = observePage(page);\n> 75 |   await page.goto('/#app');\n     |                            ^\n  76 |   await expect(page.getByLabel('Starter Preset')).toBeVisible();\n  77 |   const themeToggle = page.getByRole('button', { name: 'Toggle Light or Dark Theme' });\n  78 |   const emergencyStop = page.getByRole('button', { name: 'E-STOP', exact: true });\n    at C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts:75:40"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T20:53:37.417Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-01\\test-visual\\studio--visual-viewport-an-973c6-nd-avoids-document-overflow-chromium\\test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-01\\test-visual\\studio--visual-viewport-an-973c6-nd-avoids-document-overflow-chromium\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-01\\test-visual\\studio--visual-viewport-an-973c6-nd-avoids-document-overflow-chromium\\trace.zip"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-46b05b6ba1bb284abf62",
+          "file": "studio.spec.ts",
+          "line": 60,
+          "column": 1
+        },
+        {
+          "title": "@visual landing and bench accessibility",
+          "ok": false,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 45682,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  -  1\u001b[39m\n\u001b[31m+ Received  + 60\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   Object {\u001b[39m\n\u001b[31m+     \"id\": \"color-contrast\",\u001b[39m\n\u001b[31m+     \"impact\": \"serious\",\u001b[39m\n\u001b[31m+     \"route\": \"/\",\u001b[39m\n\u001b[31m+     \"targets\": Array [\u001b[39m\n\u001b[31m+       Array [\u001b[39m\n\u001b[31m+         \"label:nth-child(1) > .lp-range-head > strong\",\u001b[39m\n\u001b[31m+       ],\u001b[39m\n\u001b[31m+       Array [\u001b[39m\n\u001b[31m+         \"label:nth-child(2) > .lp-range-head > strong\",\u001b[39m\n\u001b[31m+       ],\u001b[39m\n\u001b[31m+     ],\u001b[39m\n\u001b[31m+   },\u001b[39m\n\u001b[31m+   Object {\u001b[39m\n\u001b[31m+     \"id\": \"aria-required-attr\",\u001b[39m\n\u001b[31m+     \"impact\": \"critical\",\u001b[39m\n\u001b[31m+     \"route\": \"/#app\",\u001b[39m\n\u001b[31m+     \"targets\": Array [\u001b[39m\n\u001b[31m+       Array [\u001b[39m\n\u001b[31m+         \".panel-resizer\",\u001b[39m\n\u001b[31m+       ],\u001b[39m\n\u001b[31m+     ],\u001b[39m\n\u001b[31m+   },\u001b[39m\n\u001b[31m+   Object {\u001b[39m\n\u001b[31m+     \"id\": \"color-contrast\",\u001b[39m\n\u001b[31m+     \"impact\": \"serious\",\u001b[39m\n\u001b[31m+     \"route\": \"/#app\",\u001b[39m\n\u001b[31m+     \"targets\": Array [\u001b[39m\n\u001b[31m+       Array [\u001b[39m\n\u001b[31m+         \".brand-badge\",\u001b[39m\n\u001b[31m+       ],\u001b[39m\n\u001b[31m+       Array [\u001b[39m\n\u001b[31m+         \".btn-run\",\u001b[39m\n\u001b[31m+       ],\u001b[39m\n\u001b[31m+       Array [\u001b[39m\n\u001b[31m+         \".tab-btn[type=\\\"button\\\"]:nth-child(3) > .pill-ok.pill\",\u001b[39m\n\u001b[31m+       ],\u001b[39m\n\u001b[31m+       Array [\u001b[39m\n\u001b[31m+         \".budget-card:nth-child(3) > button[type=\\\"button\\\"] > .pill-ok.pill\",\u001b[39m\n\u001b[31m+       ],\u001b[39m\n\u001b[31m+       Array [\u001b[39m\n\u001b[31m+         \".budget-card:nth-child(3) > div > div > span\",\u001b[39m\n\u001b[31m+       ],\u001b[39m\n\u001b[31m+       Array [\u001b[39m\n\u001b[31m+         \".status-group:nth-child(2) > span:nth-child(3)\",\u001b[39m\n\u001b[31m+       ],\u001b[39m\n\u001b[31m+     ],\u001b[39m\n\u001b[31m+   },\u001b[39m\n\u001b[31m+   Object {\u001b[39m\n\u001b[31m+     \"id\": \"label\",\u001b[39m\n\u001b[31m+     \"impact\": \"critical\",\u001b[39m\n\u001b[31m+     \"route\": \"/#app\",\u001b[39m\n\u001b[31m+     \"targets\": Array [\u001b[39m\n\u001b[31m+       Array [\u001b[39m\n\u001b[31m+         \"input[type=\\\"range\\\"]\",\u001b[39m\n\u001b[31m+       ],\u001b[39m\n\u001b[31m+     ],\u001b[39m\n\u001b[31m+   },\u001b[39m\n\u001b[31m+ ]\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  -  1\u001b[39m\n\u001b[31m+ Received  + 60\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   Object {\u001b[39m\n\u001b[31m+     \"id\": \"color-contrast\",\u001b[39m\n\u001b[31m+     \"impact\": \"serious\",\u001b[39m\n\u001b[31m+     \"route\": \"/\",\u001b[39m\n\u001b[31m+     \"targets\": Array [\u001b[39m\n\u001b[31m+       Array [\u001b[39m\n\u001b[31m+         \"label:nth-child(1) > .lp-range-head > strong\",\u001b[39m\n\u001b[31m+       ],\u001b[39m\n\u001b[31m+       Array [\u001b[39m\n\u001b[31m+         \"label:nth-child(2) > .lp-range-head > strong\",\u001b[39m\n\u001b[31m+       ],\u001b[39m\n\u001b[31m+     ],\u001b[39m\n\u001b[31m+   },\u001b[39m\n\u001b[31m+   Object {\u001b[39m\n\u001b[31m+     \"id\": \"aria-required-attr\",\u001b[39m\n\u001b[31m+     \"impact\": \"critical\",\u001b[39m\n\u001b[31m+     \"route\": \"/#app\",\u001b[39m\n\u001b[31m+     \"targets\": Array [\u001b[39m\n\u001b[31m+       Array [\u001b[39m\n\u001b[31m+         \".panel-resizer\",\u001b[39m\n\u001b[31m+       ],\u001b[39m\n\u001b[31m+     ],\u001b[39m\n\u001b[31m+   },\u001b[39m\n\u001b[31m+   Object {\u001b[39m\n\u001b[31m+     \"id\": \"color-contrast\",\u001b[39m\n\u001b[31m+     \"impact\": \"serious\",\u001b[39m\n\u001b[31m+     \"route\": \"/#app\",\u001b[39m\n\u001b[31m+     \"targets\": Array [\u001b[39m\n\u001b[31m+       Array [\u001b[39m\n\u001b[31m+         \".brand-badge\",\u001b[39m\n\u001b[31m+       ],\u001b[39m\n\u001b[31m+       Array [\u001b[39m\n\u001b[31m+         \".btn-run\",\u001b[39m\n\u001b[31m+       ],\u001b[39m\n\u001b[31m+       Array [\u001b[39m\n\u001b[31m+         \".tab-btn[type=\\\"button\\\"]:nth-child(3) > .pill-ok.pill\",\u001b[39m\n\u001b[31m+       ],\u001b[39m\n\u001b[31m+       Array [\u001b[39m\n\u001b[31m+         \".budget-card:nth-child(3) > button[type=\\\"button\\\"] > .pill-ok.pill\",\u001b[39m\n\u001b[31m+       ],\u001b[39m\n\u001b[31m+       Array [\u001b[39m\n\u001b[31m+         \".budget-card:nth-child(3) > div > div > span\",\u001b[39m\n\u001b[31m+       ],\u001b[39m\n\u001b[31m+       Array [\u001b[39m\n\u001b[31m+         \".status-group:nth-child(2) > span:nth-child(3)\",\u001b[39m\n\u001b[31m+       ],\u001b[39m\n\u001b[31m+     ],\u001b[39m\n\u001b[31m+   },\u001b[39m\n\u001b[31m+   Object {\u001b[39m\n\u001b[31m+     \"id\": \"label\",\u001b[39m\n\u001b[31m+     \"impact\": \"critical\",\u001b[39m\n\u001b[31m+     \"route\": \"/#app\",\u001b[39m\n\u001b[31m+     \"targets\": Array [\u001b[39m\n\u001b[31m+       Array [\u001b[39m\n\u001b[31m+         \"input[type=\\\"range\\\"]\",\u001b[39m\n\u001b[31m+       ],\u001b[39m\n\u001b[31m+     ],\u001b[39m\n\u001b[31m+   },\u001b[39m\n\u001b[31m+ ]\u001b[39m\n    at C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts:109:90",
+                    "location": {
+                      "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts",
+                      "column": 90,
+                      "line": 109
+                    },
+                    "snippet": "  107 |   }\n  108 |   await info.attach('axe', { body: JSON.stringify(findings, null, 2), contentType: 'application/json' });\n> 109 |   expect(findings.filter(({ impact }) => impact === 'critical' || impact === 'serious')).toEqual([]);\n      |                                                                                          ^\n  110 | });\n  111 |\n  112 | test('@perf initial landing and studio render timings', async ({ page, browser }, info) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts",
+                        "column": 90,
+                        "line": 109
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  -  1\u001b[39m\n\u001b[31m+ Received  + 60\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   Object {\u001b[39m\n\u001b[31m+     \"id\": \"color-contrast\",\u001b[39m\n\u001b[31m+     \"impact\": \"serious\",\u001b[39m\n\u001b[31m+     \"route\": \"/\",\u001b[39m\n\u001b[31m+     \"targets\": Array [\u001b[39m\n\u001b[31m+       Array [\u001b[39m\n\u001b[31m+         \"label:nth-child(1) > .lp-range-head > strong\",\u001b[39m\n\u001b[31m+       ],\u001b[39m\n\u001b[31m+       Array [\u001b[39m\n\u001b[31m+         \"label:nth-child(2) > .lp-range-head > strong\",\u001b[39m\n\u001b[31m+       ],\u001b[39m\n\u001b[31m+     ],\u001b[39m\n\u001b[31m+   },\u001b[39m\n\u001b[31m+   Object {\u001b[39m\n\u001b[31m+     \"id\": \"aria-required-attr\",\u001b[39m\n\u001b[31m+     \"impact\": \"critical\",\u001b[39m\n\u001b[31m+     \"route\": \"/#app\",\u001b[39m\n\u001b[31m+     \"targets\": Array [\u001b[39m\n\u001b[31m+       Array [\u001b[39m\n\u001b[31m+         \".panel-resizer\",\u001b[39m\n\u001b[31m+       ],\u001b[39m\n\u001b[31m+     ],\u001b[39m\n\u001b[31m+   },\u001b[39m\n\u001b[31m+   Object {\u001b[39m\n\u001b[31m+     \"id\": \"color-contrast\",\u001b[39m\n\u001b[31m+     \"impact\": \"serious\",\u001b[39m\n\u001b[31m+     \"route\": \"/#app\",\u001b[39m\n\u001b[31m+     \"targets\": Array [\u001b[39m\n\u001b[31m+       Array [\u001b[39m\n\u001b[31m+         \".brand-badge\",\u001b[39m\n\u001b[31m+       ],\u001b[39m\n\u001b[31m+       Array [\u001b[39m\n\u001b[31m+         \".btn-run\",\u001b[39m\n\u001b[31m+       ],\u001b[39m\n\u001b[31m+       Array [\u001b[39m\n\u001b[31m+         \".tab-btn[type=\\\"button\\\"]:nth-child(3) > .pill-ok.pill\",\u001b[39m\n\u001b[31m+       ],\u001b[39m\n\u001b[31m+       Array [\u001b[39m\n\u001b[31m+         \".budget-card:nth-child(3) > button[type=\\\"button\\\"] > .pill-ok.pill\",\u001b[39m\n\u001b[31m+       ],\u001b[39m\n\u001b[31m+       Array [\u001b[39m\n\u001b[31m+         \".budget-card:nth-child(3) > div > div > span\",\u001b[39m\n\u001b[31m+       ],\u001b[39m\n\u001b[31m+       Array [\u001b[39m\n\u001b[31m+         \".status-group:nth-child(2) > span:nth-child(3)\",\u001b[39m\n\u001b[31m+       ],\u001b[39m\n\u001b[31m+     ],\u001b[39m\n\u001b[31m+   },\u001b[39m\n\u001b[31m+   Object {\u001b[39m\n\u001b[31m+     \"id\": \"label\",\u001b[39m\n\u001b[31m+     \"impact\": \"critical\",\u001b[39m\n\u001b[31m+     \"route\": \"/#app\",\u001b[39m\n\u001b[31m+     \"targets\": Array [\u001b[39m\n\u001b[31m+       Array [\u001b[39m\n\u001b[31m+         \"input[type=\\\"range\\\"]\",\u001b[39m\n\u001b[31m+       ],\u001b[39m\n\u001b[31m+     ],\u001b[39m\n\u001b[31m+   },\u001b[39m\n\u001b[31m+ ]\u001b[39m\n\n  107 |   }\n  108 |   await info.attach('axe', { body: JSON.stringify(findings, null, 2), contentType: 'application/json' });\n> 109 |   expect(findings.filter(({ impact }) => impact === 'critical' || impact === 'serious')).toEqual([]);\n      |                                                                                          ^\n  110 | });\n  111 |\n  112 | test('@perf initial landing and studio render timings', async ({ page, browser }, info) => {\n    at C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts:109:90"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T20:57:41.191Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "axe",
+                      "contentType": "application/json",
+                      "body": "WwogIHsKICAgICJyb3V0ZSI6ICIvIiwKICAgICJpZCI6ICJjb2xvci1jb250cmFzdCIsCiAgICAiaW1wYWN0IjogInNlcmlvdXMiLAogICAgInRhcmdldHMiOiBbCiAgICAgIFsKICAgICAgICAibGFiZWw6bnRoLWNoaWxkKDEpID4gLmxwLXJhbmdlLWhlYWQgPiBzdHJvbmciCiAgICAgIF0sCiAgICAgIFsKICAgICAgICAibGFiZWw6bnRoLWNoaWxkKDIpID4gLmxwLXJhbmdlLWhlYWQgPiBzdHJvbmciCiAgICAgIF0KICAgIF0KICB9LAogIHsKICAgICJyb3V0ZSI6ICIvI2FwcCIsCiAgICAiaWQiOiAiYXJpYS1yZXF1aXJlZC1hdHRyIiwKICAgICJpbXBhY3QiOiAiY3JpdGljYWwiLAogICAgInRhcmdldHMiOiBbCiAgICAgIFsKICAgICAgICAiLnBhbmVsLXJlc2l6ZXIiCiAgICAgIF0KICAgIF0KICB9LAogIHsKICAgICJyb3V0ZSI6ICIvI2FwcCIsCiAgICAiaWQiOiAiY29sb3ItY29udHJhc3QiLAogICAgImltcGFjdCI6ICJzZXJpb3VzIiwKICAgICJ0YXJnZXRzIjogWwogICAgICBbCiAgICAgICAgIi5icmFuZC1iYWRnZSIKICAgICAgXSwKICAgICAgWwogICAgICAgICIuYnRuLXJ1biIKICAgICAgXSwKICAgICAgWwogICAgICAgICIudGFiLWJ0blt0eXBlPVwiYnV0dG9uXCJdOm50aC1jaGlsZCgzKSA+IC5waWxsLW9rLnBpbGwiCiAgICAgIF0sCiAgICAgIFsKICAgICAgICAiLmJ1ZGdldC1jYXJkOm50aC1jaGlsZCgzKSA+IGJ1dHRvblt0eXBlPVwiYnV0dG9uXCJdID4gLnBpbGwtb2sucGlsbCIKICAgICAgXSwKICAgICAgWwogICAgICAgICIuYnVkZ2V0LWNhcmQ6bnRoLWNoaWxkKDMpID4gZGl2ID4gZGl2ID4gc3BhbiIKICAgICAgXSwKICAgICAgWwogICAgICAgICIuc3RhdHVzLWdyb3VwOm50aC1jaGlsZCgyKSA+IHNwYW46bnRoLWNoaWxkKDMpIgogICAgICBdCiAgICBdCiAgfSwKICB7CiAgICAicm91dGUiOiAiLyNhcHAiLAogICAgImlkIjogImxhYmVsIiwKICAgICJpbXBhY3QiOiAiY3JpdGljYWwiLAogICAgInRhcmdldHMiOiBbCiAgICAgIFsKICAgICAgICAiaW5wdXRbdHlwZT1cInJhbmdlXCJdIgogICAgICBdCiAgICBdCiAgfQpd"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-01\\test-visual\\studio--visual-landing-and-bench-accessibility-chromium\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-01\\test-visual\\studio--visual-landing-and-bench-accessibility-chromium\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts",
+                    "column": 90,
+                    "line": 109
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-61bb2018399d45d30f44",
+          "file": "studio.spec.ts",
+          "line": 87,
+          "column": 1
+        },
+        {
+          "title": "@visual viewport and theme matrix preserves emergency stop and avoids document overflow",
+          "ok": false,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox",
+              "projectName": "firefox",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 99470,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByLabel('Starter Preset')\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByLabel('Starter Preset') with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByLabel('Starter Preset')\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByLabel('Starter Preset')\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByLabel('Starter Preset') with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByLabel('Starter Preset')\u001b[22m\n\n    at C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts:76:51",
+                    "location": {
+                      "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts",
+                      "column": 51,
+                      "line": 76
+                    },
+                    "snippet": "  74 |   const issues = observePage(page);\n  75 |   await page.goto('/#app');\n> 76 |   await expect(page.getByLabel('Starter Preset')).toBeVisible();\n     |                                                   ^\n  77 |   const themeToggle = page.getByRole('button', { name: 'Toggle Light or Dark Theme' });\n  78 |   const emergencyStop = page.getByRole('button', { name: 'E-STOP', exact: true });\n  79 |   const measurements = [];"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts",
+                        "column": 51,
+                        "line": 76
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByLabel('Starter Preset')\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByLabel('Starter Preset') with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByLabel('Starter Preset')\u001b[22m\n\n\n  74 |   const issues = observePage(page);\n  75 |   await page.goto('/#app');\n> 76 |   await expect(page.getByLabel('Starter Preset')).toBeVisible();\n     |                                                   ^\n  77 |   const themeToggle = page.getByRole('button', { name: 'Toggle Light or Dark Theme' });\n  78 |   const emergencyStop = page.getByRole('button', { name: 'E-STOP', exact: true });\n  79 |   const measurements = [];\n    at C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts:76:51"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T20:58:38.419Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-01\\test-visual\\studio--visual-viewport-an-973c6-nd-avoids-document-overflow-firefox\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-01\\test-visual\\studio--visual-viewport-an-973c6-nd-avoids-document-overflow-firefox\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts",
+                    "column": 51,
+                    "line": 76
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-ef067a940c7bb7e81d89",
+          "file": "studio.spec.ts",
+          "line": 60,
+          "column": 1
+        },
+        {
+          "title": "@visual landing and bench accessibility",
+          "ok": false,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox",
+              "projectName": "firefox",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 97096,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByLabel('Starter Preset')\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByLabel('Starter Preset') with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByLabel('Starter Preset')\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByLabel('Starter Preset')\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByLabel('Starter Preset') with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByLabel('Starter Preset')\u001b[22m\n\n    at C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts:104:58",
+                    "location": {
+                      "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts",
+                      "column": 58,
+                      "line": 104
+                    },
+                    "snippet": "  102 |     await page.goto(route);\n  103 |     if (route === '/') await expect(page.getByRole('button', { name: 'Open Studio' }).first()).toBeVisible();\n> 104 |     else await expect(page.getByLabel('Starter Preset')).toBeVisible();\n      |                                                          ^\n  105 |     const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();\n  106 |     findings.push(...result.violations.map(({ id, impact, nodes }) => ({ route, id, impact, targets: nodes.map(({ target }) => target) })));\n  107 |   }"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts",
+                        "column": 58,
+                        "line": 104
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByLabel('Starter Preset')\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByLabel('Starter Preset') with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByLabel('Starter Preset')\u001b[22m\n\n\n  102 |     await page.goto(route);\n  103 |     if (route === '/') await expect(page.getByRole('button', { name: 'Open Studio' }).first()).toBeVisible();\n> 104 |     else await expect(page.getByLabel('Starter Preset')).toBeVisible();\n      |                                                          ^\n  105 |     const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();\n  106 |     findings.push(...result.violations.map(({ id, impact, nodes }) => ({ route, id, impact, targets: nodes.map(({ target }) => target) })));\n  107 |   }\n    at C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts:104:58"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T21:00:42.503Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-01\\test-visual\\studio--visual-landing-and-bench-accessibility-firefox\\test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-01\\test-visual\\studio--visual-landing-and-bench-accessibility-firefox\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-01\\test-visual\\studio--visual-landing-and-bench-accessibility-firefox\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts",
+                    "column": 58,
+                    "line": 104
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-e06b11b69e1e33cde86f",
+          "file": "studio.spec.ts",
+          "line": 87,
+          "column": 1
+        },
+        {
+          "title": "@visual viewport and theme matrix preserves emergency stop and avoids document overflow",
+          "ok": true,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit",
+              "projectName": "webkit",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 107913,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T21:03:16.847Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "viewport-matrix",
+                      "contentType": "application/json",
+                      "body": "WwogIHsKICAgICJ3aWR0aCI6IDMyMCwKICAgICJzY3JvbGxXaWR0aCI6IDMyMCwKICAgICJoZWlnaHQiOiA1NjgsCiAgICAidGhlbWUiOiAibGlnaHQiLAogICAgImVtZXJnZW5jeVZpc2libGUiOiB0cnVlCiAgfSwKICB7CiAgICAid2lkdGgiOiAzNjAsCiAgICAic2Nyb2xsV2lkdGgiOiAzNjAsCiAgICAiaGVpZ2h0IjogODAwLAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMzkwLAogICAgInNjcm9sbFdpZHRoIjogMzkwLAogICAgImhlaWdodCI6IDg0NCwKICAgICJ0aGVtZSI6ICJsaWdodCIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDQzMCwKICAgICJzY3JvbGxXaWR0aCI6IDQzMCwKICAgICJoZWlnaHQiOiA5MzIsCiAgICAidGhlbWUiOiAibGlnaHQiLAogICAgImVtZXJnZW5jeVZpc2libGUiOiB0cnVlCiAgfSwKICB7CiAgICAid2lkdGgiOiA3NjgsCiAgICAic2Nyb2xsV2lkdGgiOiA3NjgsCiAgICAiaGVpZ2h0IjogMTAyNCwKICAgICJ0aGVtZSI6ICJsaWdodCIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDgyMCwKICAgICJzY3JvbGxXaWR0aCI6IDgyMCwKICAgICJoZWlnaHQiOiAxMTgwLAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTAyNCwKICAgICJzY3JvbGxXaWR0aCI6IDEwMjQsCiAgICAiaGVpZ2h0IjogNzY4LAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTI4MCwKICAgICJzY3JvbGxXaWR0aCI6IDEyODAsCiAgICAiaGVpZ2h0IjogODAwLAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTQ0MCwKICAgICJzY3JvbGxXaWR0aCI6IDE0NDAsCiAgICAiaGVpZ2h0IjogOTAwLAogICAgInRoZW1lIjogImxpZ2h0IiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTkyMCwKICAgICJzY3JvbGxXaWR0aCI6IDE5MjAsCiAgICAiaGVpZ2h0IjogMTA4MCwKICAgICJ0aGVtZSI6ICJsaWdodCIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDMyMCwKICAgICJzY3JvbGxXaWR0aCI6IDMyMCwKICAgICJoZWlnaHQiOiA1NjgsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDM2MCwKICAgICJzY3JvbGxXaWR0aCI6IDM2MCwKICAgICJoZWlnaHQiOiA4MDAsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDM5MCwKICAgICJzY3JvbGxXaWR0aCI6IDM5MCwKICAgICJoZWlnaHQiOiA4NDQsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDQzMCwKICAgICJzY3JvbGxXaWR0aCI6IDQzMCwKICAgICJoZWlnaHQiOiA5MzIsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDc2OCwKICAgICJzY3JvbGxXaWR0aCI6IDc2OCwKICAgICJoZWlnaHQiOiAxMDI0LAogICAgInRoZW1lIjogImRhcmsiLAogICAgImVtZXJnZW5jeVZpc2libGUiOiB0cnVlCiAgfSwKICB7CiAgICAid2lkdGgiOiA4MjAsCiAgICAic2Nyb2xsV2lkdGgiOiA4MjAsCiAgICAiaGVpZ2h0IjogMTE4MCwKICAgICJ0aGVtZSI6ICJkYXJrIiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTAyNCwKICAgICJzY3JvbGxXaWR0aCI6IDEwMjQsCiAgICAiaGVpZ2h0IjogNzY4LAogICAgInRoZW1lIjogImRhcmsiLAogICAgImVtZXJnZW5jeVZpc2libGUiOiB0cnVlCiAgfSwKICB7CiAgICAid2lkdGgiOiAxMjgwLAogICAgInNjcm9sbFdpZHRoIjogMTI4MCwKICAgICJoZWlnaHQiOiA4MDAsCiAgICAidGhlbWUiOiAiZGFyayIsCiAgICAiZW1lcmdlbmN5VmlzaWJsZSI6IHRydWUKICB9LAogIHsKICAgICJ3aWR0aCI6IDE0NDAsCiAgICAic2Nyb2xsV2lkdGgiOiAxNDQwLAogICAgImhlaWdodCI6IDkwMCwKICAgICJ0aGVtZSI6ICJkYXJrIiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0sCiAgewogICAgIndpZHRoIjogMTkyMCwKICAgICJzY3JvbGxXaWR0aCI6IDE5MjAsCiAgICAiaGVpZ2h0IjogMTA4MCwKICAgICJ0aGVtZSI6ICJkYXJrIiwKICAgICJlbWVyZ2VuY3lWaXNpYmxlIjogdHJ1ZQogIH0KXQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-4e35c6899f731fe3debe",
+          "file": "studio.spec.ts",
+          "line": 60,
+          "column": 1
+        },
+        {
+          "title": "@visual landing and bench accessibility",
+          "ok": false,
+          "tags": [
+            "visual"
+          ],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit",
+              "projectName": "webkit",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 55421,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByLabel('Starter Preset')\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByLabel('Starter Preset') with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByLabel('Starter Preset')\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByLabel('Starter Preset')\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByLabel('Starter Preset') with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByLabel('Starter Preset')\u001b[22m\n\n    at C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts:104:58",
+                    "location": {
+                      "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts",
+                      "column": 58,
+                      "line": 104
+                    },
+                    "snippet": "  102 |     await page.goto(route);\n  103 |     if (route === '/') await expect(page.getByRole('button', { name: 'Open Studio' }).first()).toBeVisible();\n> 104 |     else await expect(page.getByLabel('Starter Preset')).toBeVisible();\n      |                                                          ^\n  105 |     const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();\n  106 |     findings.push(...result.violations.map(({ id, impact, nodes }) => ({ route, id, impact, targets: nodes.map(({ target }) => target) })));\n  107 |   }"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts",
+                        "column": 58,
+                        "line": 104
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByLabel('Starter Preset')\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByLabel('Starter Preset') with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByLabel('Starter Preset')\u001b[22m\n\n\n  102 |     await page.goto(route);\n  103 |     if (route === '/') await expect(page.getByRole('button', { name: 'Open Studio' }).first()).toBeVisible();\n> 104 |     else await expect(page.getByLabel('Starter Preset')).toBeVisible();\n      |                                                          ^\n  105 |     const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();\n  106 |     findings.push(...result.violations.map(({ id, impact, nodes }) => ({ route, id, impact, targets: nodes.map(({ target }) => target) })));\n  107 |   }\n    at C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts:104:58"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T21:05:05.751Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-01\\test-visual\\studio--visual-landing-and-bench-accessibility-webkit\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\docs\\implementation\\evidence\\phase-01\\test-visual\\studio--visual-landing-and-bench-accessibility-webkit\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Users\\tawde\\OneDrive\\Desktop\\RoboForge\\e2e\\studio.spec.ts",
+                    "column": 58,
+                    "line": 104
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "64bdea7002f9c9cea9f4-b962413af91a1e9314bf",
+          "file": "studio.spec.ts",
+          "line": 87,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-06T20:53:32.207Z",
+    "duration": 752820.451,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 5,
+    "flaky": 0
+  }
+}

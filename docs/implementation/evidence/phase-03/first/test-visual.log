@@ -1,0 +1,375 @@
+
+Running 6 tests using 1 worker
+
+  x  1 [chromium] › e2e\studio.spec.ts:72:1 › @visual viewport and theme matrix preserves emergency stop and avoids document overflow (4.4m)
+  x  2 [chromium] › e2e\studio.spec.ts:99:1 › @visual landing and bench accessibility (36.1s)
+  x  3 [firefox] › e2e\studio.spec.ts:72:1 › @visual viewport and theme matrix preserves emergency stop and avoids document overflow (17.8s)
+  x  4 [firefox] › e2e\studio.spec.ts:99:1 › @visual landing and bench accessibility (14.3s)
+  ok 5 [webkit] › e2e\studio.spec.ts:72:1 › @visual viewport and theme matrix preserves emergency stop and avoids document overflow (16.3s)
+  x  6 [webkit] › e2e\studio.spec.ts:99:1 › @visual landing and bench accessibility (17.0s)
+
+
+  1) [chromium] › e2e\studio.spec.ts:72:1 › @visual viewport and theme matrix preserves emergency stop and avoids document overflow 
+
+    Test timeout of 240000ms exceeded.
+
+    Error: page.screenshot: Test timeout of 240000ms exceeded.
+    Call log:
+      - taking page screenshot
+      - waiting for fonts to load...
+      - fonts loaded
+
+
+      88 |       const emergencyVisible = stop !== null && stop.x >= 0 && stop.y >= 0 && stop.x + stop.width <= width + 1 && stop.y + stop.height <= height + 1;
+      89 |       measurements.push({ ...dimensions, height, theme, emergencyVisible });
+    > 90 |       if (info.project.name === 'chromium') await page.screenshot({ path: info.outputPath(`${width}x${height}-${theme}.png`) });
+         |                                                        ^
+      91 |     }
+      92 |     if (theme === 'light') await themeToggle.click();
+      93 |   }
+        at C:\Users\tawde\OneDrive\Desktop\RoboForge\e2e\studio.spec.ts:90:56
+
+    Error Context: docs\implementation\evidence\phase-03\first\test-visual\studio--visual-viewport-an-973c6-nd-avoids-document-overflow-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-03\first\test-visual\studio--visual-viewport-an-973c6-nd-avoids-document-overflow-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace docs\implementation\evidence\phase-03\first\test-visual\studio--visual-viewport-an-973c6-nd-avoids-document-overflow-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › e2e\studio.spec.ts:99:1 › @visual landing and bench accessibility ────────────────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 63
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "id": "color-contrast",
+    +     "impact": "serious",
+    +     "route": "/",
+    +     "targets": Array [
+    +       Array [
+    +         ".lp-hero-action > .lp-cta",
+    +       ],
+    +       Array [
+    +         "label:nth-child(1) > .lp-range-head > strong",
+    +       ],
+    +       Array [
+    +         "label:nth-child(2) > .lp-range-head > strong",
+    +       ],
+    +     ],
+    +   },
+    +   Object {
+    +     "id": "aria-required-attr",
+    +     "impact": "critical",
+    +     "route": "/#app",
+    +     "targets": Array [
+    +       Array [
+    +         ".panel-resizer",
+    +       ],
+    +     ],
+    +   },
+    +   Object {
+    +     "id": "color-contrast",
+    +     "impact": "serious",
+    +     "route": "/#app",
+    +     "targets": Array [
+    +       Array [
+    +         ".brand-badge",
+    +       ],
+    +       Array [
+    +         ".btn-run",
+    +       ],
+    +       Array [
+    +         ".tab-btn[type=\"button\"]:nth-child(3) > .pill-ok.pill",
+    +       ],
+    +       Array [
+    +         ".budget-card:nth-child(3) > button[type=\"button\"] > .pill-ok.pill",
+    +       ],
+    +       Array [
+    +         ".budget-card:nth-child(3) > div > div > span",
+    +       ],
+    +       Array [
+    +         ".status-group:nth-child(2) > span:nth-child(3)",
+    +       ],
+    +     ],
+    +   },
+    +   Object {
+    +     "id": "label",
+    +     "impact": "critical",
+    +     "route": "/#app",
+    +     "targets": Array [
+    +       Array [
+    +         "input[type=\"range\"]",
+    +       ],
+    +     ],
+    +   },
+    + ]
+
+      107 |   }
+      108 |   await info.attach('axe', { body: JSON.stringify(findings, null, 2), contentType: 'application/json' });
+    > 109 |   expect(findings.filter(({ impact }) => impact === 'critical' || impact === 'serious')).toEqual([]);
+          |                                                                                          ^
+      110 | });
+      111 |
+      112 | test('@perf initial landing and studio render timings', async ({ page, browser }, info) => {
+        at C:\Users\tawde\OneDrive\Desktop\RoboForge\e2e\studio.spec.ts:109:90
+
+    Error Context: docs\implementation\evidence\phase-03\first\test-visual\studio--visual-landing-and-bench-accessibility-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-03\first\test-visual\studio--visual-landing-and-bench-accessibility-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace docs\implementation\evidence\phase-03\first\test-visual\studio--visual-landing-and-bench-accessibility-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [firefox] › e2e\studio.spec.ts:72:1 › @visual viewport and theme matrix preserves emergency stop and avoids document overflow 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "console: [JavaScript Error: \"Content-Security-Policy: The page’s settings blocked a JavaScript eval (script-src) from being executed because it violates the following directive: “script-src 'self' 'wasm-unsafe-eval'” (Missing 'unsafe-eval')\" {file: \"http://127.0.0.1:8071/assets/index-D7dsNXfC.js\" line: 66}]",
+    + ]
+
+      93 |   }
+      94 |   await info.attach('viewport-matrix', { body: JSON.stringify(measurements, null, 2), contentType: 'application/json' });
+    > 95 |   expect(issues).toEqual([]);
+         |                  ^
+      96 |   expect(measurements.filter(({ scrollWidth, width, emergencyVisible }) => scrollWidth > width + 1 || !emergencyVisible)).toEqual([]);
+      97 | });
+      98 |
+        at C:\Users\tawde\OneDrive\Desktop\RoboForge\e2e\studio.spec.ts:95:18
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-03\first\test-visual\studio--visual-viewport-an-973c6-nd-avoids-document-overflow-firefox\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: docs\implementation\evidence\phase-03\first\test-visual\studio--visual-viewport-an-973c6-nd-avoids-document-overflow-firefox\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-03\first\test-visual\studio--visual-viewport-an-973c6-nd-avoids-document-overflow-firefox\trace.zip
+    Usage:
+
+        npx playwright show-trace docs\implementation\evidence\phase-03\first\test-visual\studio--visual-viewport-an-973c6-nd-avoids-document-overflow-firefox\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [firefox] › e2e\studio.spec.ts:99:1 › @visual landing and bench accessibility ─────────────────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 60
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "id": "color-contrast",
+    +     "impact": "serious",
+    +     "route": "/",
+    +     "targets": Array [
+    +       Array [
+    +         "label:nth-child(1) > .lp-range-head > strong",
+    +       ],
+    +       Array [
+    +         "label:nth-child(2) > .lp-range-head > strong",
+    +       ],
+    +     ],
+    +   },
+    +   Object {
+    +     "id": "aria-required-attr",
+    +     "impact": "critical",
+    +     "route": "/#app",
+    +     "targets": Array [
+    +       Array [
+    +         ".panel-resizer",
+    +       ],
+    +     ],
+    +   },
+    +   Object {
+    +     "id": "color-contrast",
+    +     "impact": "serious",
+    +     "route": "/#app",
+    +     "targets": Array [
+    +       Array [
+    +         ".brand-badge",
+    +       ],
+    +       Array [
+    +         ".btn-run",
+    +       ],
+    +       Array [
+    +         ".tab-btn[type=\"button\"]:nth-child(3) > .pill-ok.pill",
+    +       ],
+    +       Array [
+    +         ".budget-card:nth-child(3) > button[type=\"button\"] > .pill-ok.pill",
+    +       ],
+    +       Array [
+    +         ".budget-card:nth-child(3) > div > div > span",
+    +       ],
+    +       Array [
+    +         ".status-group:nth-child(2) > span:nth-child(3)",
+    +       ],
+    +     ],
+    +   },
+    +   Object {
+    +     "id": "label",
+    +     "impact": "critical",
+    +     "route": "/#app",
+    +     "targets": Array [
+    +       Array [
+    +         "input[type=\"range\"]",
+    +       ],
+    +     ],
+    +   },
+    + ]
+
+      107 |   }
+      108 |   await info.attach('axe', { body: JSON.stringify(findings, null, 2), contentType: 'application/json' });
+    > 109 |   expect(findings.filter(({ impact }) => impact === 'critical' || impact === 'serious')).toEqual([]);
+          |                                                                                          ^
+      110 | });
+      111 |
+      112 | test('@perf initial landing and studio render timings', async ({ page, browser }, info) => {
+        at C:\Users\tawde\OneDrive\Desktop\RoboForge\e2e\studio.spec.ts:109:90
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-03\first\test-visual\studio--visual-landing-and-bench-accessibility-firefox\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: docs\implementation\evidence\phase-03\first\test-visual\studio--visual-landing-and-bench-accessibility-firefox\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-03\first\test-visual\studio--visual-landing-and-bench-accessibility-firefox\trace.zip
+    Usage:
+
+        npx playwright show-trace docs\implementation\evidence\phase-03\first\test-visual\studio--visual-landing-and-bench-accessibility-firefox\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [webkit] › e2e\studio.spec.ts:99:1 › @visual landing and bench accessibility ──────────────────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 63
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "id": "color-contrast",
+    +     "impact": "serious",
+    +     "route": "/",
+    +     "targets": Array [
+    +       Array [
+    +         ".lp-hero-action > .lp-cta",
+    +       ],
+    +       Array [
+    +         "label:nth-child(1) > .lp-range-head > strong",
+    +       ],
+    +       Array [
+    +         "label:nth-child(2) > .lp-range-head > strong",
+    +       ],
+    +     ],
+    +   },
+    +   Object {
+    +     "id": "aria-required-attr",
+    +     "impact": "critical",
+    +     "route": "/#app",
+    +     "targets": Array [
+    +       Array [
+    +         ".panel-resizer",
+    +       ],
+    +     ],
+    +   },
+    +   Object {
+    +     "id": "color-contrast",
+    +     "impact": "serious",
+    +     "route": "/#app",
+    +     "targets": Array [
+    +       Array [
+    +         ".brand-badge",
+    +       ],
+    +       Array [
+    +         ".btn-run",
+    +       ],
+    +       Array [
+    +         ".tab-btn[type=\"button\"]:nth-child(3) > .pill-ok.pill",
+    +       ],
+    +       Array [
+    +         ".budget-card:nth-child(3) > button[type=\"button\"] > .pill-ok.pill",
+    +       ],
+    +       Array [
+    +         ".budget-card:nth-child(3) > div > div > span",
+    +       ],
+    +       Array [
+    +         ".status-group:nth-child(2) > span:nth-child(3)",
+    +       ],
+    +     ],
+    +   },
+    +   Object {
+    +     "id": "label",
+    +     "impact": "critical",
+    +     "route": "/#app",
+    +     "targets": Array [
+    +       Array [
+    +         "input[type=\"range\"]",
+    +       ],
+    +     ],
+    +   },
+    + ]
+
+      107 |   }
+      108 |   await info.attach('axe', { body: JSON.stringify(findings, null, 2), contentType: 'application/json' });
+    > 109 |   expect(findings.filter(({ impact }) => impact === 'critical' || impact === 'serious')).toEqual([]);
+          |                                                                                          ^
+      110 | });
+      111 |
+      112 | test('@perf initial landing and studio render timings', async ({ page, browser }, info) => {
+        at C:\Users\tawde\OneDrive\Desktop\RoboForge\e2e\studio.spec.ts:109:90
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-03\first\test-visual\studio--visual-landing-and-bench-accessibility-webkit\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: docs\implementation\evidence\phase-03\first\test-visual\studio--visual-landing-and-bench-accessibility-webkit\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-03\first\test-visual\studio--visual-landing-and-bench-accessibility-webkit\trace.zip
+    Usage:
+
+        npx playwright show-trace docs\implementation\evidence\phase-03\first\test-visual\studio--visual-landing-and-bench-accessibility-webkit\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5 failed
+    [chromium] › e2e\studio.spec.ts:72:1 › @visual viewport and theme matrix preserves emergency stop and avoids document overflow 
+    [chromium] › e2e\studio.spec.ts:99:1 › @visual landing and bench accessibility ─────────────────
+    [firefox] › e2e\studio.spec.ts:72:1 › @visual viewport and theme matrix preserves emergency stop and avoids document overflow 
+    [firefox] › e2e\studio.spec.ts:99:1 › @visual landing and bench accessibility ──────────────────
+    [webkit] › e2e\studio.spec.ts:99:1 › @visual landing and bench accessibility ───────────────────
+  1 passed (6.7m)
+
+$ playwright test --grep @visual
+[WebServer] $ bun server/index.ts
+(node:94572) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13344) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:85728) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:47276) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31960) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+error: script "test:visual" exited with code 1

@@ -4,9 +4,9 @@
 
 ## 3. The bench and the parts
 
-- Place real-size parts from the **Parts** dock (61 kinds, in the categories Controllers, Drivers, Sensors, Displays, Input, Communication,
-  Actuators, Power, Passives and Drone / Frame; 27 are simulated, the rest are wiring only, section 11.10) or **Shapes**
-  (4 CAD primitives). Drag a card onto the bench or click it. A search box and category chips.
+- Place real-size components from **Parts** or CAD primitives from **Shapes**. Drag or click a card to place it. Search by component name or manufacturer part number, or filter by category.
+- **Workbench parts** lists the models you can place. Search by an exact manufacturer code or combine terms such as `100nF 50V X7R`. **References** opens source-linked entries from DigiKey KiCad and the ThingsBoard device directory. A reference card opens its source listing. [Catalog coverage and model limits](implementation/evidence/phase-08/broad-catalog/report.md).
+- Find the Vishay SMD resistors under **Passives** or by searching for `Vishay CRCW`. Select an exact order code for the required package and nominal resistance. The BOM preserves that code. Use **Wire by pin** in **Inspect** to connect either solder terminal without zooming in. [Catalog model and limits](implementation/evidence/phase-08/vishay-crcw/report.md).
 - Tools in the ribbon (`CadToolStrip.tsx`): Box, Cylinder, Standoff, CF Plate (add shapes); **Select**, **Wire**,
   **Move**, **Lift**, **Turn** (15° steps), **Copy**, **Delete**, **Measure** (3D tape measure), **CoM** (centre-of-mass
   marker). Snap is in mm (`snapMm`, the footer shows "Snap 1").
@@ -28,7 +28,7 @@
 - **Theme:** light and dark (the toolbar's moon button). The bench, the editor and the arena follow it.
 - **Export:** Import and Export (`ExportModal.tsx`). The RoboForge bridge spec comes from `buildRoboForgeBridgeSpec`
   (schema tag `roboforge-studio-bridge/v1`). The other export formats were not re-checked in this session.
-- **Build it for real** (toolbar): present in the UI; its behaviour was not checked. Do not describe it as working.
+- **Build it for real** opens the build package. The BOM and netlist preserve the exact catalog variant placed on the bench. [Browser verification](implementation/evidence/phase-08/broad-catalog/report.md).
 - **Undo / redo:** Ctrl+Z and Ctrl+Y (not while typing). History is in `App.tsx` (`history`, `ProjectHistoryState`).
 
 ## 11. Bench features added since 2026-11-24
@@ -44,17 +44,18 @@ or box under the cursor (an upward face), otherwise on the mat at height 0, snap
 The user chats briefly in the **Design** tab (right panel); the result is a blueprint and parts list, and **Build on the
 bench** assembles it step by step on the bench. The AI decides *what* (platform and add-on parts); deterministic code
 decides *where* and *how*.
-- `engine/design/plan.ts`: the contract. `BuildPlanSchema` (title, summary, `platform` rover | drone | bench, `parts`
+- `engine/design/plan.ts`: the contract. `BuildPlanSchema` (title, summary, `platform` rover | drone | bench | layout, `parts`
   [{kind, qty, role, placement front|back|any, locked}]), `ADDON_KINDS` per platform, `PLATFORM_INFO`,
-  `catalogForPrompt()`, `parsePlan()` (Zod; refuses unknown kinds, drops kinds that are not add-ons for the platform).
+  `catalogForPrompt()`, `parsePlan()` (Zod; validates registered kinds and platform constraints).
 - `engine/design/offline.ts`: `offlineTurn(text, plan, history)`, the keyword planner used with no key, when the AI
   fails, and in tests. It makes a plan, asks what kind of build when unclear, applies edits ("add a button", "use an
-  LCD instead", "remove the camera"), and says plainly when a part is not one it can place (a servo or a GPS module is in the Parts list, to add by hand).
+  LCD instead", "remove the camera"), and surfaces source references for documented items awaiting a workbench model.
 - `engine/design/assemble.ts`: `assemble(plan)` -> `{ project, steps, bom, pins, notes, dropped }`.
   - Rover: the core in the real rover's layout (chassis, motors at x = +-8.14, ESP32, driver, 2S pack, buck, bulk
     capacitor fed through its leads).
   - Bench: ESP32, pack and buck as in the Display Lab.
   - Drone: the quad preset (the plan only chooses the VTX).
+  - Layout: places the requested verified models for manual wiring. The assembly also stages verified add-ons that lack automatic wiring in the other platforms.
   - Add-ons: a footprint packer (body + pins + room for sockets on sideways pins; soldered leads less), preferred
     spots per kind, `maxShift` 4.5 cm on the rover. Front sensors and the camera may overhang the deck's front edge.
     Standoffs, motor brackets and the battery-lead lane are kept clear.

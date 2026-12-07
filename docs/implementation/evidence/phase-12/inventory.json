@@ -1,0 +1,5707 @@
+{
+  "version": 1,
+  "registered": 184,
+  "legacySimulatedFlagCount": 27,
+  "presets": [
+    "roboforge_rover",
+    "room_mapper",
+    "quad_5in",
+    "fault_lab",
+    "display_lab",
+    "actuator_lab",
+    "blank_bench"
+  ],
+  "worldTemplates": [
+    "indoor_lab",
+    "forest_park",
+    "warehouse_maze",
+    "drone_course",
+    "sandbox_open"
+  ],
+  "sketchTemplates": [
+    "bag_pass",
+    "room_mapper",
+    "quad_spin",
+    "gap_sweep",
+    "serial_cmd",
+    "oled_dashboard",
+    "display_lab",
+    "actuator_lab",
+    "i2c_scanner"
+  ],
+  "hal": [
+    "pinMode",
+    "digitalWrite",
+    "digitalRead",
+    "analogWrite",
+    "analogRead",
+    "analogReadResolution",
+    "ledcWrite",
+    "ledcSetup",
+    "ledcAttachPin",
+    "ledcAttach",
+    "delay",
+    "delayMicroseconds",
+    "yield",
+    "millis",
+    "micros",
+    "ultrasonicReadCm",
+    "tone",
+    "noTone",
+    "pulseIn",
+    "constrain",
+    "map",
+    "abs",
+    "min",
+    "max",
+    "sq",
+    "sqrt",
+    "pow",
+    "sin",
+    "cos",
+    "tan",
+    "atan2",
+    "hypot",
+    "fmod",
+    "floor",
+    "ceil",
+    "round",
+    "isnan",
+    "random",
+    "randomSeed",
+    "radians",
+    "degrees",
+    "bitRead",
+    "bitSet",
+    "bitClear",
+    "bitWrite",
+    "highByte",
+    "lowByte",
+    "HIGH",
+    "LOW",
+    "OUTPUT",
+    "INPUT",
+    "INPUT_PULLUP",
+    "LED_BUILTIN",
+    "PI",
+    "BIN",
+    "OCT",
+    "DEC",
+    "HEX",
+    "Serial",
+    "imu",
+    "oled",
+    "Wire",
+    "DHT22",
+    "DHT11",
+    "DHT21",
+    "DHT12",
+    "AM2301",
+    "SSD1306_WHITE",
+    "SSD1306_BLACK",
+    "SSD1306_INVERSE",
+    "WHITE",
+    "BLACK",
+    "INVERSE",
+    "SSD1306_SWITCHCAPVCC",
+    "SSD1306_EXTERNALVCC",
+    "SSD1306_DISPLAYOFF",
+    "SSD1306_DISPLAYON",
+    "SSD1306_NORMALDISPLAY",
+    "SSD1306_INVERTDISPLAY"
+  ],
+  "libraryClasses": [
+    {
+      "name": "Adafruit_SSD1306",
+      "members": [
+        "begin",
+        "display",
+        "clearDisplay",
+        "invertDisplay",
+        "dim",
+        "ssd1306_command",
+        "startscrollright",
+        "startscrollleft",
+        "startscrolldiagright",
+        "startscrolldiagleft",
+        "stopscroll",
+        "drawPixel",
+        "getPixel",
+        "drawLine",
+        "drawFastHLine",
+        "drawFastVLine",
+        "drawRect",
+        "fillRect",
+        "fillScreen",
+        "drawCircle",
+        "fillCircle",
+        "drawRoundRect",
+        "fillRoundRect",
+        "drawTriangle",
+        "fillTriangle",
+        "drawBitmap",
+        "drawXBitmap",
+        "drawChar",
+        "setCursor",
+        "getCursorX",
+        "getCursorY",
+        "setTextSize",
+        "setTextColor",
+        "setTextWrap",
+        "cp437",
+        "setFont",
+        "setRotation",
+        "getRotation",
+        "width",
+        "height",
+        "print",
+        "println",
+        "write"
+      ]
+    },
+    {
+      "name": "LiquidCrystal_I2C",
+      "members": [
+        "init",
+        "begin",
+        "backlight",
+        "noBacklight",
+        "setBacklight",
+        "getBacklight",
+        "clear",
+        "home",
+        "setCursor",
+        "print",
+        "println",
+        "write",
+        "printstr",
+        "createChar",
+        "load_custom_character",
+        "display",
+        "noDisplay",
+        "cursor",
+        "noCursor",
+        "blink",
+        "noBlink",
+        "cursor_on",
+        "cursor_off",
+        "blink_on",
+        "blink_off",
+        "scrollDisplayLeft",
+        "scrollDisplayRight",
+        "leftToRight",
+        "rightToLeft",
+        "autoscroll",
+        "noAutoscroll"
+      ]
+    },
+    {
+      "name": "Servo",
+      "members": [
+        "attach",
+        "write",
+        "writeMicroseconds",
+        "read",
+        "readMicroseconds",
+        "attached",
+        "detach",
+        "setPeriodHertz"
+      ]
+    },
+    {
+      "name": "DHT",
+      "members": [
+        "begin",
+        "readTemperature",
+        "readHumidity",
+        "computeHeatIndex",
+        "convertCtoF",
+        "convertFtoC",
+        "read"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "a4988",
+      "name": "A4988 Stepper Driver",
+      "category": "Drivers",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "EN",
+        "MS1",
+        "MS2",
+        "MS3",
+        "RST",
+        "SLP",
+        "STEP",
+        "DIR",
+        "VMOT",
+        "GND",
+        "2B",
+        "2A",
+        "1A",
+        "1B",
+        "VDD",
+        "GND_2"
+      ]
+    },
+    {
+      "id": "acs712",
+      "name": "ACS712 Hall Current Sensor Module (5 A)",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "GND",
+        "OUT",
+        "VCC",
+        "IP_POS",
+        "IP_NEG"
+      ]
+    },
+    {
+      "id": "adc_ads1115",
+      "name": "ADS1115 16-Bit 4-Ch I2C ADC Breakout",
+      "category": "Passives",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VDD",
+        "GND",
+        "SCL",
+        "SDA",
+        "ADDR",
+        "ALRT",
+        "A0",
+        "A1",
+        "A2",
+        "A3"
+      ]
+    },
+    {
+      "id": "adxl345",
+      "name": "ADXL345 3-Axis Accelerometer Breakout (GY-291)",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "GND",
+        "VCC",
+        "CS",
+        "INT1",
+        "INT2",
+        "SDO",
+        "SDA",
+        "SCL"
+      ]
+    },
+    {
+      "id": "aht20",
+      "name": "AHT20 Temperature & Humidity Breakout (Adafruit 4566)",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VIN",
+        "GND",
+        "SCL",
+        "SDA"
+      ]
+    },
+    {
+      "id": "am312_pir",
+      "name": "AM312 Mini PIR Motion Sensor",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VCC",
+        "OUT",
+        "GND"
+      ]
+    },
+    {
+      "id": "ams1117_3v3",
+      "name": "AMS1117-3.3 Regulator Module",
+      "category": "Power",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VIN",
+        "GND",
+        "VOUT"
+      ]
+    },
+    {
+      "id": "arduino_leonardo",
+      "name": "Arduino Leonardo (ATmega32U4)",
+      "category": "Controllers",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "SCL",
+        "SDA",
+        "AREF",
+        "GND_D",
+        "D13",
+        "D12",
+        "D11",
+        "D10",
+        "D9",
+        "D8",
+        "D7",
+        "D6",
+        "D5",
+        "D4",
+        "D3",
+        "D2",
+        "D1",
+        "D0",
+        "NC",
+        "IOREF",
+        "RESET",
+        "3V3",
+        "5V",
+        "GND",
+        "GND_2",
+        "VIN",
+        "A0",
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5"
+      ]
+    },
+    {
+      "id": "arduino_mega",
+      "name": "Arduino Mega 2560 R3 (ATmega2560)",
+      "category": "Controllers",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "SCL",
+        "SDA",
+        "AREF",
+        "GND_D",
+        "D13",
+        "D12",
+        "D11",
+        "D10",
+        "D9",
+        "D8",
+        "D7",
+        "D6",
+        "D5",
+        "D4",
+        "D3",
+        "D2",
+        "D1",
+        "D0",
+        "NC",
+        "IOREF",
+        "RESET",
+        "3V3",
+        "5V",
+        "GND",
+        "GND_2",
+        "VIN",
+        "A0",
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "A8",
+        "A9",
+        "A10",
+        "A11",
+        "A12",
+        "A13",
+        "A14",
+        "A15",
+        "5V_A",
+        "D22",
+        "D24",
+        "D26",
+        "D28",
+        "D30",
+        "D32",
+        "D34",
+        "D36",
+        "D38",
+        "D40",
+        "D42",
+        "D44",
+        "D46",
+        "D48",
+        "D50",
+        "D52",
+        "GND_A",
+        "5V_B",
+        "D23",
+        "D25",
+        "D27",
+        "D29",
+        "D31",
+        "D33",
+        "D35",
+        "D37",
+        "D39",
+        "D41",
+        "D43",
+        "D45",
+        "D47",
+        "D49",
+        "D51",
+        "D53",
+        "GND_B"
+      ]
+    },
+    {
+      "id": "arduino_nano",
+      "name": "Arduino Nano V3 (ATmega328P, USB-C clone)",
+      "category": "Controllers",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "D13",
+        "3V3",
+        "AREF",
+        "A0",
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "5V",
+        "RST",
+        "GND",
+        "VIN",
+        "D12",
+        "D11",
+        "D10",
+        "D9",
+        "D8",
+        "D7",
+        "D6",
+        "D5",
+        "D4",
+        "D3",
+        "D2",
+        "GND_2",
+        "RST_2",
+        "D0",
+        "D1"
+      ]
+    },
+    {
+      "id": "arduino_pro_micro",
+      "name": "SparkFun Pro Micro 5 V / 16 MHz (ATmega32U4)",
+      "category": "Controllers",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "TX",
+        "RX",
+        "GND",
+        "GND_2",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "RAW",
+        "GND_3",
+        "RST",
+        "VCC",
+        "A3",
+        "A2",
+        "A1",
+        "A0",
+        "D15",
+        "D14",
+        "D16",
+        "D10"
+      ]
+    },
+    {
+      "id": "arduino_pro_mini",
+      "name": "Arduino Pro Mini 5 V / 16 MHz (ATmega328P)",
+      "category": "Controllers",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "FTDI_BLK",
+        "FTDI_GND",
+        "FTDI_VCC",
+        "FTDI_RXI",
+        "FTDI_TXO",
+        "FTDI_GRN",
+        "TXO",
+        "RXI",
+        "RST",
+        "GND",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "RAW",
+        "GND_2",
+        "RST_2",
+        "VCC",
+        "A3",
+        "A2",
+        "A1",
+        "A0",
+        "D13",
+        "D12",
+        "D11",
+        "D10",
+        "A4",
+        "A5",
+        "A6",
+        "A7"
+      ]
+    },
+    {
+      "id": "arduino_uno",
+      "name": "Arduino Uno R3 (ATmega328P)",
+      "category": "Controllers",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "SCL",
+        "SDA",
+        "AREF",
+        "GND_D",
+        "D13",
+        "D12",
+        "D11",
+        "D10",
+        "D9",
+        "D8",
+        "D7",
+        "D6",
+        "D5",
+        "D4",
+        "D3",
+        "D2",
+        "D1",
+        "D0",
+        "NC",
+        "IOREF",
+        "RESET",
+        "3V3",
+        "5V",
+        "GND",
+        "GND_2",
+        "VIN",
+        "A0",
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5"
+      ]
+    },
+    {
+      "id": "arduino_uno_r4_wifi",
+      "name": "Arduino Uno R4 WiFi (Renesas RA4M1, ESP32-S3)",
+      "category": "Controllers",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "SCL",
+        "SDA",
+        "AREF",
+        "GND_D",
+        "D13",
+        "D12",
+        "D11",
+        "D10",
+        "D9",
+        "D8",
+        "D7",
+        "D6",
+        "D5",
+        "D4",
+        "D3",
+        "D2",
+        "D1",
+        "D0",
+        "BOOT",
+        "IOREF",
+        "RESET",
+        "3V3",
+        "5V",
+        "GND",
+        "GND_2",
+        "VIN",
+        "A0",
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "VRTC",
+        "OFF",
+        "OFF_GND"
+      ]
+    },
+    {
+      "id": "attiny85_digispark",
+      "name": "Digispark ATtiny85 USB board",
+      "category": "Controllers",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "P5",
+        "P4",
+        "P3",
+        "P2",
+        "P1",
+        "P0",
+        "5V",
+        "GND",
+        "VIN"
+      ]
+    },
+    {
+      "id": "ball_caster",
+      "name": "Metal Ball Caster Wheel (1/2\")",
+      "category": "Drone / Frame",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": false,
+        "behavior": null,
+        "label": "Mechanical",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": []
+    },
+    {
+      "id": "battery_1s_18650",
+      "name": "1S 18650 Li-ion Cell in Holder (3.7 V)",
+      "category": "Power",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "BAT_POS",
+        "GND"
+      ]
+    },
+    {
+      "id": "battery_2s",
+      "name": "2S Li-Ion Pack (7.4V 2200mAh)",
+      "category": "Power",
+      "legacySimulatedFlag": true,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "BAT_POS",
+        "GND"
+      ]
+    },
+    {
+      "id": "battery_3s_lipo",
+      "name": "3S 2200 mAh 11.1 V LiPo Battery Pack (XT60)",
+      "category": "Power",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "BAT_POS",
+        "GND"
+      ]
+    },
+    {
+      "id": "battery_4aa",
+      "name": "4 x AA Battery Holder (NiMH, 4.8 V)",
+      "category": "Power",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "BAT_POS",
+        "GND"
+      ]
+    },
+    {
+      "id": "battery_6s_lipo",
+      "name": "6S LiPo 1100mAh (22.2V XT60)",
+      "category": "Power",
+      "legacySimulatedFlag": true,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "BAT_POS",
+        "GND"
+      ]
+    },
+    {
+      "id": "battery_9v_snap",
+      "name": "9 V Battery with Snap Clip (PP3)",
+      "category": "Power",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "BAT_POS",
+        "GND"
+      ]
+    },
+    {
+      "id": "bh1750",
+      "name": "BH1750 Ambient Light Sensor (GY-302)",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "ADDR",
+        "SDA",
+        "SCL",
+        "GND",
+        "VCC"
+      ]
+    },
+    {
+      "id": "bme280",
+      "name": "BME280 Temp / Humidity / Pressure (3.3 V)",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VIN",
+        "GND",
+        "SCL",
+        "SDA"
+      ]
+    },
+    {
+      "id": "bmp280",
+      "name": "BMP280 Barometric Pressure Sensor (3.3 V)",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VCC",
+        "GND",
+        "SCL",
+        "SDA",
+        "CSB",
+        "SDO"
+      ]
+    },
+    {
+      "id": "bms_2s_3s",
+      "name": "3S 25 A Li-ion BMS Board with Balance (HX-3S-FL25A-A)",
+      "category": "Power",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "B2",
+        "B_MINUS",
+        "B_PLUS",
+        "P_PLUS",
+        "P_MINUS",
+        "B1"
+      ]
+    },
+    {
+      "id": "bno055",
+      "name": "BNO055 9-DOF Absolute Orientation IMU (Adafruit #2472)",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VIN",
+        "3vo",
+        "GND",
+        "SDA",
+        "SCL",
+        "RST",
+        "PS0",
+        "PS1",
+        "INT",
+        "ADR"
+      ]
+    },
+    {
+      "id": "breadboard_400",
+      "name": "Solderless breadboard, 400 tie-points (BB400 layout)",
+      "category": "Passives",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "A1",
+        "B1",
+        "C1",
+        "D1",
+        "E1",
+        "F1",
+        "G1",
+        "H1",
+        "I1",
+        "J1",
+        "A2",
+        "B2",
+        "C2",
+        "D2",
+        "E2",
+        "F2",
+        "G2",
+        "H2",
+        "I2",
+        "J2",
+        "A3",
+        "B3",
+        "C3",
+        "D3",
+        "E3",
+        "F3",
+        "G3",
+        "H3",
+        "I3",
+        "J3",
+        "A4",
+        "B4",
+        "C4",
+        "D4",
+        "E4",
+        "F4",
+        "G4",
+        "H4",
+        "I4",
+        "J4",
+        "A5",
+        "B5",
+        "C5",
+        "D5",
+        "E5",
+        "F5",
+        "G5",
+        "H5",
+        "I5",
+        "J5",
+        "A6",
+        "B6",
+        "C6",
+        "D6",
+        "E6",
+        "F6",
+        "G6",
+        "H6",
+        "I6",
+        "J6",
+        "A7",
+        "B7",
+        "C7",
+        "D7",
+        "E7",
+        "F7",
+        "G7",
+        "H7",
+        "I7",
+        "J7",
+        "A8",
+        "B8",
+        "C8",
+        "D8",
+        "E8",
+        "F8",
+        "G8",
+        "H8",
+        "I8",
+        "J8",
+        "A9",
+        "B9",
+        "C9",
+        "D9",
+        "E9",
+        "F9",
+        "G9",
+        "H9",
+        "I9",
+        "J9",
+        "A10",
+        "B10",
+        "C10",
+        "D10",
+        "E10",
+        "F10",
+        "G10",
+        "H10",
+        "I10",
+        "J10",
+        "A11",
+        "B11",
+        "C11",
+        "D11",
+        "E11",
+        "F11",
+        "G11",
+        "H11",
+        "I11",
+        "J11",
+        "A12",
+        "B12",
+        "C12",
+        "D12",
+        "E12",
+        "F12",
+        "G12",
+        "H12",
+        "I12",
+        "J12",
+        "A13",
+        "B13",
+        "C13",
+        "D13",
+        "E13",
+        "F13",
+        "G13",
+        "H13",
+        "I13",
+        "J13",
+        "A14",
+        "B14",
+        "C14",
+        "D14",
+        "E14",
+        "F14",
+        "G14",
+        "H14",
+        "I14",
+        "J14",
+        "A15",
+        "B15",
+        "C15",
+        "D15",
+        "E15",
+        "F15",
+        "G15",
+        "H15",
+        "I15",
+        "J15",
+        "A16",
+        "B16",
+        "C16",
+        "D16",
+        "E16",
+        "F16",
+        "G16",
+        "H16",
+        "I16",
+        "J16",
+        "A17",
+        "B17",
+        "C17",
+        "D17",
+        "E17",
+        "F17",
+        "G17",
+        "H17",
+        "I17",
+        "J17",
+        "A18",
+        "B18",
+        "C18",
+        "D18",
+        "E18",
+        "F18",
+        "G18",
+        "H18",
+        "I18",
+        "J18",
+        "A19",
+        "B19",
+        "C19",
+        "D19",
+        "E19",
+        "F19",
+        "G19",
+        "H19",
+        "I19",
+        "J19",
+        "A20",
+        "B20",
+        "C20",
+        "D20",
+        "E20",
+        "F20",
+        "G20",
+        "H20",
+        "I20",
+        "J20",
+        "A21",
+        "B21",
+        "C21",
+        "D21",
+        "E21",
+        "F21",
+        "G21",
+        "H21",
+        "I21",
+        "J21",
+        "A22",
+        "B22",
+        "C22",
+        "D22",
+        "E22",
+        "F22",
+        "G22",
+        "H22",
+        "I22",
+        "J22",
+        "A23",
+        "B23",
+        "C23",
+        "D23",
+        "E23",
+        "F23",
+        "G23",
+        "H23",
+        "I23",
+        "J23",
+        "A24",
+        "B24",
+        "C24",
+        "D24",
+        "E24",
+        "F24",
+        "G24",
+        "H24",
+        "I24",
+        "J24",
+        "A25",
+        "B25",
+        "C25",
+        "D25",
+        "E25",
+        "F25",
+        "G25",
+        "H25",
+        "I25",
+        "J25",
+        "A26",
+        "B26",
+        "C26",
+        "D26",
+        "E26",
+        "F26",
+        "G26",
+        "H26",
+        "I26",
+        "J26",
+        "A27",
+        "B27",
+        "C27",
+        "D27",
+        "E27",
+        "F27",
+        "G27",
+        "H27",
+        "I27",
+        "J27",
+        "A28",
+        "B28",
+        "C28",
+        "D28",
+        "E28",
+        "F28",
+        "G28",
+        "H28",
+        "I28",
+        "J28",
+        "A29",
+        "B29",
+        "C29",
+        "D29",
+        "E29",
+        "F29",
+        "G29",
+        "H29",
+        "I29",
+        "J29",
+        "A30",
+        "B30",
+        "C30",
+        "D30",
+        "E30",
+        "F30",
+        "G30",
+        "H30",
+        "I30",
+        "J30",
+        "TP1",
+        "TP2",
+        "TP3",
+        "TP4",
+        "TP5",
+        "TP6",
+        "TP7",
+        "TP8",
+        "TP9",
+        "TP10",
+        "TP11",
+        "TP12",
+        "TP13",
+        "TP14",
+        "TP15",
+        "TP16",
+        "TP17",
+        "TP18",
+        "TP19",
+        "TP20",
+        "TP21",
+        "TP22",
+        "TP23",
+        "TP24",
+        "TP25",
+        "TN1",
+        "TN2",
+        "TN3",
+        "TN4",
+        "TN5",
+        "TN6",
+        "TN7",
+        "TN8",
+        "TN9",
+        "TN10",
+        "TN11",
+        "TN12",
+        "TN13",
+        "TN14",
+        "TN15",
+        "TN16",
+        "TN17",
+        "TN18",
+        "TN19",
+        "TN20",
+        "TN21",
+        "TN22",
+        "TN23",
+        "TN24",
+        "TN25",
+        "BP1",
+        "BP2",
+        "BP3",
+        "BP4",
+        "BP5",
+        "BP6",
+        "BP7",
+        "BP8",
+        "BP9",
+        "BP10",
+        "BP11",
+        "BP12",
+        "BP13",
+        "BP14",
+        "BP15",
+        "BP16",
+        "BP17",
+        "BP18",
+        "BP19",
+        "BP20",
+        "BP21",
+        "BP22",
+        "BP23",
+        "BP24",
+        "BP25",
+        "BN1",
+        "BN2",
+        "BN3",
+        "BN4",
+        "BN5",
+        "BN6",
+        "BN7",
+        "BN8",
+        "BN9",
+        "BN10",
+        "BN11",
+        "BN12",
+        "BN13",
+        "BN14",
+        "BN15",
+        "BN16",
+        "BN17",
+        "BN18",
+        "BN19",
+        "BN20",
+        "BN21",
+        "BN22",
+        "BN23",
+        "BN24",
+        "BN25"
+      ]
+    },
+    {
+      "id": "breadboard_830",
+      "name": "Solderless breadboard, 830 tie-points (BB830 layout)",
+      "category": "Passives",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "A1",
+        "B1",
+        "C1",
+        "D1",
+        "E1",
+        "F1",
+        "G1",
+        "H1",
+        "I1",
+        "J1",
+        "A2",
+        "B2",
+        "C2",
+        "D2",
+        "E2",
+        "F2",
+        "G2",
+        "H2",
+        "I2",
+        "J2",
+        "A3",
+        "B3",
+        "C3",
+        "D3",
+        "E3",
+        "F3",
+        "G3",
+        "H3",
+        "I3",
+        "J3",
+        "A4",
+        "B4",
+        "C4",
+        "D4",
+        "E4",
+        "F4",
+        "G4",
+        "H4",
+        "I4",
+        "J4",
+        "A5",
+        "B5",
+        "C5",
+        "D5",
+        "E5",
+        "F5",
+        "G5",
+        "H5",
+        "I5",
+        "J5",
+        "A6",
+        "B6",
+        "C6",
+        "D6",
+        "E6",
+        "F6",
+        "G6",
+        "H6",
+        "I6",
+        "J6",
+        "A7",
+        "B7",
+        "C7",
+        "D7",
+        "E7",
+        "F7",
+        "G7",
+        "H7",
+        "I7",
+        "J7",
+        "A8",
+        "B8",
+        "C8",
+        "D8",
+        "E8",
+        "F8",
+        "G8",
+        "H8",
+        "I8",
+        "J8",
+        "A9",
+        "B9",
+        "C9",
+        "D9",
+        "E9",
+        "F9",
+        "G9",
+        "H9",
+        "I9",
+        "J9",
+        "A10",
+        "B10",
+        "C10",
+        "D10",
+        "E10",
+        "F10",
+        "G10",
+        "H10",
+        "I10",
+        "J10",
+        "A11",
+        "B11",
+        "C11",
+        "D11",
+        "E11",
+        "F11",
+        "G11",
+        "H11",
+        "I11",
+        "J11",
+        "A12",
+        "B12",
+        "C12",
+        "D12",
+        "E12",
+        "F12",
+        "G12",
+        "H12",
+        "I12",
+        "J12",
+        "A13",
+        "B13",
+        "C13",
+        "D13",
+        "E13",
+        "F13",
+        "G13",
+        "H13",
+        "I13",
+        "J13",
+        "A14",
+        "B14",
+        "C14",
+        "D14",
+        "E14",
+        "F14",
+        "G14",
+        "H14",
+        "I14",
+        "J14",
+        "A15",
+        "B15",
+        "C15",
+        "D15",
+        "E15",
+        "F15",
+        "G15",
+        "H15",
+        "I15",
+        "J15",
+        "A16",
+        "B16",
+        "C16",
+        "D16",
+        "E16",
+        "F16",
+        "G16",
+        "H16",
+        "I16",
+        "J16",
+        "A17",
+        "B17",
+        "C17",
+        "D17",
+        "E17",
+        "F17",
+        "G17",
+        "H17",
+        "I17",
+        "J17",
+        "A18",
+        "B18",
+        "C18",
+        "D18",
+        "E18",
+        "F18",
+        "G18",
+        "H18",
+        "I18",
+        "J18",
+        "A19",
+        "B19",
+        "C19",
+        "D19",
+        "E19",
+        "F19",
+        "G19",
+        "H19",
+        "I19",
+        "J19",
+        "A20",
+        "B20",
+        "C20",
+        "D20",
+        "E20",
+        "F20",
+        "G20",
+        "H20",
+        "I20",
+        "J20",
+        "A21",
+        "B21",
+        "C21",
+        "D21",
+        "E21",
+        "F21",
+        "G21",
+        "H21",
+        "I21",
+        "J21",
+        "A22",
+        "B22",
+        "C22",
+        "D22",
+        "E22",
+        "F22",
+        "G22",
+        "H22",
+        "I22",
+        "J22",
+        "A23",
+        "B23",
+        "C23",
+        "D23",
+        "E23",
+        "F23",
+        "G23",
+        "H23",
+        "I23",
+        "J23",
+        "A24",
+        "B24",
+        "C24",
+        "D24",
+        "E24",
+        "F24",
+        "G24",
+        "H24",
+        "I24",
+        "J24",
+        "A25",
+        "B25",
+        "C25",
+        "D25",
+        "E25",
+        "F25",
+        "G25",
+        "H25",
+        "I25",
+        "J25",
+        "A26",
+        "B26",
+        "C26",
+        "D26",
+        "E26",
+        "F26",
+        "G26",
+        "H26",
+        "I26",
+        "J26",
+        "A27",
+        "B27",
+        "C27",
+        "D27",
+        "E27",
+        "F27",
+        "G27",
+        "H27",
+        "I27",
+        "J27",
+        "A28",
+        "B28",
+        "C28",
+        "D28",
+        "E28",
+        "F28",
+        "G28",
+        "H28",
+        "I28",
+        "J28",
+        "A29",
+        "B29",
+        "C29",
+        "D29",
+        "E29",
+        "F29",
+        "G29",
+        "H29",
+        "I29",
+        "J29",
+        "A30",
+        "B30",
+        "C30",
+        "D30",
+        "E30",
+        "F30",
+        "G30",
+        "H30",
+        "I30",
+        "J30",
+        "A31",
+        "B31",
+        "C31",
+        "D31",
+        "E31",
+        "F31",
+        "G31",
+        "H31",
+        "I31",
+        "J31",
+        "A32",
+        "B32",
+        "C32",
+        "D32",
+        "E32",
+        "F32",
+        "G32",
+        "H32",
+        "I32",
+        "J32",
+        "A33",
+        "B33",
+        "C33",
+        "D33",
+        "E33",
+        "F33",
+        "G33",
+        "H33",
+        "I33",
+        "J33",
+        "A34",
+        "B34",
+        "C34",
+        "D34",
+        "E34",
+        "F34",
+        "G34",
+        "H34",
+        "I34",
+        "J34",
+        "A35",
+        "B35",
+        "C35",
+        "D35",
+        "E35",
+        "F35",
+        "G35",
+        "H35",
+        "I35",
+        "J35",
+        "A36",
+        "B36",
+        "C36",
+        "D36",
+        "E36",
+        "F36",
+        "G36",
+        "H36",
+        "I36",
+        "J36",
+        "A37",
+        "B37",
+        "C37",
+        "D37",
+        "E37",
+        "F37",
+        "G37",
+        "H37",
+        "I37",
+        "J37",
+        "A38",
+        "B38",
+        "C38",
+        "D38",
+        "E38",
+        "F38",
+        "G38",
+        "H38",
+        "I38",
+        "J38",
+        "A39",
+        "B39",
+        "C39",
+        "D39",
+        "E39",
+        "F39",
+        "G39",
+        "H39",
+        "I39",
+        "J39",
+        "A40",
+        "B40",
+        "C40",
+        "D40",
+        "E40",
+        "F40",
+        "G40",
+        "H40",
+        "I40",
+        "J40",
+        "A41",
+        "B41",
+        "C41",
+        "D41",
+        "E41",
+        "F41",
+        "G41",
+        "H41",
+        "I41",
+        "J41",
+        "A42",
+        "B42",
+        "C42",
+        "D42",
+        "E42",
+        "F42",
+        "G42",
+        "H42",
+        "I42",
+        "J42",
+        "A43",
+        "B43",
+        "C43",
+        "D43",
+        "E43",
+        "F43",
+        "G43",
+        "H43",
+        "I43",
+        "J43",
+        "A44",
+        "B44",
+        "C44",
+        "D44",
+        "E44",
+        "F44",
+        "G44",
+        "H44",
+        "I44",
+        "J44",
+        "A45",
+        "B45",
+        "C45",
+        "D45",
+        "E45",
+        "F45",
+        "G45",
+        "H45",
+        "I45",
+        "J45",
+        "A46",
+        "B46",
+        "C46",
+        "D46",
+        "E46",
+        "F46",
+        "G46",
+        "H46",
+        "I46",
+        "J46",
+        "A47",
+        "B47",
+        "C47",
+        "D47",
+        "E47",
+        "F47",
+        "G47",
+        "H47",
+        "I47",
+        "J47",
+        "A48",
+        "B48",
+        "C48",
+        "D48",
+        "E48",
+        "F48",
+        "G48",
+        "H48",
+        "I48",
+        "J48",
+        "A49",
+        "B49",
+        "C49",
+        "D49",
+        "E49",
+        "F49",
+        "G49",
+        "H49",
+        "I49",
+        "J49",
+        "A50",
+        "B50",
+        "C50",
+        "D50",
+        "E50",
+        "F50",
+        "G50",
+        "H50",
+        "I50",
+        "J50",
+        "A51",
+        "B51",
+        "C51",
+        "D51",
+        "E51",
+        "F51",
+        "G51",
+        "H51",
+        "I51",
+        "J51",
+        "A52",
+        "B52",
+        "C52",
+        "D52",
+        "E52",
+        "F52",
+        "G52",
+        "H52",
+        "I52",
+        "J52",
+        "A53",
+        "B53",
+        "C53",
+        "D53",
+        "E53",
+        "F53",
+        "G53",
+        "H53",
+        "I53",
+        "J53",
+        "A54",
+        "B54",
+        "C54",
+        "D54",
+        "E54",
+        "F54",
+        "G54",
+        "H54",
+        "I54",
+        "J54",
+        "A55",
+        "B55",
+        "C55",
+        "D55",
+        "E55",
+        "F55",
+        "G55",
+        "H55",
+        "I55",
+        "J55",
+        "A56",
+        "B56",
+        "C56",
+        "D56",
+        "E56",
+        "F56",
+        "G56",
+        "H56",
+        "I56",
+        "J56",
+        "A57",
+        "B57",
+        "C57",
+        "D57",
+        "E57",
+        "F57",
+        "G57",
+        "H57",
+        "I57",
+        "J57",
+        "A58",
+        "B58",
+        "C58",
+        "D58",
+        "E58",
+        "F58",
+        "G58",
+        "H58",
+        "I58",
+        "J58",
+        "A59",
+        "B59",
+        "C59",
+        "D59",
+        "E59",
+        "F59",
+        "G59",
+        "H59",
+        "I59",
+        "J59",
+        "A60",
+        "B60",
+        "C60",
+        "D60",
+        "E60",
+        "F60",
+        "G60",
+        "H60",
+        "I60",
+        "J60",
+        "A61",
+        "B61",
+        "C61",
+        "D61",
+        "E61",
+        "F61",
+        "G61",
+        "H61",
+        "I61",
+        "J61",
+        "A62",
+        "B62",
+        "C62",
+        "D62",
+        "E62",
+        "F62",
+        "G62",
+        "H62",
+        "I62",
+        "J62",
+        "A63",
+        "B63",
+        "C63",
+        "D63",
+        "E63",
+        "F63",
+        "G63",
+        "H63",
+        "I63",
+        "J63",
+        "TP1",
+        "TP2",
+        "TP3",
+        "TP4",
+        "TP5",
+        "TP6",
+        "TP7",
+        "TP8",
+        "TP9",
+        "TP10",
+        "TP11",
+        "TP12",
+        "TP13",
+        "TP14",
+        "TP15",
+        "TP16",
+        "TP17",
+        "TP18",
+        "TP19",
+        "TP20",
+        "TP21",
+        "TP22",
+        "TP23",
+        "TP24",
+        "TP25",
+        "TP26",
+        "TP27",
+        "TP28",
+        "TP29",
+        "TP30",
+        "TP31",
+        "TP32",
+        "TP33",
+        "TP34",
+        "TP35",
+        "TP36",
+        "TP37",
+        "TP38",
+        "TP39",
+        "TP40",
+        "TP41",
+        "TP42",
+        "TP43",
+        "TP44",
+        "TP45",
+        "TP46",
+        "TP47",
+        "TP48",
+        "TP49",
+        "TP50",
+        "TN1",
+        "TN2",
+        "TN3",
+        "TN4",
+        "TN5",
+        "TN6",
+        "TN7",
+        "TN8",
+        "TN9",
+        "TN10",
+        "TN11",
+        "TN12",
+        "TN13",
+        "TN14",
+        "TN15",
+        "TN16",
+        "TN17",
+        "TN18",
+        "TN19",
+        "TN20",
+        "TN21",
+        "TN22",
+        "TN23",
+        "TN24",
+        "TN25",
+        "TN26",
+        "TN27",
+        "TN28",
+        "TN29",
+        "TN30",
+        "TN31",
+        "TN32",
+        "TN33",
+        "TN34",
+        "TN35",
+        "TN36",
+        "TN37",
+        "TN38",
+        "TN39",
+        "TN40",
+        "TN41",
+        "TN42",
+        "TN43",
+        "TN44",
+        "TN45",
+        "TN46",
+        "TN47",
+        "TN48",
+        "TN49",
+        "TN50",
+        "BP1",
+        "BP2",
+        "BP3",
+        "BP4",
+        "BP5",
+        "BP6",
+        "BP7",
+        "BP8",
+        "BP9",
+        "BP10",
+        "BP11",
+        "BP12",
+        "BP13",
+        "BP14",
+        "BP15",
+        "BP16",
+        "BP17",
+        "BP18",
+        "BP19",
+        "BP20",
+        "BP21",
+        "BP22",
+        "BP23",
+        "BP24",
+        "BP25",
+        "BP26",
+        "BP27",
+        "BP28",
+        "BP29",
+        "BP30",
+        "BP31",
+        "BP32",
+        "BP33",
+        "BP34",
+        "BP35",
+        "BP36",
+        "BP37",
+        "BP38",
+        "BP39",
+        "BP40",
+        "BP41",
+        "BP42",
+        "BP43",
+        "BP44",
+        "BP45",
+        "BP46",
+        "BP47",
+        "BP48",
+        "BP49",
+        "BP50",
+        "BN1",
+        "BN2",
+        "BN3",
+        "BN4",
+        "BN5",
+        "BN6",
+        "BN7",
+        "BN8",
+        "BN9",
+        "BN10",
+        "BN11",
+        "BN12",
+        "BN13",
+        "BN14",
+        "BN15",
+        "BN16",
+        "BN17",
+        "BN18",
+        "BN19",
+        "BN20",
+        "BN21",
+        "BN22",
+        "BN23",
+        "BN24",
+        "BN25",
+        "BN26",
+        "BN27",
+        "BN28",
+        "BN29",
+        "BN30",
+        "BN31",
+        "BN32",
+        "BN33",
+        "BN34",
+        "BN35",
+        "BN36",
+        "BN37",
+        "BN38",
+        "BN39",
+        "BN40",
+        "BN41",
+        "BN42",
+        "BN43",
+        "BN44",
+        "BN45",
+        "BN46",
+        "BN47",
+        "BN48",
+        "BN49",
+        "BN50"
+      ]
+    },
+    {
+      "id": "brushless_2207",
+      "name": "2207 1950KV Motor + 5\" Prop",
+      "category": "Actuators",
+      "legacySimulatedFlag": true,
+      "capabilities": {
+        "wiring": true,
+        "behavior": {
+          "label": "Propeller drive behavior",
+          "limit": "Propeller state follows the quad model. Bench thrust and loaded current are estimates."
+        },
+        "label": "Propeller drive behavior",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "PHASE"
+      ]
+    },
+    {
+      "id": "bts7960",
+      "name": "BTS7960 43 A H-bridge motor driver (IBT-2)",
+      "category": "Drivers",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "GND",
+        "VCC",
+        "L_IS",
+        "R_IS",
+        "L_EN",
+        "R_EN",
+        "LPWM",
+        "RPWM",
+        "B_N",
+        "B_P",
+        "M_P",
+        "M_N"
+      ]
+    },
+    {
+      "id": "buzzer_active",
+      "name": "Active Buzzer Module (KY-012)",
+      "category": "Actuators",
+      "legacySimulatedFlag": true,
+      "capabilities": {
+        "wiring": true,
+        "behavior": {
+          "label": "Buzzer output behavior",
+          "limit": "GPIO and tone commands drive synthetic audio."
+        },
+        "label": "Buzzer output behavior",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "SIG",
+        "VCC",
+        "GND"
+      ]
+    },
+    {
+      "id": "cad_box",
+      "name": "Custom Mount Block (Box)",
+      "category": "CAD Shapes",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": false,
+        "behavior": null,
+        "label": "Mechanical",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": []
+    },
+    {
+      "id": "cad_cylinder",
+      "name": "Structural Cylinder / Spacer",
+      "category": "CAD Shapes",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": false,
+        "behavior": null,
+        "label": "Mechanical",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": []
+    },
+    {
+      "id": "cad_plate",
+      "name": "Carbon Mounting Plate (60x40mm)",
+      "category": "CAD Shapes",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": false,
+        "behavior": null,
+        "label": "Mechanical",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": []
+    },
+    {
+      "id": "cad_standoff",
+      "name": "M3 Red Aluminum Standoff (28mm)",
+      "category": "CAD Shapes",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": false,
+        "behavior": null,
+        "label": "Mechanical",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": []
+    },
+    {
+      "id": "cap_1000uf",
+      "name": "1000uF 16V Electrolytic Cap",
+      "category": "Passives",
+      "legacySimulatedFlag": true,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "POS",
+        "NEG"
+      ]
+    },
+    {
+      "id": "cap_100nf",
+      "name": "100 nF Ceramic Capacitor",
+      "category": "Passives",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "id": "ccs811_voc",
+      "name": "CCS811 TVOC / eCO2 Air Quality Breakout (CJMCU-811, 3.3 V)",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VCC",
+        "GND",
+        "SCL",
+        "SDA",
+        "WAK",
+        "INT",
+        "RST",
+        "ADD"
+      ]
+    },
+    {
+      "id": "chassis_2wd",
+      "name": "2WD Carbon Rover Chassis Deck",
+      "category": "Drone / Frame",
+      "legacySimulatedFlag": true,
+      "capabilities": {
+        "wiring": false,
+        "behavior": null,
+        "label": "Mechanical",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": []
+    },
+    {
+      "id": "cooling_fan_5v",
+      "name": "40 x 40 x 10 mm cooling fan, 5 V (4010)",
+      "category": "Actuators",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "FAN_P",
+        "FAN_N"
+      ]
+    },
+    {
+      "id": "cytron_mdd10a",
+      "name": "Cytron MDD10A dual 10 A motor driver (Rev2.0)",
+      "category": "Drivers",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "GND",
+        "PWM2",
+        "DIR2",
+        "PWM1",
+        "DIR1",
+        "M1B",
+        "M1A",
+        "POWER_P",
+        "POWER_N",
+        "M2A",
+        "M2B"
+      ]
+    },
+    {
+      "id": "dc_barrel_jack",
+      "name": "5.5 x 2.1 mm DC Barrel Jack Adapter",
+      "category": "Power",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "POS",
+        "NEG"
+      ]
+    },
+    {
+      "id": "dc_motor",
+      "name": "TT DC Gearmotor + Wheel",
+      "category": "Actuators",
+      "legacySimulatedFlag": true,
+      "capabilities": {
+        "wiring": true,
+        "behavior": {
+          "label": "Wheel drive behavior",
+          "limit": "Speed and direction respond to the driver and arena settings."
+        },
+        "label": "Wheel drive behavior",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "M_POS",
+        "M_NEG"
+      ]
+    },
+    {
+      "id": "dfplayer_mini",
+      "name": "DFPlayer Mini MP3 player (DFRobot DFR0299)",
+      "category": "Actuators",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VCC",
+        "RX",
+        "TX",
+        "DAC_R",
+        "DAC_L",
+        "SPK2",
+        "GND",
+        "SPK1",
+        "BUSY",
+        "USB_M",
+        "USB_P",
+        "ADKEY2",
+        "ADKEY1",
+        "IO2",
+        "GND_2",
+        "IO1"
+      ]
+    },
+    {
+      "id": "dht22",
+      "name": "DHT22 / AM2302 Temperature & Humidity",
+      "category": "Sensors",
+      "legacySimulatedFlag": true,
+      "capabilities": {
+        "wiring": true,
+        "behavior": {
+          "label": "Temperature and humidity behavior",
+          "limit": "Bench inputs feed the DHT library subset."
+        },
+        "label": "Temperature and humidity behavior",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VCC",
+        "DATA",
+        "NC",
+        "GND"
+      ]
+    },
+    {
+      "id": "diode_1n4007",
+      "name": "1N4007 Rectifier Diode",
+      "category": "Passives",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "A",
+        "K"
+      ]
+    },
+    {
+      "id": "diode_1n5819",
+      "name": "1N5819 Schottky Diode (DO-41)",
+      "category": "Passives",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "A",
+        "K"
+      ]
+    },
+    {
+      "id": "dip_switch_4",
+      "name": "4-Position DIP Switch (Through-Hole)",
+      "category": "Input",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "SW1A",
+        "SW2A",
+        "SW3A",
+        "SW4A",
+        "SW1B",
+        "SW2B",
+        "SW3B",
+        "SW4B"
+      ]
+    },
+    {
+      "id": "drv8825",
+      "name": "DRV8825 Stepper Motor Driver Carrier",
+      "category": "Drivers",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "EN",
+        "M0",
+        "M1",
+        "M2",
+        "RST",
+        "SLP",
+        "STEP",
+        "DIR",
+        "VMOT",
+        "GND",
+        "B2",
+        "B1",
+        "A1",
+        "A2",
+        "FAULT",
+        "GND_2"
+      ]
+    },
+    {
+      "id": "drv8833",
+      "name": "DRV8833 Dual Motor Driver",
+      "category": "Drivers",
+      "legacySimulatedFlag": true,
+      "capabilities": {
+        "wiring": true,
+        "behavior": {
+          "label": "Motor output behavior",
+          "limit": "GPIO duty and direction drive the motor model."
+        },
+        "label": "Motor output behavior",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "IN4",
+        "IN3",
+        "GND",
+        "VM",
+        "IN2",
+        "IN1",
+        "EEP",
+        "OUT1",
+        "OUT2",
+        "OUT3",
+        "OUT4",
+        "ULT"
+      ]
+    },
+    {
+      "id": "ds18b20",
+      "name": "DS18B20 Waterproof Temperature Probe",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VCC",
+        "DQ",
+        "GND"
+      ]
+    },
+    {
+      "id": "epaper_29",
+      "name": "2.9\" e-paper module, 296 x 128 (Waveshare, black and white)",
+      "category": "Displays",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VCC",
+        "GND",
+        "DIN",
+        "CLK",
+        "CS",
+        "DC",
+        "RST",
+        "BUSY"
+      ]
+    },
+    {
+      "id": "esc_30a_single",
+      "name": "30 A brushless ESC with 5 V BEC (2-4S, SimonK)",
+      "category": "Drivers",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "BAT_P",
+        "BAT_N",
+        "MOT_A",
+        "MOT_B",
+        "MOT_C",
+        "SIG",
+        "BEC_5V",
+        "BEC_GND"
+      ]
+    },
+    {
+      "id": "esp01s",
+      "name": "ESP-01S Wi-Fi module (Ai-Thinker, ESP8266EX)",
+      "category": "Communication",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "GND",
+        "IO2",
+        "IO0",
+        "RX",
+        "TX",
+        "EN",
+        "RST",
+        "3V3"
+      ]
+    },
+    {
+      "id": "esp32_c3_supermini",
+      "name": "ESP32-C3 SuperMini (V1601)",
+      "category": "Controllers",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "GPIO5",
+        "GPIO6",
+        "GPIO7",
+        "GPIO8",
+        "GPIO9",
+        "GPIO10",
+        "GPIO20",
+        "GPIO21",
+        "5V",
+        "GND",
+        "3V3",
+        "GPIO4",
+        "GPIO3",
+        "GPIO2",
+        "GPIO1",
+        "GPIO0"
+      ]
+    },
+    {
+      "id": "esp32_c6_devkit",
+      "name": "ESP32-C6-DevKitC-1 v1.2 (ESP32-C6-WROOM-1)",
+      "category": "Controllers",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "3V3",
+        "RST",
+        "GPIO4",
+        "GPIO5",
+        "GPIO6",
+        "GPIO7",
+        "GPIO0",
+        "GPIO1",
+        "GPIO8",
+        "GPIO10",
+        "GPIO11",
+        "GPIO2",
+        "GPIO3",
+        "5V",
+        "GND",
+        "NC",
+        "GND_2",
+        "GPIO16",
+        "GPIO17",
+        "GPIO15",
+        "GPIO23",
+        "GPIO22",
+        "GPIO21",
+        "GPIO20",
+        "GPIO19",
+        "GPIO18",
+        "GPIO9",
+        "GND_3",
+        "GPIO13",
+        "GPIO12",
+        "GND_4",
+        "NC_2"
+      ]
+    },
+    {
+      "id": "esp32_cam",
+      "name": "ESP32-CAM (GC2145)",
+      "category": "Sensors",
+      "legacySimulatedFlag": true,
+      "capabilities": {
+        "wiring": true,
+        "behavior": {
+          "label": "Synthetic camera view",
+          "limit": "Power enables an arena view. Camera firmware and Wi-Fi are outside this model."
+        },
+        "label": "Synthetic camera view",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "5V",
+        "GND",
+        "IO12",
+        "IO13",
+        "IO15",
+        "IO14",
+        "IO2",
+        "IO4",
+        "3V3",
+        "IO16",
+        "IO0",
+        "GND_2",
+        "VCC",
+        "U0R",
+        "U0T",
+        "GND_3"
+      ]
+    },
+    {
+      "id": "esp32_devkit",
+      "name": "ESP32 DevKit V1",
+      "category": "Controllers",
+      "legacySimulatedFlag": true,
+      "capabilities": {
+        "wiring": true,
+        "behavior": {
+          "label": "Virtual sketch HAL",
+          "limit": "Arduino C++ subset and explicit HAL calls. CPU instructions and radio are outside this model."
+        },
+        "label": "Virtual sketch HAL",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "EN",
+        "GPIO36",
+        "GPIO39",
+        "GPIO34",
+        "GPIO35",
+        "GPIO32",
+        "GPIO33",
+        "GPIO25",
+        "GPIO26",
+        "GPIO27",
+        "GPIO14",
+        "GPIO12",
+        "GPIO13",
+        "GND_L",
+        "VIN",
+        "GPIO23",
+        "GPIO22",
+        "GPIO1",
+        "GPIO3",
+        "GPIO21",
+        "GPIO19",
+        "GPIO18",
+        "GPIO5",
+        "GPIO17",
+        "GPIO16",
+        "GPIO4",
+        "GPIO2",
+        "GPIO15",
+        "GND_R",
+        "3V3"
+      ]
+    },
+    {
+      "id": "esp32_s3_devkit",
+      "name": "ESP32-S3-DevKitC-1 v1.1 (ESP32-S3-WROOM-1)",
+      "category": "Controllers",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "3V3",
+        "3V3_2",
+        "RST",
+        "GPIO4",
+        "GPIO5",
+        "GPIO6",
+        "GPIO7",
+        "GPIO15",
+        "GPIO16",
+        "GPIO17",
+        "GPIO18",
+        "GPIO8",
+        "GPIO3",
+        "GPIO46",
+        "GPIO9",
+        "GPIO10",
+        "GPIO11",
+        "GPIO12",
+        "GPIO13",
+        "GPIO14",
+        "5V",
+        "GND",
+        "GND_2",
+        "GPIO43",
+        "GPIO44",
+        "GPIO1",
+        "GPIO2",
+        "GPIO42",
+        "GPIO41",
+        "GPIO40",
+        "GPIO39",
+        "GPIO38",
+        "GPIO37",
+        "GPIO36",
+        "GPIO35",
+        "GPIO0",
+        "GPIO45",
+        "GPIO48",
+        "GPIO47",
+        "GPIO21",
+        "GPIO20",
+        "GPIO19",
+        "GND_3",
+        "GND_4"
+      ]
+    },
+    {
+      "id": "esp8266_nodemcu",
+      "name": "NodeMCU DevKit 1.0 \"V2\" (Amica, ESP-12E)",
+      "category": "Controllers",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "A0",
+        "RSV",
+        "RSV_2",
+        "SD3",
+        "SD2",
+        "SD1",
+        "CMD",
+        "SD0",
+        "CLK",
+        "GND",
+        "3V3",
+        "EN",
+        "RST",
+        "GND_2",
+        "VIN",
+        "D0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "3V3_2",
+        "GND_3",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "RX",
+        "TX",
+        "GND_4",
+        "3V3_3"
+      ]
+    },
+    {
+      "id": "fc_esc_stack",
+      "name": "F7 FC + 45A 4-in-1 ESC Stack",
+      "category": "Controllers",
+      "legacySimulatedFlag": true,
+      "capabilities": {
+        "wiring": true,
+        "behavior": {
+          "label": "Quad drive model",
+          "limit": "The arena drives the four-motor model. Flight-controller firmware and ESC protocol are outside this model."
+        },
+        "label": "Quad drive model",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "BAT_POS",
+        "GND",
+        "5V_BEC",
+        "M1",
+        "M2",
+        "M3",
+        "M4"
+      ]
+    },
+    {
+      "id": "fc51_ir_obstacle",
+      "name": "FC-51 IR Obstacle Sensor Module",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "OUT",
+        "GND",
+        "VCC"
+      ]
+    },
+    {
+      "id": "frame_quad_5in",
+      "name": "5-Inch Carbon Freestyle X-Frame",
+      "category": "Drone / Frame",
+      "legacySimulatedFlag": true,
+      "capabilities": {
+        "wiring": false,
+        "behavior": null,
+        "label": "Mechanical",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": []
+    },
+    {
+      "id": "fsr402",
+      "name": "FSR 402 Round Force-Sensing Resistor",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "PIN1",
+        "PIN2"
+      ]
+    },
+    {
+      "id": "ft232rl_usb_ttl",
+      "name": "FT232RL Mini-USB to TTL Serial Adapter",
+      "category": "Communication",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "DTR",
+        "RX",
+        "TX",
+        "VCC",
+        "CTS",
+        "GND"
+      ]
+    },
+    {
+      "id": "gps_neo6m",
+      "name": "NEO-6M GPS Module (GY-NEO6MV2)",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VCC",
+        "RX",
+        "TX",
+        "GND"
+      ]
+    },
+    {
+      "id": "hall_a3144",
+      "name": "A3144 Hall Magnetic Switch Module (KY-003)",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "GND",
+        "VCC",
+        "OUT"
+      ]
+    },
+    {
+      "id": "hc05_bt",
+      "name": "HC-05 Bluetooth Serial Module",
+      "category": "Communication",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "STATE",
+        "RXD",
+        "TXD",
+        "GND",
+        "VCC",
+        "EN"
+      ]
+    },
+    {
+      "id": "hc12_433",
+      "name": "HC-12 433 MHz UART RF Transceiver",
+      "category": "Communication",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VCC",
+        "GND",
+        "RXD",
+        "TXD",
+        "SET"
+      ]
+    },
+    {
+      "id": "hcsr04",
+      "name": "HC-SR04 Ultrasonic Sensor",
+      "category": "Sensors",
+      "legacySimulatedFlag": true,
+      "capabilities": {
+        "wiring": true,
+        "behavior": {
+          "label": "Synthetic range",
+          "limit": "Distance comes from the bench input or the arena ray model."
+        },
+        "label": "Synthetic range",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VCC",
+        "TRIG",
+        "ECHO",
+        "GND"
+      ]
+    },
+    {
+      "id": "hm10_ble",
+      "name": "HM-10 Bluetooth 4.0 BLE Serial Module",
+      "category": "Communication",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "STATE",
+        "RXD",
+        "TXD",
+        "GND",
+        "VCC",
+        "BRK"
+      ]
+    },
+    {
+      "id": "hx711_loadcell",
+      "name": "HX711 Load Cell Amplifier + TAL220 Bar",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "GND",
+        "DT",
+        "SCK",
+        "VCC"
+      ]
+    },
+    {
+      "id": "i2c_expander_pcf8574",
+      "name": "PCF8574 8-Bit I2C I/O Expander Module",
+      "category": "Input",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VCC",
+        "GND",
+        "SDA",
+        "SCL",
+        "VCC_OUT",
+        "GND_OUT",
+        "SDA_OUT",
+        "SCL_OUT",
+        "P0",
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "INT"
+      ]
+    },
+    {
+      "id": "ina219",
+      "name": "INA219 I2C High-Side Current Sensor (GY-219)",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VCC",
+        "GND",
+        "SCL",
+        "SDA",
+        "VIN-",
+        "VIN+",
+        "BUS_MINUS",
+        "BUS_PLUS"
+      ]
+    },
+    {
+      "id": "inmp441_mic",
+      "name": "INMP441 Omnidirectional I2S MEMS Microphone (3.3 V)",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "SCK",
+        "WS",
+        "SD",
+        "VDD",
+        "GND",
+        "L_R"
+      ]
+    },
+    {
+      "id": "ir_remote_nec",
+      "name": "21-Key NEC IR Remote Control",
+      "category": "Input",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": false,
+        "behavior": null,
+        "label": "Mechanical",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": []
+    },
+    {
+      "id": "joystick_ky023",
+      "name": "Analog Joystick (KY-023)",
+      "category": "Input",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "GND",
+        "5V",
+        "VRX",
+        "VRY",
+        "SW"
+      ]
+    },
+    {
+      "id": "jsn_sr04t",
+      "name": "JSN-SR04T V3.0 Waterproof Ultrasonic Module",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VCC",
+        "TRIG",
+        "ECHO",
+        "GND"
+      ]
+    },
+    {
+      "id": "keypad_4x4",
+      "name": "4x4 Membrane Matrix Keypad",
+      "category": "Input",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ]
+    },
+    {
+      "id": "ky038_sound",
+      "name": "KY-038 Microphone Sound Sensor Module",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "AO",
+        "GND",
+        "VCC",
+        "DO"
+      ]
+    },
+    {
+      "id": "l298n",
+      "name": "L298N Dual H-Bridge Motor Driver",
+      "category": "Drivers",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "ENA",
+        "IN1",
+        "IN2",
+        "IN3",
+        "IN4",
+        "ENB",
+        "OUT1",
+        "OUT2",
+        "OUT3",
+        "OUT4",
+        "VS",
+        "GND",
+        "V5"
+      ]
+    },
+    {
+      "id": "l9110s",
+      "name": "L9110S Dual H-Bridge Motor Driver",
+      "category": "Drivers",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "B_1A",
+        "B_1B",
+        "GND",
+        "VCC",
+        "A_1A",
+        "A_1B",
+        "OB1",
+        "OB2",
+        "OA1",
+        "OA2"
+      ]
+    },
+    {
+      "id": "lcd1602_i2c",
+      "name": "16x2 Character LCD (I2C backpack)",
+      "category": "Displays",
+      "legacySimulatedFlag": true,
+      "capabilities": {
+        "wiring": true,
+        "behavior": {
+          "label": "Display library behavior",
+          "limit": "Supported LiquidCrystal_I2C calls drive the character buffer."
+        },
+        "label": "Display library behavior",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "GND",
+        "VCC",
+        "SDA",
+        "SCL"
+      ]
+    },
+    {
+      "id": "lcd2004_i2c",
+      "name": "20x4 Character LCD (I2C backpack)",
+      "category": "Displays",
+      "legacySimulatedFlag": true,
+      "capabilities": {
+        "wiring": true,
+        "behavior": {
+          "label": "Display library behavior",
+          "limit": "Supported LiquidCrystal_I2C calls drive the character buffer."
+        },
+        "label": "Display library behavior",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "GND",
+        "VCC",
+        "SDA",
+        "SCL"
+      ]
+    },
+    {
+      "id": "ldr_photoresistor",
+      "name": "LDR Photoresistor Light Module (LM393)",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "AO",
+        "DO",
+        "GND",
+        "VCC"
+      ]
+    },
+    {
+      "id": "led_5mm",
+      "name": "5mm Status LED",
+      "category": "Passives",
+      "legacySimulatedFlag": true,
+      "capabilities": {
+        "wiring": true,
+        "behavior": {
+          "label": "LED output behavior",
+          "limit": "Brightness follows the virtual pin state."
+        },
+        "label": "LED output behavior",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "ANODE",
+        "CATHODE"
+      ]
+    },
+    {
+      "id": "led_bargraph_10",
+      "name": "10-Segment LED Bar Graph (Red, 20-Pin DIP)",
+      "category": "Displays",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "K1",
+        "K2",
+        "K3",
+        "K4",
+        "K5",
+        "K6",
+        "K7",
+        "K8",
+        "K9",
+        "K10"
+      ]
+    },
+    {
+      "id": "level_shifter_4ch",
+      "name": "4-Channel BSS138 Logic Level Shifter",
+      "category": "Passives",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "HV1",
+        "HV2",
+        "HV",
+        "GND_HV",
+        "HV3",
+        "HV4",
+        "LV1",
+        "LV2",
+        "LV",
+        "GND_LV",
+        "LV3",
+        "LV4"
+      ]
+    },
+    {
+      "id": "limit_switch_kw11",
+      "name": "KW11-3Z Roller-Lever Micro Limit Switch",
+      "category": "Input",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "COM",
+        "NO",
+        "NC"
+      ]
+    },
+    {
+      "id": "line_tcrt5000",
+      "name": "TCRT5000 IR Line / Obstacle Sensor",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VCC",
+        "GND",
+        "DO",
+        "AO"
+      ]
+    },
+    {
+      "id": "lm2596_buck",
+      "name": "LM2596 Buck Converter (5.2V)",
+      "category": "Power",
+      "legacySimulatedFlag": true,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "IN_POS",
+        "IN_NEG",
+        "OUT_POS",
+        "OUT_NEG"
+      ]
+    },
+    {
+      "id": "lm7805",
+      "name": "LM7805 5 V Linear Regulator (TO-220)",
+      "category": "Power",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "IN",
+        "GND",
+        "OUT"
+      ]
+    },
+    {
+      "id": "lora_sx1278",
+      "name": "LoRa Ra-02 (SX1278) 433 MHz Module",
+      "category": "Communication",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "GND",
+        "VCC_3V3",
+        "RST",
+        "DIO0",
+        "DIO1",
+        "DIO2",
+        "DIO3",
+        "GND_2",
+        "NSS",
+        "MOSI",
+        "MISO",
+        "SCK",
+        "DIO5",
+        "DIO4",
+        "GND_3",
+        "ANT"
+      ]
+    },
+    {
+      "id": "max485_rs485",
+      "name": "MAX485 TTL-to-RS485 Transceiver Module",
+      "category": "Communication",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "RO",
+        "RE",
+        "DE",
+        "DI",
+        "VCC",
+        "B",
+        "A",
+        "GND",
+        "BUS_A",
+        "BUS_B"
+      ]
+    },
+    {
+      "id": "max6675_thermocouple",
+      "name": "MAX6675 K-Type Thermocouple Module + M6 Probe (HW-550)",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "GND",
+        "VCC",
+        "SCK",
+        "CS",
+        "SO"
+      ]
+    },
+    {
+      "id": "max7219_4in1",
+      "name": "MAX7219 4-in-1 LED matrix, 32 x 8 (FC-16)",
+      "category": "Displays",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VCC",
+        "GND",
+        "DIN",
+        "CS",
+        "CLK",
+        "VCC_OUT",
+        "GND_OUT",
+        "DOUT",
+        "CS_OUT",
+        "CLK_OUT"
+      ]
+    },
+    {
+      "id": "max7219_matrix",
+      "name": "MAX7219 8x8 LED Matrix Module",
+      "category": "Displays",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VCC",
+        "GND",
+        "DIN",
+        "CS",
+        "CLK",
+        "VCC_OUT",
+        "GND_OUT",
+        "DOUT",
+        "CS_OUT",
+        "CLK_OUT"
+      ]
+    },
+    {
+      "id": "mb102_breadboard_psu",
+      "name": "MB102 breadboard power supply (YwRobot MB V2)",
+      "category": "Power",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "GND",
+        "GND_2",
+        "GND_3",
+        "GND_4",
+        "3V3",
+        "3V3_2",
+        "5V",
+        "5V_2",
+        "VIN",
+        "GND_IN"
+      ]
+    },
+    {
+      "id": "mcp2515_can",
+      "name": "MCP2515 + TJA1050 CAN Bus Module",
+      "category": "Communication",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "INT",
+        "SCK",
+        "SI",
+        "SO",
+        "CS",
+        "GND",
+        "VCC",
+        "CANH",
+        "CANL"
+      ]
+    },
+    {
+      "id": "mecanum_wheel_set",
+      "name": "60 mm mecanum wheels, one left-hand and one right-hand",
+      "category": "Drone / Frame",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": false,
+        "behavior": null,
+        "label": "Mechanical",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": []
+    },
+    {
+      "id": "microsd_module",
+      "name": "MicroSD Card Module (SPI)",
+      "category": "Communication",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "GND",
+        "VCC",
+        "MISO",
+        "MOSI",
+        "SCK",
+        "CS"
+      ]
+    },
+    {
+      "id": "mlx90614",
+      "name": "MLX90614 Non-Contact IR Thermometer (GY-906)",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VIN",
+        "GND",
+        "SCL",
+        "SDA"
+      ]
+    },
+    {
+      "id": "mosfet_driver_pwm",
+      "name": "Dual MOSFET PWM Trigger Module (AOD4184)",
+      "category": "Drivers",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "TRIG",
+        "GND",
+        "VIN_POS",
+        "VIN_NEG",
+        "OUT_POS",
+        "OUT_NEG"
+      ]
+    },
+    {
+      "id": "mosfet_irlz44n",
+      "name": "IRLZ44N Logic-Level MOSFET (TO-220)",
+      "category": "Passives",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "G",
+        "D",
+        "S"
+      ]
+    },
+    {
+      "id": "mp1584_buck",
+      "name": "MP1584EN Mini Buck Converter (set to 5.0 V)",
+      "category": "Power",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "OUT_NEG",
+        "OUT_POS",
+        "IN_NEG",
+        "IN_POS"
+      ]
+    },
+    {
+      "id": "mpu6050",
+      "name": "MPU6050 6-Axis IMU",
+      "category": "Sensors",
+      "legacySimulatedFlag": true,
+      "capabilities": {
+        "wiring": true,
+        "behavior": {
+          "label": "Synthetic yaw",
+          "limit": "The virtual IMU helper reports simulated yaw and yaw rate."
+        },
+        "label": "Synthetic yaw",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VCC",
+        "GND",
+        "SCL",
+        "SDA",
+        "XDA",
+        "XCL",
+        "AD0",
+        "INT"
+      ]
+    },
+    {
+      "id": "mpu9250",
+      "name": "MPU-9250 9-DOF IMU Breakout (GY-9250)",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VCC",
+        "GND",
+        "SCL",
+        "SDA",
+        "EDA",
+        "ECL",
+        "AD0",
+        "INT",
+        "NCS",
+        "FSYNC"
+      ]
+    },
+    {
+      "id": "mq135_air",
+      "name": "MQ-135 Air Quality Gas Sensor Module (FC-22)",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VCC",
+        "GND",
+        "DO",
+        "AO"
+      ]
+    },
+    {
+      "id": "mq2_gas",
+      "name": "MQ-2 Flammable Gas & Smoke Sensor",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VCC",
+        "GND",
+        "DO",
+        "AO"
+      ]
+    },
+    {
+      "id": "mt3608_boost",
+      "name": "MT3608 Boost Converter (set to 5.0 V)",
+      "category": "Power",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VIN_POS",
+        "VIN_NEG",
+        "VOUT_POS",
+        "VOUT_NEG"
+      ]
+    },
+    {
+      "id": "mux_cd74hc4067",
+      "name": "CD74HC4067 16-Channel Analog/Digital Mux Breakout",
+      "category": "Input",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "C0",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C7",
+        "C8",
+        "C9",
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "GND",
+        "VCC",
+        "EN",
+        "S0",
+        "S1",
+        "S2",
+        "S3",
+        "SIG"
+      ]
+    },
+    {
+      "id": "n20_motor",
+      "name": "N20 Micro Gearmotor (6 V)",
+      "category": "Actuators",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "M_POS",
+        "M_NEG"
+      ]
+    },
+    {
+      "id": "nokia_5110",
+      "name": "Nokia 5110 LCD, 84 x 48 (PCD8544, red board)",
+      "category": "Displays",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "RST",
+        "CE",
+        "DC",
+        "DIN",
+        "CLK",
+        "VCC",
+        "BL",
+        "GND"
+      ]
+    },
+    {
+      "id": "npn_2n2222",
+      "name": "PN2222A NPN Transistor (TO-92)",
+      "category": "Passives",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "E",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "id": "nrf24l01",
+      "name": "nRF24L01+ 2.4 GHz Transceiver",
+      "category": "Communication",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "GND",
+        "CE",
+        "SCK",
+        "MISO",
+        "VCC",
+        "CSN",
+        "MOSI",
+        "IRQ"
+      ]
+    },
+    {
+      "id": "nrf24l01_palna",
+      "name": "nRF24L01+ PA+LNA 2.4 GHz Transceiver (SMA)",
+      "category": "Communication",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "GND",
+        "CE",
+        "SCK",
+        "MISO",
+        "VCC",
+        "CSN",
+        "MOSI",
+        "IRQ"
+      ]
+    },
+    {
+      "id": "oled_sh1106_13",
+      "name": "1.3-inch SH1106 OLED (I2C)",
+      "category": "Displays",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VDD",
+        "GND",
+        "SCK",
+        "SDA"
+      ]
+    },
+    {
+      "id": "oled_ssd1306",
+      "name": "0.96\" OLED I2C Display",
+      "category": "Displays",
+      "legacySimulatedFlag": true,
+      "capabilities": {
+        "wiring": true,
+        "behavior": {
+          "label": "Display library behavior",
+          "limit": "Supported Adafruit_SSD1306 and Adafruit_GFX calls draw to a framebuffer."
+        },
+        "label": "Display library behavior",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "GND",
+        "VCC",
+        "SCL",
+        "SDA"
+      ]
+    },
+    {
+      "id": "optocoupler_pc817",
+      "name": "PC817 1-Channel Optocoupler Isolation Module",
+      "category": "Drivers",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "IN",
+        "GND_IN",
+        "V1",
+        "OUT",
+        "GND_OUT"
+      ]
+    },
+    {
+      "id": "pan_tilt_bracket",
+      "name": "Pan-tilt bracket with two SG90 servos",
+      "category": "Actuators",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "PAN_GND",
+        "PAN_VCC",
+        "PAN_SIG",
+        "TILT_GND",
+        "TILT_VCC",
+        "TILT_SIG"
+      ]
+    },
+    {
+      "id": "pir_hcsr501",
+      "name": "HC-SR501 PIR Motion Sensor",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VCC",
+        "OUT",
+        "GND"
+      ]
+    },
+    {
+      "id": "pn532_nfc",
+      "name": "PN532 NFC RFID Module V3 (Red)",
+      "category": "Communication",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "GND",
+        "VCC",
+        "SDA",
+        "SCL",
+        "SCK",
+        "MISO",
+        "MOSI",
+        "SS",
+        "IRQ",
+        "RSTO"
+      ]
+    },
+    {
+      "id": "pot_10k",
+      "name": "10 kOhm Potentiometer (9 mm)",
+      "category": "Input",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "A",
+        "W",
+        "B"
+      ]
+    },
+    {
+      "id": "qmc5883l",
+      "name": "QMC5883L 3-Axis Compass Breakout (GY-271)",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VCC",
+        "GND",
+        "SCL",
+        "SDA",
+        "DRDY"
+      ]
+    },
+    {
+      "id": "rain_water_level",
+      "name": "Raindrop Sensor Module (FC-37 + YL-38)",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "AO",
+        "DO",
+        "GND",
+        "VCC"
+      ]
+    },
+    {
+      "id": "rc522_rfid",
+      "name": "MFRC522 13.56 MHz RFID Reader Module",
+      "category": "Communication",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "SDA",
+        "SCK",
+        "MOSI",
+        "MISO",
+        "IRQ",
+        "GND",
+        "RST",
+        "VCC_3V3"
+      ]
+    },
+    {
+      "id": "rcwl0516_radar",
+      "name": "RCWL-0516 Microwave Radar Motion Sensor",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "3V3",
+        "GND",
+        "OUT",
+        "VIN",
+        "CDS"
+      ]
+    },
+    {
+      "id": "reed_switch",
+      "name": "Magnetic Reed Switch Sensor Module (LM393)",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VCC",
+        "GND",
+        "DO",
+        "AO"
+      ]
+    },
+    {
+      "id": "relay_1ch",
+      "name": "1-Channel 5 V Relay Module",
+      "category": "Actuators",
+      "legacySimulatedFlag": true,
+      "capabilities": {
+        "wiring": true,
+        "behavior": {
+          "label": "Relay output behavior",
+          "limit": "Coil input switches the supported contact model."
+        },
+        "label": "Relay output behavior",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VCC",
+        "GND",
+        "IN",
+        "NO",
+        "COM",
+        "NC"
+      ]
+    },
+    {
+      "id": "resistor_10k",
+      "name": "Resistor 10 kOhm (1/4W)",
+      "category": "Passives",
+      "legacySimulatedFlag": true,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "id": "resistor_220_330",
+      "name": "Resistor 220 Ohm (1/4 W)",
+      "category": "Passives",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "id": "rf433_tx_rx",
+      "name": "433 MHz ASK RF TX/RX Pair (FS1000A + XY-MK-5V)",
+      "category": "Communication",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "TX_DATA",
+        "TX_VCC",
+        "TX_GND",
+        "RX_VCC",
+        "RX_DATA1",
+        "RX_DATA2",
+        "RX_GND"
+      ]
+    },
+    {
+      "id": "rgb_led_5mm",
+      "name": "5mm RGB LED (Common Cathode)",
+      "category": "Displays",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "R",
+        "GND",
+        "G",
+        "B"
+      ]
+    },
+    {
+      "id": "rocker_switch",
+      "name": "Rocker Power Switch (KCD1)",
+      "category": "Power",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "IN",
+        "OUT"
+      ]
+    },
+    {
+      "id": "rotary_encoder_ky040",
+      "name": "KY-040 Rotary Encoder Module (EC11)",
+      "category": "Input",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "CLK",
+        "DT",
+        "SW",
+        "VCC",
+        "GND"
+      ]
+    },
+    {
+      "id": "rpi_4_5",
+      "name": "Raspberry Pi 4 Model B (40-pin header)",
+      "category": "Controllers",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "3V3",
+        "GPIO2",
+        "GPIO3",
+        "GPIO4",
+        "GND_2",
+        "GPIO17",
+        "GPIO27",
+        "GPIO22",
+        "3V3_2",
+        "GPIO10",
+        "GPIO9",
+        "GPIO11",
+        "GND_5",
+        "GPIO0",
+        "GPIO5",
+        "GPIO6",
+        "GPIO13",
+        "GPIO19",
+        "GPIO26",
+        "GND_8",
+        "5V",
+        "5V_2",
+        "GND",
+        "GPIO14",
+        "GPIO15",
+        "GPIO18",
+        "GND_3",
+        "GPIO23",
+        "GPIO24",
+        "GND_4",
+        "GPIO25",
+        "GPIO8",
+        "GPIO7",
+        "GPIO1",
+        "GND_6",
+        "GPIO12",
+        "GND_7",
+        "GPIO16",
+        "GPIO20",
+        "GPIO21"
+      ]
+    },
+    {
+      "id": "rpi_pico",
+      "name": "Raspberry Pi Pico (RP2040)",
+      "category": "Controllers",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "GP0",
+        "GP1",
+        "GND_3",
+        "GP2",
+        "GP3",
+        "GP4",
+        "GP5",
+        "GND_8",
+        "GP6",
+        "GP7",
+        "GP8",
+        "GP9",
+        "GND_13",
+        "GP10",
+        "GP11",
+        "GP12",
+        "GP13",
+        "GND_18",
+        "GP14",
+        "GP15",
+        "VBUS",
+        "VSYS",
+        "GND_38",
+        "3V3_EN",
+        "3V3",
+        "ADC_VREF",
+        "GP28",
+        "AGND",
+        "GP27",
+        "GP26",
+        "RUN",
+        "GP22",
+        "GND_28",
+        "GP21",
+        "GP20",
+        "GP19",
+        "GP18",
+        "GND_23",
+        "GP17",
+        "GP16"
+      ]
+    },
+    {
+      "id": "rpi_pico_w",
+      "name": "Raspberry Pi Pico W (RP2040, CYW43439)",
+      "category": "Controllers",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "GP0",
+        "GP1",
+        "GND_3",
+        "GP2",
+        "GP3",
+        "GP4",
+        "GP5",
+        "GND_8",
+        "GP6",
+        "GP7",
+        "GP8",
+        "GP9",
+        "GND_13",
+        "GP10",
+        "GP11",
+        "GP12",
+        "GP13",
+        "GND_18",
+        "GP14",
+        "GP15",
+        "VBUS",
+        "VSYS",
+        "GND_38",
+        "3V3_EN",
+        "3V3",
+        "ADC_VREF",
+        "GP28",
+        "AGND",
+        "GP27",
+        "GP26",
+        "RUN",
+        "GP22",
+        "GND_28",
+        "GP21",
+        "GP20",
+        "GP19",
+        "GP18",
+        "GND_23",
+        "GP17",
+        "GP16",
+        "SWCLK",
+        "SWD_GND",
+        "SWDIO"
+      ]
+    },
+    {
+      "id": "rplidar_a1",
+      "name": "Slamtec RPLIDAR A1 (A1M8) 360-degree laser scanner",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "TX",
+        "RX",
+        "VCC_5V",
+        "GND",
+        "GND_MOTO",
+        "CTRL_MOTO",
+        "5V_MOTO"
+      ]
+    },
+    {
+      "id": "rtc_ds3231",
+      "name": "DS3231 Real-Time Clock (ZS-042)",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "32K",
+        "SQW",
+        "SCL",
+        "SDA",
+        "VCC",
+        "GND",
+        "SCL_2",
+        "SDA_2",
+        "VCC_2",
+        "GND_2"
+      ]
+    },
+    {
+      "id": "screw_terminal_2p",
+      "name": "2-Pin Screw Terminal Block (5.08 mm)",
+      "category": "Passives",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "T1",
+        "T2"
+      ]
+    },
+    {
+      "id": "seg7_1digit",
+      "name": "0.56\" 1-Digit 7-Segment Display (5161AS, CC)",
+      "category": "Displays",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "E",
+        "D",
+        "CC1",
+        "C",
+        "DP",
+        "G",
+        "F",
+        "CC2",
+        "A",
+        "B"
+      ]
+    },
+    {
+      "id": "servo_ds3218",
+      "name": "DS3218 20 kg digital servo (DSSERVO, IP66)",
+      "category": "Actuators",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "GND",
+        "VCC",
+        "SIG"
+      ]
+    },
+    {
+      "id": "servo_mg996r",
+      "name": "MG996R Metal-Gear Servo",
+      "category": "Actuators",
+      "legacySimulatedFlag": true,
+      "capabilities": {
+        "wiring": true,
+        "behavior": {
+          "label": "Servo angle behavior",
+          "limit": "Pulses drive the horn model. Load and stall behavior are outside this model."
+        },
+        "label": "Servo angle behavior",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "GND",
+        "VCC",
+        "SIG"
+      ]
+    },
+    {
+      "id": "servo_sg90",
+      "name": "SG90 Micro Servo (9 g)",
+      "category": "Actuators",
+      "legacySimulatedFlag": true,
+      "capabilities": {
+        "wiring": true,
+        "behavior": {
+          "label": "Servo angle behavior",
+          "limit": "Pulses drive the horn model. Load and stall behavior are outside this model."
+        },
+        "label": "Servo angle behavior",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "GND",
+        "VCC",
+        "SIG"
+      ]
+    },
+    {
+      "id": "sharp_gp2y0a21",
+      "name": "Sharp GP2Y0A21YK0F IR Distance (10-80 cm)",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VO",
+        "GND",
+        "VCC"
+      ]
+    },
+    {
+      "id": "shift_reg_74hc595",
+      "name": "SN74HC595N 8-Bit Shift Register (DIP-16)",
+      "category": "Passives",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "QB",
+        "QC",
+        "QD",
+        "QE",
+        "QF",
+        "QG",
+        "QH",
+        "GND",
+        "VCC",
+        "QA",
+        "SER",
+        "OE",
+        "RCLK",
+        "SRCLK",
+        "SRCLR",
+        "QH_PRIME"
+      ]
+    },
+    {
+      "id": "sim800l_gsm",
+      "name": "SIM800L Mini GSM/GPRS Cellular Module",
+      "category": "Communication",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "NET",
+        "VCC",
+        "RST",
+        "RXD",
+        "TXD",
+        "GND",
+        "RING",
+        "DTR",
+        "MICP",
+        "MICN",
+        "SPKP",
+        "SPKN"
+      ]
+    },
+    {
+      "id": "slide_switch_spdt",
+      "name": "SPDT Slide Switch (SS12D00G3)",
+      "category": "Input",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "A",
+        "COM",
+        "B"
+      ]
+    },
+    {
+      "id": "soil_moisture_cap",
+      "name": "Capacitive Soil Moisture Sensor v1.2",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "GND",
+        "VCC",
+        "AOUT"
+      ]
+    },
+    {
+      "id": "solenoid_5v",
+      "name": "Push-pull solenoid JF-0530B, 5 V",
+      "category": "Actuators",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "COIL_A",
+        "COIL_B"
+      ]
+    },
+    {
+      "id": "speaker_pam8403",
+      "name": "PAM8403 stereo amplifier + 40 mm 3 W 8 ohm speaker",
+      "category": "Actuators",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "L",
+        "G",
+        "R",
+        "GND",
+        "VCC",
+        "R_N",
+        "R_P",
+        "L_N",
+        "L_P"
+      ]
+    },
+    {
+      "id": "ssr_g3mb",
+      "name": "1-channel solid-state relay module (Omron G3MB-202P)",
+      "category": "Drivers",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "DC_P",
+        "DC_N",
+        "CH1",
+        "A1",
+        "B1"
+      ]
+    },
+    {
+      "id": "stepper_28byj48",
+      "name": "28BYJ-48 Stepper + ULN2003 Driver",
+      "category": "Actuators",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "IN1",
+        "IN2",
+        "IN3",
+        "IN4",
+        "GND",
+        "VCC"
+      ]
+    },
+    {
+      "id": "stm32_black_pill",
+      "name": "WeAct \"Black Pill\" STM32F411CEU6 v3.1",
+      "category": "Controllers",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "PB12",
+        "PB13",
+        "PB14",
+        "PB15",
+        "PA8",
+        "PA9",
+        "PA10",
+        "PA11",
+        "PA12",
+        "PA15",
+        "PB3",
+        "PB4",
+        "PB5",
+        "PB6",
+        "PB7",
+        "PB8",
+        "PB9",
+        "5V",
+        "GND",
+        "3V3",
+        "5V_2",
+        "GND_2",
+        "3V3_2",
+        "PB10",
+        "PB2",
+        "PB1",
+        "PB0",
+        "PA7",
+        "PA6",
+        "PA5",
+        "PA4",
+        "PA3",
+        "PA2",
+        "PA1",
+        "PA0",
+        "NRST",
+        "PC15",
+        "PC14",
+        "PC13",
+        "VBAT",
+        "SWD_3V3",
+        "SWDIO",
+        "SWCLK",
+        "SWD_GND"
+      ]
+    },
+    {
+      "id": "stm32_blue_pill",
+      "name": "STM32F103C8T6 \"Blue Pill\"",
+      "category": "Controllers",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "PB12",
+        "PB13",
+        "PB14",
+        "PB15",
+        "PA8",
+        "PA9",
+        "PA10",
+        "PA11",
+        "PA12",
+        "PA15",
+        "PB3",
+        "PB4",
+        "PB5",
+        "PB6",
+        "PB7",
+        "PB8",
+        "PB9",
+        "5V",
+        "GND",
+        "3V3",
+        "GND_2",
+        "GND_3",
+        "3V3_2",
+        "NRST",
+        "PB11",
+        "PB10",
+        "PB1",
+        "PB0",
+        "PA7",
+        "PA6",
+        "PA5",
+        "PA4",
+        "PA3",
+        "PA2",
+        "PA1",
+        "PA0",
+        "PC15",
+        "PC14",
+        "PC13",
+        "VBAT",
+        "SWD_3V3",
+        "SWDIO",
+        "SWCLK",
+        "SWD_GND"
+      ]
+    },
+    {
+      "id": "sw420_vibration",
+      "name": "SW-420 Vibration Sensor Module (FC-01)",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "DO",
+        "GND",
+        "VCC"
+      ]
+    },
+    {
+      "id": "tactile_button",
+      "name": "Tactile Push Button (6mm)",
+      "category": "Sensors",
+      "legacySimulatedFlag": true,
+      "capabilities": {
+        "wiring": true,
+        "behavior": {
+          "label": "Switch input behavior",
+          "limit": "Press and release feed a virtual GPIO input."
+        },
+        "label": "Switch input behavior",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "id": "tb6612fng",
+      "name": "TB6612FNG Dual Motor Driver",
+      "category": "Drivers",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": {
+          "label": "Motor output behavior",
+          "limit": "The TT motor model follows direction, PWM and standby. Braking current, thermal protection and load are outside this model."
+        },
+        "label": "Motor output behavior",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "PWMA",
+        "AIN2",
+        "AIN1",
+        "STBY",
+        "BIN1",
+        "BIN2",
+        "PWMB",
+        "GND",
+        "VM",
+        "VCC",
+        "GND_2",
+        "AO1",
+        "AO2",
+        "BO2",
+        "BO1",
+        "GND_3"
+      ]
+    },
+    {
+      "id": "tcs3200_color",
+      "name": "TCS3200 RGB Color Sensor Module (GY-31)",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "GND",
+        "OUT",
+        "S2",
+        "S3",
+        "VCC",
+        "VCC2",
+        "S1",
+        "S0",
+        "LED",
+        "GND2"
+      ]
+    },
+    {
+      "id": "teensy_40",
+      "name": "PJRC Teensy 4.0 (NXP i.MX RT1062)",
+      "category": "Controllers",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "GND",
+        "D0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "VIN",
+        "GND_2",
+        "3V3",
+        "D23",
+        "D22",
+        "D21",
+        "D20",
+        "D19",
+        "D18",
+        "D17",
+        "D16",
+        "D15",
+        "D14",
+        "D13"
+      ]
+    },
+    {
+      "id": "tfluna_lidar",
+      "name": "Benewake TF-Luna Single-Point LiDAR",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VCC_5V",
+        "RXD_SDA",
+        "TXD_SCL",
+        "GND",
+        "CONFIG",
+        "OUT_IO"
+      ]
+    },
+    {
+      "id": "tft_gc9a01_round",
+      "name": "1.28\" round TFT, 240 x 240 (GC9A01, round board)",
+      "category": "Displays",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VCC",
+        "GND",
+        "SCL",
+        "SDA",
+        "DC",
+        "CS",
+        "RST"
+      ]
+    },
+    {
+      "id": "tm1637_4digit",
+      "name": "TM1637 4-Digit 7-Segment Display",
+      "category": "Displays",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "CLK",
+        "DIO",
+        "VCC",
+        "GND"
+      ]
+    },
+    {
+      "id": "tmc2209",
+      "name": "TMC2209 SilentStepStick Stepper Driver",
+      "category": "Drivers",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "EN",
+        "MS1",
+        "MS2",
+        "CLK",
+        "UART",
+        "PDN",
+        "STEP",
+        "DIR",
+        "VM",
+        "GND",
+        "2B",
+        "2A",
+        "1A",
+        "1B",
+        "VIO",
+        "GND_2"
+      ]
+    },
+    {
+      "id": "toggle_switch_spdt",
+      "name": "MTS-102 SPDT Mini Toggle Switch",
+      "category": "Input",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "A",
+        "COM",
+        "B"
+      ]
+    },
+    {
+      "id": "touch_mpr121",
+      "name": "MPR121 12-Key Capacitive Touch Breakout",
+      "category": "Input",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VIN",
+        "V3O",
+        "GND",
+        "ADDR",
+        "SDA",
+        "SCL",
+        "IRQ",
+        "E0",
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5",
+        "E6",
+        "E7",
+        "E8",
+        "E9",
+        "E10",
+        "E11"
+      ]
+    },
+    {
+      "id": "touch_ttp223",
+      "name": "TTP223 Capacitive Touch Switch Module",
+      "category": "Input",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VCC",
+        "IO",
+        "GND"
+      ]
+    },
+    {
+      "id": "tp4056_charger",
+      "name": "TP4056 Li-ion Charger with Protection (USB-C)",
+      "category": "Power",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "OUT_POS",
+        "B_POS",
+        "B_NEG",
+        "OUT_NEG"
+      ]
+    },
+    {
+      "id": "trimpot_10k",
+      "name": "10 kOhm Trimmer Potentiometer (3362P)",
+      "category": "Input",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "A",
+        "W",
+        "B"
+      ]
+    },
+    {
+      "id": "uln2003_array",
+      "name": "ULN2003 Darlington Transistor Array Breakout",
+      "category": "Drivers",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "IN1",
+        "IN2",
+        "IN3",
+        "IN4",
+        "GND",
+        "VCC",
+        "OUT1",
+        "OUT2",
+        "OUT3",
+        "OUT4",
+        "COM"
+      ]
+    },
+    {
+      "id": "ultrasonic_mount",
+      "name": "HC-SR04 Ultrasonic Sensor Mounting Bracket",
+      "category": "Drone / Frame",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": false,
+        "behavior": null,
+        "label": "Mechanical",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": []
+    },
+    {
+      "id": "vibration_motor",
+      "name": "10 mm coin vibration motor (3 V)",
+      "category": "Actuators",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VM_P",
+        "VM_N"
+      ]
+    },
+    {
+      "id": "vl53l0x",
+      "name": "VL53L0X Time-of-Flight Distance (GY-VL53L0XV2)",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VIN",
+        "GND",
+        "SCL",
+        "SDA",
+        "GPIO1",
+        "XSHUT"
+      ]
+    },
+    {
+      "id": "vl53l1x",
+      "name": "VL53L1X Time-of-Flight Sensor (Pololu #3415)",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "VDD",
+        "VIN",
+        "GND",
+        "SDA",
+        "SCL",
+        "XSHUT",
+        "GPIO1"
+      ]
+    },
+    {
+      "id": "vs1838b_ir_rx",
+      "name": "VS1838B 38 kHz IR Receiver Module (KY-022)",
+      "category": "Sensors",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "GND",
+        "VCC",
+        "OUT"
+      ]
+    },
+    {
+      "id": "vtx_antenna",
+      "name": "5.8GHz FPV Antenna + TPU Mount",
+      "category": "Drone / Frame",
+      "legacySimulatedFlag": true,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "5V",
+        "GND"
+      ]
+    },
+    {
+      "id": "w5500_ethernet",
+      "name": "W5500 SPI Hardware Ethernet Module",
+      "category": "Communication",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "NC",
+        "INT",
+        "RST",
+        "GND",
+        "V5",
+        "SCLK",
+        "SCS",
+        "MOSI",
+        "MISO",
+        "V33"
+      ]
+    },
+    {
+      "id": "water_pump_5v",
+      "name": "Mini submersible water pump, 3-5 V (JT-DC3W)",
+      "category": "Actuators",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "PUMP_P",
+        "PUMP_N"
+      ]
+    },
+    {
+      "id": "wemos_d1_mini",
+      "name": "Wemos / LOLIN D1 mini v3 (ESP-12F)",
+      "category": "Controllers",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "RST",
+        "A0",
+        "D0",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "3V3",
+        "TX",
+        "RX",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "GND",
+        "5V"
+      ]
+    },
+    {
+      "id": "wire_splice",
+      "name": "Solder Splice (heat-shrink)",
+      "category": "Passives",
+      "legacySimulatedFlag": true,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "J"
+      ]
+    },
+    {
+      "id": "ws2812_stick8",
+      "name": "WS2812B RGB LED Stick (8 LEDs)",
+      "category": "Displays",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "GND",
+        "DIN",
+        "5V",
+        "GND_OUT",
+        "DOUT",
+        "5V_OUT"
+      ]
+    },
+    {
+      "id": "ws2812_strip",
+      "name": "WS2812B LED strip, 10 LEDs (60 per metre, 10 mm)",
+      "category": "Displays",
+      "legacySimulatedFlag": false,
+      "capabilities": {
+        "wiring": true,
+        "behavior": null,
+        "label": "Wiring only",
+        "provenance": "legacy-audit-pending"
+      },
+      "pins": [
+        "5V",
+        "DIN",
+        "GND",
+        "5V_OUT",
+        "DOUT",
+        "GND_OUT"
+      ]
+    }
+  ]
+}

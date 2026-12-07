@@ -3,11 +3,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type React from 'react';
 import { getPartSpec } from '../catalog/partsCatalog';
 import { analyzeCircuit } from '../engine/circuit';
-import { assemble, bomCsv, bomMarkdown, footprint, type AssembledBuild } from '../engine/design/assemble';
+import { assemble, bomCsv, bomMarkdown, designBomTotals, footprint, type AssembledBuild } from '../engine/design/assemble';
 import { aiStatus, designTurn, type ChatMessage } from '../engine/design/designChat';
+import { verifyDesign } from '../engine/design/verify';
 import { partLabel } from '../engine/design/offline';
 import { PLATFORM_INFO, type BuildPlan } from '../engine/design/plan';
 import { formatInr } from '../engine/currency';
+import type { ComponentKind } from '../schema/projectSchema';
 
 /**
  * The Design tab: a short chat about what to build, the blueprint of the assembled result (top view, parts list,
@@ -112,9 +114,10 @@ export function DesignPanel({ playback, onBuild, onPause, onResume, onSkip }: De
   const [plan, setPlan] = useState<BuildPlan | null>(null);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
-  const [useAi, setUseAi] = useState(true);
+  const [useAi, setUseAi] = useState(false);
   const [aiReady, setAiReady] = useState<{ configured: boolean; model?: string } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const activeTurn = useRef<AbortController | null>(null);
   const logRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -124,6 +127,7 @@ export function DesignPanel({ playback, onBuild, onPause, onResume, onSkip }: De
     });
     return () => {
       live = false;
+      activeTurn.current?.abort();
     };
   }, []);
 
@@ -133,39 +137,50 @@ export function DesignPanel({ playback, onBuild, onPause, onResume, onSkip }: De
 
   const build = useMemo(() => (plan ? assemble(plan) : null), [plan]);
   const analysis = useMemo(() => (build ? analyzeCircuit(build.project) : null), [build]);
+  const verification = useMemo(() => build && plan && analysis ? verifyDesign(build, plan, analysis) : [], [build, plan, analysis]);
 
   const send = async (text: string) => {
     const t = text.trim();
-    if (!t || busy) return;
+    if (!t || activeTurn.current) return;
+    const turn = new AbortController();
+    activeTurn.current = turn;
     setInput('');
     setNotice(null);
     const history = messages.slice(1);
     setMessages((m) => [...m, { role: 'user', text: t }]);
     setBusy(true);
     try {
-      const res = await designTurn(history, t, plan, useAi);
+      const res = await designTurn(history, t, plan, useAi, turn.signal);
+      if (turn.signal.aborted) return;
       setMessages((m) => [...m, { role: 'assistant', text: res.reply }]);
       if (res.notice) setNotice(res.notice);
       if (res.plan) setPlan(res.plan);
+    } catch {
+      if (!turn.signal.aborted) setNotice('The design request failed. Try again.');
     } finally {
-      setBusy(false);
+      if (activeTurn.current === turn) {
+        activeTurn.current = null;
+        setBusy(false);
+      }
     }
   };
 
-  const removePart = (kind: string) => {
+  const removePart = (kind: ComponentKind) => {
     if (!plan) return;
     setPlan({ ...plan, parts: plan.parts.filter((p) => p.kind !== kind) });
     setMessages((m) => [...m, { role: 'assistant', text: `Removed the ${partLabel(kind)}.` }]);
   };
 
   const reset = () => {
+    activeTurn.current?.abort();
+    activeTurn.current = null;
+    setBusy(false);
     setPlan(null);
     setNotice(null);
     setMessages((m) => [m[0]!]);
   };
 
-  const cost = build ? build.bom.reduce((s, b) => s + b.unitPriceUsd * b.qty, 0) : 0;
-  const mass = build ? build.bom.reduce((s, b) => s + b.massGrams * b.qty, 0) : 0;
+  const { cost, mass } = designBomTotals(build?.bom ?? []);
   const issues = analysis ? analysis.diagnostics.filter((d) => d.severity !== 'info') : [];
   const building = playback !== null && playback.step < playback.total;
 
@@ -174,9 +189,9 @@ export function DesignPanel({ playback, onBuild, onPause, onResume, onSkip }: De
       <div className="design-head">
         <Sparkles size={14} color="var(--accent)" />
         <span>Design with AI</span>
-        <label className="design-ai-toggle" title={aiReady?.configured ? `AI model: ${aiReady.model ?? ''}` : 'No OpenRouter key on the dev server: the built-in planner answers'}>
+        <label className="design-ai-toggle" title={aiReady?.configured ? `Send this design conversation to OpenRouter · ${aiReady.model ?? ''}` : 'The built-in planner runs locally'}>
           <input type="checkbox" checked={useAi && Boolean(aiReady?.configured)} disabled={!aiReady?.configured} onChange={(e) => setUseAi(e.target.checked)} />
-          {aiReady?.configured ? 'AI' : 'AI off (no key)'}
+          {aiReady?.configured ? 'Use OpenRouter' : 'Offline planner'}
         </label>
       </div>
 
@@ -253,13 +268,19 @@ export function DesignPanel({ playback, onBuild, onPause, onResume, onSkip }: De
             </div>
           ) : (
             <div className="design-actions">
-              <button type="button" className="btn btn-run" onClick={() => onBuild(build)}>
+              <button type="button" className="btn btn-run" disabled={verification.length > 0} onClick={() => onBuild(build)}>
                 <Hammer size={13} /> Build on the bench
               </button>
               <button type="button" className="btn btn-sm" onClick={reset} title="Start a new design">
                 <RotateCcw size={12} />
               </button>
             </div>
+          )}
+
+          {verification.length > 0 && (
+            <ul className="design-list notes" aria-label="Design verification failures">
+              {verification.map((problem, index) => <li key={`${problem}-${index}`}>{problem}</li>)}
+            </ul>
           )}
 
           <div className="design-section">Parts list</div>
@@ -274,7 +295,7 @@ export function DesignPanel({ playback, onBuild, onPause, onResume, onSkip }: De
                       <span className={`src src-${b.source}`}>{b.source === 'asked' ? 'asked for' : b.source === 'platform' ? 'platform' : 'needed'}</span> {b.why}
                     </div>
                   </td>
-                  <td className="num">{formatInr(b.unitPriceUsd * b.qty)}</td>
+                  <td className="num">{b.unitPriceUsd === null ? 'Unknown' : formatInr(b.unitPriceUsd * b.qty)}</td>
                   <td>
                     {b.source === 'asked' && !playback && (
                       <button type="button" className="icon-x" title={`Remove the ${partLabel(b.kind)}`} onClick={() => removePart(b.kind)}>
@@ -288,7 +309,7 @@ export function DesignPanel({ playback, onBuild, onPause, onResume, onSkip }: De
           </table>
           <div className="design-totals">
             <span>
-              ≈ {formatInr(cost)} · {mass} g
+              {cost === null ? 'Cost unknown' : `≈ ${formatInr(cost)}`} · {mass === null ? 'Mass unknown' : `${mass} g`}
             </span>
             {analysis?.budget.estimatedRuntimeMin !== null && analysis?.budget.estimatedRuntimeMin !== undefined && <span>~{analysis.budget.estimatedRuntimeMin} min on the battery</span>}
           </div>

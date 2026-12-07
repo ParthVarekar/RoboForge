@@ -1,0 +1,39 @@
+$ playwright test --grep @e2e
+
+Running 27 tests using 1 worker
+
+(node:65932) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 [chromium] › e2e\compact.spec.ts:5:1 › @e2e compact touch workspace can add a part and open the sketch editor (11.4s)
+  ok  2 [chromium] › e2e\compact.spec.ts:18:1 › @e2e no WebGL offers a fallback with project controls (831ms)
+  ok  3 [chromium] › e2e\production.spec.ts:15:1 › @e2e production sketch runs in WASM and stops under the app CSP (3.1s)
+  ok  4 [chromium] › e2e\production.spec.ts:32:1 › @e2e IndexedDB saves a local project and reload restores the part (2.7s)
+  ok  5 [chromium] › e2e\production.spec.ts:48:1 › @e2e an idle second tab leaves the active revision alone and a stale edit is rejected (3.1s)
+  ok  6 [chromium] › e2e\studio.spec.ts:21:1 › @e2e landing can launch the bench and the emergency stop remains available (10.2s)
+  ok  7 [chromium] › e2e\studio.spec.ts:34:1 › @e2e every preset can be opened and fitted (1.2m)
+  ok  8 [chromium] › e2e\workflows.spec.ts:7:3 › compact touch workflow › @e2e add, wire, edit, run, stop and export on a compact viewport (18.2s)
+  ok  9 [chromium] › e2e\workflows.spec.ts:57:1 › @e2e the no-key design assistant verifies and builds an offline request (11.0s)
+(node:10044) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 10 [firefox] › e2e\compact.spec.ts:5:1 › @e2e compact touch workspace can add a part and open the sketch editor (12.3s)
+  ok 11 [firefox] › e2e\compact.spec.ts:18:1 › @e2e no WebGL offers a fallback with project controls (1.4s)
+  ok 12 [firefox] › e2e\production.spec.ts:15:1 › @e2e production sketch runs in WASM and stops under the app CSP (3.3s)
+  ok 13 [firefox] › e2e\production.spec.ts:32:1 › @e2e IndexedDB saves a local project and reload restores the part (1.9s)
+  ok 14 [firefox] › e2e\production.spec.ts:48:1 › @e2e an idle second tab leaves the active revision alone and a stale edit is rejected (4.3s)
+  ok 15 [firefox] › e2e\studio.spec.ts:21:1 › @e2e landing can launch the bench and the emergency stop remains available (10.8s)
+  ok 16 [firefox] › e2e\studio.spec.ts:34:1 › @e2e every preset can be opened and fitted (31.1s)
+  ok 17 [firefox] › e2e\workflows.spec.ts:7:3 › compact touch workflow › @e2e add, wire, edit, run, stop and export on a compact viewport (14.6s)
+  ok 18 [firefox] › e2e\workflows.spec.ts:57:1 › @e2e the no-key design assistant verifies and builds an offline request (11.5s)
+(node:39524) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 19 [webkit] › e2e\compact.spec.ts:5:1 › @e2e compact touch workspace can add a part and open the sketch editor (14.8s)
+  ok 20 [webkit] › e2e\compact.spec.ts:18:1 › @e2e no WebGL offers a fallback with project controls (1.3s)
+  ok 21 [webkit] › e2e\production.spec.ts:15:1 › @e2e production sketch runs in WASM and stops under the app CSP (4.3s)
+  ok 22 [webkit] › e2e\production.spec.ts:32:1 › @e2e IndexedDB saves a local project and reload restores the part (2.6s)
+  ok 23 [webkit] › e2e\production.spec.ts:48:1 › @e2e an idle second tab leaves the active revision alone and a stale edit is rejected (5.5s)
+  ok 24 [webkit] › e2e\studio.spec.ts:21:1 › @e2e landing can launch the bench and the emergency stop remains available (16.3s)
+  ok 25 [webkit] › e2e\studio.spec.ts:34:1 › @e2e every preset can be opened and fitted (44.6s)
+  ok 26 [webkit] › e2e\workflows.spec.ts:7:3 › compact touch workflow › @e2e add, wire, edit, run, stop and export on a compact viewport (17.4s)
+  ok 27 [webkit] › e2e\workflows.spec.ts:57:1 › @e2e the no-key design assistant verifies and builds an offline request (15.4s)
+
+  27 passed (6.0m)

@@ -1,0 +1,19 @@
+{"version":10,"type":"context-options","origin":"library","browserName":"","playwrightVersion":"1.64.1","options":{},"platform":"win32","wallTime":1796592118319,"monotonicTime":32193.874,"sdkLanguage":"javascript","title":"production.spec.ts:15 › @e2e production sketch runs in WASM and stops under the app CSP"}
+{"type":"before","callId":"vjbj@252","startTime":32196.899,"class":"APIRequestContext","method":"fetch","params":{"url":"/api/design/status","method":"GET"}}
+{"type":"log","callId":"vjbj@252","time":32205.509,"message":"→ GET http://127.0.0.1:8075/api/design/status"}
+{"type":"log","callId":"vjbj@252","time":32205.532,"message":"  user-agent: Playwright/1.64.1 (x64; windows 10.0) node/22.19"}
+{"type":"log","callId":"vjbj@252","time":32205.54,"message":"  accept: */*"}
+{"type":"log","callId":"vjbj@252","time":32205.546,"message":"  accept-encoding: gzip,deflate,br"}
+{"type":"log","callId":"vjbj@252","time":32225.553,"message":"← 200 OK"}
+{"type":"log","callId":"vjbj@252","time":32225.576,"message":"  x-content-type-options: nosniff"}
+{"type":"log","callId":"vjbj@252","time":32225.587,"message":"  x-frame-options: DENY"}
+{"type":"log","callId":"vjbj@252","time":32225.595,"message":"  referrer-policy: no-referrer"}
+{"type":"log","callId":"vjbj@252","time":32225.602,"message":"  permissions-policy: camera=(), microphone=(), geolocation=(), usb=(), serial=()"}
+{"type":"log","callId":"vjbj@252","time":32225.609,"message":"  content-security-policy: base-uri 'none'; object-src 'none'; frame-ancestors 'none'; frame-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'self' blob:; form-action 'self'"}
+{"type":"log","callId":"vjbj@252","time":32225.617,"message":"  content-type: application/json; charset=utf-8"}
+{"type":"log","callId":"vjbj@252","time":32225.624,"message":"  cache-control: no-store"}
+{"type":"log","callId":"vjbj@252","time":32225.63,"message":"  date: Sun, 06 Dec 2026 21:21:58 GMT"}
+{"type":"log","callId":"vjbj@252","time":32225.637,"message":"  connection: keep-alive"}
+{"type":"log","callId":"vjbj@252","time":32225.644,"message":"  keep-alive: timeout=5"}
+{"type":"log","callId":"vjbj@252","time":32225.651,"message":"  content-length: 20"}
+{"type":"after","callId":"vjbj@252","endTime":32225.855,"result":{"response":{"url":"http://127.0.0.1:8075/api/design/status","status":200,"statusText":"OK","headers":[{"name":"X-Content-Type-Options","value":"nosniff"},{"name":"X-Frame-Options","value":"DENY"},{"name":"Referrer-Policy","value":"no-referrer"},{"name":"Permissions-Policy","value":"camera=(), microphone=(), geolocation=(), usb=(), serial=()"},{"name":"Content-Security-Policy","value":"base-uri 'none'; object-src 'none'; frame-ancestors 'none'; frame-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'self' blob:; form-action 'self'"},{"name":"Content-Type","value":"application/json; charset=utf-8"},{"name":"Cache-Control","value":"no-store"},{"name":"Date","value":"Sun, 06 Dec 2026 21:21:58 GMT"},{"name":"Connection","value":"keep-alive"},{"name":"Keep-Alive","value":"timeout=5"},{"name":"Content-Length","value":"20"}],"serverAddr":{"ipAddress":"127.0.0.1","port":8075},"timing":{"startTime":1796592118326,"domainLookupStart":-1,"domainLookupEnd":-1,"connectStart":0,"secureConnectionStart":-1,"connectEnd":7.416000000001077,"requestStart":7.416000000001077,"responseStart":20.425999999999476},"responseEndTiming":23.45300000000134,"fetchUid":"841e1f493439ae2293a281f05b80f201"}}}

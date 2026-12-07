@@ -27,7 +27,7 @@ function wiredBench(parts: ReadonlyArray<readonly [string, ComponentKind]>, wire
 describe('parts expansion, lane B: outputs, motion and simulation', () => {
   it('registers every lane kind once, in the catalog and with a 3D builder', () => {
     expect(Object.keys(OUTPUT_PARTS).sort()).toEqual([...OUTPUT_KINDS].sort());
-    for (const kind of OUTPUT_KINDS as readonly ComponentKind[]) {
+    for (const kind of OUTPUT_KINDS) {
       expect(PARTS_CATALOG[kind], kind).toBe((OUTPUT_PARTS as Record<string, unknown>)[kind]);
       expect(PARTS_CATALOG[kind].kind, kind).toBe(kind);
       expect(typeof PART_BUILDERS[kind], kind).toBe('function');

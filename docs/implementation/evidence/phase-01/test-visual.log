@@ -1,0 +1,257 @@
+
+Running 6 tests using 1 worker
+
+  x  1 [chromium] › e2e\studio.spec.ts:60:1 › @visual viewport and theme matrix preserves emergency stop and avoids document overflow (4.0m)
+  x  2 [chromium] › e2e\studio.spec.ts:87:1 › @visual landing and bench accessibility (45.7s)
+  x  3 [firefox] › e2e\studio.spec.ts:60:1 › @visual viewport and theme matrix preserves emergency stop and avoids document overflow (1.7m)
+  x  4 [firefox] › e2e\studio.spec.ts:87:1 › @visual landing and bench accessibility (1.6m)
+  ok 5 [webkit] › e2e\studio.spec.ts:60:1 › @visual viewport and theme matrix preserves emergency stop and avoids document overflow (1.8m)
+  x  6 [webkit] › e2e\studio.spec.ts:87:1 › @visual landing and bench accessibility (55.4s)
+
+
+  1) [chromium] › e2e\studio.spec.ts:60:1 › @visual viewport and theme matrix preserves emergency stop and avoids document overflow 
+
+    Test timeout of 240000ms exceeded.
+
+    Error: locator.boundingBox: Test timeout of 240000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'E-STOP', exact: true })
+
+
+      73 |   test.setTimeout(240_000);
+      74 |   const issues = observePage(page);
+    > 75 |   await page.goto('/#app');
+         |                            ^
+      76 |   await expect(page.getByLabel('Starter Preset')).toBeVisible();
+      77 |   const themeToggle = page.getByRole('button', { name: 'Toggle Light or Dark Theme' });
+      78 |   const emergencyStop = page.getByRole('button', { name: 'E-STOP', exact: true });
+        at C:\Users\tawde\OneDrive\Desktop\RoboForge\e2e\studio.spec.ts:75:40
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-01\test-visual\studio--visual-viewport-an-973c6-nd-avoids-document-overflow-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: docs\implementation\evidence\phase-01\test-visual\studio--visual-viewport-an-973c6-nd-avoids-document-overflow-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-01\test-visual\studio--visual-viewport-an-973c6-nd-avoids-document-overflow-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace docs\implementation\evidence\phase-01\test-visual\studio--visual-viewport-an-973c6-nd-avoids-document-overflow-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › e2e\studio.spec.ts:87:1 › @visual landing and bench accessibility ────────────────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 60
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "id": "color-contrast",
+    +     "impact": "serious",
+    +     "route": "/",
+    +     "targets": Array [
+    +       Array [
+    +         "label:nth-child(1) > .lp-range-head > strong",
+    +       ],
+    +       Array [
+    +         "label:nth-child(2) > .lp-range-head > strong",
+    +       ],
+    +     ],
+    +   },
+    +   Object {
+    +     "id": "aria-required-attr",
+    +     "impact": "critical",
+    +     "route": "/#app",
+    +     "targets": Array [
+    +       Array [
+    +         ".panel-resizer",
+    +       ],
+    +     ],
+    +   },
+    +   Object {
+    +     "id": "color-contrast",
+    +     "impact": "serious",
+    +     "route": "/#app",
+    +     "targets": Array [
+    +       Array [
+    +         ".brand-badge",
+    +       ],
+    +       Array [
+    +         ".btn-run",
+    +       ],
+    +       Array [
+    +         ".tab-btn[type=\"button\"]:nth-child(3) > .pill-ok.pill",
+    +       ],
+    +       Array [
+    +         ".budget-card:nth-child(3) > button[type=\"button\"] > .pill-ok.pill",
+    +       ],
+    +       Array [
+    +         ".budget-card:nth-child(3) > div > div > span",
+    +       ],
+    +       Array [
+    +         ".status-group:nth-child(2) > span:nth-child(3)",
+    +       ],
+    +     ],
+    +   },
+    +   Object {
+    +     "id": "label",
+    +     "impact": "critical",
+    +     "route": "/#app",
+    +     "targets": Array [
+    +       Array [
+    +         "input[type=\"range\"]",
+    +       ],
+    +     ],
+    +   },
+    + ]
+
+      107 |   }
+      108 |   await info.attach('axe', { body: JSON.stringify(findings, null, 2), contentType: 'application/json' });
+    > 109 |   expect(findings.filter(({ impact }) => impact === 'critical' || impact === 'serious')).toEqual([]);
+          |                                                                                          ^
+      110 | });
+      111 |
+      112 | test('@perf initial landing and studio render timings', async ({ page, browser }, info) => {
+        at C:\Users\tawde\OneDrive\Desktop\RoboForge\e2e\studio.spec.ts:109:90
+
+    Error Context: docs\implementation\evidence\phase-01\test-visual\studio--visual-landing-and-bench-accessibility-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-01\test-visual\studio--visual-landing-and-bench-accessibility-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace docs\implementation\evidence\phase-01\test-visual\studio--visual-landing-and-bench-accessibility-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [firefox] › e2e\studio.spec.ts:60:1 › @visual viewport and theme matrix preserves emergency stop and avoids document overflow 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByLabel('Starter Preset')
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByLabel('Starter Preset') with timeout 15000ms
+      - waiting for getByLabel('Starter Preset')
+
+
+      74 |   const issues = observePage(page);
+      75 |   await page.goto('/#app');
+    > 76 |   await expect(page.getByLabel('Starter Preset')).toBeVisible();
+         |                                                   ^
+      77 |   const themeToggle = page.getByRole('button', { name: 'Toggle Light or Dark Theme' });
+      78 |   const emergencyStop = page.getByRole('button', { name: 'E-STOP', exact: true });
+      79 |   const measurements = [];
+        at C:\Users\tawde\OneDrive\Desktop\RoboForge\e2e\studio.spec.ts:76:51
+
+    Error Context: docs\implementation\evidence\phase-01\test-visual\studio--visual-viewport-an-973c6-nd-avoids-document-overflow-firefox\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-01\test-visual\studio--visual-viewport-an-973c6-nd-avoids-document-overflow-firefox\trace.zip
+    Usage:
+
+        npx playwright show-trace docs\implementation\evidence\phase-01\test-visual\studio--visual-viewport-an-973c6-nd-avoids-document-overflow-firefox\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [firefox] › e2e\studio.spec.ts:87:1 › @visual landing and bench accessibility ─────────────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByLabel('Starter Preset')
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByLabel('Starter Preset') with timeout 15000ms
+      - waiting for getByLabel('Starter Preset')
+
+
+      102 |     await page.goto(route);
+      103 |     if (route === '/') await expect(page.getByRole('button', { name: 'Open Studio' }).first()).toBeVisible();
+    > 104 |     else await expect(page.getByLabel('Starter Preset')).toBeVisible();
+          |                                                          ^
+      105 |     const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+      106 |     findings.push(...result.violations.map(({ id, impact, nodes }) => ({ route, id, impact, targets: nodes.map(({ target }) => target) })));
+      107 |   }
+        at C:\Users\tawde\OneDrive\Desktop\RoboForge\e2e\studio.spec.ts:104:58
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-01\test-visual\studio--visual-landing-and-bench-accessibility-firefox\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: docs\implementation\evidence\phase-01\test-visual\studio--visual-landing-and-bench-accessibility-firefox\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-01\test-visual\studio--visual-landing-and-bench-accessibility-firefox\trace.zip
+    Usage:
+
+        npx playwright show-trace docs\implementation\evidence\phase-01\test-visual\studio--visual-landing-and-bench-accessibility-firefox\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [webkit] › e2e\studio.spec.ts:87:1 › @visual landing and bench accessibility ──────────────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByLabel('Starter Preset')
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByLabel('Starter Preset') with timeout 15000ms
+      - waiting for getByLabel('Starter Preset')
+
+
+      102 |     await page.goto(route);
+      103 |     if (route === '/') await expect(page.getByRole('button', { name: 'Open Studio' }).first()).toBeVisible();
+    > 104 |     else await expect(page.getByLabel('Starter Preset')).toBeVisible();
+          |                                                          ^
+      105 |     const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+      106 |     findings.push(...result.violations.map(({ id, impact, nodes }) => ({ route, id, impact, targets: nodes.map(({ target }) => target) })));
+      107 |   }
+        at C:\Users\tawde\OneDrive\Desktop\RoboForge\e2e\studio.spec.ts:104:58
+
+    Error Context: docs\implementation\evidence\phase-01\test-visual\studio--visual-landing-and-bench-accessibility-webkit\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-01\test-visual\studio--visual-landing-and-bench-accessibility-webkit\trace.zip
+    Usage:
+
+        npx playwright show-trace docs\implementation\evidence\phase-01\test-visual\studio--visual-landing-and-bench-accessibility-webkit\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5 failed
+    [chromium] › e2e\studio.spec.ts:60:1 › @visual viewport and theme matrix preserves emergency stop and avoids document overflow 
+    [chromium] › e2e\studio.spec.ts:87:1 › @visual landing and bench accessibility ─────────────────
+    [firefox] › e2e\studio.spec.ts:60:1 › @visual viewport and theme matrix preserves emergency stop and avoids document overflow 
+    [firefox] › e2e\studio.spec.ts:87:1 › @visual landing and bench accessibility ──────────────────
+    [webkit] › e2e\studio.spec.ts:87:1 › @visual landing and bench accessibility ───────────────────
+  1 passed (12.5m)
+
+$ playwright test --grep @visual
+[WebServer] $ vite --port 8060 --host 127.0.0.1 --port "8070"
+[WebServer] (node:7664) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+(node:24108) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33080) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:93488) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5600) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5504) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+error: script "test:visual" exited with code 1

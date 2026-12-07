@@ -8,7 +8,7 @@ import { ComponentKindSchema, type ComponentKind } from '../../schema/projectSch
  * every time.
  */
 
-export const PlatformSchema = z.enum(['rover', 'drone', 'bench']);
+export const PlatformSchema = z.enum(['rover', 'drone', 'bench', 'layout']);
 export type Platform = z.infer<typeof PlatformSchema>;
 
 /** Where a sensor looks or a part should sit, when it matters. */
@@ -39,13 +39,25 @@ export const ADDON_KINDS: Readonly<Record<Platform, readonly ComponentKind[]>> =
   rover: ['hcsr04', 'mpu6050', 'oled_ssd1306', 'lcd1602_i2c', 'lcd2004_i2c', 'led_5mm', 'tactile_button', 'esp32_cam'],
   bench: ['hcsr04', 'mpu6050', 'oled_ssd1306', 'lcd1602_i2c', 'lcd2004_i2c', 'led_5mm', 'tactile_button', 'esp32_cam'],
   drone: ['vtx_antenna'],
+  layout: [],
 };
+
+const platformParts: Readonly<Record<Platform, readonly ComponentKind[]>> = {
+  rover: ['chassis_2wd', 'dc_motor', 'drv8833', 'esp32_devkit', 'battery_2s', 'lm2596_buck', 'cap_1000uf'],
+  bench: ['esp32_devkit', 'battery_2s', 'lm2596_buck'],
+  drone: ['frame_quad_5in', 'brushless_2207', 'fc_esc_stack', 'battery_6s_lipo'],
+  layout: [],
+};
+
+export const isAutomaticPart = (platform: Platform, kind: ComponentKind) => ADDON_KINDS[platform].includes(kind);
+export const isPlatformPart = (platform: Platform, kind: ComponentKind) => platformParts[platform].includes(kind);
 
 /** What each platform brings with it (listed in the parts list as "comes with the platform"). */
 export const PLATFORM_INFO: Readonly<Record<Platform, { name: string; doc: string }>> = {
   rover: { name: '2WD rover', doc: 'carbon 2WD chassis, two TT gearmotors, DRV8833 driver, ESP32, 2S Li-ion pack, LM2596 buck, 1000 uF bulk capacitor' },
   drone: { name: '5" quadcopter', doc: '5" carbon X-frame, four 2207 motors with props, F7 flight controller + 45 A ESC stack, 6S LiPo' },
   bench: { name: 'bench project', doc: 'ESP32 on the bench, 2S Li-ion pack, LM2596 buck converter' },
+  layout: { name: 'parts layout', doc: 'requested parts on a blank workbench for manual wiring or mechanical layout' },
 };
 
 /** One line per part kind a plan may use, for the AI's instructions and the help text. */
@@ -61,18 +73,17 @@ export function catalogForPrompt(): string {
   return lines.join('\n');
 }
 
-/** Parses an untrusted plan (from the AI): fills defaults, drops parts that do not belong on the platform. */
+/** Parses an untrusted plan and removes only parts already supplied by the platform. */
 export function parsePlan(raw: unknown): { plan: BuildPlan; dropped: Array<{ kind: string; reason: string }> } | { error: string } {
   const res = BuildPlanSchema.safeParse(raw);
   if (!res.success) {
     const first = res.error.issues[0];
     return { error: first ? `${first.path.join('.') || 'plan'}: ${first.message}` : 'the plan is not valid' };
   }
-  const allowed = new Set(ADDON_KINDS[res.data.platform]);
   const dropped: Array<{ kind: string; reason: string }> = [];
   const parts = res.data.parts.filter((p) => {
-    if (allowed.has(p.kind)) return true;
-    dropped.push({ kind: p.kind, reason: `not an add-on for the ${PLATFORM_INFO[res.data.platform].name} (it comes with it, or it is not supported there)` });
+    if (!isPlatformPart(res.data.platform, p.kind)) return true;
+    dropped.push({ kind: p.kind, reason: `already supplied by the ${PLATFORM_INFO[res.data.platform].name}` });
     return false;
   });
   return { plan: { ...res.data, parts }, dropped };

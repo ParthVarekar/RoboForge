@@ -1,3 +1,4 @@
+import { parse } from 'acorn';
 import { HAL_API, HAL_AWAITED, HAL_CLASSES, HAL_NAMES, HAL_UNAVAILABLE, INCLUDE_ADVICE, KNOWN_INCLUDES, halClass, halEntry } from './halApi';
 
 /**
@@ -1174,15 +1175,15 @@ function friendlyParseMessage(msg: string): string {
 }
 
 /**
- * Sketch line of a parse error: the shortest prefix of the body that still fails once it is completed. The Function
- * constructor wraps the body in its own braces, so an unfinished prefix cannot be told apart by its message; instead
+ * Sketch line of a parse error: the shortest prefix of the body that still fails once it is completed. An unfinished
+ * prefix cannot always be told apart by its message, so
  * each prefix gets its open brackets closed (and a 0 to finish a dangling operator) and counts as failing only if
  * neither completion parses.
  */
 function locateParseError(bodyLines: string[]): number | null {
   const parses = (src: string) => {
     try {
-      new Function('__hal', `"use strict";\n${src}`);
+      parse(`function sketch(__hal) { "use strict";\n${src}\n}`, { ecmaVersion: 2022 });
       return true;
     } catch {
       return false;
@@ -1227,6 +1228,9 @@ export function transpileArduinoSketch(source: string): TranspileResult | Transp
       problems,
     };
   };
+  if (source.length > 256 * 1024) {
+    return fail([{ line: 1, column: 1, message: 'Sketch exceeds the 256 KiB source limit.', severity: 'error' }]);
+  }
   try {
     const commentFree = stripComments(source.replace(/\r\n?/g, '\n'));
     // PROGMEM (keep in flash) only matters on AVR boards; drop it so the declaration reads as a plain array
@@ -1278,9 +1282,9 @@ export function transpileArduinoSketch(source: string): TranspileResult | Transp
     ].join('\n');
 
     try {
-      new Function('__hal', wrapped);
+      parse(`function sketch(__hal) {\n${wrapped}\n}`, { ecmaVersion: 2022 });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
+      const msg = (err instanceof Error ? err.message : String(err)).replace(/ \(\d+:\d+\)$/, '');
       const bodyLines = code.split('\n');
       const line = locateParseError(bodyLines) ?? 1;
       const srcLine = source.split('\n')[line - 1] ?? '';

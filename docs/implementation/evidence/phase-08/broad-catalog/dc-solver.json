@@ -1,0 +1,14 @@
+{
+  "supplyV": 3.3,
+  "kinds": [
+    "vishay_axial_ccf6010k0fke36",
+    "vishay_axial_ac10000002002jab00"
+  ],
+  "ohms": [
+    10000,
+    20000
+  ],
+  "expectedV": 2.2,
+  "actualV": 2.1999999999999997,
+  "passed": true
+}

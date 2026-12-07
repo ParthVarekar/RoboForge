@@ -1,0 +1,350 @@
+{
+  "schema": "roboforge-netlist/v1",
+  "projectName": "Blank Workbench",
+  "components": [
+    {
+      "id": "esp32_1",
+      "kind": "esp32_devkit",
+      "label": "ESP32 Main"
+    },
+    {
+      "id": "bat_1",
+      "kind": "battery_2s",
+      "label": "2S Li-Ion 7.4V"
+    },
+    {
+      "id": "tdk_chip_c1608x7r1h104k080aa_ac93363c-1a9f-41b1-85d8-cf3b7fda5f66",
+      "kind": "tdk_chip_c1608x7r1h104k080aa",
+      "label": "0603 100 nF MLCC 1"
+    },
+    {
+      "id": "vishay_axial_ac03000001509jac00_03bf1687-0388-4484-b800-e252f934c47f",
+      "kind": "vishay_axial_ac03000001509jac00",
+      "label": "AC03 15 Ω Resistor 1"
+    }
+  ],
+  "nets": [
+    {
+      "id": "N1",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "EN"
+        }
+      ]
+    },
+    {
+      "id": "N2",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO36"
+        }
+      ]
+    },
+    {
+      "id": "N3",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO39"
+        }
+      ]
+    },
+    {
+      "id": "N4",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO34"
+        }
+      ]
+    },
+    {
+      "id": "N5",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO35"
+        }
+      ]
+    },
+    {
+      "id": "N6",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO32"
+        }
+      ]
+    },
+    {
+      "id": "N7",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO33"
+        }
+      ]
+    },
+    {
+      "id": "N8",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO25"
+        }
+      ]
+    },
+    {
+      "id": "N9",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO26"
+        }
+      ]
+    },
+    {
+      "id": "N10",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO27"
+        }
+      ]
+    },
+    {
+      "id": "N11",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO14"
+        }
+      ]
+    },
+    {
+      "id": "N12",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO12"
+        }
+      ]
+    },
+    {
+      "id": "N13",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO13"
+        }
+      ]
+    },
+    {
+      "id": "N14",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GND_L"
+        },
+        {
+          "componentId": "esp32_1",
+          "pinId": "GND_R"
+        }
+      ]
+    },
+    {
+      "id": "N15",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "VIN"
+        }
+      ]
+    },
+    {
+      "id": "N16",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO23"
+        }
+      ]
+    },
+    {
+      "id": "N17",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO22"
+        }
+      ]
+    },
+    {
+      "id": "N18",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO1"
+        }
+      ]
+    },
+    {
+      "id": "N19",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO3"
+        }
+      ]
+    },
+    {
+      "id": "N20",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO21"
+        }
+      ]
+    },
+    {
+      "id": "N21",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO19"
+        }
+      ]
+    },
+    {
+      "id": "N22",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO18"
+        }
+      ]
+    },
+    {
+      "id": "N23",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO5"
+        }
+      ]
+    },
+    {
+      "id": "N24",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO17"
+        }
+      ]
+    },
+    {
+      "id": "N25",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO16"
+        }
+      ]
+    },
+    {
+      "id": "N26",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO4"
+        }
+      ]
+    },
+    {
+      "id": "N27",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO2"
+        }
+      ]
+    },
+    {
+      "id": "N28",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "GPIO15"
+        }
+      ]
+    },
+    {
+      "id": "N29",
+      "endpoints": [
+        {
+          "componentId": "esp32_1",
+          "pinId": "3V3"
+        }
+      ]
+    },
+    {
+      "id": "N30",
+      "endpoints": [
+        {
+          "componentId": "bat_1",
+          "pinId": "BAT_POS"
+        }
+      ]
+    },
+    {
+      "id": "N31",
+      "endpoints": [
+        {
+          "componentId": "bat_1",
+          "pinId": "GND"
+        }
+      ]
+    },
+    {
+      "id": "N32",
+      "endpoints": [
+        {
+          "componentId": "tdk_chip_c1608x7r1h104k080aa_ac93363c-1a9f-41b1-85d8-cf3b7fda5f66",
+          "pinId": "A"
+        }
+      ]
+    },
+    {
+      "id": "N33",
+      "endpoints": [
+        {
+          "componentId": "tdk_chip_c1608x7r1h104k080aa_ac93363c-1a9f-41b1-85d8-cf3b7fda5f66",
+          "pinId": "B"
+        }
+      ]
+    },
+    {
+      "id": "N34",
+      "endpoints": [
+        {
+          "componentId": "vishay_axial_ac03000001509jac00_03bf1687-0388-4484-b800-e252f934c47f",
+          "pinId": "A"
+        }
+      ]
+    },
+    {
+      "id": "N35",
+      "endpoints": [
+        {
+          "componentId": "vishay_axial_ac03000001509jac00_03bf1687-0388-4484-b800-e252f934c47f",
+          "pinId": "B"
+        }
+      ]
+    }
+  ],
+  "wires": [],
+  "diagnostics": [],
+  "limits": "Logical connectivity and available route estimates. Board placement and sketch stay in the Studio project export."
+}

@@ -1,0 +1,133 @@
+
+Running 12 tests using 1 worker
+
+  x   1 [chromium] › e2e\compact.spec.ts:5:1 › @e2e compact touch workspace can add a part and open the sketch editor (36.6s)
+  ok  2 [chromium] › e2e\compact.spec.ts:18:1 › @e2e no WebGL offers a fallback with project controls (2.8s)
+  ok  3 [chromium] › e2e\studio.spec.ts:21:1 › @e2e landing can launch the bench and the emergency stop remains available (14.2s)
+  x   4 [chromium] › e2e\studio.spec.ts:34:1 › @e2e every preset can be opened and fitted (1.5m)
+  ok  5 [firefox] › e2e\compact.spec.ts:5:1 › @e2e compact touch workspace can add a part and open the sketch editor (57.0s)
+  ok  6 [firefox] › e2e\compact.spec.ts:18:1 › @e2e no WebGL offers a fallback with project controls (4.4s)
+  x   7 [firefox] › e2e\studio.spec.ts:21:1 › @e2e landing can launch the bench and the emergency stop remains available (31.5s)
+  ok  8 [firefox] › e2e\studio.spec.ts:34:1 › @e2e every preset can be opened and fitted (1.8m)
+  ok  9 [webkit] › e2e\compact.spec.ts:5:1 › @e2e compact touch workspace can add a part and open the sketch editor (13.3s)
+  ok 10 [webkit] › e2e\compact.spec.ts:18:1 › @e2e no WebGL offers a fallback with project controls (3.8s)
+  ok 11 [webkit] › e2e\studio.spec.ts:21:1 › @e2e landing can launch the bench and the emergency stop remains available (39.1s)
+  ok 12 [webkit] › e2e\studio.spec.ts:34:1 › @e2e every preset can be opened and fitted (57.1s)
+
+
+  1) [chromium] › e2e\compact.spec.ts:5:1 › @e2e compact touch workspace can add a part and open the sketch editor 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('textbox', { name: 'Sketch editor', exact: true })
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('textbox', { name: 'Sketch editor', exact: true }) with timeout 15000ms
+      - waiting for getByRole('textbox', { name: 'Sketch editor', exact: true })
+
+
+      12 |   await expect(navigation.getByRole('button', { name: 'Bench' })).toHaveAttribute('aria-pressed', 'true');
+      13 |   await navigation.getByRole('button', { name: 'Code', exact: true }).tap();
+    > 14 |   await expect(page.getByRole('textbox', { name: 'Sketch editor', exact: true })).toBeVisible();
+         |                                                                                   ^
+      15 |   await expect(page.locator('.toolbar .btn-estop')).toBeInViewport();
+      16 | });
+      17 |
+        at C:\Users\tawde\OneDrive\Desktop\RoboForge\e2e\compact.spec.ts:14:83
+
+    Error Context: docs\implementation\evidence\phase-03\first\test-e2e\compact--e2e-compact-touch-02b5e--and-open-the-sketch-editor-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-03\first\test-e2e\compact--e2e-compact-touch-02b5e--and-open-the-sketch-editor-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace docs\implementation\evidence\phase-03\first\test-e2e\compact--e2e-compact-touch-02b5e--and-open-the-sketch-editor-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › e2e\studio.spec.ts:34:1 › @e2e every preset can be opened and fitted ─────────────
+
+    TimeoutError: locator.click: Timeout 15000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Fit', exact: true })
+        - locator resolved to <button type="button" class="cam-btn">Fit</button>
+      - attempting click action
+        - waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+
+
+      55 |       rendering.push({ preset: id, renderer: 'fallback' });
+      56 |     } else {
+    > 57 |       await fit.click({ timeout: 15_000 });
+         |                 ^
+      58 |       await expect(canvas).toBeVisible();
+      59 |       rendering.push({ preset: id, renderer: 'webgl' });
+      60 |     }
+        at C:\Users\tawde\OneDrive\Desktop\RoboForge\e2e\studio.spec.ts:57:17
+
+    Error Context: docs\implementation\evidence\phase-03\first\test-e2e\studio--e2e-every-preset-can-be-opened-and-fitted-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-03\first\test-e2e\studio--e2e-every-preset-can-be-opened-and-fitted-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace docs\implementation\evidence\phase-03\first\test-e2e\studio--e2e-every-preset-can-be-opened-and-fitted-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [firefox] › e2e\studio.spec.ts:21:1 › @e2e landing can launch the bench and the emergency stop remains available 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByLabel('Starter Preset')
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByLabel('Starter Preset') with timeout 15000ms
+      - waiting for getByLabel('Starter Preset')
+
+
+      26 |   await launch.focus();
+      27 |   await page.keyboard.press('Enter');
+    > 28 |   await expect(page.getByLabel('Starter Preset')).toBeVisible();
+         |                                                   ^
+      29 |   await expect(page.locator('.toolbar .btn-estop')).toBeInViewport();
+      30 |   await info.attach('browser', { body: browser.version(), contentType: 'text/plain' });
+      31 |   expect(issues).toEqual([]);
+        at C:\Users\tawde\OneDrive\Desktop\RoboForge\e2e\studio.spec.ts:28:51
+
+    Error Context: docs\implementation\evidence\phase-03\first\test-e2e\studio--e2e-landing-can-la-f33a6-ency-stop-remains-available-firefox\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-03\first\test-e2e\studio--e2e-landing-can-la-f33a6-ency-stop-remains-available-firefox\trace.zip
+    Usage:
+
+        npx playwright show-trace docs\implementation\evidence\phase-03\first\test-e2e\studio--e2e-landing-can-la-f33a6-ency-stop-remains-available-firefox\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    [chromium] › e2e\compact.spec.ts:5:1 › @e2e compact touch workspace can add a part and open the sketch editor 
+    [chromium] › e2e\studio.spec.ts:34:1 › @e2e every preset can be opened and fitted ──────────────
+    [firefox] › e2e\studio.spec.ts:21:1 › @e2e landing can launch the bench and the emergency stop remains available 
+  9 passed (9.3m)
+
+$ playwright test --grep @e2e
+[WebServer] $ bun server/index.ts
+(node:58056) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:40776) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:81040) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:91560) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:64840) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+error: script "test:e2e" exited with code 1

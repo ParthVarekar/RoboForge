@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import type React from 'react';
-import { App } from './App';
 import type { StudioViewMode } from './components/Toolbar';
 import { LandingPage, type LaunchStudioOptions } from './landing/LandingPage';
+
+const App = lazy(() => import('./App').then((module) => ({ default: module.App })));
 
 interface AppRouteState {
   view: 'landing' | 'app';
@@ -40,13 +41,9 @@ export function RootRouter(): React.ReactElement {
   useEffect(() => {
     const syncFromUrl = () => {
       const next = parseHashRoute(window.location.hash);
-      setRoute((prev) => ({
-        ...next,
-        launchKey: prev.launchKey + 1,
-      }));
-      if (next.view === 'landing') {
-        window.scrollTo({ top: 0 });
-      }
+      setRoute((prev) => prev.view === 'landing' && next.view === 'landing'
+        ? prev
+        : { ...next, launchKey: prev.launchKey + 1 });
     };
     window.addEventListener('hashchange', syncFromUrl);
     window.addEventListener('popstate', syncFromUrl);
@@ -91,12 +88,14 @@ export function RootRouter(): React.ReactElement {
 
   if (route.view === 'app') {
     return (
-      <App
-        key={route.launchKey}
-        initialPresetId={route.presetId}
-        initialMode={route.mode}
-        onOpenHome={handleOpenHome}
-      />
+      <Suspense fallback={<p className="studio-loading" role="status">Loading the workspace…</p>}>
+        <App
+          key={route.launchKey}
+          initialPresetId={route.presetId}
+          initialMode={route.mode}
+          onOpenHome={handleOpenHome}
+        />
+      </Suspense>
     );
   }
 

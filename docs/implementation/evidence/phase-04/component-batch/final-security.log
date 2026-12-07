@@ -1,0 +1,5 @@
+$ bun audit --audit-level high
+bun audit v1.4.5 (a7733435c)
+
+error: POST https://registry.npmjs.org/-/npm/v1/security/advisories/bulk - UNABLE_TO_VERIFY_LEAF_SIGNATURE
+error: script "test:security" exited with code 1

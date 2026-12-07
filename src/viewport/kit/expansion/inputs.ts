@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { fourBandDigits } from '../../../catalog/resistance';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { leadTube, v3 } from '../leads';
 import { markingTop, mesh, pin1Dot, placed, rbox, type IcOptions, type Place } from '../packages';
@@ -31,19 +32,16 @@ const BAND_COLORS: Record<number, string> = {
 const resistorTexCache = new Map<string, THREE.CanvasTexture>();
 
 function axialResistorTexture(ohms: number, profileY: (v: number) => number): THREE.CanvasTexture {
-  const key = `laneD_r_${ohms}`;
+  const digits = fourBandDigits(ohms);
+  const key = digits?.join('/') ?? 'unbanded';
   const hit = resistorTexCache.get(key);
   if (hit) return hit;
-  const digits = String(Math.round(ohms));
-  const d1 = Number(digits[0] ?? 1);
-  const d2 = Number(digits[1] ?? 0);
-  const mult = Math.max(0, digits.length - 2);
-  const bands: Array<[number, string]> = [
-    [-2.25, BAND_COLORS[d1] ?? '#161616'],
-    [-1.35, BAND_COLORS[d2] ?? '#161616'],
-    [-0.45, BAND_COLORS[mult] ?? '#161616'],
+  const bands: Array<[number, string]> = digits ? [
+    [-2.25, BAND_COLORS[digits[0]] ?? '#161616'],
+    [-1.35, BAND_COLORS[digits[1]] ?? '#161616'],
+    [-0.45, digits[2] === -1 ? '#c9a54b' : BAND_COLORS[digits[2]] ?? '#161616'],
     [2.2, '#c9a54b'],
-  ];
+  ] : [];
   const c = document.createElement('canvas');
   c.width = 64;
   c.height = 512;

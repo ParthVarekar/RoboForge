@@ -1,0 +1,798 @@
+{
+  "version": 1,
+  "tasks": [
+    {
+      "id": "P1-BASELINE",
+      "phase": 1,
+      "dependencies": [],
+      "acceptance": [
+        "Frozen lockfile with all baseline commands captured",
+        "Portable browser checks and Windows/Linux CI",
+        "Exact runtime inventory, reproductions and browser baseline"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-01/report.md"
+      ],
+      "blocker": null,
+      "remaining": "Portable baseline tooling and inventory exist. Browser and accessibility baselines were incomplete or failing, and the baseline full traversal was not completed."
+    },
+    {
+      "id": "P2-SECURITY",
+      "phase": 2,
+      "dependencies": [
+        "P1-BASELINE"
+      ],
+      "acceptance": [
+        "Semantic validation and v1 round-trip",
+        "Local project library with transactional recovery",
+        "Restricted sketch execution and verified cancellation",
+        "Production design API security and upstream fixture tests"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-02/report.md"
+      ],
+      "blocker": null,
+      "remaining": "Project validation, IndexedDB, the loopback production design handler and the WASM VM are implemented. Worker isolation and the full mandatory persistence/security browser matrix remain open."
+    },
+    {
+      "id": "P3-RESPONSIVE",
+      "phase": 3,
+      "dependencies": [
+        "P2-SECURITY"
+      ],
+      "acceptance": [
+        "Desktop, tablet and phone layout and accessible tasks",
+        "Touch wiring and large targets",
+        "No WebGL recovery, viewport and accessibility matrix"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-03/report.md"
+      ],
+      "blocker": null,
+      "remaining": "Compact navigation, touch part placement, text editing, pin selection and graphics fallback are implemented. Full keyboard, orientation, device and accessibility gates remain open."
+    },
+    {
+      "id": "P4-CATALOG",
+      "phase": 4,
+      "dependencies": [
+        "P3-RESPONSIVE"
+      ],
+      "acceptance": [
+        "Versioned catalog, sources and capability registry",
+        "Sixteen Appendix B variants or documented quarantine",
+        "Breadboard insertion, image and pin gates"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-04/report.md"
+      ],
+      "blocker": null,
+      "remaining": "Capability labels, thumbnails and resistor parameters are implemented. The Aosong DHT11 V1.3, FEETECH FS90R V1.0 and Murata PKM13EPYH4000-A0 cleared their part-level checks. The other 13 roadmap entries, legacy provenance, breadboard and complete visual gates remain open."
+    },
+    {
+      "id": "P5-ELECTRICAL",
+      "phase": 5,
+      "dependencies": [
+        "P4-CATALOG"
+      ],
+      "acceptance": [
+        "Net and electrical rules with domain-aware diagnostics",
+        "Linked schematic and instruments",
+        "Numeric solver fixtures and independent buses or explicit limits"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-05/report.md"
+      ],
+      "blocker": null,
+      "remaining": "Connected net inspection, ideal resistive DC calculation, return-path checks and divider ratio diagnostics exist. The complete schematic, instruments and analog solver scope remains open."
+    },
+    {
+      "id": "P6-RUNTIME",
+      "phase": 6,
+      "dependencies": [
+        "P5-ELECTRICAL"
+      ],
+      "acceptance": [
+        "Board profiles and declared backends",
+        "ADC, PWM, timing, peripheral and virtual communication fixtures",
+        "Compatibility, reset and E-stop tests"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-06/report.md"
+      ],
+      "blocker": null,
+      "remaining": "The ESP32 virtual ADC is implemented and unsupported controller combinations are explained. Compiled firmware and most requested boards and protocols remain open."
+    },
+    {
+      "id": "P7-FUNCTIONAL",
+      "phase": 7,
+      "dependencies": [
+        "P6-RUNTIME"
+      ],
+      "acceptance": [
+        "Audited capability coverage for Appendix A and B",
+        "Powered, disconnected, fault and timing tests for upgraded families",
+        "Visible interactions and firmware examples"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-07/report.md"
+      ],
+      "blocker": null,
+      "remaining": "TB6612FNG direction, PWM, standby and powered-off behavior were implemented. The complete device family upgrade and visible interaction matrix remains open."
+    },
+    {
+      "id": "P8-SUPPLIERS",
+      "phase": 8,
+      "dependencies": [
+        "P7-FUNCTIONAL"
+      ],
+      "acceptance": [
+        "Source-specific snapshot and importer evidence",
+        "Individual disposition for every seed candidate",
+        "Verified expansion, search, custom parts and 10k metadata performance"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-08/report.md"
+      ],
+      "blocker": null,
+      "remaining": "The local snapshot CLI normalizes, quarantines, reports and diffs supplier-provided files. Supplier snapshots and exact dispositions for the full candidate list remain open."
+    },
+    {
+      "id": "P9-CAD",
+      "phase": 9,
+      "dependencies": [
+        "P8-SUPPLIERS"
+      ],
+      "acceptance": [
+        "Measured route clearance, length and drag behavior",
+        "Manufacturing export and mechanical constraints",
+        "Configurable assemblies, deterministic arena telemetry and scenario gates"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-09/report.md"
+      ],
+      "blocker": null,
+      "remaining": "The export uses lengths from rendered cable paths when available. Clearance, assembly, arena configurations, replay and calibration remain open."
+    },
+    {
+      "id": "P10-AI",
+      "phase": 10,
+      "dependencies": [
+        "P9-CAD"
+      ],
+      "acceptance": [
+        "Verified retrieval and deterministic constraints through build preview",
+        "Offline/no-key, provider failures and production path",
+        "60-prompt evaluation and authorized live comparison or documented blocker"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-10/report.md"
+      ],
+      "blocker": null,
+      "remaining": "Design previews verify structural and electrical constraints and requested quantities. Offline prompt fixtures are available. The approved live evaluation and catalog-based allocator remain open."
+    },
+    {
+      "id": "P11-INTEROP",
+      "phase": 11,
+      "dependencies": [
+        "P10-AI"
+      ],
+      "acceptance": [
+        "Learning tasks and local sample projects",
+        "Tested imports/exports with fidelity and loss report",
+        "Dated exact-variant BOM and download tests"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-11/report.md"
+      ],
+      "blocker": null,
+      "remaining": "Local BOM, netlist, sketch and scope CSV export are available. Remaining formats, lessons, source-linked procurement and PWA workflows remain open."
+    },
+    {
+      "id": "P12-RELEASE",
+      "phase": 12,
+      "dependencies": [
+        "P11-INTEROP"
+      ],
+      "acceptance": [
+        "Performance and compatibility matrices",
+        "Independent production verification and every defect tracked",
+        "Final release decision and artifact links"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-12/report.md"
+      ],
+      "blocker": null,
+      "remaining": "Frozen install, type, lint, test, build and production-browser gates have an evidence runner. Performance, compatibility and full release acceptance remain open."
+    },
+    {
+      "id": "RF-001",
+      "phase": 3,
+      "dependencies": [
+        "P2-SECURITY"
+      ],
+      "acceptance": [
+        "responsive desktop/tablet/phone layout; assert document width <= viewport +1px at 320–1920 widths; no inaccessible controls"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-03/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-002",
+      "phase": 3,
+      "dependencies": [
+        "P2-SECURITY"
+      ],
+      "acceptance": [
+        "dynamic viewport height/safe areas, keyboard and orientation, compact toolbar, scroll isolation, never hide Stop/E-stop"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-03/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-003",
+      "phase": 3,
+      "dependencies": [
+        "P2-SECURITY"
+      ],
+      "acceptance": [
+        "tap-to-place, touch gestures, multi-touch, explicit wire-from/to mode, selection menu and large targets; test on touch emulation + real-device matrix when available"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-03/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-004",
+      "phase": 1,
+      "dependencies": [],
+      "acceptance": [
+        "install pinned dev dependency, central BASE_URL, portable paths, CI browser runner, no globally installed assumptions"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-01/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-005",
+      "phase": 2,
+      "dependencies": [
+        "P1-BASELINE"
+      ],
+      "acceptance": [
+        "real same-origin server/serverless handler, production smoke tests for status/chat, fallback labeling"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-02/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-006",
+      "phase": 2,
+      "dependencies": [
+        "P1-BASELINE"
+      ],
+      "acceptance": [
+        "server constructs prompts from trusted templates and validated context, validate bytes/schema, origin/CSRF/auth as applicable, provider allowlist, per-user and global rate/concurrency limits, no secret disclosure; fuzz/malformed/oversize tests"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-02/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-007",
+      "phase": 10,
+      "dependencies": [
+        "P9-CAD"
+      ],
+      "acceptance": [
+        "explicit provider/model registry, structured output validation, token budget, abort, bounded retries, source/model UI, zero-cost policy; no secret in export"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-10/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-008",
+      "phase": 2,
+      "dependencies": [
+        "P1-BASELINE"
+      ],
+      "acceptance": [
+        "remove untrusted eval from page context; isolated worker + restrictive sandbox/origin or WASM VM, no network/DOM/storage, hard time/memory caps, terminate runaway jobs; adversarial fixture tests"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-02/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-009",
+      "phase": 6,
+      "dependencies": [
+        "P5-ELECTRICAL"
+      ],
+      "acceptance": [
+        "board-aware ADC, analog nets, ranges/clamp/noise/quantization, disconnected/powered cases; unit/firmware/visual tests"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-06/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-010",
+      "phase": 5,
+      "dependencies": [
+        "P4-CATALOG"
+      ],
+      "acceptance": [
+        "board and device registry; per-instance net/bus/power resolution and multi-controller explicit support or rejection"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-06/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-011",
+      "phase": 10,
+      "dependencies": [
+        "P9-CAD"
+      ],
+      "acceptance": [
+        "capability-driven retrieval, pin allocation and layout solver, generated sketch matching libraries, explain conflicts rather than silently drop requested modules"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-10/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-012",
+      "phase": 4,
+      "dependencies": [
+        "P3-RESPONSIVE"
+      ],
+      "acceptance": [
+        "capability tiers and feature-level coverage with explicit limitations; test badges against actual implementation"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-04/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-013",
+      "phase": 4,
+      "dependencies": [
+        "P3-RESPONSIVE"
+      ],
+      "acceptance": [
+        "offline generated unique, high-resolution renders from actual geometry; error state/report; no generic final asset; automatic quality scan"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-04/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-014",
+      "phase": 4,
+      "dependencies": [
+        "P3-RESPONSIVE"
+      ],
+      "acceptance": [
+        "virtualization/pagination, lazy visible thumbnails, bounded LRU/cancellation, precomputed compressed assets; stress tests with 1k/10k records"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-04/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-015",
+      "phase": 3,
+      "dependencies": [
+        "P2-SECURITY"
+      ],
+      "acceptance": [
+        "capability check, error boundary, context lost/restore, 2D schematic fallback; assert no white screen in disabled WebGL"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-03/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-016",
+      "phase": 2,
+      "dependencies": [
+        "P1-BASELINE"
+      ],
+      "acceptance": [
+        "strict semantic validation for duplicate IDs, dangling/invalid pins, self/duplicate edges, finite numeric coordinates, reasonable bounds and file sizes; reject safely and preserve old project"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-02/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-017",
+      "phase": 2,
+      "dependencies": [
+        "P1-BASELINE"
+      ],
+      "acceptance": [
+        "IndexedDB versioned projects, atomic autosave/recovery, quota/failure feedback, import/export and migrations, test refresh/restore/undo"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-02/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-018",
+      "phase": 12,
+      "dependencies": [
+        "P11-INTEROP"
+      ],
+      "acceptance": [
+        "lazy route/editor/physics, asset budgets, worker splitting, no heavy simulation on landing"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-12/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-019",
+      "phase": 9,
+      "dependencies": [
+        "P8-SUPPLIERS"
+      ],
+      "acceptance": [
+        "reproduce across all presets/new parts; numeric clearance and obstacle intersection tests, honest failure indicators, route length shared with export"
+      ],
+      "status": "TODO",
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "RF-020",
+      "phase": 9,
+      "dependencies": [
+        "P8-SUPPLIERS"
+      ],
+      "acceptance": [
+        "incremental reroute, worker/idle final settle, interactive budget, cancellation and repeatable performance trace"
+      ],
+      "status": "TODO",
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "RF-021",
+      "phase": 11,
+      "dependencies": [
+        "P10-AI"
+      ],
+      "acceptance": [
+        "E2E plot signals, faults alter dynamics, BOM and length match geometry, currency labels estimated"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-11/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-022",
+      "phase": 4,
+      "dependencies": [
+        "P3-RESPONSIVE"
+      ],
+      "acceptance": [
+        "source validation per board/revision, physical insertion sockets, rail variants, tests for joins/isolated groups"
+      ],
+      "status": "TODO",
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "RF-023",
+      "phase": 4,
+      "dependencies": [
+        "P3-RESPONSIVE"
+      ],
+      "acceptance": [
+        "typed parameter schema and migration; circuit and mesh honor parameters; validated ranges, aliases separate"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-04/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-024",
+      "phase": 5,
+      "dependencies": [
+        "P4-CATALOG"
+      ],
+      "acceptance": [
+        "richer terminal types and net/electrical rules, power domains and isolated grounds; do not infer direction from generic GPIO"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-05/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-025",
+      "phase": 6,
+      "dependencies": [
+        "P5-ELECTRICAL"
+      ],
+      "acceptance": [
+        "timed bus transactions, device register models, errors, addresses, reset behavior, capability manifest; actual firmware/emulation adapters"
+      ],
+      "status": "TODO",
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "RF-026",
+      "phase": 7,
+      "dependencies": [
+        "P6-RUNTIME"
+      ],
+      "acceptance": [
+        "load, stall, jitter, hysteresis/lag where evidence exists; audio waveform assertion via offline audio context, mute/volume/autoplay and deterministic no-audio alternative"
+      ],
+      "status": "TODO",
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "RF-027",
+      "phase": 12,
+      "dependencies": [
+        "P11-INTEROP"
+      ],
+      "acceptance": [
+        "track renderer info, disposals, textures, contexts, RAF/listeners; stress 50 mode swaps and 100 adds/deletes; test memory plateau"
+      ],
+      "status": "TODO",
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "RF-028",
+      "phase": 3,
+      "dependencies": [
+        "P2-SECURITY"
+      ],
+      "acceptance": [
+        "ARIA name/state, keyboard focus/roving tabs, Space preventDefault, modal trap/restore, screen-reader list of pins and wires, reduced motion"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-03/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-029",
+      "phase": 2,
+      "dependencies": [
+        "P1-BASELINE"
+      ],
+      "acceptance": [
+        "state machine with run IDs/abort, atomic transaction, undo restores single operation, stale messages ignored, deterministic tests"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-02/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-030",
+      "phase": 5,
+      "dependencies": [
+        "P4-CATALOG"
+      ],
+      "acceptance": [
+        "explicit bus membership and addresses, mux support, correct logic levels, power-source conflicts, tests for expected false positives and negatives"
+      ],
+      "status": "TODO",
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "RF-031",
+      "phase": 11,
+      "dependencies": [
+        "P10-AI"
+      ],
+      "acceptance": [
+        "generated capability matrix/counts/docs, screenshots from current commit, label illustrations/estimates"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-01/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-032",
+      "phase": 9,
+      "dependencies": [
+        "P8-SUPPLIERS"
+      ],
+      "acceptance": [
+        "validated physical assemblies, mass/inertia/contact models, wheel joints and sensor pose; reject unsupported vehicles explicitly"
+      ],
+      "status": "TODO",
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "RF-033",
+      "phase": 5,
+      "dependencies": [
+        "P4-CATALOG"
+      ],
+      "acceptance": [
+        "retain historical hardware warnings; verify software rule fixtures; never claim hardware repaired or physically tested"
+      ],
+      "status": "TODO",
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "RF-034",
+      "phase": 5,
+      "dependencies": [
+        "P4-CATALOG"
+      ],
+      "acceptance": [
+        "add 2D schematic view, net labels, electrical solver adapter, explicit simulation fidelity; avoid conflating rule check and SPICE"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-05/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-035",
+      "phase": 8,
+      "dependencies": [
+        "P7-FUNCTIONAL"
+      ],
+      "acceptance": [
+        "audited supplier records, dated currency/price metadata, ranges/unknown, BOM links, no live stock claim without verification"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-08/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-036",
+      "phase": 2,
+      "dependencies": [
+        "P1-BASELINE"
+      ],
+      "acceptance": [
+        "portable workflows, secret scans, dependency review, CSP/security headers, offline/no-key paths, release checklist"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-02/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-037",
+      "phase": 3,
+      "dependencies": [
+        "P2-SECURITY"
+      ],
+      "acceptance": [
+        "audit all `landing/*`, optimize lazy assets and static fallback, screenshot/axe tests, honest claims"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-03/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-038",
+      "phase": 3,
+      "dependencies": [
+        "P2-SECURITY"
+      ],
+      "acceptance": [
+        "responsive canvases, DPR caps, zoom/export/accessible values, no clipped labels or loss of data"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-11/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-039",
+      "phase": 2,
+      "dependencies": [
+        "P1-BASELINE"
+      ],
+      "acceptance": [
+        "size caps, worker cancellation, property-based fuzz, complexity limits, safe JSON parser, malformed asset rejection"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "evidence/phase-02/report.md"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "RF-040",
+      "phase": 9,
+      "dependencies": [
+        "P8-SUPPLIERS"
+      ],
+      "acceptance": [
+        "add parametric placement/constraints, collisions, manufacturing export with units, tests for scale and geometry"
+      ],
+      "status": "TODO",
+      "evidence": [],
+      "blocker": null
+    }
+  ]
+}

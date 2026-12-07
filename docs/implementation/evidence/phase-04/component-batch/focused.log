@@ -1,0 +1,29 @@
+
+ RUN  v4.1.12 C:/Users/tawde/OneDrive/Desktop/RoboForge
+
+ ❯ src/engine/__tests__/partsLibrary.test.ts (14 tests | 1 failed) 289ms
+     × locates the 'servo_fs90r' terminals on its rendered model 15ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/engine/__tests__/partsLibrary.test.ts > extended parts library > locates the 'servo_fs90r' terminals on its rendered model
+ReferenceError: document is not defined
+ ❯ labelTexture src/viewport/kit/boardArt.ts:359:13
+    357|   const w = opts.wPx ?? 256;
+    358|   const h = opts.hPx ?? 128;
+    359|   const c = document.createElement('canvas');
+       |             ^
+    360|   c.width = w;
+    361|   c.height = h;
+ ❯ sideLabel src/viewport/parts/shapes.ts:75:15
+ ❯ Object.servo_fs90r src/viewport/parts/actuatorsExtra.ts:80:5
+ ❯ src/engine/__tests__/partsLibrary.test.ts:107:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 27 passed (28)
+   Start at  22:21:43
+   Duration  2.01s (transform 1.63s, setup 0ms, import 2.51s, tests 986ms, environment 0ms)
+

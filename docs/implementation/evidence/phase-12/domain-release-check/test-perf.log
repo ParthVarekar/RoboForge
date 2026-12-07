@@ -1,0 +1,103 @@
+$ bun scripts/checks/bundleBudget.ts && playwright test --project=chromium --grep @perf
+{
+  "initialFiles": [
+    {
+      "file": "assets/index-Dvgu8pSN.js",
+      "bytes": 547895,
+      "gzipBytes": 173598
+    }
+  ],
+  "gzipBytes": 173598,
+  "limit": 250000
+}
+
+Running 3 tests using 1 worker
+
+(node:73480) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 [chromium] › e2e\performance.spec.ts:37:3 › @perf cold landing and launch budgets on desktop (57.9s)
+(node:24744) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  2 [chromium] › e2e\performance.spec.ts:37:3 › @perf cold landing and launch budgets on phone emulation (1.5m)
+(node:4852) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 3 [chromium] › e2e\studio.spec.ts:112:1 › @perf initial landing and studio render timings (10.3s)
+
+
+  1) [chromium] › e2e\performance.spec.ts:37:3 › @perf cold landing and launch budgets on desktop ──
+
+    Error: time from app navigation to actionable E-STOP p95
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 5000
+    Received:    13080
+
+       96 |     expect.soft(summary.lcpMs.p95, 'landing LCP p95').toBeLessThanOrEqual(profile.lcpMs);
+       97 |     expect.soft(summary.cls.p95, 'landing CLS p95').toBeLessThanOrEqual(0.1);
+    >  98 |     expect.soft(summary.timeToActionMs.p95, 'time from app navigation to actionable E-STOP p95').toBeLessThanOrEqual(5_000);
+          |                                                                                                  ^
+       99 |   });
+      100 | }
+      101 |
+        at C:\Users\tawde\OneDrive\Desktop\RoboForge\e2e\performance.spec.ts:98:98
+
+    Error Context: docs\implementation\evidence\phase-12\domain-release-check\test-perf\performance--perf-cold-landing-and-launch-budgets-on-desktop-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-12\domain-release-check\test-perf\performance--perf-cold-landing-and-launch-budgets-on-desktop-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace docs\implementation\evidence\phase-12\domain-release-check\test-perf\performance--perf-cold-landing-and-launch-budgets-on-desktop-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › e2e\performance.spec.ts:37:3 › @perf cold landing and launch budgets on phone emulation 
+
+    Error: landing LCP p95
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 3000
+    Received:    3256
+
+      94 |       contentType: 'application/json',
+      95 |     });
+    > 96 |     expect.soft(summary.lcpMs.p95, 'landing LCP p95').toBeLessThanOrEqual(profile.lcpMs);
+         |                                                       ^
+      97 |     expect.soft(summary.cls.p95, 'landing CLS p95').toBeLessThanOrEqual(0.1);
+      98 |     expect.soft(summary.timeToActionMs.p95, 'time from app navigation to actionable E-STOP p95').toBeLessThanOrEqual(5_000);
+      99 |   });
+        at C:\Users\tawde\OneDrive\Desktop\RoboForge\e2e\performance.spec.ts:96:55
+
+    Error: time from app navigation to actionable E-STOP p95
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 5000
+    Received:    18974
+
+       96 |     expect.soft(summary.lcpMs.p95, 'landing LCP p95').toBeLessThanOrEqual(profile.lcpMs);
+       97 |     expect.soft(summary.cls.p95, 'landing CLS p95').toBeLessThanOrEqual(0.1);
+    >  98 |     expect.soft(summary.timeToActionMs.p95, 'time from app navigation to actionable E-STOP p95').toBeLessThanOrEqual(5_000);
+          |                                                                                                  ^
+       99 |   });
+      100 | }
+      101 |
+        at C:\Users\tawde\OneDrive\Desktop\RoboForge\e2e\performance.spec.ts:98:98
+
+    Error Context: docs\implementation\evidence\phase-12\domain-release-check\test-perf\performance--perf-cold-lan-e8caf--budgets-on-phone-emulation-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-12\domain-release-check\test-perf\performance--perf-cold-lan-e8caf--budgets-on-phone-emulation-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace docs\implementation\evidence\phase-12\domain-release-check\test-perf\performance--perf-cold-lan-e8caf--budgets-on-phone-emulation-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [chromium] › e2e\performance.spec.ts:37:3 › @perf cold landing and launch budgets on desktop ───
+    [chromium] › e2e\performance.spec.ts:37:3 › @perf cold landing and launch budgets on phone emulation 
+  1 passed (2.8m)
+error: script "test:perf" exited with code 1

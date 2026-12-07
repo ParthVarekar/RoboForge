@@ -3,6 +3,8 @@
 This folder holds the studio's documentation. The handover for the next session is `../HANDOFF.md`: read its "Start here"
 block first. The project front page is `../README.md`.
 
+The [implementation state](implementation/STATE.md) records current phase progress, verification and catalog evidence for the master specification.
+
 ## Reading order and status
 
 | # | File | What it is | Status (2026-12-01) |

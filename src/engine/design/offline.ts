@@ -1,5 +1,8 @@
 import type { ComponentKind } from '../../schema/projectSchema';
-import { ADDON_KINDS, PLATFORM_INFO, type BuildPlan, type PlanPart, type Platform } from './plan';
+import { findComponentReferences } from '../../catalog/componentDiscovery';
+import { findComponentMentions } from '../../catalog/componentMentions';
+import { getPartSpec } from '../../catalog/partsCatalog';
+import { isAutomaticPart, isPlatformPart, PLATFORM_INFO, type BuildPlan, type PlanPart, type Platform } from './plan';
 
 /**
  * The design chat without an AI: reads what the user wants from plain words and makes a build plan. Used when no
@@ -36,13 +39,15 @@ const LABEL: Record<string, string> = {
   led_5mm: 'LED',
   tactile_button: 'button',
   vtx_antenna: 'video transmitter antenna',
+  dht22: 'temperature and humidity sensor (DHT22)',
 };
 
-export function partLabel(kind: string): string {
-  return LABEL[kind] ?? kind;
+export function partLabel(kind: ComponentKind): string {
+  return LABEL[kind] ?? getPartSpec(kind).shortName;
 }
 
 function platformOf(t: string): Platform | null {
+  if (/\b(parts layout|manual layout|blank layout|without a preset)\b/.test(t)) return 'layout';
   if (/\b(drone|quad\w*|fly\w*|flight|fpv drone|multirotor|copter)\b/.test(t)) return 'drone';
   if (/\b(rover|car|robot|wheels?|drive\w*|driving|motor|follow\w*|maze|explor\w*|patrol|vehicle|mov(e|es|ing)|chassis|2wd)\b/.test(t)) return 'rover';
   if (/\b(bench|desk|station|clock|thermometer|weather|monitor\w*|meter|counter|sign|panel|gadget|stand.?alone|no (wheels|motors))\b/.test(t)) return 'bench';
@@ -50,34 +55,41 @@ function platformOf(t: string): Platform | null {
 }
 
 /** "two LEDs", "3 buttons": how many of something the sentence asks for (1 when it does not say). */
-function quantityNear(t: string, m: RegExpExecArray): number {
-  const before = t.slice(Math.max(0, m.index - 14), m.index);
+function quantityNear(t: string, index: number): number {
+  const before = t.slice(Math.max(0, index - 14), index);
   const n = /(\d+|a|an|one|single|two|both|pair of|three|four)\s+(?:\w+\s+)?$/.exec(before)?.[1];
   if (!n) return 1;
   const v = /^\d+$/.test(n) ? Number(n) : (NUMBER_WORDS[n.replace(' of', '')] ?? 1);
   return Math.max(1, Math.min(4, v));
 }
 
-function negated(t: string, m: RegExpExecArray): boolean {
-  return /\b(no|without|not|don'?t|dont|skip|remove|drop|except)\s+(?:a|an|the|any)?\s*(?:\w+\s+)?$/.test(t.slice(Math.max(0, m.index - 22), m.index));
+function negated(t: string, index: number): boolean {
+  return /\b(no|without|not|don'?t|dont|skip|remove|drop|except)\s+(?:a|an|the|any)?\s*(?:\w+\s+)?$/.test(t.slice(Math.max(0, index - 22), index));
 }
 
 /** Modules the words ask for, at most one screen kind (the most specific wins). */
 function modulesIn(t: string): { want: PlanPart[]; unwanted: Set<ComponentKind> } {
   const want: PlanPart[] = [];
   const unwanted = new Set<ComponentKind>();
+  const mentions = findComponentMentions(t);
+  const automaticNames = new Set(MODULES.map(({ kind }) => kind));
+  // Mask the exact names of other components before interpreting generic words such as "light" or "sensor".
+  let genericText = t.replace(/\bnpg\s+(?:lite|light)\b|\bswitch(?=\s+to\b)/g, (name) => ' '.repeat(name.length));
+  for (const { kind, start, end } of [...mentions].reverse()) {
+    if (!automaticNames.has(kind)) genericText = genericText.slice(0, start) + ' '.repeat(end - start) + genericText.slice(end);
+  }
   let screen = false;
   for (const k of MODULES) {
-    const m = new RegExp(k.words.source, 'g').exec(t);
+    const m = new RegExp(k.words.source, 'g').exec(genericText);
     if (!m) continue;
-    if (negated(t, m)) {
+    if (negated(t, m.index)) {
       unwanted.add(k.kind);
       continue;
     }
     const isScreen = k.kind === 'oled_ssd1306' || k.kind === 'lcd1602_i2c' || k.kind === 'lcd2004_i2c';
     if (isScreen && screen) continue;
     if (isScreen) screen = true;
-    const qty = k.kind === 'led_5mm' || k.kind === 'tactile_button' || k.kind === 'hcsr04' ? quantityNear(t, m) : 1;
+    const qty = k.kind === 'led_5mm' || k.kind === 'tactile_button' || k.kind === 'hcsr04' ? quantityNear(t, m.index) : 1;
     if (k.kind === 'hcsr04') {
       const rear = /\b(back|rear|behind|reverse)\b/.test(t);
       const ahead = /\b(front|ahead|forward)\b/.test(t);
@@ -91,6 +103,12 @@ function modulesIn(t: string): { want: PlanPart[]; unwanted: Set<ComponentKind> 
       continue;
     }
     want.push({ kind: k.kind, qty, role: k.role, placement: 'any', locked: true });
+  }
+  for (const { kind, start } of mentions) {
+    if (negated(t, start)) unwanted.add(kind);
+    else if (!unwanted.has(kind) && !want.some((part) => part.kind === kind)) {
+      want.push({ kind, qty: quantityNear(t, start), role: partLabel(kind), placement: 'any', locked: true });
+    }
   }
   return { want, unwanted };
 }
@@ -109,6 +127,7 @@ const DEFAULTS: Record<Platform, PlanPart[]> = {
     { kind: 'tactile_button', qty: 1, role: 'mode button', placement: 'any', locked: false },
   ],
   drone: [{ kind: 'vtx_antenna', qty: 1, role: 'video link', placement: 'any', locked: false }],
+  layout: [],
 };
 
 function titleFor(platform: Platform, parts: PlanPart[]): string {
@@ -117,26 +136,15 @@ function titleFor(platform: Platform, parts: PlanPart[]): string {
   return names.length ? `${base[0]!.toUpperCase()}${base.slice(1)} with ${names.join(', ')}`.slice(0, 80) : `${base[0]!.toUpperCase()}${base.slice(1)}`;
 }
 
-/**
- * Things people ask for that this tab cannot place (said plainly instead of silently ignored). The flag says whether
- * the part is in the Parts list already (the user adds it by hand) or not in the library at all.
- */
-const MISSING: Array<[RegExp, string, boolean]> = [
-  [/\b(temperature|thermo\w*|humidity|weather|dht\d*|bme\d*|bmp\d*)\b/, 'temperature or humidity sensor (DHT22, BME280)', true],
-  [/\b(gps|gnss)\b/, 'GPS module', true],
-  [/\b(servos?|robot arm|gripper|claw)\b/, 'servo', true],
-  [/\b(buzzer|beep\w*)\b/, 'buzzer', true],
-  [/\b(speaker|sound|music)\b/, 'speaker', false],
-  [/\b(relays?)\b/, 'relay', true],
-  [/\b(line (sensor|follow\w*)|ir sensor|infrared)\b/, 'line or IR sensor (TCRT5000)', true],
-  [/\b(lidar)\b/, 'lidar', false],
-  [/\b(soil|moisture|gas|smoke|light sensor|ldr|photo ?resistor)\b/, 'analog sensor (analog inputs are not simulated yet)', false],
-  [/\b(rgb|neopixel|ws2812|led strip)\b/, 'RGB LED strip (WS2812B stick)', true],
-];
+function referencesFor(text: string): string {
+  const matches = findComponentReferences(text);
+  const listed = matches.slice(0, 8).map(({ name }) => ` ${name} has a catalog reference under Parts. Its workbench model is pending.`).join('');
+  return matches.length > 8 ? `${listed} ${matches.length - 8} more matches are searchable under References.` : listed;
+}
 
-function missingIn(t: string): { inList: string[]; absent: string[] } {
-  const hits = MISSING.filter(([re]) => re.test(t));
-  return { inList: hits.filter((m) => m[2]).map((m) => m[1]), absent: hits.filter((m) => !m[2]).map((m) => m[1]) };
+function manualNote(platform: Platform, parts: readonly PlanPart[]): string {
+  const manual = parts.filter(({ kind }) => !isAutomaticPart(platform, kind));
+  return manual.length ? ` ${manual.map(({ kind }) => partLabel(kind)).join(', ')} will be staged for manual wiring and setup.` : '';
 }
 
 export interface OfflineAnswer {
@@ -158,7 +166,7 @@ export function offlineTurn(text: string, current: BuildPlan | null, history: re
     const nextPlatform = platformOf(t);
     const platform = nextPlatform && /\b(instead|make it|turn it into|change (it )?to|switch to)\b/.test(t) ? nextPlatform : current.platform;
     const { want, unwanted } = modulesIn(t);
-    let parts = current.parts.filter((p) => !unwanted.has(p.kind));
+    let parts = current.parts.filter((p) => !unwanted.has(p.kind)).map((part) => ({ ...part }));
     const swapToScreen = want.find((p) => p.kind === 'oled_ssd1306' || p.kind === 'lcd1602_i2c' || p.kind === 'lcd2004_i2c');
     if (swapToScreen) parts = parts.filter((p) => !['oled_ssd1306', 'lcd1602_i2c', 'lcd2004_i2c'].includes(p.kind));
     for (const w of want) {
@@ -168,30 +176,36 @@ export function offlineTurn(text: string, current: BuildPlan | null, history: re
         have.locked = true;
       } else parts.push(w);
     }
-    parts = parts.filter((p) => ADDON_KINDS[platform].includes(p.kind));
+    parts = parts.filter((p) => !isPlatformPart(platform, p.kind));
     const changed = platform !== current.platform || want.length > 0 || unwanted.size > 0;
     if (!changed) {
-      return { reply: 'I did not catch a change. Say what to add, remove or swap, for example "add a button" or "use a 16x2 LCD instead of the OLED", or press Build.', plan: current };
+      return { reply: referencesFor(t).trim() || 'Name a component to add, remove or swap, or build the current plan.', plan: current };
+    }
+    parts = parts.slice(0, 16);
+    if (platform === 'layout' && parts.length === 0) {
+      return { reply: 'Which components should the parts layout include?', plan: null };
     }
     const plan: BuildPlan = { ...current, platform, parts, title: titleFor(platform, parts) };
     const said: string[] = [];
     if (platform !== current.platform) said.push(`switched to a ${PLATFORM_INFO[platform].name}`);
     for (const w of want) said.push(`added ${w.qty > 1 ? `${w.qty} ` : ''}${partLabel(w.kind)}${w.qty > 1 ? 's' : ''}`);
     for (const u of unwanted) said.push(`removed the ${partLabel(u)}`);
-    return { reply: `Updated the plan: ${said.join(', ')}. Check the blueprint below, then press Build.`, plan };
+    return { reply: `Plan updated. ${said.join(', ')}.${manualNote(platform, parts)}${referencesFor(t)}`, plan };
   }
 
+  const { want, unwanted } = modulesIn(all);
   const platform = platformOf(all);
-  if (!platform && !letAi) {
+  const references = referencesFor(all);
+  if (!want.length && references) return { reply: `${references.trim()} Name any other components you want staged on the workbench.`, plan: null };
+  if (platform === 'layout' && want.length === 0) return { reply: 'Which components should the parts layout include?', plan: null };
+  if (!platform && !letAi && !want.length) {
     return {
-      reply: 'What kind of build is it: a 2WD rover that drives around, a 5" quadcopter, or a project that stays on the bench (a screen, sensors, buttons)? You can also say "you pick".',
+      reply: 'What should it do? You can name the components for a parts layout or start with a rover, quadcopter, or powered bench project.',
       plan: null,
     };
   }
-  const chosen = platform ?? 'rover';
-  const { want, unwanted } = modulesIn(all);
-  let parts = want.filter((p) => ADDON_KINDS[chosen].includes(p.kind));
-  const notHere = want.filter((p) => !ADDON_KINDS[chosen].includes(p.kind));
+  const chosen = platform ?? (want.length ? 'layout' : 'rover');
+  let parts = want.filter((p) => !isPlatformPart(chosen, p.kind) && !unwanted.has(p.kind));
   if (parts.length === 0 || letAi) {
     for (const d of DEFAULTS[chosen]) if (!unwanted.has(d.kind) && !parts.some((p) => p.kind === d.kind)) parts.push({ ...d });
   }
@@ -203,14 +217,8 @@ export function offlineTurn(text: string, current: BuildPlan | null, history: re
     parts,
   };
   const listed = parts.map((p) => `${p.qty > 1 ? `${p.qty} x ` : ''}${partLabel(p.kind)}${p.kind === 'hcsr04' && p.placement === 'back' ? ' (rear)' : ''}`).join(', ');
-  const skipped = notHere.length ? ` The ${notHere.map((p) => partLabel(p.kind)).join(' and ')} is not available on the ${PLATFORM_INFO[chosen].name}, so I left it out.` : '';
-  const { inList, absent } = missingIn(all);
-  const byHand = inList.length
-    ? ` This tab cannot place the ${inList.join(' or the ')} yet; ${inList.length > 1 ? 'they are' : 'it is'} in the Parts list, so add ${inList.length > 1 ? 'them' : 'it'} by hand after building.`
-    : '';
-  const lacking = byHand + (absent.length ? ` The parts library has no ${absent.join(', no ')} yet, so that part of the idea is not in this build.` : '');
   return {
-    reply: `Here is a ${PLATFORM_INFO[chosen].name} with ${listed || 'no add-ons'}.${skipped}${lacking} The blueprint below shows where everything goes and how it is wired; change anything in words, or press Build.`,
+    reply: `Here is a ${PLATFORM_INFO[chosen].name} with ${listed || 'the platform components'}.${manualNote(chosen, parts)}${references} Review the blueprint before building.`,
     plan,
   };
 }

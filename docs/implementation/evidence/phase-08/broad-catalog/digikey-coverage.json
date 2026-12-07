@@ -1,0 +1,86 @@
+{
+  "symbolCount": 1073,
+  "uniqueFamilies": 150,
+  "byCategory": [
+    {
+      "Name": "Audio Products",
+      "Count": 4
+    },
+    {
+      "Name": "Battery Products",
+      "Count": 2
+    },
+    {
+      "Name": "Circuit Protection",
+      "Count": 28
+    },
+    {
+      "Name": "Connectors, Interconnects",
+      "Count": 129
+    },
+    {
+      "Name": "Crystals, Oscillators, Resonators",
+      "Count": 8
+    },
+    {
+      "Name": "Development Boards, Kits, Programmers",
+      "Count": 1
+    },
+    {
+      "Name": "Discrete Semiconductor Products",
+      "Count": 225
+    },
+    {
+      "Name": "Filters",
+      "Count": 8
+    },
+    {
+      "Name": "Inductors, Coils, Chokes",
+      "Count": 3
+    },
+    {
+      "Name": "Integrated Circuits (ICs)",
+      "Count": 331
+    },
+    {
+      "Name": "Isolators",
+      "Count": 14
+    },
+    {
+      "Name": "Optoelectronics",
+      "Count": 55
+    },
+    {
+      "Name": "Potentiometers, Variable Resistors",
+      "Count": 2
+    },
+    {
+      "Name": "Power Supplies - Board Mount",
+      "Count": 4
+    },
+    {
+      "Name": "Relays",
+      "Count": 12
+    },
+    {
+      "Name": "Resistors",
+      "Count": 1
+    },
+    {
+      "Name": "RF/IF and RFID",
+      "Count": 93
+    },
+    {
+      "Name": "Sensors, Transducers",
+      "Count": 123
+    },
+    {
+      "Name": "Switches",
+      "Count": 17
+    },
+    {
+      "Name": "Test and Measurement",
+      "Count": 13
+    }
+  ]
+}

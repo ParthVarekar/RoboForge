@@ -1,0 +1,10 @@
+
+Running 3 tests using 1 worker
+
+(node:70028) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [chromium] › e2e\compact.spec.ts:5:1 › @e2e compact touch workspace can add a part and open the sketch editor (12.2s)
+  ok 2 [chromium] › e2e\studio.spec.ts:72:49 › @visual dark viewport matrix preserves emergency stop and avoids document overflow (1.4m)
+  ok 3 [chromium] › e2e\workflows.spec.ts:7:3 › compact touch workflow › @e2e add, wire, edit, run, stop and export on a compact viewport (19.4s)
+
+  3 passed (2.0m)

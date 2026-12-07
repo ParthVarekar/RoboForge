@@ -1,0 +1,46 @@
+
+Running 12 tests using 1 worker
+
+  ok  1 [chromium] › e2e\studio.spec.ts:72:49 › @visual light viewport matrix preserves emergency stop and avoids document overflow (2.1m)
+  x   2 [chromium] › e2e\studio.spec.ts:72:49 › @visual dark viewport matrix preserves emergency stop and avoids document overflow (4.4m)
+  ok  3 [chromium] › e2e\studio.spec.ts:99:1 › @visual landing and bench accessibility (31.4s)
+  ok  4 [chromium] › e2e\workflows.spec.ts:78:1 › @visual DHT11 V1.3 renders a catalog thumbnail or reports unavailable graphics (27.7s)
+  ok  5 [firefox] › e2e\studio.spec.ts:72:49 › @visual light viewport matrix preserves emergency stop and avoids document overflow (12.3s)
+  ok  6 [firefox] › e2e\studio.spec.ts:72:49 › @visual dark viewport matrix preserves emergency stop and avoids document overflow (11.0s)
+  ok  7 [firefox] › e2e\studio.spec.ts:99:1 › @visual landing and bench accessibility (11.3s)
+  ok  8 [firefox] › e2e\workflows.spec.ts:78:1 › @visual DHT11 V1.3 renders a catalog thumbnail or reports unavailable graphics (7.0s)
+  ok  9 [webkit] › e2e\studio.spec.ts:72:49 › @visual light viewport matrix preserves emergency stop and avoids document overflow (12.8s)
+  ok 10 [webkit] › e2e\studio.spec.ts:72:49 › @visual dark viewport matrix preserves emergency stop and avoids document overflow (12.9s)
+  ok 11 [webkit] › e2e\studio.spec.ts:99:1 › @visual landing and bench accessibility (11.7s)
+  ok 12 [webkit] › e2e\workflows.spec.ts:78:1 › @visual DHT11 V1.3 renders a catalog thumbnail or reports unavailable graphics (7.9s)
+
+
+  1) [chromium] › e2e\studio.spec.ts:72:49 › @visual dark viewport matrix preserves emergency stop and avoids document overflow 
+
+    Test timeout of 240000ms exceeded.
+
+    Error Context: docs\implementation\evidence\phase-12\resumed\test-visual\studio--visual-dark-viewpo-2de4e-nd-avoids-document-overflow-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs\implementation\evidence\phase-12\resumed\test-visual\studio--visual-dark-viewpo-2de4e-nd-avoids-document-overflow-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace docs\implementation\evidence\phase-12\resumed\test-visual\studio--visual-dark-viewpo-2de4e-nd-avoids-document-overflow-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › e2e\studio.spec.ts:72:49 › @visual dark viewport matrix preserves emergency stop and avoids document overflow 
+  11 passed (9.4m)
+
+$ playwright test --grep @visual
+[WebServer] $ bun server/index.ts
+(node:88696) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:23416) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:40196) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75752) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+error: script "test:visual" exited with code 1

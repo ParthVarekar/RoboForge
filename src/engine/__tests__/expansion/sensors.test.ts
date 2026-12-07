@@ -48,7 +48,7 @@ function bench(
 describe('parts expansion, lane C: sensors and power modules', () => {
   it('registers every lane kind once, in the catalog and with a 3D builder', () => {
     expect(Object.keys(SENSOR_PARTS).sort()).toEqual([...SENSOR_KINDS].sort());
-    for (const kind of SENSOR_KINDS as readonly ComponentKind[]) {
+    for (const kind of SENSOR_KINDS) {
       expect(PARTS_CATALOG[kind], kind).toBe((SENSOR_PARTS as Record<string, unknown>)[kind]);
       expect(PARTS_CATALOG[kind].kind, kind).toBe(kind);
       expect(PARTS_CATALOG[kind].simulated, kind).toBe(false);

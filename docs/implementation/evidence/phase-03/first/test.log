@@ -1,0 +1,30 @@
+
+ RUN  v4.1.12 C:/Users/tawde/OneDrive/Desktop/RoboForge
+
+ ❯ server/studioServer.test.ts (5 tests | 1 failed) 10412ms
+     × serves the local build and accurately reports the offline path 9479ms
+
+ Test Files  1 failed | 18 passed (19)
+      Tests  1 failed | 207 passed (208)
+   Start at  02:26:44
+   Duration  14.83s (transform 24.32s, setup 0ms, import 45.71s, tests 18.02s, environment 12ms)
+
+
+$ vitest run
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/studioServer.test.ts > production Studio HTTP boundary > serves the local build and accurately reports the offline path
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ server/studioServer.test.ts:41:3
+     39|
+     40| describe('production Studio HTTP boundary', () => {
+     41|   it('serves the local build and accurately reports the offline path',…
+       |   ^
+     42|     const base = await runServer();
+     43|     const root = await fetch(base);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+error: script "test" exited with code 1

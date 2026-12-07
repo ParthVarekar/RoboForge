@@ -1,0 +1,4 @@
+$ bun audit --audit-level high
+bun audit v1.4.5 (a7733435c)
+
+No vulnerabilities found (checked 269 packages, 1 below --audit-level=high) [356.00ms]

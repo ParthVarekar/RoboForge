@@ -1,0 +1,35 @@
+
+ RUN  v4.1.12 C:/Users/tawde/OneDrive/Desktop/RoboForge
+
+ ❯ src/engine/__tests__/diyCatalog.test.ts (10 tests | 1 failed) 936ms
+     × indexes licensed supplier records by maker, family, MPN and SKU without creating substitute models 12ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/engine/__tests__/diyCatalog.test.ts > DIY catalog and project layouts > indexes licensed supplier records by maker, family, MPN and SKU without creating substitute models
+AssertionError: expected [ '3M 2908-05WB-MG', …(1) ] to deeply equal [ '3M 2908-05WB-MG' ]
+
+- Expected
++ Received
+
+  [
+    "3M 2908-05WB-MG",
++   "Texas Instruments NE555P",
+  ]
+
+ ❯ src/engine/__tests__/diyCatalog.test.ts:57:103
+     55|     expect(searchComponentReferences('3M5607CT-ND', 'Connectors')[0]).…
+     56|     expect(searchComponentReferences('IoT Hub gateway')[0]).toMatchObj…
+     57|     expect(findComponentReferences('Layout with a 2908-05WB-MG and NE5…
+       |                                                                                                       ^
+     58|     expect(findComponentReferences('Layout with a 1N4001-TP.')).toEqua…
+     59|     const request = offlineTurn('Layout with a 2908-05WB-MG and an NE5…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+   Start at  00:01:06
+   Duration  3.76s (transform 1.64s, setup 0ms, import 2.50s, tests 936ms, environment 0ms)
+

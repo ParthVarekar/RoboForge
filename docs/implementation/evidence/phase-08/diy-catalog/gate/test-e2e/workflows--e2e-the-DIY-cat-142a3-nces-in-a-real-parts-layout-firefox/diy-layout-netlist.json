@@ -1,0 +1,242 @@
+{
+  "schema": "roboforge-netlist/v1",
+  "projectName": "Parts layout with ATtiny85 PDIP, NE555P",
+  "components": [
+    {
+      "id": "staged_1",
+      "kind": "attiny85_pdip",
+      "label": "ATtiny85 PDIP"
+    },
+    {
+      "id": "staged_2",
+      "kind": "ne555p",
+      "label": "NE555P 1"
+    },
+    {
+      "id": "staged_3",
+      "kind": "ne555p",
+      "label": "NE555P 2"
+    }
+  ],
+  "nets": [
+    {
+      "id": "N1",
+      "endpoints": [
+        {
+          "componentId": "staged_1",
+          "pinId": "PB5_RESET"
+        }
+      ]
+    },
+    {
+      "id": "N2",
+      "endpoints": [
+        {
+          "componentId": "staged_1",
+          "pinId": "PB3"
+        }
+      ]
+    },
+    {
+      "id": "N3",
+      "endpoints": [
+        {
+          "componentId": "staged_1",
+          "pinId": "PB4"
+        }
+      ]
+    },
+    {
+      "id": "N4",
+      "endpoints": [
+        {
+          "componentId": "staged_1",
+          "pinId": "GND"
+        }
+      ]
+    },
+    {
+      "id": "N5",
+      "endpoints": [
+        {
+          "componentId": "staged_1",
+          "pinId": "PB0"
+        }
+      ]
+    },
+    {
+      "id": "N6",
+      "endpoints": [
+        {
+          "componentId": "staged_1",
+          "pinId": "PB1"
+        }
+      ]
+    },
+    {
+      "id": "N7",
+      "endpoints": [
+        {
+          "componentId": "staged_1",
+          "pinId": "PB2"
+        }
+      ]
+    },
+    {
+      "id": "N8",
+      "endpoints": [
+        {
+          "componentId": "staged_1",
+          "pinId": "VCC"
+        }
+      ]
+    },
+    {
+      "id": "N9",
+      "endpoints": [
+        {
+          "componentId": "staged_2",
+          "pinId": "GND"
+        }
+      ]
+    },
+    {
+      "id": "N10",
+      "endpoints": [
+        {
+          "componentId": "staged_2",
+          "pinId": "TRIG"
+        }
+      ]
+    },
+    {
+      "id": "N11",
+      "endpoints": [
+        {
+          "componentId": "staged_2",
+          "pinId": "OUT"
+        }
+      ]
+    },
+    {
+      "id": "N12",
+      "endpoints": [
+        {
+          "componentId": "staged_2",
+          "pinId": "RESET"
+        }
+      ]
+    },
+    {
+      "id": "N13",
+      "endpoints": [
+        {
+          "componentId": "staged_2",
+          "pinId": "CONT"
+        }
+      ]
+    },
+    {
+      "id": "N14",
+      "endpoints": [
+        {
+          "componentId": "staged_2",
+          "pinId": "THRES"
+        }
+      ]
+    },
+    {
+      "id": "N15",
+      "endpoints": [
+        {
+          "componentId": "staged_2",
+          "pinId": "DISCH"
+        }
+      ]
+    },
+    {
+      "id": "N16",
+      "endpoints": [
+        {
+          "componentId": "staged_2",
+          "pinId": "VCC"
+        }
+      ]
+    },
+    {
+      "id": "N17",
+      "endpoints": [
+        {
+          "componentId": "staged_3",
+          "pinId": "GND"
+        }
+      ]
+    },
+    {
+      "id": "N18",
+      "endpoints": [
+        {
+          "componentId": "staged_3",
+          "pinId": "TRIG"
+        }
+      ]
+    },
+    {
+      "id": "N19",
+      "endpoints": [
+        {
+          "componentId": "staged_3",
+          "pinId": "OUT"
+        }
+      ]
+    },
+    {
+      "id": "N20",
+      "endpoints": [
+        {
+          "componentId": "staged_3",
+          "pinId": "RESET"
+        }
+      ]
+    },
+    {
+      "id": "N21",
+      "endpoints": [
+        {
+          "componentId": "staged_3",
+          "pinId": "CONT"
+        }
+      ]
+    },
+    {
+      "id": "N22",
+      "endpoints": [
+        {
+          "componentId": "staged_3",
+          "pinId": "THRES"
+        }
+      ]
+    },
+    {
+      "id": "N23",
+      "endpoints": [
+        {
+          "componentId": "staged_3",
+          "pinId": "DISCH"
+        }
+      ]
+    },
+    {
+      "id": "N24",
+      "endpoints": [
+        {
+          "componentId": "staged_3",
+          "pinId": "VCC"
+        }
+      ]
+    }
+  ],
+  "wires": [],
+  "diagnostics": [],
+  "limits": "Logical connectivity and available route estimates. Board placement and sketch stay in the Studio project export."
+}

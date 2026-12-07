@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type React from 'react';
 import { Check, Copy, Download, X } from 'lucide-react';
-import { getPartSpec } from '../catalog/partsCatalog';
 import type { CircuitAnalysis } from '../engine/circuit';
 import { buildRoboForgeBridgeSpec } from '../engine/roboforgeExport';
 import { serializeStudioProject, type StudioProject } from '../schema/projectSchema';
 import { formatInr } from '../engine/currency';
+import { bomCsv, projectBom, projectNetlist } from '../engine/projectExports';
+import { downloadText } from './download';
 
 export interface ExportModalProps {
   project: StudioProject;
@@ -22,34 +23,25 @@ export interface ExportModalProps {
 export function ExportModal({ project, analysis, onClose }: ExportModalProps): React.ReactElement {
   const [tab, setTab] = useState<'build' | 'bridge' | 'project'>('build');
   const [copied, setCopied] = useState(false);
-
-  // Aggregate BOM quantities by component kind
-  const bomMap = new Map<string, { name: string; qty: number; massG: number; unitUsd: number; rfId: string }>();
-  for (const c of project.components) {
-    const spec = getPartSpec(c.kind);
-    const prev = bomMap.get(c.kind);
-    if (prev) {
-      prev.qty += 1;
-    } else {
-      bomMap.set(c.kind, {
-        name: spec.name,
-        qty: 1,
-        massG: spec.massGrams,
-        unitUsd: spec.unitPriceUsd,
-        rfId: spec.roboforgePartId,
-      });
-    }
-  }
-  const bomRows = [...bomMap.values()];
+  const [copyError, setCopyError] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const element = dialog.current;
+    element?.showModal();
+    return () => element?.close();
+  }, []);
+  const bomRows = projectBom(project);
 
   const totalWireMm = [...analysis.wireMetrics.values()].reduce((acc, m) => acc + m.cutMm, 0);
 
   const jsonPayload =
     tab === 'bridge'
-      ? JSON.stringify(buildRoboForgeBridgeSpec(project, analysis), null, 2)
+      ? analysis.budget.unknownMassCount ? null : JSON.stringify(buildRoboForgeBridgeSpec(project, analysis), null, 2)
       : serializeStudioProject(project);
 
   const handleCopy = async () => {
+    if (jsonPayload === null) return;
+    setCopyError(false);
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(jsonPayload);
@@ -61,31 +53,27 @@ export function ExportModal({ project, analysis, onClose }: ExportModalProps): R
       ta.value = jsonPayload;
       ta.style.position = 'fixed';
       ta.style.opacity = '0';
-      document.body.appendChild(ta);
+      (dialog.current ?? document.body).appendChild(ta);
       ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
+      const done = document.execCommand('copy');
+      ta.remove();
+      if (!done) {
+        setCopyError(true);
+        return;
+      }
     }
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
   };
 
   const handleDownload = () => {
-    const blob = new Blob([jsonPayload], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download =
-      tab === 'bridge'
-        ? 'roboforge-bridge-spec.json'
-        : `${project.name.toLowerCase().replace(/\W+/g, '_')}.studio.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    if (jsonPayload === null) return;
+    const name = tab === 'bridge' ? 'roboforge-bridge-spec.json' : `${project.name.toLowerCase().replace(/\W+/g, '_')}.studio.json`;
+    downloadText(name, jsonPayload, 'application/json');
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-box" onClick={(ev) => ev.stopPropagation()}>
+    <dialog ref={dialog} className="modal-box export-dialog" aria-labelledby="project-export-title" onCancel={onClose}>
         <div
           style={{
             display: 'flex',
@@ -96,10 +84,16 @@ export function ExportModal({ project, analysis, onClose }: ExportModalProps): R
             fontWeight: 700,
           }}
         >
-          <span>Build It For Real — BOM, Wire Cut-List &amp; RoboForge Bridge</span>
+          <span id="project-export-title">Build package</span>
           <button type="button" className="btn btn-sm" onClick={onClose}>
             <X size={13} /> Close
           </button>
+        </div>
+
+        <div className="export-formats">
+          <button className="btn btn-sm" type="button" onClick={() => downloadText('roboforge-bom.csv', bomCsv(project), 'text/csv')}>Download BOM CSV</button>
+          <button className="btn btn-sm" type="button" onClick={() => downloadText('roboforge-netlist.json', projectNetlist(project, analysis), 'application/json')}>Download netlist</button>
+          <button className="btn btn-sm" type="button" disabled={!project.code.trim()} onClick={() => downloadText('roboforge-sketch.ino', project.code, 'text/plain')}>Download sketch</button>
         </div>
 
         <div className="tabs-bar">
@@ -130,11 +124,11 @@ export function ExportModal({ project, analysis, onClose }: ExportModalProps): R
           <div className="panel-scroll" style={{ maxHeight: '62vh' }}>
             <div className="budget-grid" style={{ gridTemplateColumns: 'repeat(4, 1fr)' }}>
               <div className="metric-box">
-                <div className="metric-label">Total Mass</div>
+                <div className="metric-label">{analysis.budget.unknownMassCount ? 'Known Mass' : 'Total Mass'}</div>
                 <div className="metric-val">{analysis.budget.totalMassGrams} g</div>
               </div>
               <div className="metric-box">
-                <div className="metric-label">Est. Parts Cost</div>
+                <div className="metric-label">{analysis.budget.unknownCostCount ? 'Known Parts Cost Est.' : 'Est. Parts Cost'}</div>
                 <div className="metric-val">{formatInr(analysis.budget.totalCostUsd)}</div>
               </div>
               <div className="metric-box">
@@ -146,7 +140,7 @@ export function ExportModal({ project, analysis, onClose }: ExportModalProps): R
                 <div className="metric-val">
                   {analysis.budget.estimatedRuntimeMin !== null
                     ? `~${analysis.budget.estimatedRuntimeMin} min`
-                    : '—'}
+                    : analysis.budget.peakCurrentMa === null ? 'Load unknown' : '—'}
                 </div>
               </div>
             </div>
@@ -167,11 +161,14 @@ export function ExportModal({ project, analysis, onClose }: ExportModalProps): R
               <tbody>
                 {bomRows.map((row) => (
                   <tr key={row.rfId}>
-                    <td>{row.name}</td>
+                    <td>
+                      {row.name}
+                      {row.source && <div><a href={row.source.datasheet} target="_blank" rel="noreferrer">{row.source.revision} datasheet</a></div>}
+                    </td>
                     <td>{row.qty}</td>
-                    <td>{row.massG * row.qty} g</td>
-                    <td>{formatInr(row.unitUsd)}</td>
-                    <td style={{ fontWeight: 600 }}>{formatInr(row.unitUsd * row.qty)}</td>
+                    <td>{row.massG === null ? 'Unknown' : `${row.massG * row.qty} g`}</td>
+                    <td>{row.unitUsd === null ? 'Unknown' : formatInr(row.unitUsd)}</td>
+                    <td style={{ fontWeight: 600 }}>{row.unitUsd === null ? 'Unknown' : formatInr(row.unitUsd * row.qty)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -213,7 +210,7 @@ export function ExportModal({ project, analysis, onClose }: ExportModalProps): R
                       <td style={{ fontFamily: 'var(--font-mono)' }}>
                         {w.to.componentId}.{w.to.pinId}
                       </td>
-                      <td style={{ fontFamily: 'var(--font-mono)' }}>{m?.routedMm ?? 0} mm</td>
+                      <td style={{ fontFamily: 'var(--font-mono)' }}>{m?.routedMm ?? '—'} mm{m?.basis === 'estimate' ? ' (estimated)' : ''}</td>
                       <td style={{ fontFamily: 'var(--font-mono)', fontWeight: 700 }}>
                         {m?.cutMm ?? 0} mm
                       </td>
@@ -229,7 +226,9 @@ export function ExportModal({ project, analysis, onClose }: ExportModalProps): R
             </div>
           </div>
         ) : (
-          <pre className="modal-pre">{jsonPayload}</pre>
+          jsonPayload === null
+            ? <p role="status">Bridge v1 requires a documented mass for every part. Project JSON and netlist exports include this build.</p>
+            : <pre className="modal-pre">{jsonPayload}</pre>
         )}
 
         <div
@@ -241,12 +240,13 @@ export function ExportModal({ project, analysis, onClose }: ExportModalProps): R
             borderTop: '1px solid var(--border)',
           }}
         >
-          {tab !== 'build' && (
+          {tab !== 'build' && jsonPayload !== null && (
             <>
               <button type="button" className="btn" onClick={handleCopy}>
                 {copied ? <Check size={14} color="#16a34a" /> : <Copy size={14} />}
                 {copied ? 'Copied' : 'Copy JSON'}
               </button>
+              {copyError && <span role="alert">Clipboard unavailable. Download the JSON or select and copy the text.</span>}
               <button type="button" className="btn btn-run" onClick={handleDownload}>
                 <Download size={14} /> Download JSON
               </button>
@@ -258,7 +258,6 @@ export function ExportModal({ project, analysis, onClose }: ExportModalProps): R
             </button>
           )}
         </div>
-      </div>
-    </div>
+    </dialog>
   );
 }
