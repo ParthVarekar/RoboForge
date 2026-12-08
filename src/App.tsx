@@ -33,6 +33,14 @@ import {
   type ArenaVehicleMode,
   type DroneFlightInput,
 } from './engine/arenaPhysics';
+import {
+  getDefaultStartAndGoal,
+  isRoomOrMazeEnvironment,
+  planArenaPath,
+  snapToClearPoint,
+  type GoalNavOverlay,
+  type Point2D,
+} from './engine/goalNavigator';
 import { EMPTY_ACTUATORS, resolveActuators, type ActuatorFrame } from './engine/actuators';
 import { analyzeCircuit, makeWireMetric, pinKey, resolveMotorDrives, type MeasuredWireRoutes, type MotorDriveOutput } from './engine/circuit';
 import { DEFAULT_BOARD_PROFILE, selectBoard } from './engine/boardProfiles';
@@ -242,6 +250,10 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
     new ArenaPhysicsEngine(analysis.budget.totalMassGrams, project.obstacles, project.faults, arenaConfig),
   );
   const physicsRef = useRef(physics);
+  const [goalNavActive, setGoalNavActive] = useState(false);
+  const goalNavActiveRef = useRef(false);
+  goalNavActiveRef.current = goalNavActive;
+  const goalNavRef = useRef<GoalNavOverlay | null>(null);
   const liveMotorsRef = useRef<MotorDriveOutput[]>([]);
   const livePinPwmRef = useRef<ReadonlyMap<number, number>>(new Map());
   const liveActuatorsRef = useRef<ActuatorFrame>(EMPTY_ACTUATORS);
@@ -388,6 +400,28 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
     physicsRef.current.setObstacles(project.obstacles);
   }, [project.obstacles]);
 
+  // Replan active Arena goal route automatically whenever obstacles or room dimensions change
+  useEffect(() => {
+    if (mode !== 'arena' || vehicleMode !== 'rover') return;
+    const nav = goalNavRef.current;
+    if (!nav) return;
+    const { start } = getDefaultStartAndGoal(arenaConfig, project.obstacles);
+    const goal = snapToClearPoint(nav.goal, arenaConfig, project.obstacles);
+    const tel = physicsRef.current.getTelemetry();
+    const path = planArenaPath([tel.x, tel.z], goal, arenaConfig, project.obstacles);
+    const dist = Math.hypot(goal[0] - tel.x, goal[1] - tel.z);
+    nav.start = start;
+    nav.goal = goal;
+    nav.path = path;
+    nav.distanceToGoalM = dist;
+    if (path.length < 2) {
+      nav.status = 'blocked';
+      setGoalNavActive(false);
+    } else if (nav.status === 'blocked') {
+      nav.status = 'idle';
+    }
+  }, [mode, vehicleMode, arenaConfig, project.obstacles]);
+
   useEffect(() => {
     return () => {
       if (pendingRun.current !== null) clearTimeout(pendingRun.current);
@@ -523,6 +557,10 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
       } else if (ev.key === ' ' && modeRef.current === 'arena') {
         ev.preventDefault();
         runtimeRef.current?.stop();
+        setGoalNavActive(false);
+        if (goalNavRef.current && goalNavRef.current.status === 'navigating') {
+          goalNavRef.current.status = 'idle';
+        }
         manualDriveRef.current = { left: 0, right: 0 };
         droneInputRef.current = { forward: 0, strafe: 0, climb: 0, yaw: 0, throttle: 0 };
       } else if (ev.key === 'Delete' || ev.key === 'Backspace') {
@@ -579,8 +617,58 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
     }
   }, []);
 
+  const configureGoalNav = useCallback(
+    (
+      cfg: ArenaConfig,
+      obs: readonly ArenaObstacle[],
+      opts: { autoStart: boolean; resetPose?: boolean; customGoal?: Point2D },
+    ) => {
+      const { start, goal: defaultGoal } = getDefaultStartAndGoal(cfg, obs);
+      if (opts.resetPose) {
+        physicsRef.current.resetRover();
+      }
+      const tel = physicsRef.current.getTelemetry();
+      const origin: Point2D = opts.resetPose ? start : [tel.x, tel.z];
+      const goal = opts.customGoal ? snapToClearPoint(opts.customGoal, cfg, obs) : defaultGoal;
+      const path = planArenaPath(origin, goal, cfg, obs);
+      const dist = Math.hypot(goal[0] - origin[0], goal[1] - origin[1]);
+      const canRun = opts.autoStart && path.length >= 2;
+      goalNavRef.current = {
+        start,
+        goal,
+        path,
+        status: path.length < 2 ? 'blocked' : canRun ? 'navigating' : 'idle',
+        distanceToGoalM: dist,
+      };
+      if (canRun) {
+        runtimeRef.current?.stop();
+      }
+      setGoalNavActive(canRun);
+    },
+    [],
+  );
+
+  const stopGoalNav = useCallback(() => {
+    setGoalNavActive(false);
+    if (goalNavRef.current && goalNavRef.current.status === 'navigating') {
+      goalNavRef.current.status = 'idle';
+    }
+  }, []);
+
+  const handleGoalNavArrived = useCallback(() => {
+    setGoalNavActive(false);
+    const tel = physicsRef.current.getTelemetry();
+    appendSerial({
+      id: Date.now(),
+      timeMs: 0,
+      text: `Goal reached (${tel.pathLengthM.toFixed(2)} m driven, ${tel.collisions} collision${tel.collisions === 1 ? '' : 's'}). Click anywhere on the Map to set a new Goal.`,
+      level: 'info',
+    });
+  }, [appendSerial]);
+
   const startSketch = useCallback(
     (codeToRun: string) => {
+      stopGoalNav();
       setCompileError(null);
       setRuntimeProblem(null);
       if (board.reason) {
@@ -603,7 +691,7 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
         setRightTab('code');
       }
     },
-    [project.circuitProtection, analysis, appendSerial, board.reason],
+    [project.circuitProtection, analysis, appendSerial, board.reason, stopGoalNav],
   );
 
   const handleRun = () => startSketch(project.code);
@@ -615,6 +703,7 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
       pendingRun.current = null;
     }
     runtimeRef.current?.stop();
+    stopGoalNav();
     manualDriveRef.current = { left: 0, right: 0 };
     droneInputRef.current = { forward: 0, strafe: 0, climb: 0, yaw: 0, throttle: 0 };
   };
@@ -714,8 +803,19 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
     setVehicleOverride(null);
     setCompileError(null);
     setSerialLog([]);
-    physicsRef.current.setArenaConfig(resolveArenaConfig(next));
-    physicsRef.current.resetRover();
+    const nextCfg = resolveArenaConfig(next);
+    physicsRef.current.setArenaConfig(nextCfg);
+    physicsRef.current.setObstacles(next.obstacles);
+    const nextIsQuad = next.components.some(
+      (c) => c.kind === 'frame_quad_5in' || c.kind === 'fc_esc_stack',
+    );
+    if (mode === 'arena' && !nextIsQuad && isRoomOrMazeEnvironment(nextCfg.environment)) {
+      configureGoalNav(nextCfg, next.obstacles, { autoStart: true, resetPose: true });
+    } else {
+      goalNavRef.current = null;
+      setGoalNavActive(false);
+      physicsRef.current.resetRover();
+    }
   };
 
   const handleLoadAndRunRoomMapper = () => confirmReplace('Load the room mapper?', loadAndRunRoomMapper);
@@ -737,15 +837,13 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
     setVehicleOverride('rover');
     setCompileError(null);
     setSerialLog([]);
+    const nextCfg = resolveArenaConfig(next);
     physicsRef.current.setVehicleMode('rover');
-    physicsRef.current.setArenaConfig(resolveArenaConfig(next));
-    physicsRef.current.resetRover();
+    physicsRef.current.setArenaConfig(nextCfg);
+    physicsRef.current.setObstacles(next.obstacles);
     setMode('arena');
     setRightTab('map');
-    pendingRun.current = setTimeout(() => {
-      pendingRun.current = null;
-      runtimeRef.current?.start(ROOM_MAPPING_SKETCH);
-    }, 30);
+    configureGoalNav(nextCfg, next.obstacles, { autoStart: true, resetPose: true });
   };
 
   /** Adds a part: at `at` when it was dragged onto the bench, otherwise at the next free default spot. */
@@ -916,7 +1014,11 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
       setRoutingWireId(null);
       setSelectedObstacleId(null);
       setCompileError(null);
-      physicsRef.current.setArenaConfig(resolveArenaConfig(parsed));
+      const parsedCfg = resolveArenaConfig(parsed);
+      physicsRef.current.setArenaConfig(parsedCfg);
+      physicsRef.current.setObstacles(parsed.obstacles);
+      goalNavRef.current = null;
+      setGoalNavActive(false);
       physicsRef.current.resetRover();
       appendSerial({ id: Date.now(), timeMs: 0, text: `Imported project "${parsed.name}".`, level: 'info' });
     } catch (err) {
@@ -931,7 +1033,57 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
     setSelectedObstacleId(null);
     setArenaEditTool('select');
     physicsRef.current.setArenaConfig(tpl.config);
-    physicsRef.current.resetRover();
+    physicsRef.current.setObstacles(tpl.obstacles);
+    if (vehicleMode === 'rover' && isRoomOrMazeEnvironment(env)) {
+      configureGoalNav(tpl.config, tpl.obstacles, { autoStart: true, resetPose: true });
+    } else {
+      goalNavRef.current = null;
+      setGoalNavActive(false);
+      physicsRef.current.resetRover();
+    }
+  };
+
+  const handleToggleGoalNav = () => {
+    if (goalNavActive) {
+      stopGoalNav();
+      return;
+    }
+    setMode('arena');
+    setVehicleOverride('rover');
+    physicsRef.current.setVehicleMode('rover');
+    const tel = physicsRef.current.getTelemetry();
+    const curGoal = goalNavRef.current?.goal;
+    const atGoal = curGoal ? Math.hypot(curGoal[0] - tel.x, curGoal[1] - tel.z) <= 0.25 : false;
+    configureGoalNav(arenaConfig, project.obstacles, {
+      autoStart: true,
+      resetPose: atGoal,
+      customGoal: curGoal,
+    });
+  };
+
+  const handleSetMapGoal = (goal: Point2D) => {
+    setMode('arena');
+    setVehicleOverride('rover');
+    physicsRef.current.setVehicleMode('rover');
+    configureGoalNav(arenaConfig, project.obstacles, {
+      autoStart: true,
+      resetPose: false,
+      customGoal: goal,
+    });
+  };
+
+  const handleResetRover = () => {
+    const wasRunningOrArrived =
+      goalNavActiveRef.current || goalNavRef.current?.status === 'arrived';
+    if (mode === 'arena' && vehicleMode === 'rover' && (goalNavRef.current || isRoomOrMazeEnvironment(arenaConfig.environment))) {
+      configureGoalNav(arenaConfig, project.obstacles, {
+        autoStart: wasRunningOrArrived,
+        resetPose: true,
+        customGoal: goalNavRef.current?.goal,
+      });
+    } else {
+      physicsRef.current.resetRover();
+    }
   };
 
   const handleChangeArenaConfig = (nextArena: ArenaConfig) => {
@@ -1013,8 +1165,19 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
         onModeChange={(nextMode) => {
           setMode(nextMode);
           setRoutingWireId(null);
-          if (nextMode === 'arena' && rightTab === 'inspect') setRightTab('arena');
-          if (nextMode === 'workbench' && rightTab === 'arena') setRightTab('inspect');
+          if (nextMode === 'arena') {
+            if (rightTab === 'inspect') setRightTab('arena');
+            if (vehicleMode === 'rover' && isRoomOrMazeEnvironment(arenaConfig.environment) && !isRunning) {
+              configureGoalNav(arenaConfig, project.obstacles, {
+                autoStart: true,
+                resetPose: true,
+                customGoal: goalNavRef.current?.goal,
+              });
+            }
+          } else {
+            stopGoalNav();
+            if (rightTab === 'arena') setRightTab('inspect');
+          }
         }}
         presetId={presetId}
         onSelectPreset={handleSelectPreset}
@@ -1119,6 +1282,9 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
               displays={displayBench}
               buildFx={buildPlayback !== null && !buildPlayback.done}
               physicsRef={physicsRef}
+              goalNavRef={goalNavRef}
+              goalNavActive={goalNavActive}
+              onGoalNavArrived={handleGoalNavArrived}
               liveMotorsRef={liveMotorsRef}
               livePinPwmRef={livePinPwmRef}
               liveActuatorsRef={liveActuatorsRef}
@@ -1167,7 +1333,7 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
               onPlaceObstacle={handlePlaceObstacleAt}
               onDrawWall={handleDrawWall}
               onCancelArenaTool={() => setArenaEditTool('select')}
-              onResetRover={() => physicsRef.current.resetRover()}
+              onResetRover={handleResetRover}
               onSyncLiveFrame={handleSyncLiveFrame}
               onRoutesMeasured={setWireRoutes}
             />
@@ -1228,7 +1394,15 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
               type="button"
               className={`tab-btn ${rightTab === 'map' ? 'active' : ''}`}
               aria-pressed={rightTab === 'map'}
-              onClick={() => setRightTab('map')}
+              onClick={() => {
+                setRightTab('map');
+                if (mode === 'arena' && vehicleMode === 'rover' && !isRunning && !goalNavRef.current) {
+                  configureGoalNav(arenaConfig, project.obstacles, {
+                    autoStart: isRoomOrMazeEnvironment(arenaConfig.environment),
+                    resetPose: true,
+                  });
+                }
+              }}
             >
               <MapIcon size={12} /> Map
             </button>
@@ -1340,9 +1514,13 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
           {rightTab === 'map' && (
             <MapPanel
               physicsRef={physicsRef}
+              goalNavRef={goalNavRef}
+              goalNavActive={goalNavActive}
               isRunning={isRunning}
+              onToggleGoalNav={handleToggleGoalNav}
+              onSetGoal={handleSetMapGoal}
               onClearMap={() => physicsRef.current.clearMap()}
-              onResetRover={() => physicsRef.current.resetRover()}
+              onResetRover={handleResetRover}
               onLoadRoomMapper={handleLoadAndRunRoomMapper}
             />
           )}
@@ -1358,6 +1536,12 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
               onChangeVehicleMode={(vm) => {
                 setVehicleOverride(vm);
                 physicsRef.current.setVehicleMode(vm);
+                if (vm === 'drone') {
+                  goalNavRef.current = null;
+                  setGoalNavActive(false);
+                } else if (mode === 'arena' && isRoomOrMazeEnvironment(arenaConfig.environment) && !isRunning) {
+                  configureGoalNav(arenaConfig, project.obstacles, { autoStart: true, resetPose: true });
+                }
               }}
               onChangeFaults={handleChangeFaults}
               onAddObstacle={handleAddObstacle}
@@ -1376,7 +1560,7 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
                 commitProject((p) => ({ ...p, obstacles: [] }));
                 setSelectedObstacleId(null);
               }}
-              onResetRover={() => physicsRef.current.resetRover()}
+              onResetRover={handleResetRover}
               onManualDrive={(left, right) => {
                 manualDriveRef.current = { left, right };
               }}

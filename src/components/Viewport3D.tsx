@@ -17,6 +17,11 @@ import type {
   ArenaVehicleMode,
   DroneFlightInput,
 } from '../engine/arenaPhysics';
+import {
+  computeGoalDriveCommand,
+  planArenaPath,
+  type GoalNavOverlay,
+} from '../engine/goalNavigator';
 import type { ActuatorFrame } from '../engine/actuators';
 import type { CircuitAnalysis, MeasuredWireRoutes, MotorDriveOutput } from '../engine/circuit';
 import type { DisplayBench } from '../engine/displays/panels';
@@ -63,6 +68,9 @@ export interface Viewport3DProps {
   /** A design is being built step by step: new parts drop in, and the camera frames the build when it is done. */
   buildFx?: boolean;
   physicsRef: React.MutableRefObject<ArenaPhysicsEngine>;
+  goalNavRef: React.MutableRefObject<GoalNavOverlay | null>;
+  goalNavActive: boolean;
+  onGoalNavArrived: () => void;
   liveMotorsRef: React.MutableRefObject<MotorDriveOutput[]>;
   livePinPwmRef: React.MutableRefObject<ReadonlyMap<number, number>>;
   /** What the servos, buzzers and relays are doing (from the sketch and the wiring). */
@@ -121,6 +129,9 @@ export function Viewport3D({
   displays,
   buildFx = false,
   physicsRef,
+  goalNavRef,
+  goalNavActive,
+  onGoalNavArrived,
   liveMotorsRef,
   livePinPwmRef,
   liveActuatorsRef,
@@ -178,6 +189,15 @@ export function Viewport3D({
   const [arenaHud, setArenaHud] = useState<ArenaTelemetry>(() => physicsRef.current.getTelemetry());
 
   const arenaConfig = resolveArenaConfig(project);
+  const arenaConfigRef = useRef(arenaConfig);
+  arenaConfigRef.current = arenaConfig;
+  const obstaclesRef = useRef(project.obstacles);
+  obstaclesRef.current = project.obstacles;
+  const minStartPwmRef = useRef(project.faults.minStartPwm);
+  minStartPwmRef.current = project.faults.minStartPwm;
+  const goalNavActiveRef = useRef(goalNavActive);
+  goalNavActiveRef.current = goalNavActive;
+  const lastReplanMsRef = useRef(0);
 
   const callbacksRef = useRef({
     onSelectComponent,
@@ -194,6 +214,7 @@ export function Viewport3D({
     onDrawWall,
     onCancelArenaTool,
     onSyncLiveFrame,
+    onGoalNavArrived,
   });
   callbacksRef.current = {
     onSelectComponent,
@@ -210,6 +231,7 @@ export function Viewport3D({
     onDrawWall,
     onCancelArenaTool,
     onSyncLiveFrame,
+    onGoalNavArrived,
   };
 
   const [graphicsUnavailable, setGraphicsUnavailable] = useState(false);
@@ -432,11 +454,44 @@ export function Viewport3D({
           const rightMotor = liveMotorsRef.current.find((m) => m.side === 'right')?.command ?? 0;
           const manual = manualDriveRef.current;
           const hasManual = Math.abs(manual.left) > 0.01 || Math.abs(manual.right) > 0.01;
-          tel = physicsRef.current.step(
-            dt,
-            hasManual ? manual.left : leftMotor,
-            hasManual ? manual.right : rightMotor,
-          );
+
+          let cmdLeft = hasManual ? manual.left : leftMotor;
+          let cmdRight = hasManual ? manual.right : rightMotor;
+
+          const nav = goalNavRef.current;
+          if (!hasManual && goalNavActiveRef.current && nav) {
+            const cur = physicsRef.current.getTelemetry();
+            const res = computeGoalDriveCommand(
+              cur.x,
+              cur.z,
+              physicsRef.current.getRawYawDeg(),
+              nav.path,
+              nav.goal,
+              minStartPwmRef.current,
+              cur.ultrasonicCm,
+            );
+            nav.distanceToGoalM = res.distanceToGoalM;
+            if (res.arrived) {
+              nav.status = 'arrived';
+              cmdLeft = 0;
+              cmdRight = 0;
+              callbacksRef.current.onGoalNavArrived();
+            } else {
+              if (res.needsReplan && now - lastReplanMsRef.current > 450) {
+                lastReplanMsRef.current = now;
+                const fresh = planArenaPath([cur.x, cur.z], nav.goal, arenaConfigRef.current, obstaclesRef.current);
+                nav.path = fresh;
+                nav.status = fresh.length >= 2 ? 'navigating' : 'blocked';
+              }
+              cmdLeft = res.left;
+              cmdRight = res.right;
+            }
+          } else if (nav) {
+            const cur = physicsRef.current.getTelemetry();
+            nav.distanceToGoalM = Math.hypot(nav.goal[0] - cur.x, nav.goal[1] - cur.z);
+          }
+
+          tel = physicsRef.current.step(dt, cmdLeft, cmdRight);
         }
 
         const ledPin = analysis.sensors.ledPins[0]?.gpio ?? 4;
@@ -444,6 +499,7 @@ export function Viewport3D({
         const mappedPoints = physicsRef.current.getOccupancyGrid().mappedPoints;
         if (visible) {
           paintDisplays(vehicleSnapshotRef.current?.displays ?? [], displays, now);
+          arenaSceneRef.current.setGoalNavOverlay(vehicleMode === 'rover' ? goalNavRef.current : null);
           arenaSceneRef.current.render(dt, physicsRef.current.getRoverPose(), tel, ledPwm, mappedPoints);
         }
 
@@ -469,6 +525,7 @@ export function Viewport3D({
     manualDriveRef,
     droneInputRef,
     physicsRef,
+    goalNavRef,
     displays,
   ]);
 

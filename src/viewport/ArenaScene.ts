@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
 import { getArenaElementSpec } from '../catalog/arenaPresets';
 import type { ArenaTelemetry, ArenaVehicleMode } from '../engine/arenaPhysics';
+import type { GoalNavOverlay } from '../engine/goalNavigator';
 import {
   DEFAULT_ARENA_CONFIG,
   type ArenaConfig,
@@ -61,6 +62,16 @@ export class ArenaScene {
   private ultrasonicHitDot!: THREE.Mesh;
   private trailLine!: THREE.Line;
   private scanPoints!: THREE.Points;
+  private readonly navGroup = new THREE.Group();
+  private startMarker!: THREE.Mesh;
+  private goalGroup = new THREE.Group();
+  private goalDiamond!: THREE.Mesh;
+  private goalRingMat!: THREE.MeshBasicMaterial;
+  private goalBeaconMat!: THREE.MeshBasicMaterial;
+  private plannedPathMesh!: THREE.Mesh;
+  private plannedPathMat!: THREE.MeshBasicMaterial;
+  private lastNavPathKey = '';
+  private navAnimSec = 0;
   private selectionBox: THREE.BoxHelper | null = null;
   private ghostMesh: THREE.Group | null = null;
   private wallDrawStart: THREE.Vector3 | null = null;
@@ -252,6 +263,54 @@ export class ArenaScene {
   }
 
   /**
+   * Updates or hides the 3D Start pad, Goal beacon, and planned A* obstacle-avoidance path overlay.
+   */
+  public setGoalNavOverlay(overlay: GoalNavOverlay | null): void {
+    if (!overlay) {
+      this.navGroup.visible = false;
+      return;
+    }
+    this.navGroup.visible = true;
+    this.startMarker.position.set(overlay.start[0], 0.009, overlay.start[1]);
+    this.goalGroup.position.set(overlay.goal[0], 0, overlay.goal[1]);
+
+    const colorHex =
+      overlay.status === 'arrived' ? 0xfacc15 : overlay.status === 'blocked' ? 0xef4444 : 0x10b981;
+    this.goalRingMat.color.setHex(colorHex);
+    this.goalBeaconMat.color.setHex(colorHex);
+    this.plannedPathMat.color.setHex(overlay.status === 'arrived' ? 0xfacc15 : 0x34d399);
+    (this.goalDiamond.material as THREE.MeshStandardMaterial).color.setHex(colorHex);
+    (this.goalDiamond.material as THREE.MeshStandardMaterial).emissive.setHex(colorHex);
+
+    const pathKey = overlay.path.map(([x, z]) => `${x.toFixed(2)},${z.toFixed(2)}`).join(';');
+    if (pathKey !== this.lastNavPathKey) {
+      this.lastNavPathKey = pathKey;
+      this.plannedPathMesh.geometry.dispose();
+      if (overlay.path.length < 2) {
+        this.plannedPathMesh.geometry = new THREE.BufferGeometry();
+        this.plannedPathMesh.visible = false;
+      } else {
+        const curve = new THREE.CurvePath<THREE.Vector3>();
+        for (let i = 0; i < overlay.path.length - 1; i += 1) {
+          const a = overlay.path[i]!;
+          const b = overlay.path[i + 1]!;
+          if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 0.005) {
+            curve.add(new THREE.LineCurve3(new THREE.Vector3(a[0], 0.024, a[1]), new THREE.Vector3(b[0], 0.024, b[1])));
+          }
+        }
+        if (curve.curves.length > 0) {
+          const segs = Math.min(180, Math.max(16, Math.round(curve.getLength() * 14)));
+          this.plannedPathMesh.geometry = new THREE.TubeGeometry(curve, segs, 0.018, 6, false);
+          this.plannedPathMesh.visible = true;
+        } else {
+          this.plannedPathMesh.geometry = new THREE.BufferGeometry();
+          this.plannedPathMesh.visible = false;
+        }
+      }
+    }
+  }
+
+  /**
    * Synchronizes vehicle pose, wheels/propellers, LED glow, ultrasonic beam, path ribbon, and SLAM cloud, then renders.
    */
   public render(
@@ -261,6 +320,11 @@ export class ArenaScene {
     statusLedPwm: number,
     mappedPoints?: ReadonlyArray<[number, number]>,
   ): void {
+    if (this.navGroup.visible) {
+      this.navAnimSec += dt;
+      this.goalDiamond.rotation.y = this.navAnimSec * 1.9;
+      this.goalDiamond.position.y = 0.42 + Math.sin(this.navAnimSec * 3.2) * 0.045;
+    }
     this.vehicleRoot.position.set(pose.position[0], pose.position[1], pose.position[2]);
     this.vehicleRoot.quaternion.set(
       pose.quaternion[0],
@@ -558,6 +622,60 @@ export class ArenaScene {
       new THREE.PointsMaterial({ color: 0xf97316, size: 0.06, sizeAttenuation: true }),
     );
     this.scene.add(this.scanPoints);
+
+    // Goal-navigation 3D overlay (shown only when mapping/simulation goal navigation is active)
+    this.navGroup.visible = false;
+    this.startMarker = new THREE.Mesh(
+      new THREE.RingGeometry(0.14, 0.22, 28),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide }),
+    );
+    this.startMarker.rotation.x = -Math.PI / 2;
+    this.navGroup.add(this.startMarker);
+
+    this.goalRingMat = new THREE.MeshBasicMaterial({ color: 0x10b981, side: THREE.DoubleSide });
+    const goalOuterRing = new THREE.Mesh(new THREE.RingGeometry(0.17, 0.25, 32), this.goalRingMat);
+    goalOuterRing.rotation.x = -Math.PI / 2;
+    goalOuterRing.position.y = 0.01;
+    this.goalGroup.add(goalOuterRing);
+
+    const goalInnerDisc = new THREE.Mesh(
+      new THREE.CircleGeometry(0.11, 24),
+      new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.35, side: THREE.DoubleSide }),
+    );
+    goalInnerDisc.rotation.x = -Math.PI / 2;
+    goalInnerDisc.position.y = 0.008;
+    this.goalGroup.add(goalInnerDisc);
+
+    this.goalBeaconMat = new THREE.MeshBasicMaterial({
+      color: 0x10b981,
+      transparent: true,
+      opacity: 0.22,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.14, 0.36, 20, 1, true), this.goalBeaconMat);
+    beacon.position.y = 0.19;
+    this.goalGroup.add(beacon);
+
+    this.goalDiamond = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.085, 0),
+      new THREE.MeshStandardMaterial({
+        color: 0x10b981,
+        emissive: 0x10b981,
+        emissiveIntensity: 0.65,
+        roughness: 0.25,
+        metalness: 0.2,
+      }),
+    );
+    this.goalDiamond.position.y = 0.42;
+    this.goalGroup.add(this.goalDiamond);
+    this.navGroup.add(this.goalGroup);
+
+    this.plannedPathMat = new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.85 });
+    this.plannedPathMesh = new THREE.Mesh(new THREE.BufferGeometry(), this.plannedPathMat);
+    this.plannedPathMesh.visible = false;
+    this.navGroup.add(this.plannedPathMesh);
+    this.scene.add(this.navGroup);
   }
 
   private syncTransformAttachment(): void {
