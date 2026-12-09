@@ -591,13 +591,6 @@ body:has(.studio-shell),
   height: 100%;
 }
 
-.viewport-loading {
-  display: grid;
-  place-items: center;
-  padding: 16px;
-  color: var(--text-secondary);
-}
-
 .graphics-fallback {
   position: absolute;
   inset: 0;
@@ -1263,11 +1256,6 @@ body:has(.studio-shell),
   min-height: 0;
 }
 
-.studio-loading {
-  padding: 12px;
-  color: var(--text-secondary);
-}
-
 .plain-sketch-editor {
   flex: 1;
   min-width: 0;
@@ -1510,7 +1498,6 @@ body.panel-resizing {
 .design-msg.assistant { background: var(--bg-panel); border: 1px solid var(--border); color: var(--text-primary); align-self: flex-start; }
 .design-msg.assistant svg { flex: none; margin-top: 2px; color: var(--accent); }
 .design-msg.user { background: var(--accent-soft); color: var(--text-primary); align-self: flex-end; }
-.design-msg.thinking { color: var(--text-muted); font-style: italic; }
 .design-examples { display: flex; flex-wrap: wrap; gap: 4px; }
 .design-examples .btn { white-space: normal; text-align: left; }
 .design-notice { font-size: 11px; color: var(--amber); }

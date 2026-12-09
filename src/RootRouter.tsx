@@ -1,49 +1,36 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
-import type React from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState, type ReactElement } from 'react';
+import { ErrorScreen, LoadingState, ScreenErrorBoundary } from './components/ScreenFeedback';
 import type { StudioViewMode } from './components/Toolbar';
 import { LandingPage, type LaunchStudioOptions } from './landing/LandingPage';
 
 const App = lazy(() => import('./App').then((module) => ({ default: module.App })));
+const DevelopersPage = lazy(() => import('./landing/DevelopersPage').then((module) => ({ default: module.DevelopersPage })));
+const landingHashes = new Set(['', '#top', '#workbench', '#wiring', '#arenas', '#hardware', '#footer']);
 
-interface AppRouteState {
-  view: 'landing' | 'app';
-  presetId?: string;
-  mode?: StudioViewMode;
-  launchKey: number;
-}
+type Route =
+  | { view: 'landing' | 'developers' | 'missing' }
+  | { view: 'app'; presetId?: string; mode?: StudioViewMode };
 
-function parseHashRoute(hash: string): Omit<AppRouteState, 'launchKey'> {
-  if (!hash.startsWith('#app')) {
-    return { view: 'landing' };
-  }
-  const queryIdx = hash.indexOf('?');
-  if (queryIdx < 0) {
-    return { view: 'app' };
-  }
-  const params = new URLSearchParams(hash.slice(queryIdx + 1));
+function parseHashRoute(hash: string): Route {
+  if (landingHashes.has(hash)) return { view: 'landing' };
+  if (hash === '#developers') return { view: 'developers' };
+  if (hash !== '#app' && !hash.startsWith('#app?')) return { view: 'missing' };
+
+  const params = new URLSearchParams(hash.slice('#app'.length));
   const presetId = params.get('preset') ?? undefined;
   const rawMode = params.get('mode');
-  const mode: StudioViewMode | undefined =
-    rawMode === 'arena' || rawMode === 'workbench' ? rawMode : undefined;
+  const mode = rawMode === 'arena' || rawMode === 'workbench' ? rawMode : undefined;
   return { view: 'app', presetId, mode };
 }
 
-/**
- * Top-level client router switching cleanly between the RoboForge Studio landing page (`/`)
- * and the full 3D Workbench & Arena application (`/#app`).
- */
-export function RootRouter(): React.ReactElement {
-  const [route, setRoute] = useState<AppRouteState>(() => ({
-    ...parseHashRoute(window.location.hash),
-    launchKey: 0,
-  }));
+export function RootRouter(): ReactElement {
+  const [navigation, setNavigation] = useState(() => ({ hash: window.location.hash, revision: 0 }));
+  const route = parseHashRoute(navigation.hash);
 
   useEffect(() => {
     const syncFromUrl = () => {
-      const next = parseHashRoute(window.location.hash);
-      setRoute((prev) => prev.view === 'landing' && next.view === 'landing'
-        ? prev
-        : { ...next, launchKey: prev.launchKey + 1 });
+      const hash = window.location.hash;
+      setNavigation((previous) => previous.hash === hash ? previous : { ...previous, hash });
     };
     window.addEventListener('hashchange', syncFromUrl);
     window.addEventListener('popstate', syncFromUrl);
@@ -54,50 +41,49 @@ export function RootRouter(): React.ReactElement {
   }, []);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0 });
-  }, [route.view, route.launchKey]);
-
-  const handleLaunchStudio = useCallback((opts?: LaunchStudioOptions) => {
-    const params = new URLSearchParams();
-    if (opts?.presetId) params.set('preset', opts.presetId);
-    if (opts?.mode) params.set('mode', opts.mode);
-    const qs = params.toString();
-    const targetHash = qs ? `#app?${qs}` : '#app';
-    if (window.location.hash !== targetHash) {
-      window.history.pushState(null, '', targetHash);
+    if (route.view === 'landing' && window.location.hash) {
+      document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+      return;
     }
     window.scrollTo({ top: 0, left: 0 });
-    setRoute((prev) => ({
-      view: 'app',
-      presetId: opts?.presetId,
-      mode: opts?.mode,
-      launchKey: prev.launchKey + 1,
-    }));
+  }, [route.view, navigation.revision]);
+
+  const handleLaunchStudio = useCallback((options?: LaunchStudioOptions) => {
+    const params = new URLSearchParams();
+    if (options?.presetId) params.set('preset', options.presetId);
+    if (options?.mode) params.set('mode', options.mode);
+    const query = params.toString();
+    const hash = query ? `#app?${query}` : '#app';
+    if (window.location.hash !== hash) window.history.pushState(null, '', hash);
+    setNavigation((previous) => ({ hash, revision: previous.revision + 1 }));
   }, []);
 
   const handleOpenHome = useCallback(() => {
     if (window.location.hash) {
       window.history.pushState(null, '', window.location.pathname + window.location.search);
     }
-    setRoute((prev) => ({
-      view: 'landing',
-      launchKey: prev.launchKey + 1,
-    }));
-    window.scrollTo({ top: 0 });
+    setNavigation((previous) => ({ ...previous, hash: '' }));
   }, []);
 
+  let screen: ReactElement;
   if (route.view === 'app') {
-    return (
-      <Suspense fallback={<p className="studio-loading" role="status">Loading the workspace…</p>}>
-        <App
-          key={route.launchKey}
-          initialPresetId={route.presetId}
-          initialMode={route.mode}
-          onOpenHome={handleOpenHome}
-        />
+    screen = (
+      <Suspense fallback={<LoadingState variant="screen" label="Opening the workspace" />}>
+        <App initialPresetId={route.presetId} initialMode={route.mode} onOpenHome={handleOpenHome} />
       </Suspense>
     );
+  } else if (route.view === 'developers') {
+    screen = (
+      <Suspense fallback={<LoadingState variant="screen" label="Opening the Developers page" />}>
+        <DevelopersPage />
+      </Suspense>
+    );
+  } else if (route.view === 'missing') {
+    screen = <ErrorScreen missingPage />;
+  } else {
+    screen = <LandingPage onLaunchStudio={handleLaunchStudio} />;
   }
 
-  return <LandingPage onLaunchStudio={handleLaunchStudio} />;
+  const screenKey = route.view === 'landing' ? route.view : `${navigation.hash}:${navigation.revision}`;
+  return <ScreenErrorBoundary key={screenKey}>{screen}</ScreenErrorBoundary>;
 }

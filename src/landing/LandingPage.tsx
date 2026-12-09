@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type React from 'react';
 import { ArrowRight } from 'lucide-react';
+import { LoadingState } from '../components/ScreenFeedback';
 import { ArenaWorldsShowcase } from './ArenaWorldsShowcase';
 import { HardwareLedgerSection } from './HardwareLedgerSection';
 import type { HeroPresetKey } from './HeroBenchStage';
@@ -104,7 +105,11 @@ export function LandingPage({ onLaunchStudio }: LandingPageProps): React.ReactEl
             </div>
 
             {interactivePreview ? (
-              <Suspense fallback={<p className="studio-loading" role="status">Loading the 3D preview…</p>}>
+              <Suspense fallback={
+                <div className="lp-stage-wrap">
+                  <div className="lp-stage-frame"><LoadingState variant="preview" label="Loading the 3D preview" /></div>
+                </div>
+              }>
                 <HeroBenchStage activePreset={heroPreset} onSelectPreset={setHeroPreset} />
               </Suspense>
             ) : (
@@ -123,7 +128,11 @@ export function LandingPage({ onLaunchStudio }: LandingPageProps): React.ReactEl
         {/* Section 2: Interactive Netlist & Circuit Fault Checker on Deep Carbon */}
         <div id="wiring" className="lp-wiring-anchor" ref={circuitSection}>
           {showCircuitDemo ? (
-            <Suspense fallback={<div className="lp-section lp-section-carbon" role="status">Loading the circuit checker…</div>}>
+            <Suspense fallback={
+              <div className="lp-section lp-section-carbon">
+                <LoadingState variant="circuit" label="Loading the circuit checker" />
+              </div>
+            }>
               <CircuitGuardDemo onOpenFaultLab={() => onLaunchStudio({ presetId: 'fault_lab', mode: 'workbench' })} />
             </Suspense>
           ) : (
@@ -169,7 +178,7 @@ export function LandingPage({ onLaunchStudio }: LandingPageProps): React.ReactEl
         </section>
       </main>
 
-      <footer className="lp-footer">
+      <footer id="footer" className="lp-footer">
         <div className="lp-footer-inner">
           <span>
             RoboForge Studio runs circuits, sketches, and 3D physics in simulation. Verify continuity and polarity
@@ -191,6 +200,7 @@ export function LandingPage({ onLaunchStudio }: LandingPageProps): React.ReactEl
             <button type="button" onClick={() => onLaunchStudio({ presetId: 'fault_lab', mode: 'workbench' })}>
               Fault Lab
             </button>
+            <a href="#developers">Developers</a>
           </div>
         </div>
       </footer>

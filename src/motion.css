@@ -1,0 +1,160 @@
+:root {
+  --rf-ease-out: cubic-bezier(.22, 1, .36, 1);
+}
+
+.rf-loading-region {
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  color: var(--text-secondary);
+}
+
+.rf-loading-panel {
+  flex: 1;
+  min-height: 96px;
+}
+
+.rf-loading-inline {
+  padding: 0;
+}
+
+.rf-loading-inline .rf-feedback {
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.rf-loading-inline .rf-feedback-title {
+  font-size: .75rem;
+}
+
+.rf-loading-inline .rf-progress {
+  width: 1.5rem;
+}
+
+.rf-loading-viewport,
+.rf-loading-preview {
+  background-color: var(--bg-canvas);
+  background-image: radial-gradient(var(--border-strong) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.rf-loading-viewport {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+}
+
+.rf-loading-preview {
+  height: 100%;
+}
+
+.rf-loading-viewport .rf-feedback,
+.rf-loading-preview .rf-feedback {
+  padding: 18px 24px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--bg-panel);
+  box-shadow: var(--shadow-sm);
+}
+
+.rf-loading-circuit {
+  --accent-strong: var(--lp-accent-bright);
+  min-height: 88px;
+  color: var(--lp-ink-light);
+}
+
+.rf-loading-export {
+  position: fixed;
+  right: 12px;
+  bottom: max(58px, env(safe-area-inset-bottom));
+  z-index: 40;
+  max-width: calc(100% - 24px);
+  pointer-events: none;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--bg-panel);
+  box-shadow: var(--shadow-md);
+}
+
+.lp-footer-links a:focus-visible {
+  outline: 2px solid var(--lp-accent-bright);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes rf-rise {
+    from { translate: 0 var(--rf-distance, 8px); }
+    to { translate: 0 0; }
+  }
+
+  @keyframes rf-fade {
+    from { opacity: .55; }
+    to { opacity: 1; }
+  }
+
+  .lp-hero-inner > :is(.lp-h1, .lp-hero-copy, .lp-hero-action),
+  .developers-hero :is(h1, p),
+  .developer-card {
+    --rf-distance: 12px;
+    animation: rf-rise 450ms var(--rf-ease-out) both;
+  }
+
+  .lp-hero-inner > .lp-hero-copy,
+  .developers-hero p,
+  .developer-card:nth-child(2) {
+    animation-delay: 55ms;
+  }
+
+  .lp-hero-inner > .lp-hero-action,
+  .developer-card:nth-child(3) {
+    animation-delay: 105ms;
+  }
+
+  @supports (animation-timeline: view()) {
+    .lp-root .lp-section .lp-container > .lp-h2,
+    .lp-closing-inner,
+    .lp-section :is(.lp-arena-header, .lp-ledger-grid, .lp-gap-grid, .lp-fault-grid) {
+      --rf-distance: 14px;
+      animation: rf-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 38%;
+    }
+  }
+
+  .right-panel > :is(.panel-scroll, .design-host, .code-panel),
+  .viewport-canvas,
+  .graphics-fallback,
+  .rf-screen .rf-feedback {
+    animation: rf-fade 180ms var(--rf-ease-out);
+  }
+
+  .modal-backdrop,
+  .modal-box[open]::backdrop {
+    animation: rf-fade 170ms var(--rf-ease-out);
+  }
+
+  :is(.modal-backdrop .modal-box, .modal-box[open]) {
+    animation: rf-rise 210ms var(--rf-ease-out);
+  }
+
+  .studio-shell :is(.tab-btn, .btn, .compact-nav button) {
+    transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+  }
+
+  /* Keep emergency controls immediate and clear. */
+  .studio-shell .btn-estop {
+    transition: none;
+  }
+
+  @media (hover: hover) {
+    .developer-card {
+      transition: transform 210ms var(--rf-ease-out), box-shadow 210ms var(--rf-ease-out);
+    }
+
+    .developer-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 40px #12322a1f;
+    }
+  }
+}

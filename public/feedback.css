@@ -1,0 +1,146 @@
+.rf-screen,
+.rf-boot {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  box-sizing: border-box;
+  background: radial-gradient(ellipse at 50% 14%, #123533 0%, transparent 58%), #0b141b;
+  color: #f2f7f7;
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+}
+
+.rf-feedback {
+  --rf-signal: var(--accent-strong, #0f766e);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.rf-screen .rf-feedback,
+.rf-boot .rf-feedback {
+  --rf-signal: #6ce8d2;
+  width: min(100%, 26rem);
+}
+
+.rf-feedback[hidden],
+.rf-boot:has(.rf-noscript) .rf-boot-loading {
+  display: none;
+}
+
+.rf-feedback h1,
+.rf-feedback p {
+  margin: 0;
+}
+
+.rf-feedback h1 {
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  line-height: 1.08;
+  letter-spacing: -.045em;
+}
+
+.rf-feedback h1:focus {
+  outline: none;
+}
+
+.rf-feedback-title {
+  font-size: 1.0625rem;
+  font-weight: 650;
+}
+
+.rf-feedback p:not(.rf-feedback-title) {
+  color: #b8c9cc;
+  font-size: .9375rem;
+  line-height: 1.55;
+}
+
+.rf-feedback-mark {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: 5px;
+  border: 1px solid #355b59;
+  border-radius: 16px;
+  background: #142b2d;
+  color: var(--rf-signal);
+  font: 700 1rem/1 'Cascadia Code', Consolas, monospace;
+}
+
+.rf-progress {
+  display: block;
+  overflow: hidden;
+  width: 5rem;
+  height: 3px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--rf-signal) 25%, transparent);
+}
+
+.rf-progress::after {
+  content: '';
+  display: block;
+  width: 42%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--rf-signal);
+  animation: rf-progress 1.35s cubic-bezier(.45, 0, .55, 1) infinite alternate;
+}
+
+@keyframes rf-progress {
+  from { transform: translateX(0); }
+  to { transform: translateX(138%); }
+}
+
+.rf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.rf-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #4b656a;
+  border-radius: 9px;
+  background: transparent;
+  color: #f2f7f7;
+  font: 650 .875rem/1 'Inter', 'Segoe UI', system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.rf-action:hover {
+  background: #193034;
+  border-color: #99b8b9;
+}
+
+.rf-action-primary {
+  border-color: transparent;
+  background: #80e9d5;
+  color: #102b29;
+}
+
+.rf-action-primary:hover {
+  border-color: transparent;
+  background: #b1f6e9;
+}
+
+.rf-action:focus-visible {
+  outline: 2px solid #a1f4e4;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-progress::after { animation: none; }
+  .rf-action { transition: none; }
+}

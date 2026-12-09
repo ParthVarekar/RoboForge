@@ -682,18 +682,20 @@
   gap: 22px;
 }
 
-.lp-footer-links button {
+.lp-footer-links :is(button, a) {
   background: none;
   border: none;
   padding: 0;
   color: var(--lp-ink-light-muted);
   font-family: var(--lp-font-body);
   font-size: var(--lp-size-sm);
+  line-height: inherit;
+  text-decoration: none;
   cursor: pointer;
   transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.lp-footer-links button:hover {
+.lp-footer-links :is(button, a):hover {
   color: var(--lp-accent-bright);
 }
 
@@ -702,7 +704,7 @@
   .lp-cta,
   .lp-seg-tab,
   .lp-nav a,
-  .lp-footer-links button {
+  .lp-footer-links :is(button, a) {
     transition: none;
   }
 }

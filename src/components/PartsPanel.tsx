@@ -7,6 +7,7 @@ import { componentReferenceCount, loadComponentReferences, referenceCategories, 
 import type { CircuitAnalysis } from '../engine/circuit';
 import type { ComponentKind } from '../schema/projectSchema';
 import { formatInr } from '../engine/currency';
+import { LoadingState } from './ScreenFeedback';
 
 /** Request the actual 3D render when a card scrolls into view. */
 function PartThumb({ kind, alt }: { kind: ComponentKind; alt: string }): React.ReactElement {
@@ -197,7 +198,9 @@ export function PartsPanel({ analysis, onAddPart }: PartsPanelProps): React.Reac
 
           <div className="catalog-pagination">
             <button className="btn btn-sm" type="button" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</button>
-            <span role="status">{searchingSources ? 'Loading references…' : resultsLabel}</span>
+            {searchingSources
+              ? <LoadingState variant="inline" label="Loading references" />
+              : <span role="status">{resultsLabel}</span>}
             <button className="btn btn-sm" type="button" disabled={end >= totalResults} onClick={() => setPage(page + 1)}>Next</button>
           </div>
           {visibleParts.map(({ part }) => {

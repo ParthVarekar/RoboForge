@@ -1,40 +1,29 @@
 import { useEffect, useRef, useState } from 'react';
 import type React from 'react';
-import { Compass, Flag, Map as MapIcon, Navigation, RotateCcw, Square, Trash2 } from 'lucide-react';
+import { Compass, Map as MapIcon, RotateCcw, Trash2 } from 'lucide-react';
 import type { ArenaPhysicsEngine, ArenaTelemetry } from '../engine/arenaPhysics';
-import type { GoalNavOverlay, Point2D } from '../engine/goalNavigator';
 
 export interface MapPanelProps {
   physicsRef: React.MutableRefObject<ArenaPhysicsEngine>;
-  goalNavRef: React.MutableRefObject<GoalNavOverlay | null>;
-  goalNavActive: boolean;
   isRunning: boolean;
-  onToggleGoalNav: () => void;
-  onSetGoal: (goal: Point2D) => void;
   onClearMap: () => void;
   onResetRover: () => void;
   onLoadRoomMapper: () => void;
 }
 
 /**
- * Live 2D Occupancy Grid SLAM Map panel rendering walls, obstacles, free space,
- * rover trajectory, active HC-SR04 ray, Start/Goal markers, and the planned A* route.
- * Clicking anywhere on the 2D map moves the navigation Goal and replans around obstacles.
+ * Live 2D Occupancy Grid SLAM Map panel rendering walls, demo bags, free space,
+ * rover trajectory, active HC-SR04 ray, and zero-collision exploration coverage.
  */
 export function MapPanel({
   physicsRef,
-  goalNavRef,
-  goalNavActive,
   isRunning,
-  onToggleGoalNav,
-  onSetGoal,
   onClearMap,
   onResetRover,
   onLoadRoomMapper,
 }: MapPanelProps): React.ReactElement {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [stats, setStats] = useState<ArenaTelemetry>(() => physicsRef.current.getTelemetry());
-  const [navSnapshot, setNavSnapshot] = useState<GoalNavOverlay | null>(() => goalNavRef.current);
 
   useEffect(() => {
     let rafId = 0;
@@ -45,7 +34,6 @@ export function MapPanel({
       const engine = physicsRef.current;
       const grid = engine.getOccupancyGrid();
       const tel = engine.getTelemetry();
-      const nav = goalNavRef.current;
 
       if (canvas) {
         const aspect = grid.halfW / Math.max(0.5, grid.halfL);
@@ -100,39 +88,6 @@ export function MapPanel({
             ((wz + grid.halfL) / (grid.halfL * 2)) * h,
           ];
 
-          // Draw planned A* path (dashed emerald line)
-          if (nav && nav.path.length > 1) {
-            ctx.save();
-            ctx.strokeStyle = nav.status === 'arrived' ? '#facc15' : '#34d399';
-            ctx.lineWidth = 2;
-            ctx.setLineDash([5, 4]);
-            ctx.beginPath();
-            nav.path.forEach(([pxWorld, pzWorld], idx) => {
-              const [px, py] = toPx(pxWorld, pzWorld);
-              if (idx === 0) ctx.moveTo(px, py);
-              else ctx.lineTo(px, py);
-            });
-            ctx.stroke();
-            ctx.restore();
-          }
-
-          // Draw Start marker
-          if (nav) {
-            const [sx, sy] = toPx(nav.start[0], nav.start[1]);
-            ctx.fillStyle = 'rgba(56,189,248,0.22)';
-            ctx.strokeStyle = '#38bdf8';
-            ctx.lineWidth = 1.6;
-            ctx.beginPath();
-            ctx.arc(sx, sy, 6.5, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-            ctx.fillStyle = '#e0f2fe';
-            ctx.font = 'bold 8px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('S', sx, sy + 0.5);
-          }
-
           // Draw rover path trail
           if (tel.trail.length > 1) {
             ctx.strokeStyle = '#38bdf8';
@@ -144,30 +99,6 @@ export function MapPanel({
               else ctx.lineTo(px, py);
             });
             ctx.stroke();
-          }
-
-          // Draw Goal marker (pulsing ring)
-          if (nav) {
-            const [gx, gy] = toPx(nav.goal[0], nav.goal[1]);
-            const goalColor =
-              nav.status === 'arrived' ? '#facc15' : nav.status === 'blocked' ? '#ef4444' : '#10b981';
-            const pulse = 8 + Math.sin(now * 0.006) * 2;
-            ctx.strokeStyle = goalColor;
-            ctx.lineWidth = 1.8;
-            ctx.beginPath();
-            ctx.arc(gx, gy, pulse, 0, Math.PI * 2);
-            ctx.stroke();
-
-            ctx.fillStyle = goalColor;
-            ctx.beginPath();
-            ctx.arc(gx, gy, 5.5, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = '#090f1d';
-            ctx.font = 'bold 8px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('G', gx, gy + 0.5);
           }
 
           // Draw live ultrasonic beam
@@ -211,45 +142,13 @@ export function MapPanel({
       if (now - lastTextMs > 120) {
         lastTextMs = now;
         setStats(tel);
-        setNavSnapshot(nav ? { ...nav } : null);
       }
       rafId = requestAnimationFrame(draw);
     };
 
     rafId = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(rafId);
-  }, [physicsRef, goalNavRef]);
-
-  const handleCanvasClick = (ev: React.MouseEvent<HTMLCanvasElement>) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
-    const u = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
-    const v = Math.max(0, Math.min(1, (ev.clientY - rect.top) / rect.height));
-    const grid = physicsRef.current.getOccupancyGrid();
-    const wx = -grid.halfW + u * grid.halfW * 2;
-    const wz = -grid.halfL + v * grid.halfL * 2;
-    onSetGoal([Number(wx.toFixed(2)), Number(wz.toFixed(2))]);
-  };
-
-  const statusLabel =
-    navSnapshot?.status === 'arrived'
-      ? 'GOAL REACHED'
-      : navSnapshot?.status === 'blocked'
-        ? 'GOAL BLOCKED'
-        : goalNavActive
-          ? 'NAVIGATING'
-          : isRunning
-            ? 'MAPPING LIVE'
-            : 'IDLE';
-
-  const statusPillClass =
-    navSnapshot?.status === 'arrived' || goalNavActive || isRunning
-      ? 'pill pill-ok'
-      : navSnapshot?.status === 'blocked'
-        ? 'pill pill-err'
-        : 'pill';
+  }, [physicsRef]);
 
   return (
     <div className="panel-scroll">
@@ -258,7 +157,9 @@ export function MapPanel({
           <span style={{ fontSize: 11, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
             <MapIcon size={13} color="var(--accent)" /> 2D OCCUPANCY SLAM MAP
           </span>
-          <span className={statusPillClass}>{statusLabel}</span>
+          <span className={isRunning ? 'pill pill-ok' : 'pill'}>
+            {isRunning ? 'MAPPING LIVE' : 'IDLE'}
+          </span>
         </div>
 
         <div className="budget-grid">
@@ -266,22 +167,6 @@ export function MapPanel({
             <div className="metric-label">Room Mapped</div>
             <div className="metric-val" style={{ color: 'var(--accent-strong)' }}>
               {stats.exploredPercent}%
-            </div>
-          </div>
-          <div className="metric-box">
-            <div className="metric-label">To Goal</div>
-            <div
-              className="metric-val"
-              style={{
-                color:
-                  navSnapshot?.status === 'arrived'
-                    ? 'var(--green)'
-                    : navSnapshot?.status === 'blocked'
-                      ? 'var(--red)'
-                      : 'var(--text-strong)',
-              }}
-            >
-              {navSnapshot ? `${navSnapshot.distanceToGoalM.toFixed(2)} m` : '—'}
             </div>
           </div>
           <div className="metric-box">
@@ -294,25 +179,18 @@ export function MapPanel({
             </div>
           </div>
           <div className="metric-box">
+            <div className="metric-label">Obstacle Hits</div>
+            <div className="metric-val">{stats.mappedHitCount} pts</div>
+          </div>
+          <div className="metric-box">
             <div className="metric-label">Path Driven</div>
             <div className="metric-val">{stats.pathLengthM.toFixed(2)} m</div>
           </div>
         </div>
 
         <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
-          <button type="button" className="btn btn-sm btn-accent" onClick={onToggleGoalNav}>
-            {goalNavActive ? (
-              <>
-                <Square size={11} /> Stop Navigation
-              </>
-            ) : (
-              <>
-                <Navigation size={12} /> Navigate to Goal
-              </>
-            )}
-          </button>
-          <button type="button" className="btn btn-sm" onClick={onLoadRoomMapper}>
-            <Compass size={12} /> Load Room Mapper
+          <button type="button" className="btn btn-sm btn-accent" onClick={onLoadRoomMapper}>
+            <Compass size={12} /> Load &amp; Run Room Mapper
           </button>
           <button type="button" className="btn btn-sm" onClick={onClearMap}>
             <Trash2 size={12} /> Clear Map
@@ -335,40 +213,17 @@ export function MapPanel({
           gap: 6,
         }}
       >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 5,
-            fontSize: 10.5,
-            color: '#94a3b8',
-          }}
-        >
-          <Flag size={11} color="#10b981" />
-          <span>Click anywhere on the map to place the Goal</span>
-        </div>
         <canvas
           ref={canvasRef}
           width={240}
           height={360}
           aria-label="2D Room Occupancy Map"
-          onClick={handleCanvasClick}
-          style={{
-            maxWidth: 245,
-            maxHeight: 350,
-            width: 'auto',
-            height: 'auto',
-            borderRadius: 4,
-            border: '1px solid #1e293b',
-            cursor: 'crosshair',
-          }}
+          style={{ maxWidth: 245, maxHeight: 350, width: 'auto', height: 'auto', borderRadius: 4, border: '1px solid #1e293b' }}
         />
         <div
           style={{
             display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'center',
-            gap: '6px 10px',
+            gap: 10,
             fontSize: 10.5,
             color: '#94a3b8',
             fontFamily: 'var(--font-mono)',
@@ -378,16 +233,10 @@ export function MapPanel({
             <span style={{ color: '#10b981' }}>■</span> Free
           </span>
           <span>
-            <span style={{ color: '#f97316' }}>■</span> Obstacle
+            <span style={{ color: '#f97316' }}>■</span> Wall / Bag
           </span>
           <span>
-            <span style={{ color: '#38bdf8' }}>●</span> Start
-          </span>
-          <span>
-            <span style={{ color: '#10b981' }}>◎</span> Goal
-          </span>
-          <span>
-            <span style={{ color: '#34d399' }}>--</span> Path
+            <span style={{ color: '#38bdf8' }}>—</span> Trail
           </span>
           <span>
             <span style={{ color: '#f8fafc' }}>▲</span> Rover

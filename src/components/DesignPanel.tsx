@@ -10,6 +10,7 @@ import { partLabel } from '../engine/design/offline';
 import { PLATFORM_INFO, type BuildPlan } from '../engine/design/plan';
 import { formatInr } from '../engine/currency';
 import type { ComponentKind } from '../schema/projectSchema';
+import { LoadingState } from './ScreenFeedback';
 
 /**
  * The Design tab: a short chat about what to build, the blueprint of the assembled result (top view, parts list,
@@ -202,7 +203,7 @@ export function DesignPanel({ playback, onBuild, onPause, onResume, onSkip }: De
             <span>{m.text}</span>
           </div>
         ))}
-        {busy && <div className="design-msg assistant thinking">Thinking…</div>}
+        {busy && <div className="design-msg assistant"><LoadingState variant="inline" label="Preparing a response" /></div>}
         {messages.length === 1 && (
           <div className="design-examples">
             {EXAMPLES.map((e) => (
