@@ -31,6 +31,14 @@ import {
   type WirePinRef,
 } from '../schema/projectSchema';
 import { ArenaScene, type ArenaCameraMode, type ArenaEditTool } from '../viewport/ArenaScene';
+import { getArenaWorld } from '../catalog/arenaWorlds';
+
+/** Simulated time as m:ss.s */
+function formatArenaTime(sec: number): string {
+  const m = Math.floor(sec / 60);
+  const rest = sec - m * 60;
+  return `${m}:${rest < 10 ? '0' : ''}${rest.toFixed(1)}`;
+}
 import {
   WorkbenchScene,
   type BenchCameraView,
@@ -800,59 +808,48 @@ export function Viewport3D({
       {/* ESP32-CAM / FPV PiP Label in Arena */}
       {mode === 'arena' && showCamPip && camFeedEnabled && (
         <div className="hud-pip-label">
-          {vehicleMode === 'drone' ? 'FPV CAMERA LIVE · 5.8GHz SIM' : 'ESP32-CAM LIVE · GC2145 SIM'}
+          {vehicleMode === 'drone' ? 'FPV camera' : 'ESP32-CAM view'}
         </div>
       )}
 
-      {/* Arena Telemetry HUD */}
+      {/* Arena readout */}
       {mode === 'arena' && (
-        <div className="hud-top-right float-card" style={{ padding: '8px 10px', minWidth: 192 }}>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gap: '3px 10px',
-              fontFamily: 'var(--font-mono)',
-              fontSize: 11,
-            }}
-          >
-            <span style={{ color: 'var(--text-muted)' }}>WORLD</span>
-            <span>
-              {arenaConfig.widthM.toFixed(0)}×{arenaConfig.lengthM.toFixed(0)} m
-            </span>
-            <span style={{ color: 'var(--text-muted)' }}>YAW</span>
-            <span>{arenaHud.yawDeg.toFixed(1)}°</span>
+        <section className="hud-top-right arena-hud" aria-label="Arena readout">
+          <header className="arena-hud-head">
+            <span className="arena-hud-world">{getArenaWorld(arenaConfig.environment).name}</span>
+            <span className="arena-hud-dims">{arenaConfig.widthM.toFixed(1)} × {arenaConfig.lengthM.toFixed(1)} m</span>
+          </header>
+          <dl className="arena-hud-grid">
+            <dt>Range</dt>
+            <dd className={arenaHud.ultrasonicCm === null ? 'is-muted' : arenaHud.ultrasonicCm < 20 ? 'is-bad' : arenaHud.ultrasonicCm < 45 ? 'is-warn' : ''}>
+              {arenaHud.ultrasonicCm !== null ? `${arenaHud.ultrasonicCm.toFixed(1)} cm` : 'No echo'}
+            </dd>
+            <dt>Heading</dt>
+            <dd>{arenaHud.yawDeg.toFixed(1)}°</dd>
+            <dt>Speed</dt>
+            <dd>{arenaHud.speedMps.toFixed(2)} m/s</dd>
             {vehicleMode === 'drone' && (
               <>
-                <span style={{ color: 'var(--text-muted)' }}>ALT</span>
-                <span style={{ color: 'var(--accent-strong)' }}>{arenaHud.altitudeM.toFixed(2)} m</span>
+                <dt>Altitude</dt>
+                <dd>{arenaHud.altitudeM.toFixed(2)} m</dd>
               </>
             )}
-            <span style={{ color: 'var(--text-muted)' }}>DIST</span>
-            <span
-              style={{
-                color:
-                  arenaHud.ultrasonicCm !== null && arenaHud.ultrasonicCm < 40
-                    ? 'var(--amber)'
-                    : 'var(--green)',
-              }}
-            >
-              {arenaHud.ultrasonicCm !== null ? `${arenaHud.ultrasonicCm.toFixed(1)} cm` : 'Clear'}
-            </span>
-            <span style={{ color: 'var(--text-muted)' }}>SPEED</span>
-            <span>{arenaHud.speedMps.toFixed(2)} m/s</span>
-            <span style={{ color: 'var(--text-muted)' }}>BAGS</span>
-            <span style={{ color: 'var(--accent-strong)' }}>
-              {arenaHud.bagsPassed} passed · {arenaHud.collisions} hits
-            </span>
-            <span style={{ color: 'var(--text-muted)' }}>PATH</span>
-            <span>{arenaHud.pathLengthM.toFixed(2)} m</span>
-            <span style={{ color: 'var(--text-muted)' }}>MAP</span>
-            <span style={{ color: 'var(--accent-strong)' }}>
-              {arenaHud.exploredPercent}% ({arenaHud.mappedHitCount} pts)
-            </span>
-          </div>
-        </div>
+            {arenaHud.checkpointsTotal > 0 && (
+              <>
+                <dt>Checkpoints</dt>
+                <dd className={arenaHud.bagsPassed === arenaHud.checkpointsTotal ? 'is-good' : ''}>
+                  {arenaHud.bagsPassed} / {arenaHud.checkpointsTotal}
+                </dd>
+              </>
+            )}
+            <dt>Contacts</dt>
+            <dd className={arenaHud.collisions > 0 ? 'is-bad' : ''}>{arenaHud.collisions}</dd>
+            <dt>Distance</dt>
+            <dd>{arenaHud.pathLengthM.toFixed(2)} m</dd>
+            <dt>Time</dt>
+            <dd>{formatArenaTime(arenaHud.elapsedSec)}</dd>
+          </dl>
+        </section>
       )}
 
       {/* Hover Pin Probe Tooltip */}

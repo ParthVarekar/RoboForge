@@ -6,6 +6,7 @@ import {
   Copy,
   Cylinder,
   Flag,
+  Layers,
   MousePointer2,
   Package,
   PenTool,
@@ -15,7 +16,7 @@ import {
   Triangle,
   Warehouse,
 } from 'lucide-react';
-import { ARENA_TEMPLATES } from '../catalog/arenaPresets';
+import { ARENA_WORLD_ORDER, getArenaWorld } from '../catalog/arenaWorlds';
 import type { ArenaEnvironment, ArenaObstacleKind } from '../schema/projectSchema';
 import type { ArenaEditTool } from '../viewport/ArenaScene';
 
@@ -32,20 +33,19 @@ export interface ArenaBuilderStripProps {
 
 const ELEMENT_BUTTONS: Array<{ kind: ArenaObstacleKind; label: string; icon: React.ReactElement }> = [
   { kind: 'wall', label: 'Wall', icon: <Warehouse size={14} /> },
-  { kind: 'tree', label: 'Tree', icon: <Trees size={14} /> },
   { kind: 'gate', label: 'Gate', icon: <Flag size={14} /> },
-  { kind: 'box', label: 'Box', icon: <Box size={14} /> },
-  { kind: 'cylinder', label: 'Cylinder', icon: <Cylinder size={14} /> },
-  { kind: 'sphere', label: 'Boulder', icon: <Circle size={14} /> },
-  { kind: 'pillar', label: 'Pillar', icon: <Columns3 size={14} /> },
   { kind: 'cone', label: 'Cone', icon: <Triangle size={14} /> },
+  { kind: 'box', label: 'Crate', icon: <Box size={14} /> },
+  { kind: 'shelf', label: 'Racking', icon: <Layers size={14} /> },
+  { kind: 'cylinder', label: 'Barrel', icon: <Cylinder size={14} /> },
+  { kind: 'sphere', label: 'Rock', icon: <Circle size={14} /> },
+  { kind: 'pillar', label: 'Pole', icon: <Columns3 size={14} /> },
+  { kind: 'tree', label: 'Tree', icon: <Trees size={14} /> },
   { kind: 'bag', label: 'Bag', icon: <Package size={14} /> },
 ];
 
 /**
- * Interactive 3D Arena Builder ribbon placed above the Arena viewport:
- * switch full environment worlds (Lab, Forest, Maze, Airfield, Blank),
- * draw custom walls by clicking two corners, drop in trees/gates/shapes, or move & rotate elements.
+ * The arena tool strip: pick the test world, draw walls, place elements, and rotate, copy or delete the selection.
  */
 export function ArenaBuilderStrip({
   activeEnv,
@@ -59,18 +59,14 @@ export function ArenaBuilderStrip({
 }: ArenaBuilderStripProps): React.ReactElement {
   return (
     <div className="cad-strip" aria-label="Arena Environment Builder">
-      {ARENA_TEMPLATES.map((tpl) => (
-        <button
-          key={tpl.id}
-          type="button"
-          className={`cad-tool-btn ${activeEnv === tpl.id ? 'active' : ''}`}
-          title={tpl.description}
-          onClick={() => onApplyTemplate(tpl.id)}
-        >
-          <span style={{ fontSize: 10.5, fontWeight: 700 }}>{tpl.shortLabel}</span>
-          <span style={{ fontSize: 9, opacity: 0.72 }}>World</span>
-        </button>
-      ))}
+      <label className="arena-world-picker" title={getArenaWorld(activeEnv).purpose}>
+        <span>World</span>
+        <select value={activeEnv} onChange={(ev) => onApplyTemplate(ev.target.value as ArenaEnvironment)}>
+          {ARENA_WORLD_ORDER.map((id) => (
+            <option key={id} value={id}>{getArenaWorld(id).name}</option>
+          ))}
+        </select>
+      </label>
 
       <div className="cad-divider" />
 

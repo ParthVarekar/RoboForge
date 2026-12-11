@@ -63,6 +63,7 @@ import type { ArenaEditTool } from './viewport/ArenaScene';
 import type { WorkbenchTool } from './viewport/WorkbenchScene';
 import { ActuatorSound } from './viewport/actuatorSound';
 import { formatInr } from './engine/currency';
+import { lineSensorMounts } from './engine/arenaSensors';
 
 type RightTab = 'inspect' | 'design' | 'code' | 'serial' | 'scope' | 'map' | 'arena' | 'nets';
 type CompactDock = 'canvas' | 'parts' | 'details' | 'more';
@@ -316,9 +317,22 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
 
   const runtimeRef = useRef<VirtualEsp32Runtime | null>(null);
   if (!runtimeRef.current) {
+    /**
+     * What a powered TCRT5000 on this pin sees in the arena: floor reflectance under the sensor (0 black, 1 white),
+     * from where it sits on the build relative to the chassis. Null when no line sensor answers on the pin.
+     */
+    const lineSensorReading = (gpio: number, output: 'DO' | 'AO'): number | null => {
+      if (modeRef.current !== 'arena') return null;
+      const sensor = lineSensorMounts(projectRef.current, analysisRef.current)
+        .find((l) => l.powered && (output === 'DO' ? l.doGpio : l.aoGpio) === gpio);
+      return sensor ? physicsRef.current.readFloorReflectance(sensor.rightM, sensor.forwardM) : null;
+    };
     runtimeRef.current = new VirtualEsp32Runtime({
       boardProfile: () => boardRef.current.profile ?? DEFAULT_BOARD_PROFILE,
       readAnalogVolts: (gpio) => {
+        // the line sensor's AO rises over a dark line (less infrared comes back)
+        const reflectance = lineSensorReading(gpio, 'AO');
+        if (reflectance !== null) return 0.2 + (1 - reflectance) * 2.9;
         const snapshot = analysisRef.current;
         const present = projectRef.current;
         const controller = present.components.find(({ kind }) => kind === 'esp32_devkit');
@@ -354,10 +368,12 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
       readYawRateDegPerSec: () =>
         modeRef.current === 'arena' ? physicsRef.current.getTelemetry().yawRateDegPerSec : 0,
       zeroYaw: () => physicsRef.current.zeroGyro(),
-      readExternalPinHigh: (pin) =>
-        analysisRef.current.sensors.buttonPins.some(
-          (b) => b.gpio === pin && pressedButtonsRef.current.has(b.componentId),
-        ),
+      readExternalPinHigh: (pin) => {
+        if (analysisRef.current.sensors.buttonPins.some((b) => b.gpio === pin && pressedButtonsRef.current.has(b.componentId))) return true;
+        // the comparator output: LOW over the white floor, HIGH over the black line
+        const reflectance = lineSensorReading(pin, 'DO');
+        return reflectance !== null && reflectance < 0.5;
+      },
       displays: () => displayBenchRef.current,
       readDht: (pin) => {
         const dht = analysisRef.current.sensors.dhts.find((d) => d.gpio === pin && d.ready);
@@ -1342,6 +1358,10 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
             <MapPanel
               physicsRef={physicsRef}
               isRunning={isRunning}
+              arenaConfig={arenaConfig}
+              obstacles={project.obstacles}
+              vehicleMode={vehicleMode}
+              lineSensors={lineSensorMounts(project, analysis)}
               onClearMap={() => physicsRef.current.clearMap()}
               onResetRover={() => physicsRef.current.resetRover()}
               onLoadRoomMapper={handleLoadAndRunRoomMapper}
