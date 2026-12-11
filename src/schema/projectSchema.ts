@@ -7,6 +7,7 @@ import { AXIAL_KINDS, getAxialVariant } from '../catalog/vishayAxial';
 import { getTdkChip, TDK_CHIP_KINDS } from '../catalog/tdkChips';
 import { SOURCED_DISCRETE_KINDS } from '../catalog/sourcedDiscretes';
 import { PDIP8_KINDS } from '../catalog/pdip8';
+import { LIBRARY_KINDS } from '../catalog/library';
 
 // Keep schema validation compatible with the production script policy in every browser.
 z.config({ jitless: true });
@@ -106,6 +107,8 @@ export const ComponentKindSchema = z.enum([
   ...AXIAL_KINDS,
   ...TDK_CHIP_KINDS,
   ...SOURCED_DISCRETE_KINDS,
+  // the generated component library (catalog/library/)
+  ...LIBRARY_KINDS,
 ]);
 
 export const ComponentInstanceSchema = z.object({

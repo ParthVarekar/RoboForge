@@ -19,6 +19,7 @@ import type { PartBuilder } from './types';
 import { CRCW_BUILDERS } from './vishayCrcw';
 import { AXIAL_BUILDERS } from './vishayAxial';
 import { TDK_CHIP_BUILDERS } from './tdkChips';
+import { LIBRARY_BUILDERS } from './library';
 import { SOURCED_DISCRETE_BUILDERS } from './sourcedDiscretes';
 import { PDIP8_BUILDERS } from './pdip8';
 import { buildPca9685 } from './pca9685';
@@ -36,6 +37,7 @@ export const PART_BUILDERS: Record<ComponentKind, PartBuilder> = {
   ...TDK_CHIP_BUILDERS,
   ...SOURCED_DISCRETE_BUILDERS,
   ...PDIP8_BUILDERS,
+  ...LIBRARY_BUILDERS,
   pca9685: buildPca9685,
   esp32_devkit: buildEsp32Devkit,
   fc_esc_stack: buildFcStack,

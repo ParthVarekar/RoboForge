@@ -29,6 +29,7 @@ import { tdkChipCatalog } from './tdkChips';
 import { sourcedDiscreteCatalog } from './sourcedDiscretes';
 import { PDIP8_PARTS } from './pdip8';
 import { PCA9685_PART } from './pca9685';
+import { libraryCatalog } from './library';
 
 export type PinRole =
   | 'power_out'
@@ -81,6 +82,10 @@ export type PartCategory =
   | 'Actuators'
   | 'Power'
   | 'Passives'
+  | 'Semiconductors'
+  | 'Integrated Circuits'
+  | 'Connectors'
+  | 'Mechanical'
   | 'Drone / Frame'
   | 'CAD Shapes';
 
@@ -700,6 +705,7 @@ export const PARTS_CATALOG: Record<ComponentKind, PartSpec> = {
   ...axialCatalog(),
   ...tdkChipCatalog(),
   ...sourcedDiscreteCatalog(),
+  ...libraryCatalog(),
 };
 
 export const PART_CATEGORIES: PartCategory[] = [
@@ -712,6 +718,10 @@ export const PART_CATEGORIES: PartCategory[] = [
   'Actuators',
   'Power',
   'Passives',
+  'Semiconductors',
+  'Integrated Circuits',
+  'Connectors',
+  'Mechanical',
   'Drone / Frame',
   'CAD Shapes',
 ];
