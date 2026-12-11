@@ -30,7 +30,8 @@ export interface BomLine {
   unitPriceUsd: number | null;
   massGrams: number | null;
   why: string;
-  source: 'asked' | 'platform' | 'needed';
+  /** asked: the user named it; suggested: the planner or AI picked it; platform: part of the template; needed: wiring support. */
+  source: 'asked' | 'suggested' | 'platform' | 'needed';
 }
 
 export interface PinLine {
@@ -170,6 +171,9 @@ const COLOR = { v5: '#ef4444', gnd: '#1e293b', v33: '#f43f5e', sda: '#3b82f6', s
 
 const ref = (componentId: string, pinId: string): WirePinRef => ({ componentId, pinId });
 
+/** A plan part the user named (locked) is "asked for"; one the planner or AI chose is "suggested". */
+const sourceOf = (part: PlanPart): BomLine['source'] => (part.locked ? 'asked' : 'suggested');
+
 export function assemble(plan: BuildPlan): AssembledBuild {
   const automatic = plan.parts.filter(({ kind }) => isAutomaticPart(plan.platform, kind));
   const manual = plan.parts.filter(({ kind }) => !isAutomaticPart(plan.platform, kind) && !isPlatformPart(plan.platform, kind));
@@ -212,7 +216,7 @@ export function assemble(plan: BuildPlan): AssembledBuild {
     }
     const bom = build.bom.find(({ kind }) => kind === part.kind);
     if (bom) bom.qty += part.qty;
-    else build.bom.push({ kind: part.kind, name: spec.name, qty: part.qty, unitPriceUsd: spec.unitPriceUsd, massGrams: spec.massGrams, source: 'asked', why: part.role || 'Manual layout' });
+    else build.bom.push({ kind: part.kind, name: spec.name, qty: part.qty, unitPriceUsd: spec.unitPriceUsd, massGrams: spec.massGrams, source: sourceOf(part), why: part.role || 'Manual layout' });
   }
   build.steps = [...build.steps.filter(({ type }) => type === 'part'), ...build.steps.filter(({ type }) => type === 'wire')];
   build.dropped = [];
@@ -389,7 +393,7 @@ function assembleAutomatic(plan: BuildPlan): AssembledBuild {
     const prefix = idFor[p.kind] ?? p.kind;
     kindCount.set(prefix, (kindCount.get(prefix) ?? 0) + 1);
     const id = `${prefix}_${kindCount.get(prefix)}`;
-    addPart({ id, kind: p.kind, label: nameFor(p), position: pos, rotationY: rot }, p.role || partLabel(p.kind), 'asked', false);
+    addPart({ id, kind: p.kind, label: nameFor(p), position: pos, rotationY: rot }, p.role || partLabel(p.kind), sourceOf(p), false);
     placed.push({ part: p, id, sats: satPos });
   }
 
@@ -608,7 +612,7 @@ function assembleDrone(plan: BuildPlan): AssembledBuild {
     const spec = getPartSpec(c.kind);
     const line = bom.get(c.kind);
     if (line) line.qty += 1;
-    else bom.set(c.kind, { kind: c.kind, name: spec.name, qty: 1, unitPriceUsd: spec.unitPriceUsd, massGrams: spec.massGrams, why: c.kind === 'vtx_antenna' ? 'video link' : 'part of the 5" quad', source: c.kind === 'vtx_antenna' ? 'asked' : 'platform' });
+    else bom.set(c.kind, { kind: c.kind, name: spec.name, qty: 1, unitPriceUsd: spec.unitPriceUsd, massGrams: spec.massGrams, why: c.kind === 'vtx_antenna' ? 'video link' : 'part of the 5" quad', source: c.kind === 'vtx_antenna' ? (plan.parts.some((p) => p.kind === 'vtx_antenna' && p.locked) ? 'asked' : 'suggested') : 'platform' });
   }
   return {
     project: { ...base, name: plan.title, description: plan.summary || base.description, components, wires },

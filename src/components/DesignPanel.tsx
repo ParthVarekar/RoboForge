@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type React from 'react';
 import { getPartSpec } from '../catalog/partsCatalog';
 import { analyzeCircuit } from '../engine/circuit';
-import { assemble, bomCsv, bomMarkdown, designBomTotals, footprint, type AssembledBuild } from '../engine/design/assemble';
+import { assemble, bomCsv, bomMarkdown, designBomTotals, footprint, type AssembledBuild, type BomLine } from '../engine/design/assemble';
 import { aiStatus, designTurn, type ChatMessage } from '../engine/design/designChat';
 import { verifyDesign } from '../engine/design/verify';
 import { partLabel } from '../engine/design/offline';
@@ -66,6 +66,14 @@ function download(name: string, text: string, type: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+const SOURCE_LABEL: Record<BomLine['source'], string> = { asked: 'asked for', suggested: 'suggested', platform: 'platform', needed: 'needed' };
+
+/** A part label cut to the footprint's width (about 0.36 cm per character at the blueprint's font size). */
+function fitLabel(label: string, width: number): string {
+  const room = Math.max(3, Math.floor((width - 0.3) / 0.36));
+  return label.length <= room ? label : `${label.slice(0, room - 1).trimEnd()}…`;
+}
+
 /** Top view of the assembled build: every part's footprint, the deck outline for a rover. */
 function BlueprintView({ build }: { build: AssembledBuild }): React.ReactElement {
   const parts = build.project.components.filter((c) => c.kind !== 'chassis_2wd' && c.kind !== 'frame_quad_5in');
@@ -95,7 +103,7 @@ function BlueprintView({ build }: { build: AssembledBuild }): React.ReactElement
             <rect x={r.x0} y={r.z0} width={r.x1 - r.x0} height={r.z1 - r.z0} rx={0.15} fill={KIND_COLOR[c.kind] ?? '#64748b'} fillOpacity={0.82} />
             {r.x1 - r.x0 > 2.2 && (
               <text x={(r.x0 + r.x1) / 2} y={(r.z0 + r.z1) / 2} fontSize={0.62} textAnchor="middle" dominantBaseline="middle" fill="#f8fafc">
-                {getPartSpec(c.kind).shortName}
+                {fitLabel(getPartSpec(c.kind).shortName, r.x1 - r.x0)}
               </text>
             )}
           </g>
@@ -293,12 +301,12 @@ export function DesignPanel({ playback, onBuild, onPause, onResume, onSkip }: De
                   <td>
                     <div>{b.name}</div>
                     <div className="why">
-                      <span className={`src src-${b.source}`}>{b.source === 'asked' ? 'asked for' : b.source === 'platform' ? 'platform' : 'needed'}</span> {b.why}
+                      <span className={`src src-${b.source}`}>{SOURCE_LABEL[b.source]}</span> {b.why}
                     </div>
                   </td>
                   <td className="num">{b.unitPriceUsd === null ? 'Unknown' : formatInr(b.unitPriceUsd * b.qty)}</td>
                   <td>
-                    {b.source === 'asked' && !playback && (
+                    {(b.source === 'asked' || b.source === 'suggested') && !playback && (
                       <button type="button" className="icon-x" title={`Remove the ${partLabel(b.kind)}`} onClick={() => removePart(b.kind)}>
                         <X size={11} />
                       </button>

@@ -80,6 +80,16 @@ export function readAiAnswer(raw: string): { reply: string; plan: BuildPlan | nu
   return { reply, plan: parsed.plan, dropped: parsed.dropped };
 }
 
+/**
+ * Marks the AI plan's parts the user named, in this conversation or as kept in the previous plan, as asked for; the AI
+ * chooses the rest, so they show as suggested.
+ */
+export function markNamedParts(plan: BuildPlan, userTexts: readonly string[], previous: BuildPlan | null = null, alsoNamed: readonly string[] = []): BuildPlan {
+  const named = new Set<string>([...alsoNamed, ...userTexts.flatMap((t) => findComponentMentions(t).map(({ kind }) => kind))]);
+  for (const p of previous?.parts ?? []) if (p.locked) named.add(p.kind);
+  return { ...plan, parts: plan.parts.map((part) => ({ ...part, locked: part.locked || named.has(part.kind) })) };
+}
+
 export async function designTurn(history: readonly ChatMessage[], text: string, plan: BuildPlan | null, useAi: boolean, signal?: AbortSignal): Promise<DesignTurnResult> {
   const referencesAvailable = await loadComponentReferences().then(() => true, () => false);
   signal?.throwIfAborted();
@@ -107,16 +117,17 @@ export async function designTurn(history: readonly ChatMessage[], text: string, 
     const ans = readAiAnswer(body.text);
     if (ans.error) return offline(`The AI's answer could not be used (${ans.error}), so the built-in planner answered.`);
     if (!ans.plan && !ans.reply) return offline('The AI gave an empty answer, so the built-in planner answered.');
-    if (ans.plan) {
-      const named = new Set(findComponentMentions(text).map(({ kind }) => kind));
-      const local = offline();
-      if (local.plan?.parts.some(({ kind, qty, locked }) => locked && named.has(kind) &&
-        (ans.plan?.parts.filter((part) => part.kind === kind).reduce((total, part) => total + part.qty, 0) ?? 0) < qty)) {
-        return { ...local, notice: 'The built-in planner kept the catalog parts explicitly requested.' };
-      }
+    if (!ans.plan) return { reply: ans.reply, plan, source: 'ai', dropped: ans.dropped }; // a question back keeps the current plan
+    const named = new Set(findComponentMentions(text).map(({ kind }) => kind));
+    const local = offline();
+    if (local.plan?.parts.some(({ kind, qty, locked }) => locked && named.has(kind) &&
+      (ans.plan?.parts.filter((part) => part.kind === kind).reduce((total, part) => total + part.qty, 0) ?? 0) < qty)) {
+      return { ...local, notice: 'The built-in planner kept the catalog parts explicitly requested.' };
     }
-    // a question back from the AI keeps the current plan; a new plan replaces it
-    return { reply: ans.reply || 'Here is the plan.', plan: ans.plan ?? plan, source: 'ai', dropped: ans.dropped };
+    // the parts the built-in planner reads as asked for ("a screen", "two buttons") count as named too
+    const userTexts = [...history.filter((m) => m.role === 'user').map((m) => m.text), text];
+    const marked = markNamedParts(ans.plan, userTexts, plan, local.plan?.parts.filter(({ locked }) => locked).map(({ kind }) => kind));
+    return { reply: ans.reply || 'Here is the plan.', plan: marked, source: 'ai', dropped: ans.dropped };
   } catch (err) {
     signal?.throwIfAborted();
     return offline(`Could not reach the AI (${err instanceof Error ? err.message : String(err)}), so the built-in planner answered.`);
