@@ -1,5 +1,15 @@
+/*
+ * Motion for the whole app. One set of durations and curves; everything animates only opacity and
+ * transform (the two properties the compositor can run without repainting), short and decelerating,
+ * so movement reads as a response to the user rather than decoration and never competes with the 3D view.
+ */
 :root {
-  --rf-ease-out: cubic-bezier(.22, 1, .36, 1);
+  --rf-ease-out: cubic-bezier(.2, .8, .2, 1);
+  --rf-ease-emphasized: cubic-bezier(.2, 0, 0, 1);
+  --rf-ease-in-out: cubic-bezier(.45, 0, .2, 1);
+  --rf-dur-fast: 100ms;
+  --rf-dur: 160ms;
+  --rf-dur-slow: 240ms;
 }
 
 .rf-loading-region {
@@ -28,8 +38,31 @@
   font-size: .75rem;
 }
 
+/* inline: a small ring spinner instead of a bar */
 .rf-loading-inline .rf-progress {
-  width: 1.5rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: none;
+  border: 1.5px solid color-mix(in srgb, var(--rf-signal) 22%, transparent);
+  border-top-color: var(--rf-signal);
+  animation: rf-spin 700ms linear infinite;
+}
+
+.rf-loading-inline .rf-progress::after {
+  content: none;
+}
+
+/* part thumbnails: a flat placeholder while the 3D render is on its way */
+.part-thumb-skeleton {
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--text-primary) 5%, var(--bg-elevated));
+}
+
+.search-box {
+  transition: border-color var(--rf-dur-fast) ease, box-shadow var(--rf-dur-fast) ease;
 }
 
 .rf-loading-viewport,
@@ -88,9 +121,24 @@
     to { translate: 0 0; }
   }
 
-  @keyframes rf-fade {
-    from { opacity: .55; }
+  @keyframes rf-settle {
+    from { translate: 0 var(--rf-distance, 6px); }
+    to { translate: 0 0; }
+  }
+
+  @keyframes rf-enter {
+    from { opacity: 0; translate: 0 var(--rf-distance, 6px); }
+    to { opacity: 1; translate: 0 0; }
+  }
+
+  @keyframes rf-fade-in {
+    from { opacity: 0; }
     to { opacity: 1; }
+  }
+
+  @keyframes rf-pop {
+    from { opacity: 0; translate: 0 4px; scale: .98; }
+    to { opacity: 1; translate: 0 0; scale: 1; }
   }
 
   .lp-hero-inner > :is(.lp-h1, .lp-hero-copy, .lp-hero-action),
@@ -122,24 +170,74 @@
     }
   }
 
+  @keyframes rf-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .55; }
+  }
+
+  /* switching a side-panel tab: the new panel settles up a few pixels. Movement only, no fade, so panel text is
+     never drawn at reduced contrast, even for a moment. */
   .right-panel > :is(.panel-scroll, .design-host, .code-panel),
+  .side-panel > .panel-scroll {
+    --rf-distance: 3px;
+    animation: rf-settle var(--rf-dur) var(--rf-ease-out);
+  }
+
+  .graphics-fallback {
+    --rf-distance: 3px;
+    animation: rf-enter var(--rf-dur) var(--rf-ease-out);
+  }
+
   .viewport-canvas,
-  .graphics-fallback,
-  .rf-screen .rf-feedback {
-    animation: rf-fade 180ms var(--rf-ease-out);
+  .rf-screen .rf-feedback:not(.rf-brand-loading) {
+    animation: rf-fade-in var(--rf-dur-slow) ease-out;
+  }
+
+  /* part cards: no entrance (results change on every key), a crisp hover, a small press */
+  .part-card {
+    transition: border-color var(--rf-dur-fast) ease, background-color var(--rf-dur-fast) ease, transform var(--rf-dur-fast) var(--rf-ease-out);
+  }
+
+  .part-card:active {
+    transform: scale(.985);
+  }
+
+  .part-thumb img {
+    animation: rf-fade-in var(--rf-dur-slow) ease-out;
+  }
+
+  .part-thumb-skeleton {
+    animation: rf-pulse 1.6s ease-in-out infinite;
+  }
+
+  /* the design chat: new messages, notices and the plan card fade up */
+  .design-msg,
+  .design-notice,
+  .search-note {
+    animation: rf-enter var(--rf-dur) var(--rf-ease-out) both;
+  }
+
+  .design-card {
+    --rf-distance: 6px;
+    animation: rf-enter var(--rf-dur-slow) var(--rf-ease-emphasized) both;
   }
 
   .modal-backdrop,
   .modal-box[open]::backdrop {
-    animation: rf-fade 170ms var(--rf-ease-out);
+    animation: rf-fade-in var(--rf-dur) ease-out;
   }
 
   :is(.modal-backdrop .modal-box, .modal-box[open]) {
-    animation: rf-rise 210ms var(--rf-ease-out);
+    animation: rf-pop var(--rf-dur-slow) var(--rf-ease-emphasized);
   }
 
   .studio-shell :is(.tab-btn, .btn, .compact-nav button) {
-    transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+    transition: color var(--rf-dur-fast) ease, background-color var(--rf-dur-fast) ease, border-color var(--rf-dur-fast) ease, transform var(--rf-dur-fast) var(--rf-ease-out);
+  }
+
+  /* a press you can feel, on every button but the emergency stop */
+  .studio-shell :is(.btn, .compact-nav button):active:not(:disabled, .btn-estop) {
+    transform: scale(.97);
   }
 
   /* Keep emergency controls immediate and clear. */
@@ -156,5 +254,15 @@
       transform: translateY(-4px);
       box-shadow: 0 18px 40px #12322a1f;
     }
+  }
+}
+
+@keyframes rf-spin {
+  to { rotate: 360deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-loading-inline .rf-progress {
+    animation-duration: 2.4s;
   }
 }

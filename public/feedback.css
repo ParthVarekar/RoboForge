@@ -1,14 +1,24 @@
+/*
+ * Full-screen start-up, loading and error screens. Light and flat to match the landing page and the
+ * studio it opens into: neutral surface, ink type, one quiet progress line. Every animation here moves
+ * only opacity and transform, so it stays smooth while the app's code is still loading and parsing.
+ */
 .rf-screen,
 .rf-boot {
+  --rf-surface: #f4f6f8;
+  --rf-ink: #0e141b;
+  --rf-ink-muted: #5b6673;
+  --rf-line: #dfe4e9;
   min-height: 100vh;
   min-height: 100dvh;
   display: grid;
   place-items: center;
   padding: 24px;
   box-sizing: border-box;
-  background: radial-gradient(ellipse at 50% 14%, #123533 0%, transparent 58%), #0b141b;
-  color: #f2f7f7;
+  background: var(--rf-surface);
+  color: var(--rf-ink);
   font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
 .rf-feedback {
@@ -22,7 +32,7 @@
 
 .rf-screen .rf-feedback,
 .rf-boot .rf-feedback {
-  --rf-signal: #6ce8d2;
+  --rf-signal: var(--rf-ink);
   width: min(100%, 26rem);
 }
 
@@ -37,9 +47,10 @@
 }
 
 .rf-feedback h1 {
-  font-size: clamp(1.75rem, 5vw, 2.5rem);
-  line-height: 1.08;
-  letter-spacing: -.045em;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -.03em;
 }
 
 .rf-feedback h1:focus {
@@ -52,7 +63,7 @@
 }
 
 .rf-feedback p:not(.rf-feedback-title) {
-  color: #b8c9cc;
+  color: var(--rf-ink-muted, #5b6673);
   font-size: .9375rem;
   line-height: 1.55;
 }
@@ -60,38 +71,98 @@
 .rf-feedback-mark {
   display: grid;
   place-items: center;
-  width: 3.5rem;
-  height: 3.5rem;
-  margin-bottom: 5px;
-  border: 1px solid #355b59;
-  border-radius: 16px;
-  background: #142b2d;
-  color: var(--rf-signal);
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 6px;
+  border: 1px solid var(--rf-line, #dfe4e9);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--rf-ink, #0e141b);
   font: 700 1rem/1 'Cascadia Code', Consolas, monospace;
 }
 
 .rf-progress {
+  position: relative;
   display: block;
   overflow: hidden;
   width: 5rem;
-  height: 3px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--rf-signal) 25%, transparent);
+  height: 2px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--rf-signal) 14%, transparent);
 }
 
+/* indeterminate: a solid segment crossing the track, easing in and out */
 .rf-progress::after {
   content: '';
-  display: block;
-  width: 42%;
-  height: 100%;
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
   border-radius: inherit;
   background: var(--rf-signal);
-  animation: rf-progress 1.35s cubic-bezier(.45, 0, .55, 1) infinite alternate;
+  animation: rf-sweep 1.25s cubic-bezier(.45, 0, .2, 1) infinite;
+  will-change: transform;
 }
 
-@keyframes rf-progress {
-  from { transform: translateX(0); }
-  to { transform: translateX(138%); }
+@keyframes rf-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+
+/* ------------------------------------------------------------ brand loading (start-up and full-screen loading) */
+
+.rf-brand-loading {
+  gap: 0;
+  opacity: 0;
+  /* quick loads finish before this shows, so there is no flash */
+  animation: rf-appear 280ms ease-out 160ms forwards;
+}
+
+.rf-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rf-brand-mark {
+  display: block;
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+
+.rf-brand-name {
+  font-size: 1.0625rem;
+  font-weight: 650;
+  letter-spacing: -.02em;
+  color: var(--rf-ink);
+}
+
+.rf-brand-name span {
+  font-weight: 450;
+  color: var(--rf-ink-muted);
+}
+
+.rf-brand-loading .rf-progress {
+  width: 9.5rem;
+  margin-top: 22px;
+}
+
+.rf-brand-loading .rf-feedback-title {
+  margin-top: 12px;
+  font-size: .8125rem;
+  font-weight: 450;
+  letter-spacing: 0;
+  color: var(--rf-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.rf-brand-loading.rf-continuing {
+  animation: none;
+  opacity: 1;
+}
+
+@keyframes rf-appear {
+  to { opacity: 1; }
 }
 
 .rf-actions {
@@ -107,40 +178,46 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 44px;
+  min-height: 40px;
   padding: 0 16px;
-  border: 1px solid #4b656a;
-  border-radius: 9px;
-  background: transparent;
-  color: #f2f7f7;
-  font: 650 .875rem/1 'Inter', 'Segoe UI', system-ui, sans-serif;
+  border: 1px solid var(--rf-line, #dfe4e9);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--rf-ink, #0e141b);
+  font: 600 .875rem/1 'Inter', 'Segoe UI', system-ui, sans-serif;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 160ms ease, border-color 160ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease;
 }
 
 .rf-action:hover {
-  background: #193034;
-  border-color: #99b8b9;
+  background: #eef1f4;
+  border-color: #c9d1d9;
 }
 
 .rf-action-primary {
   border-color: transparent;
-  background: #80e9d5;
-  color: #102b29;
+  background: var(--rf-ink, #0e141b);
+  color: #fff;
 }
 
 .rf-action-primary:hover {
   border-color: transparent;
-  background: #b1f6e9;
+  background: #2a333d;
+}
+
+.rf-action:disabled {
+  opacity: .6;
+  cursor: progress;
 }
 
 .rf-action:focus-visible {
-  outline: 2px solid #a1f4e4;
+  outline: 2px solid var(--rf-ink, #0e141b);
   outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rf-progress::after { animation: none; }
+  .rf-progress::after { animation: none; left: 30%; }
   .rf-action { transition: none; }
+  .rf-brand-loading { animation: none; opacity: 1; }
 }

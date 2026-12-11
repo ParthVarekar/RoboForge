@@ -3,17 +3,43 @@ import { AlertTriangle, ArrowLeft, MapPinOff, RotateCw } from 'lucide-react';
 
 type LoadingVariant = 'screen' | 'panel' | 'viewport' | 'preview' | 'circuit' | 'export' | 'inline';
 
+/** The RoboForge mark and name, for full-screen loading (index.html has the same markup for start-up). */
+function BrandLockup() {
+  return (
+    <span className="rf-brand" aria-hidden="true">
+      <svg className="rf-brand-mark" viewBox="0 0 32 32" focusable="false">
+        <rect width="32" height="32" rx="8" fill="#0e141b" />
+        <path d="M9 12h14v10H9zM12 8h8v4h-8z" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinejoin="round" />
+        <circle cx="13" cy="17" r="1.6" fill="#fff" />
+        <circle cx="19" cy="17" r="1.6" fill="#fff" />
+      </svg>
+      <span className="rf-brand-name">RoboForge <span>Studio</span></span>
+    </span>
+  );
+}
+
 export function LoadingState({ label, variant = 'panel' }: { label: string; variant?: LoadingVariant }) {
-  const content = (
-    <div className="rf-feedback rf-loading" role="status">
-      {variant === 'screen' && <span className="rf-feedback-mark" aria-hidden="true">RF</span>}
-      <p className="rf-feedback-title">{label}</p>
-      <span className="rf-progress" aria-hidden="true" />
+  // Taking over from the start-up screen: show at once, so the loader doesn't blink out and back in.
+  const [continuing] = useState(() => variant === 'screen' && typeof document !== 'undefined' && Boolean(document.querySelector('.rf-boot')) && performance.now() > 440);
+  if (variant === 'screen') {
+    return (
+      <main className="rf-screen">
+        <div className={`rf-feedback rf-loading rf-brand-loading${continuing ? ' rf-continuing' : ''}`} role="status">
+          <BrandLockup />
+          <span className="rf-progress" aria-hidden="true" />
+          <p className="rf-feedback-title">{label}</p>
+        </div>
+      </main>
+    );
+  }
+  return (
+    <div className={`rf-loading-region rf-loading-${variant}`}>
+      <div className="rf-feedback rf-loading" role="status">
+        <p className="rf-feedback-title">{label}</p>
+        <span className="rf-progress" aria-hidden="true" />
+      </div>
     </div>
   );
-
-  if (variant === 'screen') return <main className="rf-screen">{content}</main>;
-  return <div className={`rf-loading-region rf-loading-${variant}`}>{content}</div>;
 }
 
 interface ErrorScreenProps {
