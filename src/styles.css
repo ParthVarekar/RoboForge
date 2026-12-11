@@ -444,6 +444,21 @@ body:has(.studio-shell),
 
 .search-box:focus {
   border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.search-note {
+  font-size: 11px;
+  color: var(--text-secondary);
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--bg-hover);
+}
+
+.chip-count {
+  margin-left: 5px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
 }
 
 .part-card {

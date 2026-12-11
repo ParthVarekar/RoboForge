@@ -613,6 +613,17 @@ function mechanical(): void {
   ] as const) {
     part(`enclosure_${w}x${d}x${h}`, `${w.toString()} x ${d} x ${h} mm ${desc.includes('IP65') ? 'IP65 Enclosure' : 'Project Box'}`, X, desc, aliases, { shape: 'box', w, h, d, color: desc.includes('IP65') ? '#9e9e9e' : '#1a1a1a' });
   }
+  // wiring supplies: on the bench every connection is drawn as a wire, these are for the bill of materials
+  for (const [ends, slug] of [['Male-Male', 'mm'], ['Male-Female', 'mf'], ['Female-Female', 'ff']] as const) {
+    for (const cm of [10, 20, 30]) {
+      part(`jumper_wires_${slug}_${cm}cm`, `Dupont Jumper Wires ${ends} ${cm} cm (40 pcs)`, X, `Ribbon of 40 pre-crimped ${ends.toLowerCase()} jumper wires, 2.54 mm Dupont ends, for breadboards and headers`,
+        [`${ends.toLowerCase().replace('-', ' ')} jumper wires`, `${slug} jumper wires`, 'jumper wires', 'jumper wire', 'dupont wires', 'dupont cables', 'breadboard wires'], { shape: 'box', w: 60, h: 4, d: 30, color: '#8e44ad' });
+    }
+  }
+  part('jumper_wire_kit_140', 'Solid-Core Breadboard Jumper Wire Kit (140 pcs)', X, 'Pre-cut and bent 22 AWG solid jumpers in 14 lengths, for flat breadboard wiring', ['jumper wire kit', 'breadboard jumper kit', 'solid core jumpers'], { shape: 'box', w: 80, h: 18, d: 50, color: '#ecf0f1' });
+  for (const awg of [22, 24, 26, 28]) part(`hookup_wire_${awg}awg`, `Hook-up Wire ${awg} AWG Stranded (6 colours)`, X, `Spools of ${awg} AWG stranded PVC hook-up wire for soldered connections`, [`${awg} awg wire`, 'hookup wire', 'hook up wire', 'stranded wire'], { shape: 'cyl', w: 50, h: 30, d: 50, color: '#c0392b' });
+  part('silicone_wire_18awg', 'Silicone Wire 18 AWG (red + black)', X, 'Flexible high-strand silicone wire for battery and motor leads', ['silicone wire', '18 awg wire', 'battery wire'], { shape: 'cyl', w: 50, h: 30, d: 50, color: '#e74c3c' });
+  part('heat_shrink_kit', 'Heat-Shrink Tubing Kit (2:1, assorted)', X, 'Assorted 2:1 heat-shrink sleeves for insulating solder joints', ['heat shrink', 'heat shrink tubing', 'heatshrink'], { shape: 'box', w: 90, h: 20, d: 60, color: '#2c3e50' });
   part('case_rpi', 'Raspberry Pi Case (with fan)', X, 'Case for Pi 4 / Pi 5 with a fan mount', ['raspberry pi case', 'pi case'], { shape: 'box', w: 94, h: 30, d: 65, color: '#d32f2f' });
   part('case_arduino_uno', 'Arduino Uno Case (ABS)', X, 'Clear or black case for an Uno', ['arduino case', 'uno case'], { shape: 'box', w: 75, h: 20, d: 58, color: '#e0f7fa' });
 

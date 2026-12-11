@@ -107,6 +107,12 @@ describe('DIY catalog and project layouts', () => {
     expect(parseStudioProjectFile(serializeStudioProject(build.project)).components).toEqual(build.project.components);
   });
 
+  it('reads "bare" as describing a named chip, not as a part of its own', () => {
+    const plan = offlineTurn('A parts layout with NPG Lite, a bare ATtiny 85, and two NE555P.', null).plan!;
+    expect(plan.platform).toBe('layout');
+    expect(assemble(plan).project.components.map(({ kind }) => kind)).toEqual(['lib_udl_npg_lite', 'attiny85_pdip', 'ne555p', 'ne555p']);
+  });
+
   it('retains verified catalog parts with the existing rover wiring and preserves manual parts on a platform switch', () => {
     const plan = offlineTurn('A rover with an ultrasonic sensor, an FS90R, a GPS module and a BME280.', null).plan!;
     const build = assemble(plan);

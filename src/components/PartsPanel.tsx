@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import type React from 'react';
 import { CheckCircle2, Circle, Plus } from 'lucide-react';
-import { PART_CATEGORIES, PARTS_CATALOG } from '../catalog/partsCatalog';
+import { PART_CATEGORIES, PARTS_CATALOG, type PartSpec } from '../catalog/partsCatalog';
+import { searchParts, warmSearchIndex } from '../catalog/catalogSearch';
 import { getPartCapabilities } from '../catalog/partCapabilities';
 import { componentReferenceCount, loadComponentReferences, referenceCategories, searchComponentReferences, type ReferenceCategory } from '../catalog/componentDiscovery';
 import type { CircuitAnalysis } from '../engine/circuit';
@@ -43,7 +44,7 @@ function PartThumb({ kind, alt }: { kind: ComponentKind; alt: string }): React.R
   }, [kind]);
   return (
     <div ref={image} className="part-thumb">
-      {src ? <img src={src} alt={alt} draggable={false} /> : <span>{src === null ? '3D preview unavailable' : '3D preview'}</span>}
+      {src ? <img src={src} alt={alt} draggable={false} /> : src === null ? <span>3D preview unavailable</span> : <span className="part-thumb-skeleton" aria-label="Loading 3D preview" role="img" />}
     </div>
   );
 }
@@ -68,8 +69,6 @@ type LeftTab = 'parts' | 'shapes' | 'tasks';
 const PARTS_PER_PAGE = 32;
 const hardwareParts = Object.values(PARTS_CATALOG).filter((part) => part.category !== 'CAD Shapes');
 const shapeParts = Object.values(PARTS_CATALOG).filter((part) => part.category === 'CAD Shapes');
-const searchKey = (value: string) => value.toLowerCase().replaceAll(/[µμ]/g, 'u').replaceAll('ω', 'ohm').replace(/[^a-z0-9]/g, '');
-const hardwareSearch = hardwareParts.map((part) => ({ part, key: searchKey([part.kind, part.name, part.description, part.category, part.mpn].join(' ')) }));
 
 /**
  * Left CAD sidebar with three tabs: searchable hardware Parts (with rendered 3D thumbnails,
@@ -84,7 +83,12 @@ export function PartsPanel({ analysis, onAddPart }: PartsPanelProps): React.Reac
   const [referenceStatus, setReferenceStatus] = useState<'idle' | 'ready' | 'failed'>('idle');
   const [page, setPage] = useState(0);
 
-  const q = query.trim();
+  // the box updates on every key; the results follow at a lower priority so typing never waits on them
+  const q = useDeferredValue(query.trim());
+  useEffect(() => {
+    const idle = window.requestIdleCallback?.(() => warmSearchIndex(), { timeout: 4000 });
+    return () => { if (idle !== undefined) window.cancelIdleCallback?.(idle); };
+  }, []);
   const wantsReferences = Boolean(q || referencesOnly) && !simulatedOnly;
   useEffect(() => {
     if (!wantsReferences) return;
@@ -94,11 +98,17 @@ export function PartsPanel({ analysis, onAddPart }: PartsPanelProps): React.Reac
     });
     return () => { active = false; };
   }, [wantsReferences, q]);
-  const terms = q.split(/\s+/).map(searchKey).filter(Boolean);
   const references = wantsReferences ? searchComponentReferences(q, activeCat) : [];
-  const filteredParts = referencesOnly ? [] : hardwareSearch.filter(({ part, key }) =>
-    (activeCat === 'All' || part.category === activeCat) && terms.every((term) => key.includes(term)) &&
-    (!simulatedOnly || getPartCapabilities(part.kind).behavior));
+  // ranked search over every part (catalog/catalogSearch.ts); the catalog order when there is no query
+  const search = useMemo(() => (q ? searchParts(q) : null), [q]);
+  const matches = useMemo<PartSpec[]>(() => (search ? search.hits.map(({ kind }) => PARTS_CATALOG[kind]!) : hardwareParts)
+    .filter((part) => !simulatedOnly || getPartCapabilities(part.kind).behavior), [search, simulatedOnly]);
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const part of matches) counts.set(part.category, (counts.get(part.category) ?? 0) + 1);
+    return counts;
+  }, [matches]);
+  const filteredParts = referencesOnly ? [] : matches.filter((part) => activeCat === 'All' || part.category === activeCat);
   const totalResults = filteredParts.length + references.length;
   const first = page * PARTS_PER_PAGE;
   const end = Math.min(first + PARTS_PER_PAGE, totalResults);
@@ -152,11 +162,15 @@ export function PartsPanel({ analysis, onAddPart }: PartsPanelProps): React.Reac
           <input
             type="text"
             className="search-box"
-            placeholder="Search parts: ESP32, OLED, motor..."
+            placeholder={`Search ${hardwareParts.length.toLocaleString('en-IN')} parts: LED, 10k, ESP32, HC-SR04`}
             aria-label="Search parts"
             value={query}
             onChange={(ev) => { setQuery(ev.target.value); setPage(0); }}
+            onKeyDown={(ev) => { if (ev.key === 'Escape' && query) { ev.preventDefault(); setQuery(''); setPage(0); } }}
           />
+          {search && !search.exact && !referencesOnly && filteredParts.length > 0 && (
+            <div className="search-note" role="note">No part matches every word. Showing the closest parts.</div>
+          )}
 
           <div className="tabs-bar" role="group" aria-label="Catalog view">
             <button type="button" className={`tab-btn ${!referencesOnly ? 'active' : ''}`} aria-pressed={!referencesOnly}
@@ -171,7 +185,7 @@ export function PartsPanel({ analysis, onAddPart }: PartsPanelProps): React.Reac
               className={`btn btn-sm ${activeCat === 'All' ? 'btn-accent' : ''}`}
               onClick={() => { setActiveCat('All'); setPage(0); }}
             >
-              All {referencesOnly ? componentReferenceCount() : hardwareParts.length}
+              All {referencesOnly ? componentReferenceCount() : (q ? matches.length : hardwareParts.length)}
             </button>
             {categories.map((cat) => (
               <button
@@ -181,6 +195,7 @@ export function PartsPanel({ analysis, onAddPart }: PartsPanelProps): React.Reac
                 onClick={() => { setActiveCat(cat); setPage(0); }}
               >
                 {cat}
+                {q && !referencesOnly && <span className="chip-count">{categoryCounts.get(cat) ?? 0}</span>}
               </button>
             ))}
           </div>
@@ -203,7 +218,7 @@ export function PartsPanel({ analysis, onAddPart }: PartsPanelProps): React.Reac
               : <span role="status">{resultsLabel}</span>}
             <button className="btn btn-sm" type="button" disabled={end >= totalResults} onClick={() => setPage(page + 1)}>Next</button>
           </div>
-          {visibleParts.map(({ part }) => {
+          {visibleParts.map((part) => {
             const capabilities = getPartCapabilities(part.kind);
             return (
             <div
