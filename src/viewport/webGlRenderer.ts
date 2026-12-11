@@ -10,5 +10,8 @@ export function createWebGlRenderer(options: WebGLRendererParameters): WebGLRend
     preserveDrawingBuffer: options.preserveDrawingBuffer,
   });
   if (!context) throw new Error('WebGL 2 is unavailable.');
-  return new WebGLRenderer({ ...options, canvas, context });
+  const renderer = new WebGLRenderer({ ...options, canvas, context });
+  // Reading shader logs forces the page to wait for every compile; keep that check for development only.
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
+  return renderer;
 }

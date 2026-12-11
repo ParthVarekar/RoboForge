@@ -323,9 +323,12 @@ export class WorkbenchScene {
    * Updates which component or wire is highlighted in the 3D workbench.
    */
   public setSelection(componentId: string | null, wireId: string | null): void {
+    // Only the selected wire is drawn differently; picking or clearing a part needs no new wire meshes.
+    const wireChanged = wireId !== this.selectedWireId;
     this.selectedComponentId = componentId;
     this.selectedWireId = wireId;
-    this.rebuildWires();
+    if (wireChanged) this.rebuildWires();
+    this.redraw = true;
     this.syncTransformAttachment();
   }
 
