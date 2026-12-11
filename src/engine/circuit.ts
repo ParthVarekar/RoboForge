@@ -59,6 +59,8 @@ export interface SensorWiringStatus {
    */
   ledPins: Array<{ componentId: string; gpio: number | null; hasSeriesResistor: boolean; relay?: { componentId: string; closedWhenOn: boolean } }>;
   buttonPins: Array<{ componentId: string; gpio: number | null }>;
+  /** TCRT5000 line sensors: the GPIOs their DO and AO reach, and whether VCC/GND supply them. */
+  lineSensors: Array<{ componentId: string; doGpio: number | null; aoGpio: number | null; powered: boolean }>;
   /** Hobby servos: validated supply voltage is retained for the FS90R speed model. */
   servos: Array<{ componentId: string; kind: ComponentKind; gpio: number | null; powered: boolean; voltage?: number }>;
   /** Active buzzers accept a HIGH or tone; external-drive piezos require a tone. */
@@ -822,6 +824,17 @@ function resolveSensorsAndCheck(
     buttonPins.push({ componentId: btn.id, gpio });
   }
 
+  // TCRT5000 line sensors
+  const lineSensors: SensorWiringStatus['lineSensors'] = [];
+  for (const sensor of project.components.filter((c) => c.kind === 'line_tcrt5000')) {
+    lineSensors.push({
+      componentId: sensor.id,
+      doGpio: pinToNet.get(pinKey({ componentId: sensor.id, pinId: 'DO' }))?.gpioNumbers[0] ?? null,
+      aoGpio: pinToNet.get(pinKey({ componentId: sensor.id, pinId: 'AO' }))?.gpioNumbers[0] ?? null,
+      powered: isPoweredByNet(sensor, 'VCC', 'GND', pinToNet, 3.0, 5.6),
+    });
+  }
+
   // LEDs
   const kindOf = new Map(project.components.map((c) => [c.id, c.kind]));
   const ledPins: SensorWiringStatus['ledPins'] = [];
@@ -1057,6 +1070,7 @@ function resolveSensorsAndCheck(
     camPowered,
     ledPins,
     buttonPins,
+    lineSensors,
     servos,
     buzzers,
     relays,

@@ -14,6 +14,7 @@ const modeled: Partial<Record<ComponentKind, ModeledFeature>> = {
   led_5mm: { label: 'LED output behavior', limit: 'Brightness follows the virtual pin state.' },
   tactile_button: { label: 'Switch input behavior', limit: 'Press and release feed a virtual GPIO input.' },
   mpu6050: { label: 'Synthetic yaw', limit: 'The virtual IMU helper reports simulated yaw and yaw rate.' },
+  line_tcrt5000: { label: 'Floor line sensing', limit: 'In the arena, DO reads HIGH over the black line and AO follows floor reflectance under the sensor. Ambient IR, height and the trimmer threshold are outside this model.' },
   hcsr04: { label: 'Synthetic range', limit: 'Distance comes from the bench input or the arena ray model.' },
   esp32_cam: { label: 'Synthetic camera view', limit: 'Power enables an arena view. Camera firmware and Wi-Fi are outside this model.' },
   oled_ssd1306: { label: 'Display library behavior', limit: 'Supported Adafruit_SSD1306 and Adafruit_GFX calls draw to a framebuffer.' },
