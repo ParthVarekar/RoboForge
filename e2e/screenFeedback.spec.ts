@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Route } from '@playwright/test';
 
 const developersChunk = /\/(?:assets\/DevelopersPage-[^/?]+\.js|src\/landing\/DevelopersPage\.tsx)(?:\?.*)?$/;
 const entryScript = /\/(?:assets\/index-[^/?]+\.js|src\/main\.tsx)(?:\?.*)?$/;
@@ -51,9 +51,13 @@ test('@e2e a pending route shows loading and a failed chunk can be reloaded', as
 });
 
 test('@e2e startup failure and an unknown route offer recovery', async ({ page }) => {
-  await page.route(entryScript, (route) => route.abort(), { times: 1 });
+  // the app script stays unreachable until the network comes back (Firefox retries a failed module fetch once,
+  // so a single blocked request is not an outage there)
+  const outage = (route: Route) => route.abort();
+  await page.route(entryScript, outage);
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'RoboForge couldn’t start' })).toBeVisible();
+  await page.unroute(entryScript, outage);
   await page.getByRole('button', { name: 'Reload page' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Wire, code, and fly real hardware in one bench.');
 

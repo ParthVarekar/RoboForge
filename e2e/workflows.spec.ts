@@ -151,34 +151,41 @@ test('@visual the Vishay CRCW expansion renders each package and places the exac
   expect(errors).toEqual([]);
 });
 
-test('@e2e the DIY catalog retains bare chips and documented references in a real parts layout', async ({ page }, info) => {
+test('@e2e the DIY catalog places the NPG Lite and bare chips, with documented references, in a real parts layout', async ({ page }, info) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/#app?preset=blank_bench');
   const library = page.getByRole('complementary', { name: 'Parts library' });
   const search = library.getByRole('textbox', { name: 'Search parts' });
+  // the NPG Lite is a workbench part (with its maker's documentation named), even under its common misspelling
   await search.fill('NPG Light Neuro Playground');
-  const reference = library.getByRole('article').filter({ hasText: 'Neuro PlayGround (NPG) Lite' });
-  await expect(reference.getByText('Reference only')).toBeVisible();
-  await expect(reference.getByRole('link', { name: 'Manufacturer documentation' })).toHaveAttribute('href', /upsidedownlabs\.tech/);
-  await reference.screenshot({ path: info.outputPath('npg-lite-reference.png') });
+  const npg = library.getByRole('button', { name: /Upside Down Labs NPG Lite/ });
+  await expect(npg).toBeVisible();
+  await expect(npg).toContainText('docs.upsidedownlabs.tech');
+  await npg.screenshot({ path: info.outputPath('npg-lite-part.png') });
   await search.fill('ATtiny 85');
   const tiny = library.getByRole('button', { name: /Microchip ATtiny85-20PU/ });
   const picture = tiny.getByRole('img', { name: 'Microchip ATtiny85-20PU' });
   await expect(picture.or(tiny.getByText('3D preview unavailable'))).toBeVisible();
   if (info.project.name === 'chromium') await expect(picture).toBeVisible();
   await tiny.screenshot({ path: info.outputPath('bare-attiny85.png') });
+  // a package the bench has no model for is listed as a documented supplier reference
+  const reference = library.getByRole('article').filter({ hasText: 'ATTINY85-20SU' });
+  await expect(reference.getByText('Reference only')).toBeVisible();
+  await expect(reference.getByRole('link')).toHaveAttribute('href', /^https:\/\//);
 
   const panels = page.getByRole('group', { name: 'Project panels' });
   await panels.getByRole('button', { name: 'Design' }).click();
   await page.getByPlaceholder('What should it do?').fill('A parts layout with NPG Lite, a bare ATtiny 85, and two NE555P.');
   await page.getByRole('button', { name: 'Send', exact: true }).click();
-  await expect(page.getByText(/Its workbench model is pending/).first()).toBeVisible();
+  // "a bare ATtiny 85" names the ATtiny; "bare" adds no part of its own
+  await expect(page.getByText('Upside Down Labs NPG Lite').first()).toBeVisible();
+  await expect(page.getByText(/Piezo/)).toHaveCount(0);
   const apply = page.getByRole('button', { name: 'Build on the bench' });
   await expect(apply).toBeEnabled();
   await apply.click();
   await panels.getByRole('button', { name: 'Serial' }).click();
-  await expect(page.getByText(/Design built: .*\(3 steps\)/)).toBeVisible();
+  await expect(page.getByText(/Design built: .*\(4 steps\)/)).toBeVisible();
 
   await page.getByRole('button', { name: 'Build it for real' }).click();
   const dialog = page.getByRole('dialog', { name: 'Build package' });
@@ -189,7 +196,7 @@ test('@e2e the DIY catalog retains bare chips and documented references in a rea
   const path = info.outputPath('diy-layout-netlist.json');
   await download.saveAs(path);
   const netlist = JSON.parse(await readFile(path, 'utf8')) as { components: Array<{ kind: string }>; wires: unknown[] };
-  expect(netlist.components.map(({ kind }) => kind)).toEqual(['attiny85_pdip', 'ne555p', 'ne555p']);
+  expect(netlist.components.map(({ kind }) => kind)).toEqual(['lib_udl_npg_lite', 'attiny85_pdip', 'ne555p', 'ne555p']);
   expect(netlist.wires).toEqual([]);
   expect(errors).toEqual([]);
 });
