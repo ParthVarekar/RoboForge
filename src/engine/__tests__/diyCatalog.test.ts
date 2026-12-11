@@ -53,7 +53,8 @@ describe('DIY catalog and project layouts', () => {
 
   it('indexes licensed supplier records by maker, family, MPN and SKU without creating substitute models', () => {
     const references = searchComponentReferences('');
-    expect(references.filter(({ source }) => source === 'DigiKey listing')).toHaveLength(1068);
+    // 1068 listings, less the 55 whose exact MPN is a placeable catalog part (the generated library) and so not a reference
+    expect(references.filter(({ source }) => source === 'DigiKey listing')).toHaveLength(1013);
     expect(references.filter(({ source }) => source === 'ThingsBoard IoT Hub')).toHaveLength(142);
     expect(new Set(references.map(({ id }) => id)).size).toBe(references.length);
     expect(searchComponentReferences('3M5607CT-ND', 'Connectors')[0]).toMatchObject({ name: '3M 2908-05WB-MG' });
@@ -118,13 +119,15 @@ describe('DIY catalog and project layouts', () => {
     expect(verifyDesign(assemble(edit), edit)).toEqual([]);
   });
 
-  it('finds the NPG Lite reference and keeps the available components in a combined request', () => {
-    const reference = offlineTurn('Build an NPG Light Neuro Playground by Upside Down Labs', null);
-    expect(reference.plan).toBeNull();
-    expect(reference.reply).toContain('catalog reference');
+  it('places the NPG Lite as a workbench part, alone or with other components', () => {
+    const npg = offlineTurn('Build an NPG Light Neuro Playground by Upside Down Labs', null);
+    expect(npg.plan?.parts.map(({ kind }) => kind)).toEqual(['lib_udl_npg_lite']);
+    expect(npg.reply).not.toMatch(/not available|unavailable|pending/i);
     const mixed = offlineTurn('A parts layout with NPG Lite and an NE555P.', null);
-    expect(mixed.plan!.parts.map(({ kind }) => kind)).toEqual(['ne555p']);
-    expect(mixed.reply).toContain('workbench model is pending');
+    expect(mixed.plan!.parts.map(({ kind }) => kind)).toEqual(['lib_udl_npg_lite', 'ne555p']);
+    const build = assemble(mixed.plan!);
+    expect(build.project.components.map(({ kind }) => kind)).toEqual(['lib_udl_npg_lite', 'ne555p']);
+    expect(verifyDesign(build, mixed.plan!)).toEqual([]);
   });
 
   it('accepts a provider plan containing verified parts outside automatic wiring', () => {

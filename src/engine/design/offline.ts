@@ -1,8 +1,10 @@
 import type { ComponentKind } from '../../schema/projectSchema';
 import { findComponentReferences } from '../../catalog/componentDiscovery';
 import { findComponentMentions } from '../../catalog/componentMentions';
+import { closestPartsFor } from '../../catalog/catalogSearch';
 import { getPartSpec } from '../../catalog/partsCatalog';
 import { isAutomaticPart, isPlatformPart, PLATFORM_INFO, type BuildPlan, type PlanPart, type Platform } from './plan';
+import { recipeFor, recipeParts } from './recipes';
 
 /**
  * The design chat without an AI: reads what the user wants from plain words and makes a build plan. Used when no
@@ -68,7 +70,7 @@ function negated(t: string, index: number): boolean {
 }
 
 /** Modules the words ask for, at most one screen kind (the most specific wins). */
-function modulesIn(t: string): { want: PlanPart[]; unwanted: Set<ComponentKind> } {
+function modulesIn(t: string): { want: PlanPart[]; unwanted: Set<ComponentKind>; genericText: string } {
   const want: PlanPart[] = [];
   const unwanted = new Set<ComponentKind>();
   const mentions = findComponentMentions(t);
@@ -110,7 +112,7 @@ function modulesIn(t: string): { want: PlanPart[]; unwanted: Set<ComponentKind> 
       want.push({ kind, qty: quantityNear(t, start), role: partLabel(kind), placement: 'any', locked: true });
     }
   }
-  return { want, unwanted };
+  return { want, unwanted, genericText };
 }
 
 /** Sensible add-ons when the user leaves the choice to the planner. */
@@ -177,6 +179,15 @@ export function offlineTurn(text: string, current: BuildPlan | null, history: re
       } else parts.push(w);
     }
     parts = parts.filter((p) => !isPlatformPart(platform, p.kind));
+    if (!want.length && !unwanted.size && /\b(add|include|put|attach|use|with|plus|also)\b/.test(t)) {
+      for (const kind of closestPartsFor(withoutNegated(t.replace(/\b(add|include|put|attach|use|also|please|can you|could you)\b/g, ' ')), 4)) {
+        if (!isPlatformPart(platform, kind) && !parts.some((p) => p.kind === kind)) {
+          const part: PlanPart = { kind, qty: 1, role: partLabel(kind), placement: 'any', locked: true };
+          want.push(part);
+          parts.push(part);
+        }
+      }
+    }
     const changed = platform !== current.platform || want.length > 0 || unwanted.size > 0;
     if (!changed) {
       return { reply: referencesFor(t).trim() || 'Name a component to add, remove or swap, or build the current plan.', plan: current };
@@ -193,32 +204,62 @@ export function offlineTurn(text: string, current: BuildPlan | null, history: re
     return { reply: `Plan updated. ${said.join(', ')}.${manualNote(platform, parts)}${referencesFor(t)}`, plan };
   }
 
-  const { want, unwanted } = modulesIn(all);
+  const { want, unwanted, genericText } = modulesIn(all);
   const platform = platformOf(all);
   const references = referencesFor(all);
-  if (!want.length && references) return { reply: `${references.trim()} Name any other components you want staged on the workbench.`, plan: null };
-  if (platform === 'layout' && want.length === 0) return { reply: 'Which components should the parts layout include?', plan: null };
-  if (!platform && !letAi && !want.length) {
+  // a project idea in the words the named parts leave over ("a plant watering system with an ESP32")
+  // (only when the request leaves the parts open: one named part at most besides what the platform brings)
+  const idea = platform === 'layout' ? null : recipeFor(genericText);
+  const recipe = idea && want.filter((p) => !isPlatformPart(idea.platform, p.kind)).length <= 1 ? idea : null;
+  // things named that are not exact catalog names: the closest catalog part for each listed phrase that the named
+  // parts, the automatic modules, the platform and the project idea leave over ("a Teensy synth with a 6.35 mm jack")
+  const closest = closestPartsFor(withoutNegated(leftover(genericText, recipe?.words)))
+    .filter((kind) => !unwanted.has(kind) && !want.some((p) => p.kind === kind));
+  if (!want.length && !recipe && !closest.length && references) return { reply: `${references.trim()} Name any other components you want staged on the workbench.`, plan: null };
+  if (platform === 'layout' && want.length === 0 && closest.length === 0) return { reply: 'Which components should the parts layout include?', plan: null };
+  if (!platform && !letAi && !want.length && !recipe && !closest.length) {
     return {
       reply: 'What should it do? You can name the components for a parts layout or start with a rover, quadcopter, or powered bench project.',
       plan: null,
     };
   }
-  const chosen = platform ?? (want.length ? 'layout' : 'rover');
+  const chosen: Platform = recipe ? (platform === 'drone' ? 'drone' : recipe.platform) : platform ?? (want.length || closest.length ? 'layout' : 'rover');
   let parts = want.filter((p) => !isPlatformPart(chosen, p.kind) && !unwanted.has(p.kind));
+  for (const kind of closest) if (!isPlatformPart(chosen, kind)) parts.push({ kind, qty: 1, role: partLabel(kind), placement: 'any', locked: true });
+  if (recipe) {
+    for (const p of recipeParts(recipe)) if (!unwanted.has(p.kind) && !isPlatformPart(chosen, p.kind) && !parts.some((q) => q.kind === p.kind)) parts.push(p);
+  }
   if (parts.length === 0 || letAi) {
     for (const d of DEFAULTS[chosen]) if (!unwanted.has(d.kind) && !parts.some((p) => p.kind === d.kind)) parts.push({ ...d });
   }
-  parts = parts.slice(0, 10);
+  parts = parts.slice(0, 12);
   const plan: BuildPlan = {
-    title: titleFor(chosen, parts),
+    title: recipe ? `${recipe.name[0]!.toUpperCase()}${recipe.name.slice(1)}`.slice(0, 80) : titleFor(chosen, parts),
     summary: text.trim().slice(0, 400),
     platform: chosen,
     parts,
   };
   const listed = parts.map((p) => `${p.qty > 1 ? `${p.qty} x ` : ''}${partLabel(p.kind)}${p.kind === 'hcsr04' && p.placement === 'back' ? ' (rear)' : ''}`).join(', ');
+  const basis = recipe ? ` These are the usual parts for a ${recipe.name}; add, remove or swap any of them.` : closest.length ? ' These are the closest catalog parts to what you named; ask for an exact model to swap one.' : '';
   return {
-    reply: `Here is a ${PLATFORM_INFO[chosen].name} with ${listed || 'the platform components'}.${manualNote(chosen, parts)}${references} Review the blueprint before building.`,
+    reply: `Here is a ${PLATFORM_INFO[chosen].name} with ${listed || 'the platform components'}.${basis}${manualNote(chosen, parts)}${references} Review the blueprint before building.`,
     plan,
   };
+}
+
+const PLATFORM_WORDS = /\b(drone|quad\w*|fly\w*|flight|multirotor|copter|rover|car|robot\w*|wheels?|vehicle|chassis|2wd|4wd|bench|desk|station|gadget|project|system|kit|build)\b/g;
+
+/** The words no named part, automatic module, platform or project idea has claimed. */
+function leftover(text: string, recipeWords?: RegExp): string {
+  // a phrase an automatic module or the project idea answers ("a 7 inch display") is taken as a whole
+  const claimed = [...MODULES.map((k) => k.words), ...(recipeWords ? [recipeWords] : [])];
+  return text.split(/[,;.\n]|\band\b|\bwith\b|\bplus\b|\busing\b/)
+    .filter((phrase) => !claimed.some((re) => re.test(phrase)))
+    .map((phrase) => phrase.replace(PLATFORM_WORDS, ' '))
+    .join(', ');
+}
+
+/** The request without its negated phrases ("no camera", "without a screen"), for the closest-part search. */
+function withoutNegated(text: string): string {
+  return text.replace(/\b(no|without|not|don'?t|dont|skip|remove|drop|except)\b[^,;.]*/g, ' ');
 }
