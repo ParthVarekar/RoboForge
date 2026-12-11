@@ -161,6 +161,7 @@ export const ArenaObstacleKindSchema = z.enum([
   'pillar',
   'sphere',
   'cylinder',
+  'shelf',
 ]);
 
 export const ArenaObstacleSchema = z.object({
@@ -179,6 +180,8 @@ export const ArenaEnvironmentSchema = z.enum([
   'warehouse_maze',
   'drone_course',
   'sandbox_open',
+  'line_track',
+  'obstacle_course',
 ]);
 
 export const ArenaConfigSchema = z.object({

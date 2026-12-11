@@ -17,16 +17,17 @@ export interface ArenaElementPaletteItem {
 }
 
 export const ARENA_ELEMENT_PALETTE: ArenaElementPaletteItem[] = [
-  { kind: 'wall', label: 'Wall', defaultSize: [1.8, 0.85, 0.14], defaultColor: '#475569' },
-  { kind: 'tree', label: 'Tree', defaultSize: [1.5, 3.8, 1.5], defaultColor: '#15803d' },
-  { kind: 'gate', label: 'Drone Gate', defaultSize: [1.8, 1.7, 0.18], defaultColor: '#06b6d4' },
-  { kind: 'box', label: 'Crate / Box', defaultSize: [0.45, 0.4, 0.45], defaultColor: '#64748b' },
-  { kind: 'cylinder', label: 'Cylinder', defaultSize: [0.45, 0.65, 0.45], defaultColor: '#0284c7' },
-  { kind: 'sphere', label: 'Boulder', defaultSize: [0.55, 0.55, 0.55], defaultColor: '#78716c' },
-  { kind: 'pillar', label: 'Pillar', defaultSize: [0.32, 2.2, 0.32], defaultColor: '#94a3b8' },
-  { kind: 'cone', label: 'Cone', defaultSize: [0.24, 0.36, 0.24], defaultColor: '#f97316' },
-  { kind: 'bag', label: 'Demo Bag', defaultSize: [0.3, 0.24, 0.24], defaultColor: '#d97706' },
-  { kind: 'ramp', label: 'Ramp', defaultSize: [0.7, 0.22, 0.95], defaultColor: '#b45309' },
+  { kind: 'wall', label: 'Wall', defaultSize: [1.8, 0.6, 0.12], defaultColor: '#d6d9de' },
+  { kind: 'tree', label: 'Tree', defaultSize: [1.6, 4.0, 1.6], defaultColor: '#2f5d3a' },
+  { kind: 'gate', label: 'Gate', defaultSize: [1.8, 1.7, 0.16], defaultColor: '#f26b1d' },
+  { kind: 'box', label: 'Crate', defaultSize: [0.45, 0.4, 0.45], defaultColor: '#b88a5a' },
+  { kind: 'shelf', label: 'Racking', defaultSize: [2.2, 1.6, 0.6], defaultColor: '#2f5aa8' },
+  { kind: 'cylinder', label: 'Barrel', defaultSize: [0.42, 0.62, 0.42], defaultColor: '#1f6fb2' },
+  { kind: 'sphere', label: 'Rock', defaultSize: [0.6, 0.45, 0.6], defaultColor: '#7b7d80' },
+  { kind: 'pillar', label: 'Pole', defaultSize: [0.12, 2.4, 0.12], defaultColor: '#e2e4e8' },
+  { kind: 'cone', label: 'Cone', defaultSize: [0.24, 0.36, 0.24], defaultColor: '#f26b1d' },
+  { kind: 'bag', label: 'Target Bag', defaultSize: [0.3, 0.24, 0.24], defaultColor: '#a4532b' },
+  { kind: 'ramp', label: 'Ramp', defaultSize: [0.7, 0.12, 0.95], defaultColor: '#6b7280' },
 ];
 
 /**
@@ -58,230 +59,207 @@ export function createArenaObstacle(
   };
 }
 
+type Placement = [id: string, label: string, x: number, z: number, size: Vec3, color: string, rotationY?: number];
+
+function place(kind: ArenaObstacleKind, items: Placement[]): ArenaObstacle[] {
+  return items.map(([id, label, x, z, size, color, rotationY = 0]) => ({ id, kind, label, position: [x, 0, z], size, color, rotationY }));
+}
+
+/** A deterministic sequence in [0, 1), so every visitor gets the same forest. */
+function seeded(seed: number): () => number {
+  let state = seed;
+  return () => {
+    state = (state * 16807) % 2147483647;
+    return (state - 1) / 2147483646;
+  };
+}
+
+const PINE_GREENS = ['#2b4f34', '#30573a', '#274a31', '#355f40'];
+const BROADLEAF_GREENS = ['#4a6b2f', '#557537', '#3f612b'];
+
 function buildForestObstacles(): ArenaObstacle[] {
-  // Deterministic pine/oak woodland with a clear central flight corridor & FPV gates
-  const treeCoords: Array<[number, number, number, string]> = [
-    [-6.2, -6.5, 4.4, '#166534'],
-    [-3.1, -7.2, 3.8, '#15803d'],
-    [3.4, -6.8, 4.6, '#14532d'],
-    [6.5, -5.8, 4.0, '#15803d'],
-    [-7.0, -2.8, 3.9, '#166534'],
-    [-3.8, -3.4, 4.5, '#15803d'],
-    [3.9, -3.1, 4.1, '#14532d'],
-    [6.8, -2.0, 4.7, '#166534'],
-    [-6.4, 0.8, 4.2, '#15803d'],
-    [-3.2, 0.4, 3.6, '#166534'],
-    [3.5, 0.9, 4.3, '#15803d'],
-    [6.6, 1.8, 3.9, '#14532d'],
-    [-5.8, 4.5, 4.4, '#166534'],
-    [-2.8, 4.8, 3.7, '#15803d'],
-    [2.9, 4.6, 4.1, '#166534'],
-    [6.2, 5.2, 4.5, '#14532d'],
-    [-7.2, 7.2, 4.0, '#15803d'],
-    [7.0, 7.0, 4.2, '#166534'],
-    [0.0, -6.6, 3.9, '#166534'],
-    [-5.0, -5.0, 3.4, '#15803d'],
-    [5.2, -4.4, 3.7, '#166534'],
-    [-4.8, 2.7, 3.5, '#14532d'],
-    [4.9, 3.0, 3.8, '#15803d'],
-  ];
-
-  const obs: ArenaObstacle[] = treeCoords.map(([x, z, h, color], i) => ({
-    id: `tree_${i + 1}`,
-    kind: 'tree',
-    label: `Pine Tree ${i + 1}`,
-    position: [x, 0, z],
-    size: [Number((h * 0.42).toFixed(2)), h, Number((h * 0.42).toFixed(2))],
-    color,
-    rotationY: Number(((i * 0.9) % (Math.PI * 2)).toFixed(2)),
-  }));
-
-  obs.push(
-    {
-      id: 'gate_forest_1',
-      kind: 'gate',
-      label: 'Forest Gate 1',
-      position: [0, 0, -0.8],
-      size: [2.2, 2.0, 0.2],
-      color: '#f97316',
-      rotationY: 0,
-    },
-    {
-      id: 'gate_forest_2',
-      kind: 'gate',
-      label: 'Forest Gate 2',
-      position: [0.6, 0, -4.4],
-      size: [2.2, 2.0, 0.2],
-      color: '#06b6d4',
-      rotationY: 0.25,
-    },
-    {
-      id: 'boulder_1',
-      kind: 'sphere',
-      label: 'Mossy Boulder 1',
-      position: [-2.1, 0, -1.6],
-      size: [0.85, 0.65, 0.85],
-      color: '#64748b',
-      rotationY: 0,
-    },
-    {
-      id: 'boulder_2',
-      kind: 'sphere',
-      label: 'Mossy Boulder 2',
-      position: [2.3, 0, 2.1],
-      size: [0.75, 0.55, 0.75],
-      color: '#78716c',
-      rotationY: 0,
-    },
-  );
-  return obs;
-}
-
-function buildWarehouseMazeObstacles(): ArenaObstacle[] {
+  const rand = seeded(20_731);
+  const trees: ArenaObstacle[] = [];
+  const spacing = 2.3;
+  for (let gx = -8.05; gx <= 8.1; gx += spacing) {
+    for (let gz = -8.05; gz <= 8.1; gz += spacing) {
+      const x = gx + (rand() - 0.5) * 1.1;
+      const z = gz + (rand() - 0.5) * 1.1;
+      // a clear flight and drive corridor up the middle, and room around the start
+      if (Math.abs(x) < 2.1) continue;
+      if (Math.abs(x) > 8.4 || Math.abs(z) > 8.4) continue;
+      const broadleaf = rand() < 0.32;
+      const height = broadleaf ? 3.4 + rand() * 1.4 : 3.8 + rand() * 1.8;
+      const palette = broadleaf ? BROADLEAF_GREENS : PINE_GREENS;
+      const n = trees.length + 1;
+      trees.push({
+        id: `tree_${n}`,
+        kind: 'tree',
+        label: `${broadleaf ? 'Oak' : 'Pine'} ${n}`,
+        position: [Number(x.toFixed(2)), 0, Number(z.toFixed(2))],
+        size: [Number((height * (broadleaf ? 0.5 : 0.4)).toFixed(2)), Number(height.toFixed(2)), Number((height * (broadleaf ? 0.5 : 0.4)).toFixed(2))],
+        color: palette[Math.floor(rand() * palette.length)]!,
+        rotationY: Number((rand() * Math.PI * 2).toFixed(2)),
+      });
+    }
+  }
   return [
-    {
-      id: 'wall_m1',
-      kind: 'wall',
-      label: 'West Partition',
-      position: [-1.45, 0, 1.0],
-      size: [3.1, 0.9, 0.16],
-      color: '#475569',
-      rotationY: 0,
-    },
-    {
-      id: 'wall_m2',
-      kind: 'wall',
-      label: 'East Partition',
-      position: [1.45, 0, -1.2],
-      size: [3.1, 0.9, 0.16],
-      color: '#475569',
-      rotationY: 0,
-    },
-    {
-      id: 'wall_m3',
-      kind: 'wall',
-      label: 'Center Spine Wall',
-      position: [-0.2, 0, -2.8],
-      size: [0.16, 0.9, 2.4],
-      color: '#64748b',
-      rotationY: 0,
-    },
-    {
-      id: 'box_m1',
-      kind: 'box',
-      label: 'Pallet Crate A',
-      position: [2.0, 0, 2.2],
-      size: [0.65, 0.55, 0.65],
-      color: '#b45309',
-      rotationY: 0.2,
-    },
-    {
-      id: 'box_m2',
-      kind: 'box',
-      label: 'Pallet Crate B',
-      position: [-2.1, 0, -2.5],
-      size: [0.7, 0.55, 0.5],
-      color: '#92400e',
-      rotationY: -0.15,
-    },
-    {
-      id: 'cone_m1',
-      kind: 'cone',
-      label: 'Apex Cone',
-      position: [0.85, 0, 0.0],
-      size: [0.24, 0.36, 0.24],
-      color: '#f97316',
-      rotationY: 0,
-    },
+    ...trees,
+    ...place('gate', [
+      ['gate_forest_1', 'Gate 1', 0, -0.8, [2.2, 2.0, 0.16], '#f26b1d'],
+      ['gate_forest_2', 'Gate 2', 0.4, -4.6, [2.2, 2.0, 0.16], '#f26b1d', 0.2],
+    ]),
+    ...place('sphere', [
+      ['rock_1', 'Rock 1', -1.5, 1.6, [0.7, 0.45, 0.6], '#7b7d80', 0.4],
+      ['rock_2', 'Rock 2', 1.6, -2.4, [0.55, 0.38, 0.6], '#85878a', 1.1],
+      ['rock_3', 'Rock 3', -1.4, -6.4, [0.8, 0.5, 0.7], '#727477', 2.0],
+    ]),
   ];
 }
 
-function buildDroneCourseObstacles(): ArenaObstacle[] {
+function buildLabObstacles(): ArenaObstacle[] {
   return [
-    { id: 'dg_1', kind: 'gate', label: 'Start Gate', position: [0, 0, 1.8], size: [2.4, 2.2, 0.2], color: '#22c55e', rotationY: 0 },
-    { id: 'dg_2', kind: 'gate', label: 'Chicane Left', position: [-2.6, 0, -1.6], size: [2.4, 2.2, 0.2], color: '#06b6d4', rotationY: 0.45 },
-    { id: 'dg_3', kind: 'gate', label: 'High Gate', position: [2.4, 0, -4.8], size: [2.4, 2.8, 0.2], color: '#f97316', rotationY: -0.4 },
-    { id: 'dg_4', kind: 'gate', label: 'Backstretch Gate', position: [0, 0, -7.2], size: [2.6, 2.2, 0.2], color: '#a855f7', rotationY: 0 },
-    { id: 'dp_1', kind: 'pillar', label: 'Slalom Flag 1', position: [-4.6, 0, 0.5], size: [0.35, 3.4, 0.35], color: '#ef4444', rotationY: 0 },
-    { id: 'dp_2', kind: 'pillar', label: 'Slalom Flag 2', position: [4.6, 0, -0.5], size: [0.35, 3.4, 0.35], color: '#eab308', rotationY: 0 },
-    { id: 'dp_3', kind: 'pillar', label: 'Slalom Flag 3', position: [-4.5, 0, -5.2], size: [0.35, 3.4, 0.35], color: '#3b82f6', rotationY: 0 },
-    { id: 'dt_1', kind: 'tree', label: 'Edge Pine L', position: [-6.8, 0, -3.0], size: [1.7, 4.2, 1.7], color: '#15803d', rotationY: 0 },
-    { id: 'dt_2', kind: 'tree', label: 'Edge Pine R', position: [6.8, 0, -3.5], size: [1.7, 4.0, 1.7], color: '#166534', rotationY: 1.1 },
+    ...place('bag', [
+      ['bag_1', 'Target Bag 1', 0, 0.7, [0.3, 0.24, 0.24], '#a4532b'],
+      ['bag_2', 'Target Bag 2', 0, -1.05, [0.3, 0.24, 0.24], '#8f4826'],
+    ]),
+    ...place('box', [
+      ['lab_box_1', 'Crate 1', -1.35, -2.4, [0.5, 0.4, 0.5], '#b88a5a', 0.2],
+      ['lab_box_2', 'Crate 2', 1.4, -0.3, [0.45, 0.35, 0.6], '#b88a5a', -0.1],
+    ]),
+  ];
+}
+
+function buildWarehouseObstacles(): ArenaObstacle[] {
+  const wall = '#c9ccd1';
+  return [
+    ...place('wall', [
+      ['wh_wall_1', 'Partition West', -2.3, 0.8, [3.4, 1.0, 0.14], wall],
+      ['wh_wall_2', 'Partition East', 2.3, 0.8, [3.4, 1.0, 0.14], wall],
+      ['wh_wall_3', 'Back Partition', -0.8, -2.4, [6.4, 1.0, 0.14], wall],
+      ['wh_wall_4', 'Store Room Wall', -1.6, -3.2, [0.14, 1.0, 1.6], wall],
+    ]),
+    ...place('shelf', [
+      ['wh_rack_1', 'Racking A', -3.6, 3.0, [0.6, 1.8, 2.2], '#2f5aa8'],
+      ['wh_rack_2', 'Racking B', 3.6, 3.0, [0.6, 1.8, 2.2], '#2f5aa8'],
+      ['wh_rack_3', 'Racking C', -2.1, -0.8, [2.2, 1.6, 0.6], '#2f5aa8'],
+      ['wh_rack_4', 'Racking D', 2.2, -0.8, [2.2, 1.6, 0.6], '#2f5aa8'],
+    ]),
+    ...place('box', [
+      ['wh_pallet_1', 'Pallet 1', 1.6, 2.3, [0.8, 0.5, 0.8], '#b88a5a', 0.15],
+      ['wh_pallet_2', 'Pallet 2', -2.9, -4.2, [0.7, 0.6, 0.7], '#b88a5a', -0.2],
+      ['wh_pallet_3', 'Pallet 3', 3.0, -4.0, [0.8, 0.45, 0.8], '#a87c4f'],
+    ]),
+    ...place('cone', [['wh_cone_1', 'Cone', 2.9, -1.9, [0.24, 0.36, 0.24], '#f26b1d']]),
+  ];
+}
+
+function buildObstacleCourse(): ArenaObstacle[] {
+  const gate: Vec3 = [1.4, 0.9, 0.12];
+  return [
+    ...place('gate', [
+      ['oc_gate_1', 'Checkpoint 1', 0, 3.0, gate, '#f26b1d'],
+      ['oc_gate_2', 'Checkpoint 2', 0, -0.4, gate, '#f26b1d'],
+      ['oc_gate_3', 'Checkpoint 3', 0, -3.6, gate, '#f26b1d'],
+      ['oc_gate_4', 'Finish', 0, -5.45, gate, '#1c1f24'],
+    ]),
+    ...place('cone', [
+      ['oc_cone_1', 'Slalom Cone 1', 0, 2.1, [0.24, 0.36, 0.24], '#f26b1d'],
+      ['oc_cone_2', 'Slalom Cone 2', 0, 1.3, [0.24, 0.36, 0.24], '#f26b1d'],
+      ['oc_cone_3', 'Slalom Cone 3', 0, 0.5, [0.24, 0.36, 0.24], '#f26b1d'],
+    ]),
+    ...place('wall', [
+      ['oc_corridor_l', 'Corridor Left', -0.45, -2.2, [0.12, 0.45, 2.0], '#e4e5e7'],
+      ['oc_corridor_r', 'Corridor Right', 0.45, -2.2, [0.12, 0.45, 2.0], '#e4e5e7'],
+    ]),
+    ...place('cylinder', [
+      ['oc_barrel_1', 'Barrel 1', -0.8, -4.35, [0.42, 0.62, 0.42], '#1f6fb2'],
+      ['oc_barrel_2', 'Barrel 2', 0.75, -4.6, [0.42, 0.62, 0.42], '#1f6fb2'],
+      ['oc_barrel_3', 'Barrel 3', 1.9, -4.1, [0.42, 0.62, 0.42], '#1f6fb2'],
+    ]),
+    ...place('sphere', [
+      ['oc_rock_1', 'Rock 1', -2.0, -1.5, [0.6, 0.42, 0.55], '#7b7d80'],
+      ['oc_rock_2', 'Rock 2', 2.2, -2.8, [0.55, 0.4, 0.6], '#85878a'],
+    ]),
+    ...place('ramp', [['oc_ramp_1', 'Ramp', 2.0, 1.0, [0.7, 0.12, 1.0], '#6b7280']]),
+  ];
+}
+
+function buildAirfieldObstacles(): ArenaObstacle[] {
+  const size: Vec3 = [2.0, 2.0, 0.16];
+  return [
+    ...place('gate', [
+      ['af_gate_1', 'Gate 1', 0, 4.0, size, '#f26b1d'],
+      ['af_gate_2', 'Gate 2', -4.2, 0.2, size, '#f26b1d', -0.6],
+      ['af_gate_3', 'Gate 3', -3.2, -6.0, [2.0, 2.8, 0.16], '#f26b1d', 0.45],
+      ['af_gate_4', 'Gate 4', 3.0, -7.0, size, '#f26b1d', -0.35],
+      ['af_gate_5', 'Gate 5', 5.0, -1.2, size, '#f26b1d', 0.5],
+    ]),
+    ...place('pillar', [
+      ['af_pole_1', 'Marker Pole 1', -6.4, 5.0, [0.12, 2.6, 0.12], '#e2e4e8'],
+      ['af_pole_2', 'Marker Pole 2', 6.4, 5.0, [0.12, 2.6, 0.12], '#e2e4e8'],
+      ['af_pole_3', 'Marker Pole 3', -6.4, -8.4, [0.12, 2.6, 0.12], '#e2e4e8'],
+      ['af_pole_4', 'Marker Pole 4', 6.4, -8.4, [0.12, 2.6, 0.12], '#e2e4e8'],
+      ['af_pole_5', 'Centre Pole', 0.4, -2.6, [0.12, 3.2, 0.12], '#e2e4e8'],
+    ]),
   ];
 }
 
 export const ARENA_TEMPLATES: ArenaTemplate[] = [
   {
     id: 'indoor_lab',
-    label: 'Indoor Robotics Lab (4 × 6.4 m)',
+    label: 'Robotics Lab (4 × 6.4 m)',
     shortLabel: 'Lab',
-    description: 'Precision enclosed floor with centerline tape, perimeter curbs, and 2 demo bags.',
-    config: {
-      environment: 'indoor_lab',
-      widthM: 4.0,
-      lengthM: 6.4,
-      wallHeightM: 0.24,
-      enclosed: true,
-    },
-    obstacles: [
-      { id: 'bag_1', kind: 'bag', label: 'Demo Bag 1', position: [0.0, 0, 0.7], size: [0.3, 0.24, 0.24], color: '#d97706', rotationY: 0 },
-      { id: 'bag_2', kind: 'bag', label: 'Demo Bag 2', position: [0.0, 0, -1.05], size: [0.3, 0.24, 0.24], color: '#b45309', rotationY: 0 },
-    ],
+    description: 'Enclosed epoxy floor with two target bags and crates for range and mapping tests.',
+    config: { environment: 'indoor_lab', widthM: 4.0, lengthM: 6.4, wallHeightM: 0.3, enclosed: true },
+    obstacles: buildLabObstacles(),
   },
   {
-    id: 'forest_park',
-    label: 'Pine Forest — Drone Space (18 × 18 m)',
-    shortLabel: 'Forest',
-    description: 'Open daylight woodland packed with pine trees, mossy boulders, and FPV gates for flying drones.',
-    config: {
-      environment: 'forest_park',
-      widthM: 18.0,
-      lengthM: 18.0,
-      wallHeightM: 0,
-      enclosed: false,
-    },
-    obstacles: buildForestObstacles(),
+    id: 'line_track',
+    label: 'Line Track (4 × 5.2 m)',
+    shortLabel: 'Line',
+    description: 'White mat with a 25 mm black line loop for TCRT5000 line followers.',
+    config: { environment: 'line_track', widthM: 4.0, lengthM: 5.2, wallHeightM: 0.1, enclosed: true },
+    obstacles: [],
   },
   {
     id: 'warehouse_maze',
-    label: 'Warehouse Maze & Rooms (7 × 9 m)',
-    shortLabel: 'Maze',
-    description: 'Interior partition walls, doorways, and pallet crates for multi-room rover SLAM testing.',
-    config: {
-      environment: 'warehouse_maze',
-      widthM: 7.0,
-      lengthM: 9.0,
-      wallHeightM: 0.95,
-      enclosed: true,
-    },
-    obstacles: buildWarehouseMazeObstacles(),
+    label: 'Warehouse (8 × 10 m)',
+    shortLabel: 'Warehouse',
+    description: 'Rooms, doorways, racking and pallets on concrete for wall following and mapping.',
+    config: { environment: 'warehouse_maze', widthM: 8.0, lengthM: 10.0, wallHeightM: 1.0, enclosed: true },
+    obstacles: buildWarehouseObstacles(),
+  },
+  {
+    id: 'obstacle_course',
+    label: 'Obstacle Course (6 × 12 m)',
+    shortLabel: 'Course',
+    description: 'Four checkpoint gates through a cone slalom, a narrow corridor and barrels.',
+    config: { environment: 'obstacle_course', widthM: 6.0, lengthM: 12.0, wallHeightM: 0.3, enclosed: true },
+    obstacles: buildObstacleCourse(),
+  },
+  {
+    id: 'forest_park',
+    label: 'Forest (18 × 18 m)',
+    shortLabel: 'Forest',
+    description: 'Woodland with a clear centre corridor, rocks and two gates for drones and rovers.',
+    config: { environment: 'forest_park', widthM: 18.0, lengthM: 18.0, wallHeightM: 0, enclosed: false },
+    obstacles: buildForestObstacles(),
   },
   {
     id: 'drone_course',
-    label: 'FPV Drone Race Airfield (16 × 18 m)',
+    label: 'Drone Airfield (16 × 20 m)',
     shortLabel: 'Airfield',
-    description: 'Sunlit turf field with fly-through FPV racing gates and slalom flags.',
-    config: {
-      environment: 'drone_course',
-      widthM: 16.0,
-      lengthM: 18.0,
-      wallHeightM: 0,
-      enclosed: false,
-    },
-    obstacles: buildDroneCourseObstacles(),
+    description: 'A five-gate circuit with marker poles and a landing pad.',
+    config: { environment: 'drone_course', widthM: 16.0, lengthM: 20.0, wallHeightM: 0, enclosed: false },
+    obstacles: buildAirfieldObstacles(),
   },
   {
     id: 'sandbox_open',
-    label: 'Blank Custom Sandbox (10 × 10 m)',
-    shortLabel: 'Blank',
-    description: 'Clean customizable space — reshape dimensions, draw walls, and drop in any shapes or trees.',
-    config: {
-      environment: 'sandbox_open',
-      widthM: 10.0,
-      lengthM: 10.0,
-      wallHeightM: 0.45,
-      enclosed: true,
-    },
+    label: 'Sandbox (10 × 10 m)',
+    shortLabel: 'Sandbox',
+    description: 'An empty gridded floor: resize it, draw walls and drop in any element.',
+    config: { environment: 'sandbox_open', widthM: 10.0, lengthM: 10.0, wallHeightM: 0.4, enclosed: true },
     obstacles: [],
   },
 ];

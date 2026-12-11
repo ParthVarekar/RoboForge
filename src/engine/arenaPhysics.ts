@@ -6,6 +6,7 @@ import {
   type TwinFaultConfig,
   type Vec3,
 } from '../schema/projectSchema';
+import { floorLinesFor, floorReflectance, getArenaWorld, startPoseFor, type FloorLine } from '../catalog/arenaWorlds';
 
 export type ArenaVehicleMode = 'rover' | 'drone';
 
@@ -39,7 +40,12 @@ export interface ArenaTelemetry {
   rayOrigin: Vec3;
   rayHit: Vec3 | null;
   collisions: number;
+  /** Gates and target bags crossed (each counted once until reset). */
   bagsPassed: number;
+  /** How many gates and target bags the world has. */
+  checkpointsTotal: number;
+  /** Seconds simulated since the last reset. */
+  elapsedSec: number;
   pathLengthM: number;
   trail: Array<[number, number]>;
   exploredPercent: number;
@@ -64,6 +70,21 @@ const MAX_ULTRASONIC_M = 4.0;
 const MAX_WHEEL_SPEED_MPS = 0.55;
 const TRACK_WIDTH_M = 0.14;
 
+/** A gate or target bag as a line segment on the floor the vehicle must cross. */
+interface Checkpoint {
+  id: string;
+  cx: number;
+  cz: number;
+  /** Unit normal (the gate's local +Z) and the direction along it (local +X). */
+  nx: number;
+  nz: number;
+  tx: number;
+  tz: number;
+  halfSpan: number;
+  /** A crossing only counts below this height (under a gate's top bar). */
+  topY: number;
+}
+
 function normalizeDeg(deg: number): number {
   let a = deg % 360;
   if (a > 180) a -= 360;
@@ -86,7 +107,6 @@ export class ArenaPhysicsEngine {
   private contactMat: CANNON.ContactMaterial;
   private perimeterBodies: CANNON.Body[] = [];
   private obstacleBodies = new Map<string, CANNON.Body[]>();
-  private obstacles: ArenaObstacle[] = [];
   private arenaConfig: ArenaConfig;
   private faults: TwinFaultConfig;
   private vehicleMode: ArenaVehicleMode = 'rover';
@@ -113,6 +133,8 @@ export class ArenaPhysicsEngine {
   private pathLengthM = 0;
   private trail: Array<[number, number]> = [];
   private passedBagIds = new Set<string>();
+  private checkpoints: Checkpoint[] = [];
+  private floorLines: FloorLine[] = [];
 
   private gridCells: Uint8Array;
   private mappedPointKeys = new Set<string>();
@@ -130,6 +152,7 @@ export class ArenaPhysicsEngine {
   ) {
     this.faults = { ...faults };
     this.arenaConfig = { ...arenaConfig };
+    this.floorLines = floorLinesFor(this.arenaConfig);
     this.updateGridDimensions();
     this.gridCells = new Uint8Array(this.gridCols * this.gridRows);
 
@@ -151,12 +174,12 @@ export class ArenaPhysicsEngine {
 
     this.rebuildPerimeterWalls();
 
-    const startZ = this.computeStartZ();
+    const start = startPoseFor(this.arenaConfig);
     const massKg = Math.max(0.25, Math.min(5.0, massGrams / 1000));
     this.roverBody = new CANNON.Body({
       mass: massKg,
       material: this.roverMaterial,
-      position: new CANNON.Vec3(0, 0.04, startZ),
+      position: new CANNON.Vec3(start.x, 0.04, start.z),
       linearDamping: 0.65,
       angularDamping: 0.85,
     });
@@ -171,7 +194,7 @@ export class ArenaPhysicsEngine {
     this.world.addBody(this.roverBody);
 
     this.setObstacles(obstacles);
-    this.trail.push([0, startZ]);
+    this.trail.push([start.x, start.z]);
     this.lastTelemetry = this.computeTelemetry(0, 0, false);
   }
 
@@ -209,6 +232,7 @@ export class ArenaPhysicsEngine {
       Math.abs(config.wallHeightM - this.arenaConfig.wallHeightM) > 0.01;
 
     this.arenaConfig = { ...config };
+    this.floorLines = floorLinesFor(this.arenaConfig);
     if (dimsChanged) {
       this.updateGridDimensions();
       this.gridCells = new Uint8Array(this.gridCols * this.gridRows);
@@ -246,7 +270,23 @@ export class ArenaPhysicsEngine {
       for (const b of list) this.world.removeBody(b);
     }
     this.obstacleBodies.clear();
-    this.obstacles = obstacles;
+    this.checkpoints = obstacles.filter((o) => o.kind === 'gate' || o.kind === 'bag').map((o) => {
+      const rot = o.rotationY ?? 0;
+      const postW = Math.max(0.12, Math.min(0.24, o.size[0] * 0.1));
+      return {
+        id: o.id,
+        cx: o.position[0],
+        cz: o.position[2],
+        nx: Math.sin(rot),
+        nz: Math.cos(rot),
+        tx: Math.cos(rot),
+        tz: -Math.sin(rot),
+        // through a gate between its posts; past a bag within 0.9 m of it
+        halfSpan: o.kind === 'gate' ? Math.max(0.2, o.size[0] / 2 - postW) : 0.9,
+        topY: o.kind === 'gate' ? o.position[1] + o.size[1] - postW : Infinity,
+      };
+    });
+    this.passedBagIds = new Set([...this.passedBagIds].filter((id) => this.checkpoints.some((c) => c.id === id)));
 
     for (const obs of obstacles) {
       const [sx, sy, sz] = obs.size;
@@ -352,8 +392,8 @@ export class ArenaPhysicsEngine {
    * Resets the rover or drone back to the centerline start pose and clears recorded telemetry & map state.
    */
   public resetRover(): void {
-    const startZ = this.computeStartZ();
-    this.roverBody.position.set(0, this.vehicleMode === 'drone' ? 0.08 : 0.04, startZ);
+    const start = startPoseFor(this.arenaConfig);
+    this.roverBody.position.set(start.x, this.vehicleMode === 'drone' ? 0.08 : 0.04, start.z);
     this.roverBody.velocity.set(0, 0, 0);
     this.roverBody.angularVelocity.set(0, 0, 0);
     this.roverBody.quaternion.set(0, 0, 0, 1);
@@ -370,7 +410,7 @@ export class ArenaPhysicsEngine {
     this.simTimeSec = 0;
     this.pathLengthM = 0;
     this.passedBagIds.clear();
-    this.trail = [[0, startZ]];
+    this.trail = [[start.x, start.z]];
     this.clearMap();
     this.lastTelemetry = this.computeTelemetry(0, 0, false);
   }
@@ -397,7 +437,9 @@ export class ArenaPhysicsEngine {
     const vTarget = (effLeft + effRight) * 0.5 * MAX_WHEEL_SPEED_MPS;
     const omegaTarget = ((effRight - effLeft) * MAX_WHEEL_SPEED_MPS) / TRACK_WIDTH_M;
 
-    const traction = Math.min(1.2, Math.max(0.15, this.faults.floorFriction / 0.65));
+    // the twin's floor friction, scaled by the world's surface (grass grips less than the lab's epoxy)
+    const grip = getArenaWorld(this.arenaConfig.environment).grip;
+    const traction = Math.min(1.25, Math.max(0.15, (this.faults.floorFriction / 0.65) * grip));
     const gainV = 10 * traction;
     const gainW = 12 * traction;
 
@@ -419,6 +461,7 @@ export class ArenaPhysicsEngine {
 
     this.world.step(safeDt);
     this.clampWithinArenaBounds();
+    this.keepRoverUpright();
     this.simTimeSec += safeDt;
     this.accumulatedDriftDeg += this.faults.gyroDriftDegPerSec * safeDt;
 
@@ -541,13 +584,6 @@ export class ArenaPhysicsEngine {
     };
   }
 
-  private computeStartZ(): number {
-    if (Math.abs(this.arenaConfig.lengthM - 6.4) < 0.05 && Math.abs(this.arenaConfig.widthM - 4.0) < 0.05) {
-      return 2.2; // Exact classic RoboForge Lab start position
-    }
-    return Number(Math.min(this.halfL * 0.62, Math.max(0.8, this.halfL - 1.4)).toFixed(2));
-  }
-
   private updateGridDimensions(): void {
     this.halfW = this.arenaConfig.widthM / 2;
     this.halfL = this.arenaConfig.lengthM / 2;
@@ -588,11 +624,54 @@ export class ArenaPhysicsEngine {
       if (this.trail.length > 900) this.trail.shift();
     }
 
-    for (const obs of this.obstacles) {
-      if ((obs.kind === 'bag' || obs.kind === 'gate') && this.roverBody.position.z < obs.position[2] - 0.25) {
-        this.passedBagIds.add(obs.id);
-      }
+    this.recordCheckpointCrossings(prevX, prevZ);
+  }
+
+  /** Counts a gate or bag once the vehicle crosses its line between the posts (any direction, any angle). */
+  private recordCheckpointCrossings(prevX: number, prevZ: number): void {
+    const { x, y, z } = this.roverBody.position;
+    for (const c of this.checkpoints) {
+      if (this.passedBagIds.has(c.id)) continue;
+      const before = (prevX - c.cx) * c.nx + (prevZ - c.cz) * c.nz;
+      const after = (x - c.cx) * c.nx + (z - c.cz) * c.nz;
+      if (before === after || Math.sign(before) === Math.sign(after)) continue;
+      const f = before / (before - after);
+      const px = prevX + (x - prevX) * f;
+      const pz = prevZ + (z - prevZ) * f;
+      const along = (px - c.cx) * c.tx + (pz - c.cz) * c.tz;
+      if (Math.abs(along) <= c.halfSpan && y < c.topY) this.passedBagIds.add(c.id);
     }
+  }
+
+  /** A ground rover stays on its wheels: drop any small vertical drift from glancing contacts. */
+  private keepRoverUpright(): void {
+    if (this.roverBody.position.y > 0.3) return;
+    if (this.roverBody.position.y < 0.035) {
+      this.roverBody.position.y = 0.04;
+      if (this.roverBody.velocity.y < 0) this.roverBody.velocity.y = 0;
+    }
+  }
+
+  /** Gates and target bags crossed since the last reset. */
+  public getPassedCheckpointIds(): ReadonlySet<string> {
+    return this.passedBagIds;
+  }
+
+  /** The floor markings sensors can read (the line track's line), in world metres. */
+  public getFloorLines(): readonly FloorLine[] {
+    return this.floorLines;
+  }
+
+  /**
+   * Infrared reflectance under a point on the vehicle, 0 (black line) to 1 (white): what a TCRT5000 mounted there
+   * sees. `rightM` and `forwardM` are the sensor's offset from the vehicle centre (forward is the driving direction).
+   */
+  public readFloorReflectance(rightM: number, forwardM: number): number {
+    const offset = new CANNON.Vec3(rightM, 0, -forwardM);
+    this.roverBody.quaternion.vmult(offset, offset);
+    const x = this.roverBody.position.x + offset.x;
+    const z = this.roverBody.position.z + offset.z;
+    return floorReflectance(this.floorLines, x, z, getArenaWorld(this.arenaConfig.environment).surface);
   }
 
   private applyMotorImperfections(rawCmd: number, gainScale: number): number {
@@ -749,6 +828,8 @@ export class ArenaPhysicsEngine {
       rayHit: us.hit,
       collisions: this.collisions,
       bagsPassed: this.passedBagIds.size,
+      checkpointsTotal: this.checkpoints.length,
+      elapsedSec: Number(this.simTimeSec.toFixed(2)),
       pathLengthM: Number(this.pathLengthM.toFixed(2)),
       trail: this.trail,
       exploredPercent: Math.round((explored / Math.max(1, this.gridCols * this.gridRows)) * 100),
@@ -766,7 +847,8 @@ export class ArenaPhysicsEngine {
       return;
     }
 
-    const halfH = Math.max(0.18, this.arenaConfig.wallHeightM / 2);
+    // collide at the height that is drawn (a low track border stays low)
+    const halfH = Math.max(0.06, this.arenaConfig.wallHeightM / 2);
     const wallSpecs: Array<{ pos: Vec3; half: Vec3 }> = [
       { pos: [0, halfH, -this.halfL], half: [this.halfW, halfH, 0.06] },
       { pos: [0, halfH, this.halfL], half: [this.halfW, halfH, 0.06] },
