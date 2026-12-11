@@ -12,15 +12,7 @@ export interface ComponentReference {
 }
 
 const curated: readonly ComponentReference[] = [
-  {
-    id: 'npg_lite_esp32c6',
-    name: 'Upside Down Labs Neuro PlayGround (NPG) Lite',
-    category: 'Sensors',
-    description: 'ESP32-C6 edition. The manufacturer documents its board layout and pinout. A dimensioned package drawing or CAD model for this edition is needed for workbench placement.',
-    url: 'https://docs.upsidedownlabs.tech/hardware/bioamp/neuro-play-ground-lite/index.html',
-    source: 'Manufacturer documentation',
-    aliases: ['neuro playground', 'neuro play ground', 'npg', 'npg lite', 'npg light', 'npg light neuro playground', 'upside down labs', 'upsidedownlabs'],
-  },
+  // The Upside Down Labs NPG Lite is a placeable part now (catalog/library/boards.ts), so it needs no reference here.
   {
     id: 'thingsboard:am308-sensor', name: 'Milesight AM308', category: 'Sensors',
     description: 'LoRaWAN indoor air quality monitor.', url: 'https://thingsboard.io/iot-hub/devices/am308-sensor/',
