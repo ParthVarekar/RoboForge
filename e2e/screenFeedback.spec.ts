@@ -25,7 +25,7 @@ test('@e2e the footer opens the Developers page and returns home', async ({ page
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
   await page.getByRole('contentinfo').getByRole('link', { name: 'Back to RoboForge' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Wire, code, and fly real hardware in one bench.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Turn a project idea into a wired circuit you can test.');
   await page.goBack();
   await expect(page.getByRole('heading', { name: 'Meet the developers' })).toBeVisible();
 });
@@ -59,10 +59,10 @@ test('@e2e startup failure and an unknown route offer recovery', async ({ page }
   await expect(page.getByRole('heading', { name: 'RoboForge couldn’t start' })).toBeVisible();
   await page.unroute(entryScript, outage);
   await page.getByRole('button', { name: 'Reload page' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Wire, code, and fly real hardware in one bench.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Turn a project idea into a wired circuit you can test.');
 
   await page.goto('/#missing-page');
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeFocused();
   await page.getByRole('link', { name: 'Back to home' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Wire, code, and fly real hardware in one bench.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Turn a project idea into a wired circuit you can test.');
 });

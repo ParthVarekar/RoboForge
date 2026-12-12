@@ -53,6 +53,9 @@ test('@e2e every preset can be opened and fitted', async ({ page }, info) => {
       if (await confirm.isVisible()) await confirm.click();
     }
     await expect(preset).toHaveValue(id);
+    // an empty project opens on the start card, which covers the bench until it is closed
+    const addPartsMyself = page.getByRole('button', { name: 'Add parts myself' });
+    if (await addPartsMyself.isVisible()) await addPartsMyself.click();
     await expect(canvas.or(fallback).first()).toBeVisible();
     if (await fallback.isVisible()) {
       expect(info.project.name).not.toBe('chromium');
