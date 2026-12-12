@@ -64,6 +64,7 @@ import type { WorkbenchTool } from './viewport/WorkbenchScene';
 import { ActuatorSound } from './viewport/actuatorSound';
 import { formatInr } from './engine/currency';
 import { lineSensorMounts } from './engine/arenaSensors';
+import { StartPrompt } from './components/StartPrompt';
 
 type RightTab = 'inspect' | 'design' | 'code' | 'serial' | 'scope' | 'map' | 'arena' | 'nets';
 type CompactDock = 'canvas' | 'parts' | 'details' | 'more';
@@ -118,6 +119,10 @@ interface ProjectHistoryState {
 export interface AppProps {
   initialPresetId?: string;
   initialMode?: StudioViewMode;
+  /** Open a new, empty project instead of the last session. */
+  startFresh?: boolean;
+  /** A project description from the homepage, sent to the Design chat on opening. */
+  initialPrompt?: string;
   onOpenHome?: () => void;
 }
 
@@ -126,9 +131,9 @@ export interface AppProps {
  * high-detail components, orthogonal harness wire routing & tie-points, offline Monaco IDE,
  * live 4-ch oscilloscope, 2D SLAM occupancy map, and customizable 3D Physics Arena & Environment Builder.
  */
-export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {}): React.ReactElement {
+export function App({ initialPresetId, initialMode, startFresh, initialPrompt, onOpenHome }: AppProps = {}): React.ReactElement {
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
-  const [restored] = useState<SavedSession | null>(() => (initialPresetId ? null : loadSession()));
+  const [restored] = useState<SavedSession | null>(() => (initialPresetId || startFresh ? null : loadSession()));
   const [projectId, setProjectId] = useState(() => restored?.id ?? crypto.randomUUID());
   const projectIdRef = useRef(projectId);
   const projectRevisions = useRef(new Map([[projectId, restored?.revision ?? 0]]));
@@ -138,12 +143,13 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
   } : null);
   const saveQueue = useRef<Promise<void>>(Promise.resolve());
   const [projectLibraryOpen, setProjectLibraryOpen] = useState(false);
-  const [presetId, setPresetId] = useState(initialPresetId ?? restored?.presetId ?? 'roboforge_rover');
+  // with nothing saved, a new project starts empty: described in the Design chat or built from the parts library
+  const [presetId, setPresetId] = useState(initialPresetId ?? restored?.presetId ?? 'empty');
   const [history, setHistory] = useState<ProjectHistoryState>(() => ({
     past: [],
     present: initialPresetId
       ? createPresetProject(initialPresetId)
-      : restored?.project ?? createPresetProject('roboforge_rover'),
+      : restored?.project ?? createPresetProject('empty'),
     future: [],
   }));
   const project = history.present;
@@ -156,8 +162,13 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
   const [snapMm] = useState(1);
 
   const [rightTab, setRightTab] = useState<RightTab>(
-    initialMode === 'arena' ? (initialPresetId === 'room_mapper' ? 'map' : 'arena') : 'inspect',
+    initialPrompt ? 'design' : initialMode === 'arena' ? (initialPresetId === 'room_mapper' ? 'map' : 'arena') : 'inspect',
   );
+  // a description for the Design chat (from the homepage or the empty workspace's start card)
+  const [designRequest, setDesignRequest] = useState<{ id: number; text: string } | null>(() =>
+    initialPrompt ? { id: 1, text: initialPrompt } : null,
+  );
+  const [startDismissed, setStartDismissed] = useState(false);
   const [codeOpened, setCodeOpened] = useState(false);
   const [designOpened, setDesignOpened] = useState(false);
   useEffect(() => {
@@ -445,6 +456,16 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
     return pending;
   }, [rememberSession]);
 
+  // a fresh start or a prompt is a one-time instruction: once the project is saved, the address becomes the plain
+  // workspace one, so reloading reopens this project instead of starting over or sending the prompt again
+  useEffect(() => {
+    if (!startFresh && !initialPrompt) return;
+    void saveSession(projectRef.current, presetIdRef.current).then(() => {
+      if (window.location.hash.startsWith('#app?')) window.history.replaceState(window.history.state, '', '#app');
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the project the page opened with
+  }, []);
+
   // autosave shortly after every change
   useEffect(() => {
     if (buildPlayback && !buildPlayback.done) return;
@@ -655,6 +676,14 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
     });
   };
 
+  const requestDesign = (text: string) => {
+    setDesignRequest({ id: Date.now(), text });
+    setRightTab('design');
+    setCompactDock('details');
+  };
+  // an empty workspace opens on the start card until the user describes a project, adds a part or closes it
+  const showStart = mode === 'workbench' && project.components.length === 0 && designRequest === null && !startDismissed && buildPlayback === null;
+
   const handleSelectPreset = (nextPresetId: string) => confirmReplace('Load a different preset?', () => loadPreset(nextPresetId));
 
   /* ---------------------------------------------------------------- Design tab: building a design on the bench */
@@ -721,6 +750,8 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
     beginProject();
     setRuntimeProblem(null);
     setPresetId(nextPresetId);
+    setStartDismissed(false);
+    setDesignRequest(null);
     const next = createPresetProject(nextPresetId);
     replaceProjectResetHistory(next);
     setSelectedComponentId(null);
@@ -1116,6 +1147,13 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
             />
           )}
 
+          {showStart && (
+            <StartPrompt
+              onStart={requestDesign}
+              onDismiss={() => setStartDismissed(true)}
+            />
+          )}
+
           <Suspense fallback={<LoadingState variant="viewport" label="Loading the 3D view" />}>
             <Viewport3D
               mode={mode}
@@ -1272,6 +1310,7 @@ export function App({ initialPresetId, initialMode, onOpenHome }: AppProps = {})
             <div className="design-host" style={{ display: rightTab === 'design' ? 'flex' : 'none' }}>
               <Suspense fallback={<LoadingState label="Loading Design" />}>
                 <DesignPanel
+                  request={designRequest}
                   playback={
                     buildPlayback
                       ? {

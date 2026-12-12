@@ -2,6 +2,7 @@ import { Bot, Download, Hammer, Pause, Play, RotateCcw, Send, SkipForward, Spark
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type React from 'react';
 import { getPartSpec } from '../catalog/partsCatalog';
+import { EXAMPLE_PROJECTS } from '../catalog/exampleProjects';
 import { analyzeCircuit } from '../engine/circuit';
 import { assemble, bomCsv, bomMarkdown, designBomTotals, footprint, type AssembledBuild, type BomLine } from '../engine/design/assemble';
 import { aiStatus, designTurn, type ChatMessage } from '../engine/design/designChat';
@@ -25,6 +26,8 @@ export interface BuildPlayback {
 }
 
 export interface DesignPanelProps {
+  /** A description to send as soon as it arrives (each new id is sent once). */
+  request?: { id: number; text: string } | null;
   playback: BuildPlayback | null;
   onBuild: (build: AssembledBuild) => void;
   onPause: () => void;
@@ -32,12 +35,7 @@ export interface DesignPanelProps {
   onSkip: () => void;
 }
 
-const EXAMPLES = [
-  'A rover that avoids walls and shows the distance on a screen',
-  'A desk gadget with a 16x2 LCD, two buttons and a status light',
-  'You pick: a robot car for exploring a room',
-  'An FPV quadcopter',
-];
+const EXAMPLES = EXAMPLE_PROJECTS.slice(0, 4);
 
 const KIND_COLOR: Record<string, string> = {
   esp32_devkit: '#334155',
@@ -116,7 +114,7 @@ function BlueprintView({ build }: { build: AssembledBuild }): React.ReactElement
   );
 }
 
-export function DesignPanel({ playback, onBuild, onPause, onResume, onSkip }: DesignPanelProps): React.ReactElement {
+export function DesignPanel({ request, playback, onBuild, onPause, onResume, onSkip }: DesignPanelProps): React.ReactElement {
   const [messages, setMessages] = useState<ChatMessage[]>([
     { role: 'assistant', text: 'Tell me what you want to build: what it should do, and any parts you already have. Keep it short; I may ask one or two things, then I draw up the blueprint and parts list.' },
   ]);
@@ -143,6 +141,19 @@ export function DesignPanel({ playback, onBuild, onPause, onResume, onSkip }: De
   useEffect(() => {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: 'smooth' });
   }, [messages, busy]);
+
+  // a description from the start card or the homepage: sent once per request
+  const sentRequest = useRef<number | null>(null);
+  useEffect(() => {
+    if (!request || sentRequest.current === request.id) return;
+    // after this commit: a remount in between (React's development check) must not cancel the turn it starts
+    const timer = window.setTimeout(() => {
+      sentRequest.current = request.id;
+      void send(request.text);
+    }, 0);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- send reads the latest state; only a new request sends
+  }, [request]);
 
   const build = useMemo(() => (plan ? assemble(plan) : null), [plan]);
   const analysis = useMemo(() => (build ? analyzeCircuit(build.project) : null), [build]);
@@ -215,8 +226,8 @@ export function DesignPanel({ playback, onBuild, onPause, onResume, onSkip }: De
         {messages.length === 1 && (
           <div className="design-examples">
             {EXAMPLES.map((e) => (
-              <button key={e} type="button" className="btn btn-sm" onClick={() => void send(e)}>
-                {e}
+              <button key={e.id} type="button" className="btn btn-sm" onClick={() => void send(e.prompt)}>
+                {e.prompt}
               </button>
             ))}
           </div>
