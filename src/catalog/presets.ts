@@ -728,6 +728,21 @@ function makeFaultLabPreset(): StudioProject {
   };
 }
 
+/** Nothing on the bench and no sketch: where a new project starts, from a prompt or from the parts library. */
+function makeEmptyWorkspace(): StudioProject {
+  return {
+    version: 1,
+    name: 'New project',
+    description: 'An empty workspace. Describe what to build, or add parts from the library.',
+    circuitProtection: true,
+    code: '',
+    obstacles: DEFAULT_ARENA_OBSTACLES,
+    faults: DEFAULT_FAULTS,
+    components: [],
+    wires: [],
+  };
+}
+
 function makeBlankBenchPreset(): StudioProject {
   return {
     version: 1,
@@ -868,6 +883,7 @@ export interface PresetEntry {
 }
 
 export const STUDIO_PRESETS: PresetEntry[] = [
+  { id: 'empty', label: 'New project', create: makeEmptyWorkspace },
   { id: 'roboforge_rover', label: 'RoboForge 2WD Rover (Wired)', create: makeRoboForgeRoverPreset },
   { id: 'room_mapper', label: 'Autonomous 360° Room Mapper', create: makeRoomMapperPreset },
   { id: 'quad_5in', label: '5-Inch Freestyle Quadcopter', create: makeQuad5InPreset },
@@ -878,7 +894,7 @@ export const STUDIO_PRESETS: PresetEntry[] = [
 ];
 
 /**
- * Creates a fresh deep copy of the named preset project (defaults to the RoboForge 2WD Rover).
+ * Creates a fresh deep copy of the named preset project (an unknown id gives the empty workspace).
  */
 export function createPresetProject(presetId: string): StudioProject {
   const found = STUDIO_PRESETS.find((p) => p.id === presetId) ?? STUDIO_PRESETS[0]!;

@@ -85,12 +85,19 @@ describe('sketch translation keeps lines and strings intact', () => {
   });
 
   it('compiles every example sketch and every preset sketch with no problems or warnings', () => {
-    const sources = [...SKETCH_TEMPLATES.map((t) => t.code), ...STUDIO_PRESETS.map((p) => createPresetProject(p.id).code)];
+    // the empty workspace has no sketch on purpose
+    const sources = [...SKETCH_TEMPLATES.map((t) => t.code), ...STUDIO_PRESETS.filter((p) => p.id !== 'empty').map((p) => createPresetProject(p.id).code)];
     for (const code of sources) {
       const res = transpileArduinoSketch(code);
       if (!res.ok) throw new Error(`${res.message}\n${code.split('\n')[(res.line ?? 1) - 1] ?? ''}`);
       expect(res.warnings).toEqual([]);
     }
+  });
+
+  it('explains what is missing when the empty workspace is run', () => {
+    const res = transpileArduinoSketch(createPresetProject('empty').code);
+    expect(res.ok).toBe(false);
+    if (!res.ok) expect(res.message).toMatch(/setup\(\) or a loop\(\)/);
   });
 });
 
