@@ -2,14 +2,16 @@ import { lazy, Suspense, useCallback, useEffect, useState, type ReactElement } f
 import { ErrorScreen, LoadingState, ScreenErrorBoundary } from './components/ScreenFeedback';
 import type { StudioViewMode } from './components/Toolbar';
 import { LandingPage, type LaunchStudioOptions } from './landing/LandingPage';
+import { MAX_START_PROMPT } from './catalog/exampleProjects';
 
 const App = lazy(() => import('./App').then((module) => ({ default: module.App })));
 const DevelopersPage = lazy(() => import('./landing/DevelopersPage').then((module) => ({ default: module.DevelopersPage })));
-const landingHashes = new Set(['', '#top', '#workbench', '#wiring', '#arenas', '#hardware', '#footer']);
+// the homepage's sections (the older anchors still open the homepage)
+const landingHashes = new Set(['', '#top', '#how', '#projects', '#parts', '#wiring', '#testing', '#footer', '#workbench', '#arenas', '#hardware']);
 
 type Route =
   | { view: 'landing' | 'developers' | 'missing' }
-  | { view: 'app'; presetId?: string; mode?: StudioViewMode };
+  | { view: 'app'; presetId?: string; mode?: StudioViewMode; fresh?: boolean; prompt?: string };
 
 function parseHashRoute(hash: string): Route {
   if (landingHashes.has(hash)) return { view: 'landing' };
@@ -20,7 +22,8 @@ function parseHashRoute(hash: string): Route {
   const presetId = params.get('preset') ?? undefined;
   const rawMode = params.get('mode');
   const mode = rawMode === 'arena' || rawMode === 'workbench' ? rawMode : undefined;
-  return { view: 'app', presetId, mode };
+  const prompt = params.get('prompt')?.trim().slice(0, MAX_START_PROMPT) || undefined;
+  return { view: 'app', presetId, mode, fresh: params.get('new') === '1', prompt };
 }
 
 export function RootRouter(): ReactElement {
@@ -50,8 +53,10 @@ export function RootRouter(): ReactElement {
 
   const handleLaunchStudio = useCallback((options?: LaunchStudioOptions) => {
     const params = new URLSearchParams();
+    if (options?.fresh) params.set('new', '1');
     if (options?.presetId) params.set('preset', options.presetId);
     if (options?.mode) params.set('mode', options.mode);
+    if (options?.prompt?.trim()) params.set('prompt', options.prompt.trim().slice(0, MAX_START_PROMPT));
     const query = params.toString();
     const hash = query ? `#app?${query}` : '#app';
     if (window.location.hash !== hash) window.history.pushState(null, '', hash);
@@ -69,7 +74,13 @@ export function RootRouter(): ReactElement {
   if (route.view === 'app') {
     screen = (
       <Suspense fallback={<LoadingState variant="screen" label="Opening the workspace" />}>
-        <App initialPresetId={route.presetId} initialMode={route.mode} onOpenHome={handleOpenHome} />
+        <App
+          initialPresetId={route.presetId}
+          initialMode={route.mode}
+          startFresh={route.fresh}
+          initialPrompt={route.prompt}
+          onOpenHome={handleOpenHome}
+        />
       </Suspense>
     );
   } else if (route.view === 'developers') {

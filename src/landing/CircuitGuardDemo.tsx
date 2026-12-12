@@ -109,7 +109,7 @@ export function CircuitGuardDemo({ onOpenFaultLab }: CircuitGuardDemoProps): Rea
               className="lp-schematic-svg"
               viewBox="0 0 640 360"
               role="img"
-              aria-label="Interactive ESP32 rover wiring schematic"
+              aria-label="Interactive ESP32 wiring schematic"
             >
               {/* Subtle drafting grid */}
               <defs>
@@ -294,7 +294,7 @@ export function CircuitGuardDemo({ onOpenFaultLab }: CircuitGuardDemoProps): Rea
             )}
 
             <div>
-              <button type="button" className="lp-cta lp-cta-dark" onClick={onOpenFaultLab}>
+              <button type="button" className="lp-btn lp-btn-light" onClick={onOpenFaultLab}>
                 Inspect in Fault Lab
                 <ArrowRight size={17} />
               </button>
